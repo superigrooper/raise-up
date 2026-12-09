@@ -14,7 +14,6 @@ export default function NumberField({
   label,
   value,
   min = 0,
-  step = 1,
   onChange,
 }: NumberFieldProps) {
   return (
