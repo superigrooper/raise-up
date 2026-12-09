@@ -12,18 +12,18 @@ import { Theme } from "@/types/poker";
 
 export default function Home() {
   const theme: Theme = usePokerStore((state) => state.theme);
-  const [isMounted, setIsMounted] = useState(false);
+  const hasHydrated = usePokerStore((state) => state._hasHydrated);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const buildTournament = usePokerStore((state) => state.buildTournament);
 
   useEffect(() => {
-    setIsMounted(true);
+    if (!hasHydrated) return;
     if (usePokerStore.getState().grid.length === 0) {
       buildTournament();
     }
-  }, [buildTournament]);
+  }, [buildTournament, hasHydrated]);
 
-  if (!isMounted) return null;
+  if (!hasHydrated) return null;
 
   return (
     <div
