@@ -58,11 +58,11 @@ export const defaultPresets: Preset[] = [
     name: "ДЕМО-ТЕСТ",
     config: {
       startBB: 100,
-      levelDuration: 0.2,
+      levelDuration: 1,
       useAnte: true,
       anteStartBB: 100,
       breakEvery: 2,
-      breakDuration: 0.2,
+      breakDuration: 1,
       warningTime: 5,
     },
   },
