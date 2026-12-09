@@ -9,7 +9,7 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 5;
+const STORE_VERSION = 6;
 const DEFAULT_THEME = getSystemTheme();
 
 export const usePokerStore = create<PokerState>()(
@@ -24,6 +24,7 @@ export const usePokerStore = create<PokerState>()(
       currentIndex: 0,
       secondsLeft: defaultPresets[0].config.levelDuration * 60,
       isPaused: true,
+      timerUpdatedAt: 0,
       theme: DEFAULT_THEME,
       _hasHydrated: false,
 
@@ -62,6 +63,7 @@ export const usePokerStore = create<PokerState>()(
             currentIndex: 0,
             isPaused: true,
             secondsLeft: grid.length > 0 ? grid[0].duration * 60 : 0,
+            timerUpdatedAt: Date.now(),
           });
           return;
         }
@@ -73,10 +75,26 @@ export const usePokerStore = create<PokerState>()(
           currentIndex: 0,
           isPaused: true,
           secondsLeft: tempGrid.length > 0 ? tempGrid[0].duration * 60 : 0,
+          timerUpdatedAt: Date.now(),
         });
       },
 
-      setIsPaused: (paused) => set({ isPaused: paused }),
+      setIsPaused: (paused) =>
+        set((state) => {
+          if (paused === state.isPaused) return state;
+          const now = Date.now();
+          if (paused) {
+            const elapsed = state.timerUpdatedAt > 0
+              ? Math.floor((now - state.timerUpdatedAt) / 1000)
+              : 0;
+            return {
+              isPaused: true,
+              secondsLeft: Math.max(0, state.secondsLeft - elapsed),
+              timerUpdatedAt: now,
+            };
+          }
+          return { isPaused: false, timerUpdatedAt: now };
+        }),
 
       setSecondsLeft: (seconds) =>
         set((state) => ({
@@ -84,6 +102,7 @@ export const usePokerStore = create<PokerState>()(
             typeof seconds === "function"
               ? seconds(state.secondsLeft)
               : seconds,
+          timerUpdatedAt: Date.now(),
         })),
 
       nextLevel: () => {
@@ -94,13 +113,14 @@ export const usePokerStore = create<PokerState>()(
           set({
             currentIndex: nextIndex,
             secondsLeft: grid[nextIndex].duration * 60,
+            timerUpdatedAt: Date.now(),
           });
         } else {
           // Последний уровень завершён: останавливаем таймер ЯВНО,
           // иначе secondsLeft остаётся 0, effect [secondsLeft] не
           // перерендеривается и хук может ещё несколько тиков
           // держать «просроченный» дедлайн.
-          set({ isPaused: true, secondsLeft: 0 });
+          set({ isPaused: true, secondsLeft: 0, timerUpdatedAt: Date.now() });
         }
       },
 
@@ -184,6 +204,38 @@ export const usePokerStore = create<PokerState>()(
         set({ theme });
       },
 
+      restoreTimerState: () => {
+        const state = get();
+        const now = Date.now();
+        if (state.isPaused || state.grid.length === 0) {
+          set({ timerUpdatedAt: now });
+          return;
+        }
+        let { currentIndex, secondsLeft } = state;
+        let elapsed = state.timerUpdatedAt > 0
+          ? Math.max(0, Math.floor((now - state.timerUpdatedAt) / 1000))
+          : 0;
+        while (elapsed >= secondsLeft && currentIndex < state.grid.length - 1) {
+          elapsed -= Math.max(0, secondsLeft);
+          currentIndex += 1;
+          secondsLeft = state.grid[currentIndex].duration * 60;
+        }
+        if (elapsed >= secondsLeft) {
+          set({
+            currentIndex: state.grid.length - 1,
+            secondsLeft: 0,
+            isPaused: true,
+            timerUpdatedAt: now,
+          });
+          return;
+        }
+        set({
+          currentIndex,
+          secondsLeft: Math.max(0, secondsLeft - elapsed),
+          timerUpdatedAt: now,
+        });
+      },
+
       setHasHydrated: (state) => set({ _hasHydrated: state }),
     }),
 
@@ -191,8 +243,7 @@ export const usePokerStore = create<PokerState>()(
       name: STORE_NAME,
       version: STORE_VERSION,
 
-      // Сохраняем только конфигурационные данные.
-      // secondsLeft / isPaused / currentIndex не персистируем
+      // Сохраняем структуру турнира и состояние активного таймера.
       partialize: (state) => ({
         config: state.config,
         presets: state.presets,
@@ -200,6 +251,10 @@ export const usePokerStore = create<PokerState>()(
         theme: state.theme,
         grid: state.grid,
         isCustomGrid: state.isCustomGrid,
+        currentIndex: state.currentIndex,
+        secondsLeft: state.secondsLeft,
+        isPaused: state.isPaused,
+        timerUpdatedAt: state.timerUpdatedAt,
       }),
 
       // Миграции при смене версии схемы
@@ -211,6 +266,7 @@ export const usePokerStore = create<PokerState>()(
       },
 
       onRehydrateStorage: () => (state) => {
+        state?.restoreTimerState();
         state?.setHasHydrated(true);
       },
     },

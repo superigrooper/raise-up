@@ -45,6 +45,7 @@ export interface PokerState {
   currentIndex: number;
   secondsLeft: number;
   isPaused: boolean;
+  timerUpdatedAt: number;
   theme: Theme;
   _hasHydrated: boolean;
 
@@ -55,6 +56,7 @@ export interface PokerState {
   selectPreset: (presetId: string) => void;
   buildTournament: () => void;
   setIsPaused: (paused: boolean) => void;
+  restoreTimerState: () => void;
   setSecondsLeft: (seconds: number | ((prev: number) => number)) => void;
   nextLevel: (auto?: boolean) => void;
   insertCustomRow: (index: number, isBreak: boolean) => void;
