@@ -115,7 +115,8 @@ export default function ConfigForm() {
             id="levelDuration"
             label="Время уровня (мин):"
             value={config.levelDuration}
-            min={1}
+            min={0.1}
+            step={0.1}
             onChange={(v) => handleChange("levelDuration", v)}
           />
 
@@ -159,7 +160,8 @@ export default function ConfigForm() {
             id="breakDuration"
             label="Длина перерыва (мин):"
             value={config.breakDuration}
-            min={1}
+            min={0.1}
+            step={0.1}
             onChange={(v) => handleChange("breakDuration", v)}
           />
         </div>
