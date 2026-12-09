@@ -122,6 +122,7 @@ export function TimerDisplay({
   // нужно, чтобы понять, был ли пороги предупреждения пройден «снизу вверх»
   // (т.е. реально досчитан), а не задан извне.
   const prevSecondsRef = useRef<number>(secondsLeft);
+  const prevTimerKeyRef = useRef<number>(currentIndex);
   // Предупреждение играет один раз за уровень.
   const warningPlayedRef = useRef<boolean>(false);
 
@@ -138,10 +139,14 @@ export function TimerDisplay({
 
   useEffect(() => {
     const prev = prevSecondsRef.current;
-    prevSecondsRef.current = secondsLeft;
+    const levelChanged = prevTimerKeyRef.current !== currentIndex;
 
-    // Новый уровень / сброс (секунды выросли) — разрешаем предупреждение заново
-    if (secondsLeft > prev) {
+    prevSecondsRef.current = secondsLeft;
+    prevTimerKeyRef.current = currentIndex;
+
+    // Новый уровень / перерыв — разрешаем предупреждение заново,
+    // даже если его длительность меньше предыдущей.
+    if (levelChanged || secondsLeft > prev) {
       warningPlayedRef.current = false;
     }
 
@@ -168,6 +173,7 @@ export function TimerDisplay({
   useTimer({
     secondsLeft,
     isPaused,
+    timerKey: currentIndex,
     onTick: (s) => onTickRef.current(s),
     onComplete: () => onCompleteRef.current(),
   });
