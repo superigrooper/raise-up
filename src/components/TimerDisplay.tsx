@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useTimer } from "@/hooks/useTimer";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
@@ -18,7 +18,7 @@ export function TimerDisplay({
   // контекстов, а создание нового на каждый сигнал ненадёжно и течёт.
   const audioCtxRef = useRef<AudioContext | null>(null);
 
-  const getAudioCtx = (): AudioContext | null => {
+  const getAudioCtx = useCallback((): AudioContext | null => {
     if (typeof window === "undefined") return null;
     try {
       const Ctor =
@@ -39,7 +39,7 @@ export function TimerDisplay({
       console.error(e);
       return null;
     }
-  };
+  }, []);
 
   // Навигация по страницам внутри приложения тоже считается жестом —
   // подписываемся один раз и снимаем блокировку autoplay.
@@ -53,8 +53,7 @@ export function TimerDisplay({
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [getAudioCtx]);
 
   useEffect(() => {
     return () => {
@@ -63,42 +62,48 @@ export function TimerDisplay({
     };
   }, []);
 
-  const playTone = (
-    frequency: number,
-    startDelay: number,
-    duration: number,
-    volume: number,
-  ) => {
-    const audioCtx = getAudioCtx();
-    if (!audioCtx) return;
-    try {
-      const t0 = audioCtx.currentTime + startDelay;
-      const oscillator = audioCtx.createOscillator();
-      const gainNode = audioCtx.createGain();
+  const playTone = useCallback(
+    (
+      frequency: number,
+      startDelay: number,
+      duration: number,
+      volume: number,
+    ) => {
+      const audioCtx = getAudioCtx();
+      if (!audioCtx) return;
+      try {
+        const t0 = audioCtx.currentTime + startDelay;
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
 
-      oscillator.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
 
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency, t0);
-      gainNode.gain.setValueAtTime(volume, t0);
-      // Короткий фейд в конце, чтобы не было щелчка
-      gainNode.gain.setValueAtTime(volume, t0 + duration - 0.02);
-      gainNode.gain.linearRampToValueAtTime(0.0001, t0 + duration);
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, t0);
+        gainNode.gain.setValueAtTime(volume, t0);
+        // Короткий фейд в конце, чтобы не было щелчка
+        gainNode.gain.setValueAtTime(volume, t0 + duration - 0.02);
+        gainNode.gain.linearRampToValueAtTime(0.0001, t0 + duration);
 
-      oscillator.start(t0);
-      oscillator.stop(t0 + duration);
-    } catch (e) {
-      console.error(e);
-    }
-  };
+        oscillator.start(t0);
+        oscillator.stop(t0 + duration);
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    [getAudioCtx],
+  );
 
-  const playFinalBeep = () => playTone(580, 0, 0.8, 0.6);
+  const playFinalBeep = useCallback(
+    () => playTone(580, 0, 0.8, 0.6),
+    [playTone],
+  );
 
-  const playWarningBeep = () => {
+  const playWarningBeep = useCallback(() => {
     playTone(980, 0, 0.15, 0.4);
     playTone(980, 0.25, 0.15, 0.4);
-  };
+  }, [playTone]);
 
   const {
     grid,
@@ -122,6 +127,7 @@ export function TimerDisplay({
   // нужно, чтобы понять, был ли пороги предупреждения пройден «снизу вверх»
   // (т.е. реально досчитан), а не задан извне.
   const prevSecondsRef = useRef<number>(secondsLeft);
+  const prevTimerKeyRef = useRef<number>(currentIndex);
   // Предупреждение играет один раз за уровень.
   const warningPlayedRef = useRef<boolean>(false);
 
@@ -134,14 +140,18 @@ export function TimerDisplay({
       playFinalBeep();
       nextLevel(true);
     };
-  }, [nextLevel]);
+  }, [nextLevel, playFinalBeep]);
 
   useEffect(() => {
     const prev = prevSecondsRef.current;
-    prevSecondsRef.current = secondsLeft;
+    const levelChanged = prevTimerKeyRef.current !== currentIndex;
 
-    // Новый уровень / сброс (секунды выросли) — разрешаем предупреждение заново
-    if (secondsLeft > prev) {
+    prevSecondsRef.current = secondsLeft;
+    prevTimerKeyRef.current = currentIndex;
+
+    // Новый уровень / перерыв — разрешаем предупреждение заново,
+    // даже если его длительность меньше предыдущей.
+    if (levelChanged || secondsLeft > prev) {
       warningPlayedRef.current = false;
     }
 
@@ -163,11 +173,18 @@ export function TimerDisplay({
       warningPlayedRef.current = true;
       playWarningBeep();
     }
-  }, [secondsLeft, isPaused, config?.warningTime]);
+  }, [
+    secondsLeft,
+    isPaused,
+    config?.warningTime,
+    currentIndex,
+    playWarningBeep,
+  ]);
 
   useTimer({
     secondsLeft,
     isPaused,
+    timerKey: currentIndex,
     onTick: (s) => onTickRef.current(s),
     onComplete: () => onCompleteRef.current(),
   });
@@ -280,6 +297,7 @@ export function TimerDisplay({
         className={`flex gap-4 w-full ${theater ? "max-w-2xl" : "max-w-xl"}`}
       >
         <button
+          type="button"
           className={`
             flex-1 py-4 font-bold rounded-xl transition-colors
             text-sm md:text-base uppercase tracking-wider cursor-pointer shadow-md
@@ -294,6 +312,7 @@ export function TimerDisplay({
         </button>
 
         <button
+          type="button"
           className="
             flex-1 py-4 font-bold rounded-xl transition-colors
             text-xs md:text-sm uppercase tracking-wider cursor-pointer shadow-md
@@ -307,6 +326,7 @@ export function TimerDisplay({
 
         {!theater && (
           <button
+            type="button"
             className="
               px-5 py-4 font-bold rounded-xl transition-colors
               text-base cursor-pointer

@@ -30,6 +30,8 @@ export interface Preset {
 export interface UseTimerOptions {
   secondsLeft: number;
   isPaused: boolean;
+  /** Changes whenever the active tournament row changes. */
+  timerKey: number;
   onTick: (seconds: number) => void;
   onComplete: () => void;
 }
