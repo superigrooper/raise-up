@@ -173,7 +173,13 @@ export function TimerDisplay({
       warningPlayedRef.current = true;
       playWarningBeep();
     }
-  }, [secondsLeft, isPaused, config?.warningTime, currentIndex, playWarningBeep]);
+  }, [
+    secondsLeft,
+    isPaused,
+    config?.warningTime,
+    currentIndex,
+    playWarningBeep,
+  ]);
 
   useTimer({
     secondsLeft,
