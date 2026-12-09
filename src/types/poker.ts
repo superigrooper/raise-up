@@ -59,6 +59,7 @@ export interface PokerState {
   restoreTimerState: () => void;
   setSecondsLeft: (seconds: number | ((prev: number) => number)) => void;
   nextLevel: (auto?: boolean) => void;
+  saveCustomGrid: (grid: TournamentRow[]) => void;
   insertCustomRow: (index: number, isBreak: boolean) => void;
   removeCustomRow: (index: number) => void;
   updateCustomRow: (index: number, fields: Partial<TournamentRow>) => void;
