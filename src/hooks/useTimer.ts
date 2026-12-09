@@ -14,10 +14,20 @@ export function useTimer({
   const timerKeyRef = useRef<number>(timerKey);
   // Защищает от повторного вызова onComplete в рамках одного уровня.
   const completedRef = useRef<boolean>(false);
+  const onTickRef = useRef(onTick);
+  const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
     isPausedRef.current = isPaused;
   }, [isPaused]);
+
+  useEffect(() => {
+    onTickRef.current = onTick;
+  }, [onTick]);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   // Смена timerKey означает новый уровень или перерыв. В отличие от
   // secondsLeft, этот ключ меняется и тогда, когда соседние блоки имеют
@@ -67,19 +77,17 @@ export function useTimer({
 
       if (newSeconds !== secondsRef.current) {
         secondsRef.current = newSeconds;
-        onTick(newSeconds);
+        onTickRef.current(newSeconds);
       }
 
       if (newSeconds === 0 && !completedRef.current) {
         // Сброс до callback предотвращает повторный вызов завершения.
         completedRef.current = true;
         endTimeRef.current = null;
-        onComplete();
+        onCompleteRef.current();
       }
     }, 100);
 
     return () => clearInterval(intervalId);
-    // onTick и onComplete обновляются через актуальные refs в компоненте.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPaused]);
 }
