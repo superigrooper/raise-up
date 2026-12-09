@@ -115,6 +115,41 @@ export default function OmahaRules() {
             </div>
           </section>
 
+          {/* Правила торгов и порядок ходов */}
+          <section className="mb-8">
+            <h2 className="text-2xl font-bold text-slate-900 navy:text-white mb-4">
+              Торги и порядок ходов
+            </h2>
+            <p className="mb-4">
+              Очерёдность действий в Омахе такая же, как в Холдеме. На префлопе первым ходит игрок слева от большого блайнда, а на флопе, тёрне и ривере — первый активный игрок слева от баттона. Действие движется по часовой стрелке.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-3 mb-4">
+              <div className="p-4 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541]">
+                <h3 className="font-bold text-slate-900 navy:text-white mb-1">Фолд и чек</h3>
+                <p className="text-sm text-slate-600 navy:text-slate-400">
+                  Фолд — сбросить карты и прекратить участие в раздаче. Чек — пропустить ход без ставки; он возможен, только если до вас никто не поставил.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541]">
+                <h3 className="font-bold text-slate-900 navy:text-white mb-1">Колл, бет и рейз</h3>
+                <p className="text-sm text-slate-600 navy:text-slate-400">
+                  Колл — уравнять текущую ставку. Бет — открыть торги ставкой, когда до вас никто не ставил. Рейз — повысить уже сделанную ставку; минимальное повышение обычно должно быть не меньше предыдущей полной ставки или рейза.
+                </p>
+              </div>
+            </div>
+            <div className="p-5 rounded-xl border border-amber-200 navy:border-amber-900/50 bg-amber-50 navy:bg-amber-950/20 mb-4">
+              <h3 className="font-bold text-amber-900 navy:text-amber-200 mb-2">
+                Игра один на один (Heads-up)
+              </h3>
+              <p className="text-sm text-amber-950 navy:text-slate-300">
+                При игре двух участников баттон одновременно ставит малый блайнд. На префлопе первым действует баттон / малый блайнд, затем большой блайнд. На флопе, тёрне и ривере первым действует большой блайнд, а баттон — последним. После каждой раздачи баттон переходит к другому игроку.
+              </p>
+            </div>
+            <p className="text-sm text-slate-500 navy:text-slate-400">
+              В пот-лимитной Омахе размер рейза ограничен размером банка: при расчёте учитывается сумма, которую нужно добавить для колла, а затем определяется максимально допустимое повышение. Неполный олл-ин меньше минимального полного рейза не открывает торги заново для игрока, который уже действовал.
+            </p>
+          </section>
+
           {/* Раздел 3: Пот-Лимит формат */}
           <section className="mb-8">
             <h2 className="text-2xl font-bold text-slate-900 navy:text-white mb-4">
