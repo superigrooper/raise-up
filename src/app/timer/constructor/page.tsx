@@ -234,7 +234,7 @@ export default function StructureConstructor() {
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[11px] font-bold text-gray-400 uppercase">
-                          Анте:
+                          {config.anteMode === "bb" ? "BB Ante:" : "Анте:"}
                         </span>
                         <ValidatedNumberInput
                           value={Number(row.ante)}
