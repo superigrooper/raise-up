@@ -62,35 +62,38 @@ export function TimerDisplay({
     };
   }, []);
 
-  const playTone = useCallback((
-    frequency: number,
-    startDelay: number,
-    duration: number,
-    volume: number,
-  ) => {
-    const audioCtx = getAudioCtx();
-    if (!audioCtx) return;
-    try {
-      const t0 = audioCtx.currentTime + startDelay;
-      const oscillator = audioCtx.createOscillator();
-      const gainNode = audioCtx.createGain();
+  const playTone = useCallback(
+    (
+      frequency: number,
+      startDelay: number,
+      duration: number,
+      volume: number,
+    ) => {
+      const audioCtx = getAudioCtx();
+      if (!audioCtx) return;
+      try {
+        const t0 = audioCtx.currentTime + startDelay;
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
 
-      oscillator.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
 
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency, t0);
-      gainNode.gain.setValueAtTime(volume, t0);
-      // Короткий фейд в конце, чтобы не было щелчка
-      gainNode.gain.setValueAtTime(volume, t0 + duration - 0.02);
-      gainNode.gain.linearRampToValueAtTime(0.0001, t0 + duration);
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, t0);
+        gainNode.gain.setValueAtTime(volume, t0);
+        // Короткий фейд в конце, чтобы не было щелчка
+        gainNode.gain.setValueAtTime(volume, t0 + duration - 0.02);
+        gainNode.gain.linearRampToValueAtTime(0.0001, t0 + duration);
 
-      oscillator.start(t0);
-      oscillator.stop(t0 + duration);
-    } catch (e) {
-      console.error(e);
-    }
-  }, [getAudioCtx]);
+        oscillator.start(t0);
+        oscillator.stop(t0 + duration);
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    [getAudioCtx],
+  );
 
   const playFinalBeep = useCallback(
     () => playTone(580, 0, 0.8, 0.6),
