@@ -10,6 +10,7 @@ import { Theme } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
+import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 
 export default function StructureConstructor() {
   const theme: Theme = usePokerStore((state) => state.theme);
@@ -216,14 +217,10 @@ export default function StructureConstructor() {
                         <span className="text-[11px] font-bold text-gray-400 uppercase">
                           ББ:
                         </span>
-                        <input
-                          type="number"
-                          value={row.bb}
-                          onChange={(e) =>
-                            updateDraftRow(index, {
-                              bb: Math.max(0, parseInt(e.target.value) || 0),
-                            })
-                          }
+                        <ValidatedNumberInput
+                          value={Number(row.bb)}
+                          min={1}
+                          onChange={(bb) => updateDraftRow(index, { bb })}
                           className="w-20 text-center py-1 rounded-md border border-gray-200 navy:border-slate-800 bg-gray-50 navy:bg-slate-900 text-xs font-extrabold text-gray-900 navy:text-slate-100 outline-none focus:border-[#e94560]"
                         />
                       </div>
@@ -239,15 +236,11 @@ export default function StructureConstructor() {
                         <span className="text-[11px] font-bold text-gray-400 uppercase">
                           Анте:
                         </span>
-                        <input
-                          type="number"
-                          value={row.ante}
+                        <ValidatedNumberInput
+                          value={Number(row.ante)}
+                          min={0}
                           disabled={!config.useAnte}
-                          onChange={(e) =>
-                            updateDraftRow(index, {
-                              ante: Math.max(0, parseInt(e.target.value) || 0),
-                            })
-                          }
+                          onChange={(ante) => updateDraftRow(index, { ante })}
                           className="w-16 text-center py-1 rounded-md border border-gray-200 navy:border-slate-800 bg-gray-50 navy:bg-slate-900 text-xs text-gray-900 navy:text-slate-100 outline-none focus:border-amber-500 disabled:opacity-30 disabled:cursor-not-allowed"
                         />
                       </div>
@@ -258,14 +251,11 @@ export default function StructureConstructor() {
                     <span className="text-[11px] font-bold text-gray-400 uppercase">
                       Мин:
                     </span>
-                    <input
-                      type="number"
+                    <ValidatedNumberInput
                       value={row.duration}
-                      onChange={(e) =>
-                        updateDraftRow(index, {
-                          duration: Math.max(1, parseInt(e.target.value) || 1),
-                        })
-                      }
+                      min={0.1}
+                      step={0.1}
+                      onChange={(duration) => updateDraftRow(index, { duration })}
                       className="w-14 text-center py-1 rounded-md border border-gray-200 navy:border-slate-800 bg-gray-50 navy:bg-slate-900 text-xs text-gray-900 navy:text-slate-100 outline-none focus:border-[#e94560]"
                     />
                   </div>
