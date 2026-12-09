@@ -160,11 +160,11 @@ export default function ConfigForm() {
 
               {/* Порог включения анте */}
               <NumberField
-              id="anteStartBB"
-              label="Анте начиная с ББ ≥:"
-              value={config.anteStartBB}
-              min={1}
-              onChange={(v) => handleChange("anteStartBB", v)}
+                id="anteStartBB"
+                label="Анте начиная с ББ ≥:"
+                value={config.anteStartBB}
+                min={1}
+                onChange={(v) => handleChange("anteStartBB", v)}
               />
             </>
           )}
