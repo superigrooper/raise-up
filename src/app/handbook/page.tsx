@@ -9,19 +9,38 @@ import Footer from "@/components/Footer";
 import { Tab } from "@/types/poker";
 import { combinations } from "@/db/combinations";
 import { positionCharts } from "@/db/positionCharts";
-import { terms } from "@/db/terms";
+import { terms, termCategories } from "@/db/terms";
 
 export default function HandbookPage() {
   const theme: Theme = usePokerStore((state) => state.theme);
 
   const [isMounted, setIsMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("combinations");
+  const [dictionaryQuery, setDictionaryQuery] = useState("");
+  const [dictionaryCategory, setDictionaryCategory] = useState<
+    (typeof termCategories)[number]["id"]
+  >("all");
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
   if (!isMounted) return null;
+
+  const normalizedQuery = dictionaryQuery.trim().toLocaleLowerCase("ru");
+  const filteredTerms = terms.filter((term) => {
+    const matchesCategory =
+      dictionaryCategory === "all" || term.category === dictionaryCategory;
+    const searchableText =
+      `${term.title} ${term.english} ${term.descr}`.toLocaleLowerCase("ru");
+
+    return matchesCategory && searchableText.includes(normalizedQuery);
+  });
+  const visibleCategories = termCategories.filter(
+    (category) =>
+      category.id !== "all" &&
+      filteredTerms.some((term) => term.category === category.id),
+  );
 
   return (
     <div
@@ -129,174 +148,106 @@ export default function HandbookPage() {
 
           {/* ВКЛАДКА 3: СЛОВАРЬ */}
           {activeTab === "dictionary" && (
-            <div className="space-y-3 animate-fadeIn">
-              <header className="border-b border-slate-200 navy:border-slate-700 pb-6 mb-8">
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 navy:text-white tracking-tight mb-4">
-                  Покерный глоссарий: Термины и сленг
-                </h1>
-                <p className="text-lg text-slate-600 navy:text-[#9BA1A6]">
-                  Справочник базовых понятий, тактических приемов и
-                  сленговых выражений. Изучите язык профессиональных игроков для
-                  уверенной игры.
+            <div className="space-y-5 animate-fadeIn">
+              <header className="border-b border-slate-200 navy:border-slate-700 pb-5">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 navy:text-white tracking-tight mb-2">
+                  Покерный словарь
+                </h2>
+                <p className="text-sm text-slate-600 navy:text-slate-400">
+                  Основные термины, сокращения и выражения, которые встречаются за покерным столом.
                 </p>
               </header>
 
-              {/* Категория 1: Базовые действия в торгах */}
-              <section className="mb-10">
-                <h2 className="text-2xl font-bold text-slate-900 navy:text-white mb-6 border-l-4 border-emerald-500 pl-3">
-                  Базовые действия и решения
-                </h2>
-
-                <div className="space-y-4">
-                  {/* Фолд */}
-                  <div className="p-5 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541] shadow-sm">
-                    <div className="flex flex-wrap items-baseline gap-2 mb-2">
-                      <h3 className="text-lg font-bold text-slate-900 navy:text-white">
-                        Фолд (Fold / Пас)
-                      </h3>
-                      <span className="text-xs font-mono text-slate-400">
-                        [существительное / глагол]
-                      </span>
-                    </div>
-                    <p className="text-sm text-slate-600 navy:text-slate-300">
-                      Отказ от продолжения борьбы за банк в текущей раздаче.
-                      Игрок сбрасывает свои карты в пас и больше не
-                      совершает никаких действий до следующей раздачи. Все фишки,
-                      поставленные игроком ранее, остаются в банке.
-                    </p>
-                  </div>
-
-                  {/* Лимп */}
-                  <div className="p-5 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541] shadow-sm">
-                    <div className="flex flex-wrap items-baseline gap-2 mb-2">
-                      <h3 className="text-lg font-bold text-slate-900 navy:text-white">
-                        Лимп (Limp)
-                      </h3>
-                      <span className="text-xs font-mono text-slate-400">
-                        [тактический прием]
-                      </span>
-                    </div>
-                    <p className="text-sm text-slate-600 navy:text-slate-300">
-                      Вход в игру на префлопе обычным уравниванием размера
-                      Большого Блайнда (Call) без повышения. В современной
-                      покерной стратегии открытый лимп (когда до вас никто не
-                      входил в игру) считается признаком слабого игрока, так как
-                      он не дает возможности забрать банк сразу.
-                    </p>
-                  </div>
+              <div className="space-y-3">
+                <label htmlFor="poker-glossary-search" className="block text-xs font-bold text-slate-600 navy:text-slate-300">
+                  Поиск по термину или определению
+                </label>
+                <input
+                  id="poker-glossary-search"
+                  type="search"
+                  value={dictionaryQuery}
+                  onChange={(event) => setDictionaryQuery(event.target.value)}
+                  placeholder="Например: рейз, эквити, button..."
+                  className="w-full rounded-xl border border-slate-200 navy:border-slate-700 bg-white navy:bg-[#0b0b14] px-4 py-3 text-sm text-slate-900 navy:text-white outline-none focus:border-[#e94560] focus:ring-2 focus:ring-[#e94560]/20"
+                />
+                <div className="flex flex-wrap gap-2" aria-label="Категории словаря">
+                  {termCategories.map((category) => (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() => setDictionaryCategory(category.id)}
+                      aria-pressed={dictionaryCategory === category.id}
+                      className={`rounded-lg border px-3 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                        dictionaryCategory === category.id
+                          ? "border-[#e94560] bg-[#e94560] text-white"
+                          : "border-slate-200 navy:border-slate-700 text-slate-600 navy:text-slate-300 hover:border-[#e94560]"
+                      }`}
+                    >
+                      {category.label}
+                    </button>
+                  ))}
                 </div>
-              </section>
+                <p className="text-xs text-slate-400 navy:text-slate-500">
+                  Найдено терминов: {filteredTerms.length} из {terms.length}
+                </p>
+              </div>
 
-              {/* Категория 2: Тактические приемы на Постфлопе */}
-              <section className="mb-10">
-                <h2 className="text-2xl font-bold text-slate-900 navy:text-white mb-6 border-l-4 border-emerald-500 pl-3">
-                  Тактические приемы и линии игры
-                </h2>
-
-                <div className="space-y-4">
-                  {/* Контбет */}
-                  <div className="p-5 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541] shadow-sm">
-                    <div className="flex flex-wrap items-baseline gap-2 mb-2">
-                      <h3 className="text-lg font-bold text-slate-900 navy:text-white">
-                        Контбет (Continuation Bet / C-Bet)
-                      </h3>
-                      <span className="text-xs font-mono text-slate-400">
-                        [продолженная ставка]
-                      </span>
-                    </div>
-                    <p className="text-sm text-slate-600 navy:text-slate-300">
-                      Ставка на флопе, которую делает игрок, бывший агрессором
-                      (повышавший ставку) на предыдущей улице (префлопе). Этим
-                      действием игрок продолжает демонстрировать силу своей
-                      руки, пытаясь забрать банк сразу, даже если карты флопа
-                      ему не подошли.
-                    </p>
-                  </div>
-
-                  {/* Чек-Рейз */}
-                  <div className="p-5 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541] shadow-sm">
-                    <div className="flex flex-wrap items-baseline gap-2 mb-2">
-                      <h3 className="text-lg font-bold text-slate-900 navy:text-white">
-                        Чек-Рейз (Check-Raise)
-                      </h3>
-                      <span className="text-xs font-mono text-slate-400">
-                        [агрессивный прием]
-                      </span>
-                    </div>
-                    <p className="text-sm text-slate-600 navy:text-slate-300">
-                      Прием, при котором игрок сначала объявляет «Чек»
-                      (пропускает ход), провоцируя соперника сделать ставку, а
-                      после ставки оппонента заявляет «Рейз» (повышение). Это
-                      одна из самых мощных и агрессивных линий розыгрыша,
-                      используемая как для извлечения максимальной прибыли с
-                      сильной рукой, так и для жесткого блефа.
-                    </p>
-                  </div>
+              {filteredTerms.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-300 navy:border-slate-700 p-8 text-center">
+                  <p className="font-bold text-slate-700 navy:text-slate-200">
+                    Ничего не найдено
+                  </p>
+                  <p className="text-sm text-slate-500 navy:text-slate-400 mt-1">
+                    Попробуйте изменить запрос или выбрать другую категорию.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDictionaryQuery("");
+                      setDictionaryCategory("all");
+                    }}
+                    className="mt-4 text-sm font-bold text-[#e94560] hover:underline cursor-pointer"
+                  >
+                    Сбросить поиск
+                  </button>
                 </div>
-              </section>
-
-              {/* Дополнительные важные термины */}
-              <section className="mb-8">
-                <h2 className="text-2xl font-bold text-slate-900 navy:text-white mb-6 border-l-4 border-emerald-500 pl-3">
-                  Что еще нужно знать новичку
-                </h2>
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541]">
-                    <h4 className="font-bold text-emerald-600 navy:text-cyan-400 mb-1">
-                      Натс (Nuts)
-                    </h4>
-                    <p className="text-xs text-slate-600 navy:text-slate-400">
-                      Абсолютно лучшая, непобедимая комбинация карт в конкретный
-                      момент раздачи с учетом структуры карт на столе.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541]">
-                    <h4 className="font-bold text-emerald-600 navy:text-cyan-400 mb-1">
-                      Дро (Draw)
-                    </h4>
-                    <p className="text-xs text-slate-600 navy:text-slate-400">
-                      Недостроенная комбинация карт (например, Флеш-дро или
-                      Стрит-дро), которой не хватает одной или двух карт для
-                      превращения в готовую сильную руку.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541]">
-                    <h4 className="font-bold text-emerald-600 navy:text-cyan-400 mb-1">
-                      Борд (Board / Доска)
-                    </h4>
-                    <p className="text-xs text-slate-600 navy:text-slate-400">
-                      Пять общих карт, которые дилер выкладывает лицом вверх в
-                      центр стола во время раундов флоп, терн и ривер.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541]">
-                    <h4 className="font-bold text-emerald-600 navy:text-cyan-400 mb-1">
-                      Стек (Stack)
-                    </h4>
-                    <p className="text-xs text-slate-600 navy:text-slate-400">
-                      Общее количество фишек или денег, которыми располагает
-                      игрок за столом в текущий момент времени.
-                    </p>
-                  </div>
+              ) : (
+                <div className="space-y-7">
+                  {visibleCategories.map((category) => (
+                    <section key={category.id}>
+                      <h3 className="text-lg font-bold text-slate-900 navy:text-white mb-3 border-l-4 border-emerald-500 pl-3">
+                        {category.label}
+                      </h3>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {filteredTerms
+                          .filter((term) => term.category === category.id)
+                          .map((term) => (
+                            <article
+                              key={term.english}
+                              className="p-4 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541]"
+                            >
+                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-2">
+                                <h4 className="font-bold text-slate-900 navy:text-white">
+                                  {term.title}
+                                </h4>
+                                <span className="text-xs font-mono text-slate-400">
+                                  {term.english}
+                                </span>
+                              </div>
+                              <p className="text-sm leading-relaxed text-slate-600 navy:text-slate-300">
+                                {term.descr}
+                              </p>
+                            </article>
+                          ))}
+                      </div>
+                    </section>
+                  ))}
                 </div>
-              </section>
+              )}
 
-              {/* Блок внимания */}
-              <footer className="p-6 rounded-2xl bg-emerald-50 navy:bg-[#1C2541] border border-emerald-200 navy:border-cyan-900/50">
-                <h3 className="text-lg font-bold text-emerald-900 navy:text-cyan-400 mb-2">
-                  💡 Совет: Изучайте контекст
-                </h3>
-                <p className="text-sm text-emerald-950 navy:text-slate-300">
-                  Понимание терминологии — это фундамент. Профессиональные
-                  игроки общаются на этом языке автоматически, разбирая раздачи.
-                  Знание того, чем отличается простой <em>колл</em> от{" "}
-                  <em>коллирования контбета</em> или как реагировать на чужой{" "}
-                  <em>чек-рейз</em>, убережет ваш стек от спонтанных и ошибочных
-                  решений.
+              <footer className="p-4 rounded-xl bg-slate-50 navy:bg-[#0b0b14] border border-slate-200 navy:border-slate-800">
+                <p className="text-xs leading-relaxed text-slate-500 navy:text-slate-400">
+                  Значение термина может зависеть от формата игры и контекста раздачи. Словарь объясняет общепринятое употребление, а не заменяет регламент конкретного турнира.
                 </p>
               </footer>
             </div>
