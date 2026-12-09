@@ -277,7 +277,9 @@ export function TimerDisplay({
         {currentData.isBreak
           ? `Длительность: ${currentData.duration} мин`
           : typeof currentData.ante === "number" && currentData.ante > 0
-            ? `Анте (BB Ante): ${currentData.ante}`
+            ? config.anteMode === "bb"
+              ? `BB Ante: ${currentData.ante}`
+              : `Обычное анте: ${currentData.ante}`
             : "Без анте"}
       </div>
 

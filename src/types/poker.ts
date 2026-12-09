@@ -1,7 +1,10 @@
 export type Theme = "navy" | "light";
 export type Tab = "combinations" | "charts" | "dictionary";
 
+export type AnteMode = "standard" | "bb";
+
 export interface TournamentConfig {
+  anteMode: AnteMode;
   startBB: number;
   levelDuration: number;
   useAnte: boolean;

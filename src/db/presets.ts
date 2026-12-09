@@ -5,6 +5,7 @@ export const defaultPresets: Preset[] = [
     id: "regular",
     name: " Регулярный",
     config: {
+      anteMode: "standard",
       startBB: 2,
       levelDuration: 15,
       useAnte: false,
@@ -18,6 +19,7 @@ export const defaultPresets: Preset[] = [
     id: "turbo",
     name: "Турбо",
     config: {
+      anteMode: "standard",
       startBB: 10,
       levelDuration: 10,
       useAnte: true,
@@ -31,6 +33,7 @@ export const defaultPresets: Preset[] = [
     id: "hyper",
     name: "Гипер",
     config: {
+      anteMode: "standard",
       startBB: 50,
       levelDuration: 5,
       useAnte: true,
@@ -44,6 +47,7 @@ export const defaultPresets: Preset[] = [
     id: "hyper-turbo",
     name: "Гипер-турбо",
     config: {
+      anteMode: "standard",
       startBB: 100,
       levelDuration: 1,
       useAnte: true,
@@ -57,6 +61,7 @@ export const defaultPresets: Preset[] = [
     id: "demo-test",
     name: "ДЕМО-ТЕСТ",
     config: {
+      anteMode: "standard",
       startBB: 100,
       levelDuration: 1,
       useAnte: true,
