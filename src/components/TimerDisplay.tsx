@@ -1,45 +1,78 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePokerStore } from "@/store/usePokerStore";
-import { TournamentRow } from "@/types/poker";
 import { useTimer } from "@/hooks/useTimer";
+import { usePokerStore } from "@/store/usePokerStore";
+import type { TournamentRow } from "@/types/poker";
 
 interface TimerDisplayProps {
   isTheaterMode: boolean;
   onToggleTheater: () => void;
 }
 
-const playFinalBeep = () => {
-  if (typeof window === "undefined") return;
-  try {
-    const audioCtx = new (
-      window.AudioContext || (window as any).webkitAudioContext
-    )();
-    const oscillator = audioCtx.createOscillator();
-    const gainNode = audioCtx.createGain();
+export function TimerDisplay({
+  isTheaterMode,
+  onToggleTheater,
+}: TimerDisplayProps) {
+  // Единый AudioContext на компонент — браузеры лимитируют количество
+  // контекстов, а создание нового на каждый сигнал ненадёжно и течёт.
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
-    oscillator.connect(gainNode);
-    gainNode.connect(audioCtx.destination);
+  const getAudioCtx = (): AudioContext | null => {
+    if (typeof window === "undefined") return null;
+    try {
+      const Ctor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!Ctor) return null;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new Ctor();
+      }
+      // Если контекст «спит» (создан без жеста пользователя или после
+      // перехода вкладки в фон) — пытаемся разбудить.
+      if (audioCtxRef.current.state === "suspended") {
+        void audioCtxRef.current.resume();
+      }
+      return audioCtxRef.current;
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
+  };
 
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(580, audioCtx.currentTime);
-    gainNode.gain.setValueAtTime(0.6, audioCtx.currentTime);
+  // Навигация по страницам внутри приложения тоже считается жестом —
+  // подписываемся один раз и снимаем блокировку autoplay.
+  useEffect(() => {
+    const unlock = () => {
+      getAudioCtx();
+    };
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    oscillator.start();
-    oscillator.stop(audioCtx.currentTime + 0.8);
-  } catch (e) {
-    console.error(e);
-  }
-};
+  useEffect(() => {
+    return () => {
+      void audioCtxRef.current?.close();
+      audioCtxRef.current = null;
+    };
+  }, []);
 
-const playWarningBeep = () => {
-  if (typeof window === "undefined") return;
-  try {
-    const audioCtx = new (
-      window.AudioContext || (window as any).webkitAudioContext
-    )();
-    const playTone = (delay: number) => {
+  const playTone = (
+    frequency: number,
+    startDelay: number,
+    duration: number,
+    volume: number,
+  ) => {
+    const audioCtx = getAudioCtx();
+    if (!audioCtx) return;
+    try {
+      const t0 = audioCtx.currentTime + startDelay;
       const oscillator = audioCtx.createOscillator();
       const gainNode = audioCtx.createGain();
 
@@ -47,23 +80,26 @@ const playWarningBeep = () => {
       gainNode.connect(audioCtx.destination);
 
       oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(980, audioCtx.currentTime + delay);
-      gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime + delay);
+      oscillator.frequency.setValueAtTime(frequency, t0);
+      gainNode.gain.setValueAtTime(volume, t0);
+      // Короткий фейд в конце, чтобы не было щелчка
+      gainNode.gain.setValueAtTime(volume, t0 + duration - 0.02);
+      gainNode.gain.linearRampToValueAtTime(0.0001, t0 + duration);
 
-      oscillator.start(audioCtx.currentTime + delay);
-      oscillator.stop(audioCtx.currentTime + delay + 0.15);
-    };
-    playTone(0);
-    playTone(0.25);
-  } catch (e) {
-    console.error(e);
-  }
-};
+      oscillator.start(t0);
+      oscillator.stop(t0 + duration);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
-export function TimerDisplay({
-  isTheaterMode,
-  onToggleTheater,
-}: TimerDisplayProps) {
+  const playFinalBeep = () => playTone(580, 0, 0.8, 0.6);
+
+  const playWarningBeep = () => {
+    playTone(980, 0, 0.15, 0.4);
+    playTone(980, 0.25, 0.15, 0.4);
+  };
+
   const {
     grid,
     currentIndex,
@@ -82,6 +118,13 @@ export function TimerDisplay({
     nextLevel(true);
   });
 
+  // Сколько секунд осталось на ТЕКУЩЕМ уровне при последнем рендере —
+  // нужно, чтобы понять, был ли пороги предупреждения пройден «снизу вверх»
+  // (т.е. реально досчитан), а не задан извне.
+  const prevSecondsRef = useRef<number>(secondsLeft);
+  // Предупреждение играет один раз за уровень.
+  const warningPlayedRef = useRef<boolean>(false);
+
   useEffect(() => {
     onTickRef.current = setSecondsLeft;
   }, [setSecondsLeft]);
@@ -94,10 +137,30 @@ export function TimerDisplay({
   }, [nextLevel]);
 
   useEffect(() => {
+    const prev = prevSecondsRef.current;
+    prevSecondsRef.current = secondsLeft;
+
+    // Новый уровень / сброс (секунды выросли) — разрешаем предупреждение заново
+    if (secondsLeft > prev) {
+      warningPlayedRef.current = false;
+    }
+
     if (isPaused) return;
 
-    // Если на часах осталось ровно настроенное время — запускаем пики
-    if (config?.warningTime > 0 && secondsLeft === config.warningTime) {
+    const warningTime = config?.warningTime ?? 0;
+    if (warningTime <= 0) return;
+
+    // Играем, если порог был ПЕРЕСЕЧЕН на этом тике:
+    // раньше было строго больше warningTime, стало <= warningTime.
+    // Это защищает и от ложного срабатывания на старте уровня
+    // (когда secondsLeft сразу равен warningTime из конфига),
+    // и от молчания, когда шаг тика «перепрыгнул» точное значение.
+    if (
+      !warningPlayedRef.current &&
+      prev > warningTime &&
+      secondsLeft <= warningTime
+    ) {
+      warningPlayedRef.current = true;
       playWarningBeep();
     }
   }, [secondsLeft, isPaused, config?.warningTime]);

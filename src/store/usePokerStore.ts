@@ -1,10 +1,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { defaultPresets } from "@/db/presets";
-import { TournamentRow, PokerState, Theme } from "@/types/poker";
+import type { PokerState, Theme, TournamentRow } from "@/types/poker";
+import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import getSystemTheme from "@/utils/getSystemTheme";
-import calcSbFromBb from "@/utils/calcSbFromBb";
 import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
@@ -28,12 +28,14 @@ export const usePokerStore = create<PokerState>()(
       _hasHydrated: false,
 
       setConfigValue: (key, value) => {
+        // Меняем только конфигурацию — сетку перестраивает явный вызов
+        // buildTournament() (кнопка «Применить структуру»). Раньше каждое
+        // изменение поля сбрасывало запущенный таймер на уровень 1.
         set((state) => ({
           config: { ...state.config, [key]: value },
           activePresetId: CUSTOM_PRESET_ID,
           isCustomGrid: false,
         }));
-        get().buildTournament();
       },
 
       selectPreset: (presetId) => {
@@ -94,7 +96,11 @@ export const usePokerStore = create<PokerState>()(
             secondsLeft: grid[nextIndex].duration * 60,
           });
         } else {
-          set({ isPaused: true });
+          // Последний уровень завершён: останавливаем таймер ЯВНО,
+          // иначе secondsLeft остаётся 0, effect [secondsLeft] не
+          // перерендеривается и хук может ещё несколько тиков
+          // держать «просроченный» дедлайн.
+          set({ isPaused: true, secondsLeft: 0 });
         }
       },
 
