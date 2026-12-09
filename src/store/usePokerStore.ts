@@ -9,7 +9,7 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 6;
+const STORE_VERSION = 7;
 const DEFAULT_THEME = getSystemTheme();
 
 export const usePokerStore = create<PokerState>()(
@@ -275,7 +275,19 @@ export const usePokerStore = create<PokerState>()(
         console.info(
           `[usePokerStore] Миграция с версии ${version} → ${STORE_VERSION}`,
         );
-        return persistedState as PokerState;
+        const persisted = persistedState as Partial<PokerState>;
+        const withAnteMode = (config: PokerState["config"]) => ({
+          ...config,
+          anteMode: config.anteMode ?? "standard",
+        });
+        return {
+          ...persisted,
+          config: persisted.config ? withAnteMode(persisted.config) : defaultPresets[0].config,
+          presets: (persisted.presets ?? defaultPresets).map((preset) => ({
+            ...preset,
+            config: withAnteMode(preset.config),
+          })),
+        } as PokerState;
       },
 
       onRehydrateStorage: () => (state) => {
