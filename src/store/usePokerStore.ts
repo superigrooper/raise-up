@@ -124,6 +124,19 @@ export const usePokerStore = create<PokerState>()(
         }
       },
 
+      // Применяем временную структуру из конструктора к основному состоянию.
+      saveCustomGrid: (grid) => {
+        const savedGrid = reindexGrid(grid);
+        set({
+          grid: savedGrid,
+          isCustomGrid: true,
+          currentIndex: 0,
+          isPaused: true,
+          secondsLeft: savedGrid.length > 0 ? savedGrid[0].duration * 60 : 0,
+          timerUpdatedAt: Date.now(),
+        });
+      },
+
       // ── Кастомная сетка ──
 
       insertCustomRow: (index, isBreak) => {
