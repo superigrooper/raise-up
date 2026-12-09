@@ -98,7 +98,7 @@ export default function ConfigForm() {
         transition-all duration-300 ease-in-out overflow-hidden
         ${
           isCustomOpen
-            ? "max-h-[500px] mt-5 pt-4 border-t border-gray-100 navy:border-slate-900/50"
+            ? "max-h-[600px] mt-5 pt-4 border-t border-gray-100 navy:border-slate-900/50"
             : "max-h-0"
         }`}
       >
@@ -136,15 +136,37 @@ export default function ConfigForm() {
             />
           </div>
 
-          {/* Порог включения Анте — показываем только если Анте включено */}
           {config.useAnte && (
-            <NumberField
+            <>
+              <div className="flex justify-between items-center gap-4">
+                <label
+                  htmlFor="anteMode"
+                  className="text-sm font-medium text-gray-600 navy:text-slate-400"
+                >
+                  Режим анте:
+                </label>
+                <select
+                  id="anteMode"
+                  value={config.anteMode}
+                  onChange={(e) =>
+                    handleChange("anteMode", e.target.value as TournamentConfig["anteMode"])
+                  }
+                  className="max-w-[190px] rounded-md border border-gray-300 navy:border-slate-800 bg-gray-50 navy:bg-[#0b0b14] px-3 py-2 text-sm text-gray-900 navy:text-slate-100 outline-none focus:border-[#e94560]"
+                >
+                  <option value="standard">Обычное (10% ББ)</option>
+                  <option value="bb">BB Ante (1 ББ)</option>
+                </select>
+              </div>
+
+              {/* Порог включения анте */}
+              <NumberField
               id="anteStartBB"
               label="Анте начиная с ББ ≥:"
               value={config.anteStartBB}
               min={1}
               onChange={(v) => handleChange("anteStartBB", v)}
-            />
+              />
+            </>
           )}
 
           <NumberField
