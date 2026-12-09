@@ -168,7 +168,7 @@ export function TimerDisplay({
       warningPlayedRef.current = true;
       playWarningBeep();
     }
-  }, [secondsLeft, isPaused, config?.warningTime]);
+  }, [secondsLeft, isPaused, config?.warningTime, currentIndex]);
 
   useTimer({
     secondsLeft,
