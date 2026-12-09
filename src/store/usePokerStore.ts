@@ -282,11 +282,19 @@ export const usePokerStore = create<PokerState>()(
         });
         return {
           ...persisted,
-          config: persisted.config ? withAnteMode(persisted.config) : defaultPresets[0].config,
+          config: persisted.config
+            ? withAnteMode(persisted.config)
+            : defaultPresets[0].config,
           presets: (persisted.presets ?? defaultPresets).map((preset) => ({
             ...preset,
             config: withAnteMode(preset.config),
           })),
+          // Старые версии могли сохранять дробное обычное анте.
+          grid: persisted.grid?.map((row) =>
+            typeof row.ante === "number" && row.ante > 0
+              ? { ...row, ante: Math.max(1, Math.round(row.ante)) }
+              : row,
+          ),
         } as PokerState;
       },
 
