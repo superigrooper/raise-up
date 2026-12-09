@@ -1,4 +1,5 @@
 import { NumberFieldProps } from "@/types/poker";
+import ValidatedNumberInput from "./ValidatedNumberInput";
 
 const INPUT_CLASS = `
   w-24 text-center py-1.5 px-3 rounded-md border outline-none
@@ -13,6 +14,7 @@ export default function NumberField({
   label,
   value,
   min = 0,
+  step = 1,
   onChange,
 }: NumberFieldProps) {
   return (
@@ -20,18 +22,17 @@ export default function NumberField({
       <label
         htmlFor={id}
         className="
-        text-sm 
-        text-gray-600 
+        text-sm
+        text-gray-600
         navy:text-slate-400"
       >
         {label}
       </label>
-      <input
+      <ValidatedNumberInput
         id={id}
-        type="number"
-        min={min}
         value={value}
-        onChange={(e) => onChange(parseInt(e.target.value, 10) || 0)}
+        min={min}
+        onChange={onChange}
         className={INPUT_CLASS}
       />
     </div>
