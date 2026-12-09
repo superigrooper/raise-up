@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePokerStore } from "@/store/usePokerStore";
 import ConfigForm from "@/components/ConfigForm";
 import { TimerDisplay } from "@/components/TimerDisplay";
@@ -15,6 +15,7 @@ export default function Home() {
   const hasHydrated = usePokerStore((state) => state._hasHydrated);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const buildTournament = usePokerStore((state) => state.buildTournament);
+  const timerPageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!hasHydrated) return;
@@ -23,32 +24,68 @@ export default function Home() {
     }
   }, [buildTournament, hasHydrated]);
 
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setIsTheaterMode(false);
+      }
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    };
+  }, []);
+
+  const enterTheaterMode = () => {
+    setIsTheaterMode(true);
+
+    const element = timerPageRef.current;
+    if (
+      element &&
+      document.fullscreenEnabled &&
+      !document.fullscreenElement
+    ) {
+      // If native fullscreen is unavailable or rejected, keep the
+      // existing theater layout as a graceful fallback.
+      void element.requestFullscreen().catch(() => {});
+    }
+  };
+
+  const exitTheaterMode = () => {
+    setIsTheaterMode(false);
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  };
+
   if (!hasHydrated) return null;
 
   return (
     <div
-      className={`min-h-screen 
-      transition-colors 
-      duration-200 
-      p-4 
-      md:p-8 
-      flex 
-      flex-col 
+      ref={timerPageRef}
+      className={`min-h-screen
+      transition-colors
+      duration-200
+      p-4
+      md:p-8
+      flex
+      flex-col
       items-center ${getThemeClass(theme)}`}
     >
       <div
-        className={`mb-6 
-        md:mb-8 
-        w-full 
-        border-b 
-        pb-4 
-        border-gray-200 
-        navy:border-slate-850 
-        flex 
-        flex-col 
-        sm:flex-row 
-        justify-between 
-        items-center 
+        className={`mb-6
+        md:mb-8
+        w-full
+        border-b
+        pb-4
+        border-gray-200
+        navy:border-slate-850
+        flex
+        flex-col
+        sm:flex-row
+        justify-between
+        items-center
         gap-4 ${isTheaterMode ? "max-w-7xl" : "max-w-4xl"}`}
       >
         <div className="text-center sm:text-left">
@@ -68,7 +105,7 @@ export default function Home() {
           <ThemeSelector />
           {isTheaterMode && (
             <button
-              onClick={() => setIsTheaterMode(false)}
+              onClick={exitTheaterMode}
               className="px-4 py-1.5 text-xs font-bold rounded-lg border border-[#e94560] text-[#e94560] hover:bg-[#e94560] hover:text-white transition-all cursor-pointer"
             >
               ↩ Выйти из полноэкранного режима
@@ -78,18 +115,18 @@ export default function Home() {
       </div>
 
       <main
-        className={`w-full 
-        flex 
-        flex-col 
-        gap-6 
-        transition-all 
+        className={`w-full
+        flex
+        flex-col
+        gap-6
+        transition-all
         duration-300 ${isTheaterMode ? "max-w-7xl" : "max-w-4xl"}`}
       >
         {!isTheaterMode && <ConfigForm />}
 
         <TimerDisplay
           isTheaterMode={isTheaterMode}
-          onToggleTheater={() => setIsTheaterMode(true)}
+          onToggleTheater={enterTheaterMode}
         />
       </main>
 
