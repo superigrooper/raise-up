@@ -114,7 +114,7 @@ export default function StructureConstructor() {
           <div className="absolute top-6 bg-white navy:bg-[#121224] py-1.5 px-2 rounded-xl shadow-xl border border-gray-200 navy:border-slate-800 flex gap-4 z-30">
             <button
               onClick={() => {
-                insertCustomRow(index, false);
+                insertDraftRow(index, false);
                 setActiveMobileMenuIndex(null);
               }}
               className="text-xs font-bold text-emerald-500 flex items-center gap-1 cursor-pointer"
@@ -124,7 +124,7 @@ export default function StructureConstructor() {
             <span className="text-gray-200">|</span>
             <button
               onClick={() => {
-                insertCustomRow(index, true);
+                insertDraftRow(index, true);
                 setActiveMobileMenuIndex(null);
               }}
               className="text-xs font-bold text-amber-500 flex items-center gap-1 cursor-pointer"
@@ -244,7 +244,7 @@ export default function StructureConstructor() {
                           value={row.ante}
                           disabled={!config.useAnte}
                           onChange={(e) =>
-                            updateCustomRow(index, {
+                            updateDraftRow(index, {
                               ante: Math.max(0, parseInt(e.target.value) || 0),
                             })
                           }
@@ -262,7 +262,7 @@ export default function StructureConstructor() {
                       type="number"
                       value={row.duration}
                       onChange={(e) =>
-                        updateCustomRow(index, {
+                        updateDraftRow(index, {
                           duration: Math.max(1, parseInt(e.target.value) || 1),
                         })
                       }
