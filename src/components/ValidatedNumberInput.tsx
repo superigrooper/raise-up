@@ -33,7 +33,9 @@ export default function ValidatedNumberInput({
       draft.trim() !== "" &&
       Number.isFinite(parsed) &&
       parsed >= min &&
-      (step !== 1 || Number.isInteger(parsed));
+      (step === 1
+        ? Number.isInteger(parsed)
+        : Math.abs((parsed - min) / step - Math.round((parsed - min) / step)) < 1e-8);
 
     if (!isValid) {
       setDraft(String(value));
