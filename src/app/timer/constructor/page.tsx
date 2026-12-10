@@ -39,10 +39,23 @@ export default function StructureConstructor() {
   const updateDraftRow = (index: number, fields: Partial<TournamentRow>) => {
     setDraftGrid((current) => {
       const updatedGrid = [...current];
-      const updatedRow = { ...updatedGrid[index], ...fields };
+      const sourceRow = updatedGrid[index];
+      const updatedRow = { ...sourceRow, ...fields };
+
       if (fields.bb !== undefined && typeof fields.bb === "number") {
         updatedRow.sb = calcSbFromBb(fields.bb);
+
+        // In H.O.R.S.E. all five disciplines (and all configured cycles)
+        // share one Small Bet / Big Bet pair for the blind level.
+        if (config.format === "horse" && sourceRow.blindLevelNum !== undefined) {
+          return updatedGrid.map((row) =>
+            !row.isBreak && row.blindLevelNum === sourceRow.blindLevelNum
+              ? { ...row, bb: fields.bb!, sb: calcSbFromBb(fields.bb!) }
+              : row,
+          );
+        }
       }
+
       updatedGrid[index] = updatedRow;
       return updatedGrid;
     });
@@ -189,8 +202,38 @@ export default function StructureConstructor() {
           {/* Нулевая точка вставки (перед самым первым элементом) */}
           <InsertionBar index={0} />
 
-          {draftGrid.map((row: TournamentRow, index: number) => (
+          {draftGrid.map((row: TournamentRow, index: number) => {
+            const previousRow = draftGrid[index - 1];
+            const startsBlindLevel =
+              config.format === "horse" &&
+              !row.isBreak &&
+              row.blindLevelNum !== previousRow?.blindLevelNum;
+            const gameRowsBefore = row.isBreak
+              ? 0
+              : draftGrid
+                  .slice(0, index)
+                  .filter(
+                    (item) =>
+                      !item.isBreak && item.blindLevelNum === row.blindLevelNum,
+                  ).length;
+            const startsCycle =
+              config.format === "horse" && !row.isBreak && gameRowsBefore % 5 === 0;
+
+            return (
             <div key={index} className="group space-y-1">
+              {startsBlindLevel && (
+                <div className="mt-3 mb-2 rounded-lg border border-violet-500/25 bg-violet-500/10 px-3 py-2 text-xs font-bold text-violet-600 navy:text-violet-300">
+                  Уровень блайндов {row.blindLevelNum}
+                  <span className="ml-3 font-semibold text-gray-500 navy:text-slate-400">
+                    Small Bet {row.sb} / Big Bet {row.bb}
+                  </span>
+                </div>
+              )}
+              {startsCycle && (
+                <div className="px-2 pt-1 text-[10px] font-black uppercase tracking-wider text-gray-400 navy:text-slate-500">
+                  Круг {Math.floor(gameRowsBefore / 5) + 1} · H → O → R → S → E
+                </div>
+              )}
               <div
                 className={`p-3 rounded-xl border flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 transition-colors ${
                   row.isBreak
@@ -273,7 +316,8 @@ export default function StructureConstructor() {
               {/* Точка вставки под текущей строкой */}
               <InsertionBar index={index + 1} />
             </div>
-          ))}
+            );
+          })}
         </main>
 
         {/* Нижние кнопки (Добавление классически в самый конец списка) */}
