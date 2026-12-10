@@ -36,7 +36,9 @@ export default function generateBlindsGrid(config: TournamentConfig): {
     const ante =
       config.useAnte && currentBB >= config.anteStartBB
         ? config.anteMode === "bb"
-          ? currentBB
+          ? config.format === "horse"
+            ? bb
+            : currentBB
           : Math.max(1, Math.round(currentBB * 0.1))
         : 0;
 
