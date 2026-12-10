@@ -8,6 +8,8 @@ export type HorseDiscipline =
 export interface HorseConfig {
   /** Number of players. Applied when the next discipline begins. */
   playersCount: number;
+  /** Bring-in as a percentage of Small Bet in Razz and Stud disciplines. */
+  bringInPercent: number;
   /** Number of complete H.O.R.S.E. rotations at one Small Bet level. */
   cyclesPerBlindLevel: number;
   /** Insert a manual break after this many completed blind levels; 0 disables breaks. */
@@ -39,6 +41,7 @@ export interface HorseStore {
 
   selectPreset: (presetId: string) => void;
   setPlayersCount: (count: number) => void;
+  setBringInPercent: (percent: number) => void;
   setCyclesPerBlindLevel: (count: number) => void;
   setBreakEveryLevels: (count: number) => void;
   applySmallBetLevels: (levels: number[]) => void;

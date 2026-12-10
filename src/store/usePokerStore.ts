@@ -1,10 +1,5 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import {
-  calculateBringInAmount,
-  getHorseGameForLevel,
-  isHorseStudGame,
-} from "@/db/horseGames";
 import { defaultPresets } from "@/db/presets";
 import type { PokerState, Theme, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
@@ -14,7 +9,7 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 11;
+const STORE_VERSION = 12;
 const DEFAULT_THEME = getSystemTheme();
 
 export const usePokerStore = create<PokerState>()(
@@ -52,13 +47,8 @@ export const usePokerStore = create<PokerState>()(
           return;
         }
 
-        const currentConfig = get().config;
         set({
-          config: {
-            ...preset.config,
-            // Selecting a preset also selects its tournament format.
-            horseCyclesPerBlindLevel: currentConfig.horseCyclesPerBlindLevel,
-          },
+          config: { ...preset.config },
           activePresetId: presetId,
           isCustomGrid: false,
         });
@@ -134,14 +124,9 @@ export const usePokerStore = create<PokerState>()(
         }
       },
 
-      // Применяем временную структуру из конструктора к основному состоянию.
+      // Применяем ручную структуру к основному состоянию.
       saveCustomGrid: (grid) => {
-        const config = get().config;
-        const savedGrid = reindexGrid(
-          grid,
-          config.horseCyclesPerBlindLevel,
-          config.bringInPercent,
-        );
+        const savedGrid = reindexGrid(grid);
         set({
           grid: savedGrid,
           isCustomGrid: true,
@@ -181,11 +166,7 @@ export const usePokerStore = create<PokerState>()(
           updatedGrid.splice(index, 0, newRow);
 
           return {
-            grid: reindexGrid(
-              updatedGrid,
-              state.config.horseCyclesPerBlindLevel,
-              state.config.bringInPercent,
-            ),
+            grid: reindexGrid(updatedGrid),
             isCustomGrid: true,
           };
         });
@@ -195,11 +176,7 @@ export const usePokerStore = create<PokerState>()(
         set((state) => {
           const updatedGrid = state.grid.filter((_, i) => i !== index);
           return {
-            grid: reindexGrid(
-              updatedGrid,
-              state.config.horseCyclesPerBlindLevel,
-              state.config.bringInPercent,
-            ),
+            grid: reindexGrid(updatedGrid),
             isCustomGrid: true,
           };
         });
@@ -212,28 +189,7 @@ export const usePokerStore = create<PokerState>()(
           const updated: TournamentRow = { ...current, ...fields };
 
           if (fields.bb !== undefined && typeof fields.bb === "number") {
-            const newSmallBet = calcSbFromBb(fields.bb);
-            updated.sb = newSmallBet;
-            if (
-              state.config.format === "horse" &&
-              isHorseStudGame(updated.horseGame) &&
-              !updated.bringInIsCustom
-            ) {
-              updated.bringIn = calculateBringInAmount(
-                newSmallBet,
-                state.config.bringInPercent,
-              );
-              updated.bringInIsCustom = false;
-            } else if (
-              state.config.format === "horse" &&
-              isHorseStudGame(updated.horseGame) &&
-              updated.bringIn !== undefined
-            ) {
-              updated.bringIn = Math.min(
-                updated.bringIn,
-                Math.max(1, newSmallBet - 1),
-              );
-            }
+            updated.sb = calcSbFromBb(fields.bb);
           }
 
           updatedGrid[index] = updated;
@@ -313,87 +269,21 @@ export const usePokerStore = create<PokerState>()(
         timerUpdatedAt: state.timerUpdatedAt,
       }),
 
-      // Миграции при смене версии схемы
-      migrate: (persistedState, version) => {
-        console.info(
-          `[usePokerStore] Миграция с версии ${version} → ${STORE_VERSION}`,
-        );
+      // The retired timed H.O.R.S.E. schema is intentionally not migrated.
+      // Version 12 starts the classic timer from its standard defaults.
+      migrate: (persistedState) => {
         const persisted = persistedState as Partial<PokerState>;
-        const withAnteMode = (config: PokerState["config"]) => {
-          const normalized = {
-            ...config,
-            anteMode: config.anteMode ?? "standard",
-            bringInPercent: config.bringInPercent ?? 50,
-            format: config.format ?? "standard",
-            horseCyclesPerBlindLevel: config.horseCyclesPerBlindLevel ?? 1,
-          } as PokerState["config"] & { horseLevelsPerGame?: number };
-          delete normalized.horseLevelsPerGame;
-          return normalized;
-        };
-        const migratedConfig = persisted.config
-          ? withAnteMode(persisted.config)
-          : defaultPresets[0].config;
-        // Built-in presets are code-owned data; refresh them for existing installations.
-        const migratedPresets = defaultPresets;
-        // Old H.O.R.S.E. grids assigned a new blind level to every discipline.
-        // Rebuild generated grids using the new shared-blinds rotation and pause
-        // the timer so the new structure starts from a consistent first segment.
-        const rebuildHorseGrid =
-          version < 9 &&
-          migratedConfig.format === "horse" &&
-          !persisted.isCustomGrid;
-        const migratedGrid = rebuildHorseGrid
-          ? generateBlindsGrid(migratedConfig).tempGrid
-          : persisted.grid?.map((row) => {
-              const normalizedRow =
-                typeof row.ante === "number" && row.ante > 0
-                  ? { ...row, ante: Math.max(1, Math.round(row.ante)) }
-                  : row;
-              const horseGame =
-                row.horseGame ??
-                (!row.isBreak && migratedConfig.format === "horse"
-                  ? getHorseGameForLevel(Number(row.levelNum))
-                  : undefined);
-
-              if (
-                !row.isBreak &&
-                migratedConfig.format === "horse" &&
-                isHorseStudGame(horseGame) &&
-                typeof row.sb === "number"
-              ) {
-                return {
-                  ...normalizedRow,
-                  horseGame,
-                  bringIn:
-                    typeof row.bringIn === "number"
-                      ? row.bringIn
-                      : calculateBringInAmount(
-                          row.sb,
-                          migratedConfig.bringInPercent,
-                        ),
-                  bringInIsCustom: row.bringInIsCustom === true,
-                };
-              }
-
-              return normalizedRow;
-            });
-
         return {
-          ...persisted,
-          config: migratedConfig,
-          presets: migratedPresets,
-          grid: migratedGrid,
-          ...(rebuildHorseGrid
-            ? {
-                currentIndex: 0,
-                secondsLeft: migratedGrid?.[0]?.duration
-                  ? migratedGrid[0].duration * 60
-                  : 0,
-                isPaused: true,
-                timerUpdatedAt: Date.now(),
-              }
-            : {}),
-        } as PokerState;
+          config: { ...defaultPresets[0].config },
+          activePresetId: defaultPresets[0].id,
+          grid: [],
+          isCustomGrid: false,
+          currentIndex: 0,
+          secondsLeft: defaultPresets[0].config.levelDuration * 60,
+          isPaused: true,
+          timerUpdatedAt: Date.now(),
+          theme: persisted.theme ?? DEFAULT_THEME,
+        };
       },
 
       onRehydrateStorage: () => (state) => {

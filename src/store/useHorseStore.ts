@@ -5,7 +5,7 @@ import { HORSE_DISCIPLINES } from "@/db/horseMode";
 import type { HorseStore } from "@/types/horse";
 
 const STORE_NAME = "horse-mode";
-const STORE_VERSION = 1;
+const STORE_VERSION = 2;
 const DEFAULT_PRESET = defaultHorsePresets[0];
 
 function initialProgress(playersCount: number) {
@@ -66,6 +66,14 @@ export const useHorseStore = create<HorseStore>()(
           ...(!state.isStarted && state.handsCompleted === 0 && !state.isOnBreak
             ? { handsTarget: count }
             : {}),
+        }));
+      },
+
+      setBringInPercent: (percent) => {
+        if (!Number.isInteger(percent) || percent < 1 || percent > 99) return;
+        set((state) => ({
+          config: { ...state.config, bringInPercent: percent },
+          activePresetId: "custom",
         }));
       },
 
@@ -225,6 +233,40 @@ export const useHorseStore = create<HorseStore>()(
         isOnBreak: state.isOnBreak,
         isFinished: state.isFinished,
       }),
+      migrate: (persistedState) => {
+        const persisted = persistedState as Partial<{
+          config: Partial<HorseStore["config"]>;
+          activePresetId: string;
+          currentDisciplineIndex: number;
+          currentBlindLevelIndex: number;
+          completedCyclesAtBlindLevel: number;
+          handsCompleted: number;
+          handsTarget: number;
+          isStarted: boolean;
+          isOnBreak: boolean;
+          isFinished: boolean;
+        }>;
+        return {
+          config: {
+            ...DEFAULT_PRESET.config,
+            ...persisted.config,
+            bringInPercent:
+              persisted.config?.bringInPercent ?? DEFAULT_PRESET.config.bringInPercent,
+            smallBetLevels: [
+              ...(persisted.config?.smallBetLevels ?? DEFAULT_PRESET.config.smallBetLevels),
+            ],
+          },
+          activePresetId: persisted.activePresetId ?? DEFAULT_PRESET.id,
+          currentDisciplineIndex: persisted.currentDisciplineIndex ?? 0,
+          currentBlindLevelIndex: persisted.currentBlindLevelIndex ?? 0,
+          completedCyclesAtBlindLevel: persisted.completedCyclesAtBlindLevel ?? 0,
+          handsCompleted: persisted.handsCompleted ?? 0,
+          handsTarget: persisted.handsTarget ?? DEFAULT_PRESET.config.playersCount,
+          isStarted: persisted.isStarted ?? false,
+          isOnBreak: persisted.isOnBreak ?? false,
+          isFinished: persisted.isFinished ?? false,
+        };
+      },
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },

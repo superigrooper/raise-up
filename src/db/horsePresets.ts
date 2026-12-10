@@ -12,6 +12,7 @@ export const defaultHorsePresets: HorsePreset[] = [
     description: "Плавное повышение лимитов с перерывом после двух уровней.",
     config: {
       playersCount: 4,
+      bringInPercent: 50,
       cyclesPerBlindLevel: 1,
       breakEveryLevels: 2,
       smallBetLevels: levelsFrom(2),
@@ -23,6 +24,7 @@ export const defaultHorsePresets: HorsePreset[] = [
     description: "Более быстрый рост лимитов.",
     config: {
       playersCount: 4,
+      bringInPercent: 50,
       cyclesPerBlindLevel: 1,
       breakEveryLevels: 3,
       smallBetLevels: levelsFrom(10),
@@ -34,6 +36,7 @@ export const defaultHorsePresets: HorsePreset[] = [
     description: "Старт с повышенного Small Bet.",
     config: {
       playersCount: 4,
+      bringInPercent: 50,
       cyclesPerBlindLevel: 1,
       breakEveryLevels: 3,
       smallBetLevels: levelsFrom(50),
@@ -45,6 +48,7 @@ export const defaultHorsePresets: HorsePreset[] = [
     description: "Высокий стартовый Small Bet и короткая структура.",
     config: {
       playersCount: 4,
+      bringInPercent: 50,
       cyclesPerBlindLevel: 1,
       breakEveryLevels: 3,
       smallBetLevels: levelsFrom(100),

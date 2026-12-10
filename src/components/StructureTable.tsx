@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { calculateBringInAmount, isHorseStudGame } from "@/db/horseGames";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
 
@@ -28,9 +27,6 @@ export const StructureTable: React.FC = () => {
             <th className="p-3 font-semibold">МБ</th>
             <th className="p-3 font-semibold">ББ</th>
             <th className="p-3 font-semibold">Анте</th>
-            {config.format === "horse" && (
-              <th className="p-3 font-semibold">Bring-in</th>
-            )}
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 navy:divide-slate-900/50">
@@ -48,7 +44,7 @@ export const StructureTable: React.FC = () => {
               >
                 {row.isBreak ? (
                   <td
-                    colSpan={config.format === "horse" ? 6 : 5}
+                    colSpan={5}
                     className="p-3 text-center tracking-wide text-xs"
                   >
                     ПЕРЕРЫВ ({row.duration} мин)
@@ -64,13 +60,6 @@ export const StructureTable: React.FC = () => {
                     <td className="p-3 text-yellow-600 navy:text-amber-500/80">
                       {row.ante || "—"}
                     </td>
-                    {config.format === "horse" && (
-                      <td className="p-3 text-violet-600 navy:text-violet-300">
-                        {isHorseStudGame(row.horseGame) && typeof row.sb === "number"
-                          ? row.bringIn ?? calculateBringInAmount(row.sb, config.bringInPercent)
-                          : "—"}
-                      </td>
-                    )}
                   </>
                 )}
               </tr>
