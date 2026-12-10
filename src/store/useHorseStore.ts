@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { defaultHorsePresets, getHorsePreset } from "@/db/horsePresets";
-import { HORSE_DISCIPLINES, HORSE_MAX_STRUCTURE_LEVELS } from "@/db/horseMode";
+import { HORSE_DISCIPLINES } from "@/db/horseMode";
 import type { HorseStore } from "@/types/horse";
 
 const STORE_NAME = "horse-mode";
@@ -24,7 +24,6 @@ function initialProgress(playersCount: number) {
 function isValidSmallBetLevels(levels: number[]): boolean {
   return (
     levels.length > 0 &&
-    levels.length <= HORSE_MAX_STRUCTURE_LEVELS &&
     levels.every(
       (level, index) =>
         Number.isSafeInteger(level) &&
