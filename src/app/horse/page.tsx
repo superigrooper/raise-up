@@ -29,6 +29,11 @@ function formatNumber(value: number): string {
   return new Intl.NumberFormat("ru-RU").format(value);
 }
 
+type PendingHorseAction =
+  | { type: "selectPreset"; presetId: string }
+  | { type: "resetTournament" }
+  | { type: "applySmallBetLevels"; levels: number[] };
+
 export default function HorsePage() {
   const theme = usePokerStore((state) => state.theme);
   const hasThemeHydrated = usePokerStore((state) => state._hasHydrated);
@@ -57,6 +62,7 @@ export default function HorsePage() {
   const resetTournament = useHorseStore((state) => state.resetTournament);
 
   const [structureText, setStructureText] = useState("");
+  const [pendingAction, setPendingAction] = useState<PendingHorseAction | null>(null);
   const parsedStructure = useMemo(
     () => parseSmallBetLevels(structureText),
     [structureText],
@@ -71,6 +77,17 @@ export default function HorsePage() {
   useEffect(() => {
     setStructureText(config.smallBetLevels.join(", "));
   }, [config.smallBetLevels]);
+
+  useEffect(() => {
+    if (!pendingAction) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPendingAction(null);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [pendingAction]);
 
   if (!hasThemeHydrated || !hasHorseHydrated) return null;
 
@@ -91,6 +108,90 @@ export default function HorsePage() {
     config.cyclesPerBlindLevel,
     completedCyclesAtBlindLevel + 1,
   );
+  const hasTournamentProgress =
+    isStarted ||
+    isOnBreak ||
+    isFinished ||
+    handsCompleted > 0 ||
+    currentDisciplineIndex > 0 ||
+    currentBlindLevelIndex > 0 ||
+    completedCyclesAtBlindLevel > 0;
+  const pendingPreset =
+    pendingAction?.type === "selectPreset"
+      ? defaultHorsePresets.find((preset) => preset.id === pendingAction.presetId)
+      : undefined;
+
+  const handlePresetChange = (presetId: string) => {
+    if (presetId === activePresetId || presetId === "custom") return;
+
+    if (hasTournamentProgress) {
+      setPendingAction({ type: "selectPreset", presetId });
+      return;
+    }
+
+    selectPreset(presetId);
+  };
+
+  const handleResetClick = () => {
+    setPendingAction({ type: "resetTournament" });
+  };
+
+  const handleApplyStructure = () => {
+    if (!parsedStructure) return;
+
+    if (hasTournamentProgress) {
+      setPendingAction({
+        type: "applySmallBetLevels",
+        levels: parsedStructure,
+      });
+      return;
+    }
+
+    applySmallBetLevels(parsedStructure);
+  };
+
+  const confirmPendingAction = () => {
+    if (!pendingAction) return;
+
+    switch (pendingAction.type) {
+      case "selectPreset":
+        selectPreset(pendingAction.presetId);
+        break;
+      case "resetTournament":
+        resetTournament();
+        break;
+      case "applySmallBetLevels":
+        applySmallBetLevels(pendingAction.levels);
+        break;
+    }
+
+    setPendingAction(null);
+  };
+
+  const confirmationContent = (() => {
+    if (!pendingAction) return null;
+
+    switch (pendingAction.type) {
+      case "selectPreset":
+        return {
+          title: "Сменить пресет?",
+          description: `Выбран пресет «${pendingPreset?.name ?? "новый"}». Текущий прогресс H.O.R.S.E. будет сброшен, а настройки заменены выбранным пресетом. Продолжить?`,
+          confirmLabel: "Сменить и сбросить",
+        };
+      case "resetTournament":
+        return {
+          title: "Сбросить турнир?",
+          description: "Текущий прогресс и позиция в структуре будут сброшены до первой раздачи. Настройки и структура Small Bet останутся без изменений.",
+          confirmLabel: "Сбросить турнир",
+        };
+      case "applySmallBetLevels":
+        return {
+          title: "Применить новую структуру?",
+          description: "Текущий прогресс будет сброшен, а структура Small Bet заменена новыми значениями. Продолжить?",
+          confirmLabel: "Применить и сбросить",
+        };
+    }
+  })();
 
   return (
     <div
@@ -251,7 +352,7 @@ export default function HorsePage() {
                   )}
                   <button
                     type="button"
-                    onClick={resetTournament}
+                    onClick={handleResetClick}
                     className="rounded-xl border border-gray-300 px-5 py-4 text-sm font-bold text-gray-600 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300 sm:flex-none"
                   >
                     Сбросить
@@ -271,11 +372,11 @@ export default function HorsePage() {
               </h2>
               <select
                 value={activePresetId}
-                onChange={(event) => selectPreset(event.target.value)}
+                onChange={(event) => handlePresetChange(event.target.value)}
                 className="max-w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
                 aria-label="Пресет H.O.R.S.E."
               >
-                <option value="custom">Пользовательская структура</option>
+                <option value="custom" disabled>Пользовательская структура</option>
                 {defaultHorsePresets.map((preset) => (
                   <option key={preset.id} value={preset.id}>
                     {preset.name}
@@ -373,9 +474,7 @@ export default function HorsePage() {
                 <button
                   type="button"
                   disabled={!parsedStructure}
-                  onClick={() => {
-                    if (parsedStructure) applySmallBetLevels(parsedStructure);
-                  }}
+                  onClick={handleApplyStructure}
                   className="rounded-lg bg-gray-900 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-violet-700 navy:hover:bg-violet-600"
                 >
                   Применить структуру и начать заново
@@ -390,6 +489,52 @@ export default function HorsePage() {
             </p>
           </section>
         </main>
+
+        {pendingAction && confirmationContent && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+            onClick={() => setPendingAction(null)}
+          >
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="horse-confirm-title"
+              aria-describedby="horse-confirm-description"
+              onClick={(event) => event.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl navy:border-slate-700 navy:bg-[#121224]"
+            >
+              <h2
+                id="horse-confirm-title"
+                className="text-lg font-extrabold text-gray-900 navy:text-slate-100"
+              >
+                {confirmationContent.title}
+              </h2>
+              <p
+                id="horse-confirm-description"
+                className="mt-2 text-sm leading-relaxed text-gray-600 navy:text-slate-300"
+              >
+                {confirmationContent.description}
+              </p>
+              <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => setPendingAction(null)}
+                  className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-50 navy:border-slate-700 navy:text-slate-200 navy:hover:bg-slate-800"
+                >
+                  Отмена
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmPendingAction}
+                  className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-violet-500"
+                >
+                  {confirmationContent.confirmLabel}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         <Footer />
       </div>
