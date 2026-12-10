@@ -203,7 +203,7 @@ export default function TournamentStructureEditor({
             config.format === "horse" &&
             isHorseStudGame(row.horseGame) &&
             typeof row.sb === "number"
-              ? calculateBringInAmount(row.sb, config.bringInPercent)
+              ? row.bringIn ?? calculateBringInAmount(row.sb, config.bringInPercent)
               : null;
 
           return (
@@ -276,9 +276,12 @@ export default function TournamentStructureEditor({
                       <span className="text-[11px] font-bold uppercase text-violet-500">
                         Bring-in:
                       </span>
-                      <span className="font-mono text-xs font-bold text-violet-600 navy:text-violet-300">
-                        {bringIn}
-                      </span>
+                      <ValidatedNumberInput
+                        value={bringIn}
+                        min={1}
+                        onChange={(value) => updateDraftRow(index, { bringIn: value })}
+                        className="w-16 rounded-md border border-violet-500/20 bg-white py-1 text-center text-xs font-extrabold text-violet-700 outline-none focus:border-violet-500 navy:border-slate-800 navy:bg-slate-900 navy:text-violet-200"
+                      />
                     </div>
                   )}
                   <div className="flex items-center gap-1.5">
