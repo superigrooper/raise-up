@@ -6,6 +6,7 @@ import type { TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
+import { calculateBringInAmount, isHorseStudGame } from "@/db/horseGames";
 import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 
 interface TournamentStructureEditorProps {
@@ -198,6 +199,12 @@ export default function TournamentStructureEditor({
                 ).length;
           const startsCycle =
             config.format === "horse" && !row.isBreak && gameRowsBefore % 5 === 0;
+          const bringIn =
+            config.format === "horse" &&
+            isHorseStudGame(row.horseGame) &&
+            typeof row.sb === "number"
+              ? calculateBringInAmount(row.sb, config.bringInPercent)
+              : null;
 
           return (
             <div key={index} className="group space-y-1">
@@ -264,6 +271,16 @@ export default function TournamentStructureEditor({
                     </>
                   )}
 
+                  {bringIn !== null && (
+                    <div className="flex items-center gap-1.5 rounded-md bg-violet-500/5 px-2 py-1">
+                      <span className="text-[11px] font-bold uppercase text-violet-500">
+                        Bring-in:
+                      </span>
+                      <span className="font-mono text-xs font-bold text-violet-600 navy:text-violet-300">
+                        {bringIn}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex items-center gap-1.5">
                     <span className="text-[11px] font-bold uppercase text-gray-400">Мин:</span>
                     <ValidatedNumberInput
