@@ -50,7 +50,9 @@ export default function reindexGrid(
       return updated;
     }
 
-    const { bringIn: _bringIn, bringInIsCustom: _bringInIsCustom, ...rowWithoutBringIn } = row;
+    const rowWithoutBringIn = { ...row };
+    delete rowWithoutBringIn.bringIn;
+    delete rowWithoutBringIn.bringInIsCustom;
     const updated: TournamentRow = {
       ...rowWithoutBringIn,
       levelNum: counter,
