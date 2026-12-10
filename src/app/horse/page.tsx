@@ -29,6 +29,11 @@ function formatNumber(value: number): string {
   return new Intl.NumberFormat("ru-RU").format(value);
 }
 
+type PendingHorseAction =
+  | { type: "selectPreset"; presetId: string }
+  | { type: "resetTournament" }
+  | { type: "applySmallBetLevels"; levels: number[] };
+
 export default function HorsePage() {
   const theme = usePokerStore((state) => state.theme);
   const hasThemeHydrated = usePokerStore((state) => state._hasHydrated);
@@ -57,7 +62,7 @@ export default function HorsePage() {
   const resetTournament = useHorseStore((state) => state.resetTournament);
 
   const [structureText, setStructureText] = useState("");
-  const [pendingPresetId, setPendingPresetId] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<PendingHorseAction | null>(null);
   const parsedStructure = useMemo(
     () => parseSmallBetLevels(structureText),
     [structureText],
@@ -74,15 +79,15 @@ export default function HorsePage() {
   }, [config.smallBetLevels]);
 
   useEffect(() => {
-    if (!pendingPresetId) return;
+    if (!pendingAction) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPendingPresetId(null);
+      if (event.key === "Escape") setPendingAction(null);
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [pendingPresetId]);
+  }, [pendingAction]);
 
   if (!hasThemeHydrated || !hasHorseHydrated) return null;
 
@@ -111,25 +116,82 @@ export default function HorsePage() {
     currentDisciplineIndex > 0 ||
     currentBlindLevelIndex > 0 ||
     completedCyclesAtBlindLevel > 0;
-  const pendingPreset = defaultHorsePresets.find(
-    (preset) => preset.id === pendingPresetId,
-  );
+  const pendingPreset =
+    pendingAction?.type === "selectPreset"
+      ? defaultHorsePresets.find((preset) => preset.id === pendingAction.presetId)
+      : undefined;
 
   const handlePresetChange = (presetId: string) => {
     if (presetId === activePresetId || presetId === "custom") return;
 
     if (hasTournamentProgress) {
-      setPendingPresetId(presetId);
+      setPendingAction({ type: "selectPreset", presetId });
       return;
     }
 
     selectPreset(presetId);
   };
 
-  const confirmPresetChange = () => {
-    if (pendingPresetId) selectPreset(pendingPresetId);
-    setPendingPresetId(null);
+  const handleResetClick = () => {
+    setPendingAction({ type: "resetTournament" });
   };
+
+  const handleApplyStructure = () => {
+    if (!parsedStructure) return;
+
+    if (hasTournamentProgress) {
+      setPendingAction({
+        type: "applySmallBetLevels",
+        levels: parsedStructure,
+      });
+      return;
+    }
+
+    applySmallBetLevels(parsedStructure);
+  };
+
+  const confirmPendingAction = () => {
+    if (!pendingAction) return;
+
+    switch (pendingAction.type) {
+      case "selectPreset":
+        selectPreset(pendingAction.presetId);
+        break;
+      case "resetTournament":
+        resetTournament();
+        break;
+      case "applySmallBetLevels":
+        applySmallBetLevels(pendingAction.levels);
+        break;
+    }
+
+    setPendingAction(null);
+  };
+
+  const confirmationContent = (() => {
+    if (!pendingAction) return null;
+
+    switch (pendingAction.type) {
+      case "selectPreset":
+        return {
+          title: "Сменить пресет?",
+          description: `Выбран пресет «${pendingPreset?.name ?? "новый"}». Текущий прогресс H.O.R.S.E. будет сброшен, а настройки заменены выбранным пресетом. Продолжить?`,
+          confirmLabel: "Сменить и сбросить",
+        };
+      case "resetTournament":
+        return {
+          title: "Сбросить турнир?",
+          description: "Текущий прогресс и позиция в структуре будут сброшены до первой раздачи. Настройки и структура Small Bet останутся без изменений.",
+          confirmLabel: "Сбросить турнир",
+        };
+      case "applySmallBetLevels":
+        return {
+          title: "Применить новую структуру?",
+          description: "Текущий прогресс будет сброшен, а структура Small Bet заменена новыми значениями. Продолжить?",
+          confirmLabel: "Применить и сбросить",
+        };
+    }
+  })();
 
   return (
     <div
@@ -290,7 +352,7 @@ export default function HorsePage() {
                   )}
                   <button
                     type="button"
-                    onClick={resetTournament}
+                    onClick={handleResetClick}
                     className="rounded-xl border border-gray-300 px-5 py-4 text-sm font-bold text-gray-600 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300 sm:flex-none"
                   >
                     Сбросить
@@ -412,9 +474,7 @@ export default function HorsePage() {
                 <button
                   type="button"
                   disabled={!parsedStructure}
-                  onClick={() => {
-                    if (parsedStructure) applySmallBetLevels(parsedStructure);
-                  }}
+                  onClick={handleApplyStructure}
                   className="rounded-lg bg-gray-900 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-violet-700 navy:hover:bg-violet-600"
                 >
                   Применить структуру и начать заново
@@ -430,46 +490,46 @@ export default function HorsePage() {
           </section>
         </main>
 
-        {pendingPresetId && (
+        {pendingAction && confirmationContent && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-            onClick={() => setPendingPresetId(null)}
+            onClick={() => setPendingAction(null)}
           >
             <div
               role="alertdialog"
               aria-modal="true"
-              aria-labelledby="horse-preset-confirm-title"
-              aria-describedby="horse-preset-confirm-description"
+              aria-labelledby="horse-confirm-title"
+              aria-describedby="horse-confirm-description"
               onClick={(event) => event.stopPropagation()}
               className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl navy:border-slate-700 navy:bg-[#121224]"
             >
               <h2
-                id="horse-preset-confirm-title"
+                id="horse-confirm-title"
                 className="text-lg font-extrabold text-gray-900 navy:text-slate-100"
               >
-                Сменить пресет?
+                {confirmationContent.title}
               </h2>
               <p
-                id="horse-preset-confirm-description"
+                id="horse-confirm-description"
                 className="mt-2 text-sm leading-relaxed text-gray-600 navy:text-slate-300"
               >
-                {`Выбран пресет «${pendingPreset?.name ?? "новый"}». Текущий прогресс H.O.R.S.E. будет сброшен, а настройки заменены выбранным пресетом. Продолжить?`}
+                {confirmationContent.description}
               </p>
               <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   autoFocus
-                  onClick={() => setPendingPresetId(null)}
+                  onClick={() => setPendingAction(null)}
                   className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-50 navy:border-slate-700 navy:text-slate-200 navy:hover:bg-slate-800"
                 >
                   Отмена
                 </button>
                 <button
                   type="button"
-                  onClick={confirmPresetChange}
+                  onClick={confirmPendingAction}
                   className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-violet-500"
                 >
-                  Сменить и сбросить
+                  {confirmationContent.confirmLabel}
                 </button>
               </div>
             </div>
