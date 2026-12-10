@@ -14,6 +14,7 @@ export default function Home() {
   const theme: Theme = usePokerStore((state) => state.theme);
   const hasHydrated = usePokerStore((state) => state._hasHydrated);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
+  const [activePanel, setActivePanel] = useState<"presets" | "settings" | null>(null);
   const buildTournament = usePokerStore((state) => state.buildTournament);
   const timerPageRef = useRef<HTMLDivElement>(null);
 
@@ -114,15 +115,49 @@ ${isTheaterMode ? "p-2 md:p-4" : "p-4 md:p-8"}
         transition-all
         duration-300 ${isTheaterMode ? "max-w-7xl" : "max-w-4xl"}`}
       >
-        {!isTheaterMode && <ConfigForm />}
+        {!isTheaterMode && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() =>
+                  setActivePanel((current) => current === "presets" ? null : "presets")
+                }
+                aria-pressed={activePanel === "presets"}
+                className={`rounded-xl border px-4 py-3 text-sm font-bold transition-all ${activePanel === "presets" ? "border-[#e94560] bg-[#e94560] text-white shadow-md" : "border-gray-200 bg-white text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-800 navy:bg-[#121224] navy:text-slate-200"}`}
+              >
+                🎯 Пресеты
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setActivePanel((current) => current === "settings" ? null : "settings")
+                }
+                aria-pressed={activePanel === "settings"}
+                className={`rounded-xl border px-4 py-3 text-sm font-bold transition-all ${activePanel === "settings" ? "border-violet-500 bg-violet-500 text-white shadow-md" : "border-gray-200 bg-white text-gray-700 hover:border-violet-500 hover:text-violet-600 navy:border-slate-800 navy:bg-[#121224] navy:text-slate-200"}`}
+              >
+                ⚙️ Настройки
+              </button>
+            </div>
 
-        <TimerDisplay
-          isTheaterMode={isTheaterMode}
-          onToggleTheater={enterTheaterMode}
-        />
+            {activePanel && (
+              <ConfigForm
+                mode={activePanel}
+                onClose={() => setActivePanel(null)}
+              />
+            )}
+          </>
+        )}
+
+        <div className={!isTheaterMode && activePanel ? "hidden" : undefined}>
+          <TimerDisplay
+            isTheaterMode={isTheaterMode}
+            onToggleTheater={enterTheaterMode}
+          />
+        </div>
       </main>
 
-      {!isTheaterMode && <Footer />}
+      {!isTheaterMode && activePanel === null && <Footer />}
     </div>
   );
 }
