@@ -1,4 +1,5 @@
 import { TournamentConfig, TournamentRow } from "@/types/poker";
+import { getHorseGameForLevel } from "@/db/horseGames";
 
 const BIG_BLINDS_ARRAY: number[] = [
   2, 5, 10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 250, 300, 400, 500, 600, 800,
@@ -27,7 +28,11 @@ export default function generateBlindsGrid(config: TournamentConfig): {
         Math.round((lastBB * Math.pow(1.5, stepsOut)) / 100000) * 100000;
     }
 
-    const sb = currentBB === 5 ? 2 : currentBB / 2;
+    const standardSB = currentBB === 5 ? 2 : currentBB / 2;
+    // In H.O.R.S.E. the progression represents Fixed Limit Small Bet / Big Bet,
+    // not No-Limit blinds. The selected starting value is the Small Bet.
+    const sb = config.format === "horse" ? currentBB : standardSB;
+    const bb = config.format === "horse" ? currentBB * 2 : currentBB;
     const ante =
       config.useAnte && currentBB >= config.anteStartBB
         ? config.anteMode === "bb"
@@ -40,9 +45,13 @@ export default function generateBlindsGrid(config: TournamentConfig): {
       levelNum: gameLevelCounter,
       labelText: `Уровень ${gameLevelCounter}`,
       sb,
-      bb: currentBB,
+      bb,
       ante,
       duration: config.levelDuration,
+      horseGame:
+        config.format === "horse"
+          ? getHorseGameForLevel(gameLevelCounter, config.horseLevelsPerGame)
+          : undefined,
     });
     totalMinutes += config.levelDuration;
     blindsPointer++;
