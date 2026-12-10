@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import HorseStructureEditor from "@/components/HorseStructureEditor";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useHorseStore } from "@/store/useHorseStore";
 import { defaultHorsePresets } from "@/db/horsePresets";
 import { calculateBringInAmount, HORSE_DISCIPLINES, isBringInDiscipline } from "@/db/horseMode";
-import HorseStructureEditor from "@/components/HorseStructureEditor";
 import getThemeClass from "@/utils/getThemeClass";
 
 function formatNumber(value: number): string {
