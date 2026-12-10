@@ -358,12 +358,12 @@ export function TimerDisplay({
 
         <button
           type="button"
-          className="
+          className={`
             flex-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
             text-xs md:text-sm uppercase tracking-wider cursor-pointer shadow-md
             bg-gray-300 navy:bg-[#521929]
             text-gray-800 navy:text-slate-200
-            hover:bg-gray-400 navy:hover:bg-[#6e2137]"
+            hover:bg-gray-400 navy:hover:bg-[#6e2137]}`
           onClick={() => nextLevel(false)}
         >
           След. Ур.
