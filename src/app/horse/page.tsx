@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import HorseStructureEditor from "@/components/HorseStructureEditor";
+import HorseHistoryPanel from "@/components/HorseHistoryPanel";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useHorseStore } from "@/store/useHorseStore";
@@ -37,6 +38,8 @@ export default function HorsePage() {
   const isFinished = useHorseStore((state) => state.isFinished);
   const hasHorseHydrated = useHorseStore((state) => state._hasHydrated);
   const isAwaitingNextDiscipline = useHorseStore((state) => state.isAwaitingNextDiscipline);
+  const disciplineStats = useHorseStore((state) => state.disciplineStats);
+  const tournamentHistory = useHorseStore((state) => state.tournamentHistory);
 
   const selectPreset = useHorseStore((state) => state.selectPreset);
   const setPlayersCount = useHorseStore((state) => state.setPlayersCount);
@@ -613,6 +616,13 @@ export default function HorsePage() {
               применяется со следующей дисциплины.
             </p>
             </section>
+          )}
+
+          {!isFullscreen && (
+            <HorseHistoryPanel
+              history={tournamentHistory}
+              currentStats={disciplineStats}
+            />
           )}
         </main>
 

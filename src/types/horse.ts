@@ -27,6 +27,27 @@ export interface HorsePreset {
   config: HorseConfig;
 }
 
+export interface HorseDisciplineStat {
+  hands: number;
+  completedRuns: number;
+}
+
+export type HorseDisciplineStats = Record<HorseDiscipline, HorseDisciplineStat>;
+
+export interface HorseTournamentHistoryEntry {
+  id: string;
+  startedAt: number;
+  completedAt: number;
+  durationMs: number;
+  presetId: string;
+  presetName: string;
+  playersCountAtStart: number;
+  cyclesPerBlindLevel: number;
+  smallBetLevels: number[];
+  totalHands: number;
+  disciplineStats: HorseDisciplineStats;
+}
+
 export interface HorseStore {
   config: HorseConfig;
   activePresetId: string;
@@ -42,6 +63,14 @@ export interface HorseStore {
   isOnBreak: boolean;
   /** Absolute timestamp when the current break should end. */
   breakEndsAt: number | null;
+  /** Timestamp when the current tournament session began. */
+  tournamentStartedAt: number | null;
+  /** Player count at the start of the current tournament. */
+  tournamentPlayersCount: number | null;
+  /** Per-discipline counters for the current tournament. */
+  disciplineStats: HorseDisciplineStats;
+  /** Most recently completed tournament records, newest first. */
+  tournamentHistory: HorseTournamentHistoryEntry[];
   isFinished: boolean;
   _hasHydrated: boolean;
 

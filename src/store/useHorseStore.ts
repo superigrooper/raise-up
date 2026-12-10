@@ -2,11 +2,40 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { defaultHorsePresets, getHorsePreset } from "@/db/horsePresets";
 import { HORSE_DISCIPLINES } from "@/db/horseMode";
-import type { HorseStore } from "@/types/horse";
+import type {
+  HorseDiscipline,
+  HorseDisciplineStats,
+  HorseStore,
+  HorseTournamentHistoryEntry,
+} from "@/types/horse";
 
 const STORE_NAME = "horse-mode";
-const STORE_VERSION = 4;
+const STORE_VERSION = 5;
 const DEFAULT_PRESET = defaultHorsePresets[0];
+const MAX_HISTORY_ENTRIES = 20;
+
+function createEmptyDisciplineStats(): HorseDisciplineStats {
+  return {
+    holdem: { hands: 0, completedRuns: 0 },
+    omahaHiLo: { hands: 0, completedRuns: 0 },
+    razz: { hands: 0, completedRuns: 0 },
+    stud: { hands: 0, completedRuns: 0 },
+    studHiLo: { hands: 0, completedRuns: 0 },
+  };
+}
+
+function normalizeDisciplineStats(
+  stats?: Partial<HorseDisciplineStats>,
+): HorseDisciplineStats {
+  const defaults = createEmptyDisciplineStats();
+  return {
+    holdem: { ...defaults.holdem, ...stats?.holdem },
+    omahaHiLo: { ...defaults.omahaHiLo, ...stats?.omahaHiLo },
+    razz: { ...defaults.razz, ...stats?.razz },
+    stud: { ...defaults.stud, ...stats?.stud },
+    studHiLo: { ...defaults.studHiLo, ...stats?.studHiLo },
+  };
+}
 
 function initialProgress(playersCount: number) {
   return {
@@ -19,6 +48,9 @@ function initialProgress(playersCount: number) {
     isStarted: false,
     isOnBreak: false,
     breakEndsAt: null,
+    tournamentStartedAt: null,
+    tournamentPlayersCount: null,
+    disciplineStats: createEmptyDisciplineStats(),
     isFinished: false,
   };
 }
@@ -42,6 +74,7 @@ export const useHorseStore = create<HorseStore>()(
       config: { ...DEFAULT_PRESET.config },
       activePresetId: DEFAULT_PRESET.id,
       ...initialProgress(DEFAULT_PRESET.config.playersCount),
+      tournamentHistory: [],
       _hasHydrated: false,
 
       selectPreset: (presetId) => {
@@ -118,8 +151,11 @@ export const useHorseStore = create<HorseStore>()(
         if (state.isOnBreak || state.isAwaitingNextDiscipline) return;
 
         if (state.isFinished) {
+          const startedAt = Date.now();
           set({
             ...initialProgress(state.config.playersCount),
+            tournamentStartedAt: startedAt,
+            tournamentPlayersCount: state.config.playersCount,
             isStarted: true,
           });
           return;
@@ -127,6 +163,12 @@ export const useHorseStore = create<HorseStore>()(
 
         set((current) => ({
           isStarted: true,
+          ...(current.tournamentStartedAt === null
+            ? {
+                tournamentStartedAt: Date.now(),
+                tournamentPlayersCount: current.config.playersCount,
+              }
+            : {}),
           // A player-count change made before the first hand takes effect now.
           ...(current.handsCompleted === 0 &&
           current.currentDisciplineIndex === 0 &&
@@ -151,8 +193,19 @@ export const useHorseStore = create<HorseStore>()(
           state.handsTarget,
           state.handsCompleted + 1,
         );
+        const discipline = HORSE_DISCIPLINES[state.currentDisciplineIndex]?.id;
+        const disciplineStats = discipline
+          ? {
+              ...state.disciplineStats,
+              [discipline]: {
+                ...state.disciplineStats[discipline],
+                hands: state.disciplineStats[discipline].hands + 1,
+              },
+            }
+          : state.disciplineStats;
         set({
           handsCompleted: nextHandsCompleted,
+          disciplineStats,
           isAwaitingNextDiscipline: nextHandsCompleted >= state.handsTarget,
         });
       },
@@ -168,9 +221,20 @@ export const useHorseStore = create<HorseStore>()(
           return;
         }
 
+        const completedDiscipline = HORSE_DISCIPLINES[state.currentDisciplineIndex]?.id;
+        if (!completedDiscipline) return;
+
+        const updatedDisciplineStats: HorseDisciplineStats = {
+          ...state.disciplineStats,
+          [completedDiscipline]: {
+            ...state.disciplineStats[completedDiscipline],
+            completedRuns: state.disciplineStats[completedDiscipline].completedRuns + 1,
+          },
+        };
         const nextDisciplineIndex = state.currentDisciplineIndex + 1;
         if (nextDisciplineIndex < HORSE_DISCIPLINES.length) {
           set({
+            disciplineStats: updatedDisciplineStats,
             currentDisciplineIndex: nextDisciplineIndex,
             handsCompleted: 0,
             handsTarget: state.config.playersCount,
@@ -182,6 +246,7 @@ export const useHorseStore = create<HorseStore>()(
         const nextCompletedCycles = state.completedCyclesAtBlindLevel + 1;
         if (nextCompletedCycles < state.config.cyclesPerBlindLevel) {
           set({
+            disciplineStats: updatedDisciplineStats,
             currentDisciplineIndex: 0,
             completedCyclesAtBlindLevel: nextCompletedCycles,
             handsCompleted: 0,
@@ -196,7 +261,36 @@ export const useHorseStore = create<HorseStore>()(
           state.config.smallBetLevels.length - 1;
 
         if (isLastBlindLevel) {
+          const completedAt = Date.now();
+          const totalHands = HORSE_DISCIPLINES.reduce(
+            (total, discipline) =>
+              total + updatedDisciplineStats[discipline.id].hands,
+            0,
+          );
+          const startedAt = state.tournamentStartedAt ?? completedAt;
+          const preset = getHorsePreset(state.activePresetId);
+          const historyEntry: HorseTournamentHistoryEntry = {
+            id: `${completedAt}-${startedAt}`,
+            startedAt,
+            completedAt,
+            durationMs: Math.max(0, completedAt - startedAt),
+            presetId: state.activePresetId,
+            presetName: preset?.name ?? "Пользовательская структура",
+            playersCountAtStart:
+              state.tournamentPlayersCount ?? state.config.playersCount,
+            cyclesPerBlindLevel: state.config.cyclesPerBlindLevel,
+            smallBetLevels: [...state.config.smallBetLevels],
+            totalHands,
+            disciplineStats: updatedDisciplineStats,
+          };
+          const tournamentHistory = [
+            historyEntry,
+            ...state.tournamentHistory,
+          ].slice(0, MAX_HISTORY_ENTRIES);
+
           set({
+            disciplineStats: updatedDisciplineStats,
+            tournamentHistory,
             isStarted: false,
             isFinished: true,
             isAwaitingNextDiscipline: false,
@@ -211,6 +305,7 @@ export const useHorseStore = create<HorseStore>()(
 
         if (shouldBreak) {
           set({
+            disciplineStats: updatedDisciplineStats,
             currentDisciplineIndex: 0,
             completedCyclesAtBlindLevel: 0,
             handsCompleted: 0,
@@ -224,6 +319,7 @@ export const useHorseStore = create<HorseStore>()(
         }
 
         set({
+          disciplineStats: updatedDisciplineStats,
           currentDisciplineIndex: 0,
           currentBlindLevelIndex: state.currentBlindLevelIndex + 1,
           completedCyclesAtBlindLevel: 0,
@@ -274,6 +370,10 @@ export const useHorseStore = create<HorseStore>()(
         isStarted: state.isStarted,
         isOnBreak: state.isOnBreak,
         breakEndsAt: state.breakEndsAt,
+        tournamentStartedAt: state.tournamentStartedAt,
+        tournamentPlayersCount: state.tournamentPlayersCount,
+        disciplineStats: state.disciplineStats,
+        tournamentHistory: state.tournamentHistory,
         isFinished: state.isFinished,
       }),
       migrate: (persistedState) => {
@@ -289,6 +389,10 @@ export const useHorseStore = create<HorseStore>()(
           isStarted: boolean;
           isOnBreak: boolean;
           breakEndsAt: number | null;
+          tournamentStartedAt: number | null;
+          tournamentPlayersCount: number | null;
+          disciplineStats: Partial<HorseDisciplineStats>;
+          tournamentHistory: HorseTournamentHistoryEntry[];
           isFinished: boolean;
         }>;
         return {
@@ -320,6 +424,18 @@ export const useHorseStore = create<HorseStore>()(
                   DEFAULT_PRESET.config.breakDurationMinutes) *
                   60_000
               : null),
+          tournamentStartedAt:
+            persisted.tournamentStartedAt ??
+            (persisted.isStarted || persisted.isOnBreak || (persisted.handsCompleted ?? 0) > 0
+              ? Date.now()
+              : null),
+          tournamentPlayersCount:
+            persisted.tournamentPlayersCount ??
+            (persisted.isStarted || persisted.isOnBreak || (persisted.handsCompleted ?? 0) > 0
+              ? persisted.config?.playersCount ?? DEFAULT_PRESET.config.playersCount
+              : null),
+          disciplineStats: normalizeDisciplineStats(persisted.disciplineStats),
+          tournamentHistory: persisted.tournamentHistory ?? [],
           isFinished: persisted.isFinished ?? false,
         };
       },
