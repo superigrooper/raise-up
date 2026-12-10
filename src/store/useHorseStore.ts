@@ -5,7 +5,7 @@ import { HORSE_DISCIPLINES } from "@/db/horseMode";
 import type { HorseStore } from "@/types/horse";
 
 const STORE_NAME = "horse-mode";
-const STORE_VERSION = 2;
+const STORE_VERSION = 3;
 const DEFAULT_PRESET = defaultHorsePresets[0];
 
 function initialProgress(playersCount: number) {
@@ -15,6 +15,7 @@ function initialProgress(playersCount: number) {
     completedCyclesAtBlindLevel: 0,
     handsCompleted: 0,
     handsTarget: playersCount,
+    isAwaitingNextDiscipline: false,
     isStarted: false,
     isOnBreak: false,
     isFinished: false,
@@ -105,7 +106,7 @@ export const useHorseStore = create<HorseStore>()(
 
       startTournament: () => {
         const state = get();
-        if (state.isOnBreak) return;
+        if (state.isOnBreak || state.isAwaitingNextDiscipline) return;
 
         if (state.isFinished) {
           set({
@@ -128,32 +129,55 @@ export const useHorseStore = create<HorseStore>()(
 
       completeHand: () => {
         const state = get();
-        if (!state.isStarted || state.isOnBreak || state.isFinished) return;
+        if (
+          !state.isStarted ||
+          state.isOnBreak ||
+          state.isFinished ||
+          state.isAwaitingNextDiscipline
+        ) {
+          return;
+        }
 
-        const nextHandsCompleted = state.handsCompleted + 1;
-        if (nextHandsCompleted < state.handsTarget) {
-          set({ handsCompleted: nextHandsCompleted });
+        const nextHandsCompleted = Math.min(
+          state.handsTarget,
+          state.handsCompleted + 1,
+        );
+        set({
+          handsCompleted: nextHandsCompleted,
+          isAwaitingNextDiscipline: nextHandsCompleted >= state.handsTarget,
+        });
+      },
+
+      advanceDiscipline: () => {
+        const state = get();
+        if (
+          !state.isAwaitingNextDiscipline ||
+          !state.isStarted ||
+          state.isOnBreak ||
+          state.isFinished
+        ) {
           return;
         }
 
         const nextDisciplineIndex = state.currentDisciplineIndex + 1;
-        const nextDisciplineProgress = {
-          currentDisciplineIndex: nextDisciplineIndex,
-          handsCompleted: 0,
-          handsTarget: state.config.playersCount,
-        };
-
         if (nextDisciplineIndex < HORSE_DISCIPLINES.length) {
-          set(nextDisciplineProgress);
+          set({
+            currentDisciplineIndex: nextDisciplineIndex,
+            handsCompleted: 0,
+            handsTarget: state.config.playersCount,
+            isAwaitingNextDiscipline: false,
+          });
           return;
         }
 
         const nextCompletedCycles = state.completedCyclesAtBlindLevel + 1;
         if (nextCompletedCycles < state.config.cyclesPerBlindLevel) {
           set({
-            ...nextDisciplineProgress,
             currentDisciplineIndex: 0,
             completedCyclesAtBlindLevel: nextCompletedCycles,
+            handsCompleted: 0,
+            handsTarget: state.config.playersCount,
+            isAwaitingNextDiscipline: false,
           });
           return;
         }
@@ -164,9 +188,9 @@ export const useHorseStore = create<HorseStore>()(
 
         if (isLastBlindLevel) {
           set({
-            handsCompleted: state.handsTarget,
             isStarted: false,
             isFinished: true,
+            isAwaitingNextDiscipline: false,
           });
           return;
         }
@@ -182,16 +206,20 @@ export const useHorseStore = create<HorseStore>()(
             completedCyclesAtBlindLevel: 0,
             handsCompleted: 0,
             handsTarget: state.config.playersCount,
+            isStarted: false,
             isOnBreak: true,
+            isAwaitingNextDiscipline: false,
           });
           return;
         }
 
         set({
-          ...nextDisciplineProgress,
           currentDisciplineIndex: 0,
           currentBlindLevelIndex: state.currentBlindLevelIndex + 1,
           completedCyclesAtBlindLevel: 0,
+          handsCompleted: 0,
+          handsTarget: state.config.playersCount,
+          isAwaitingNextDiscipline: false,
         });
       },
 
@@ -207,6 +235,7 @@ export const useHorseStore = create<HorseStore>()(
           handsTarget: state.config.playersCount,
           isOnBreak: false,
           isStarted: true,
+          isAwaitingNextDiscipline: false,
         });
       },
 
@@ -230,6 +259,7 @@ export const useHorseStore = create<HorseStore>()(
         completedCyclesAtBlindLevel: state.completedCyclesAtBlindLevel,
         handsCompleted: state.handsCompleted,
         handsTarget: state.handsTarget,
+        isAwaitingNextDiscipline: state.isAwaitingNextDiscipline,
         isStarted: state.isStarted,
         isOnBreak: state.isOnBreak,
         isFinished: state.isFinished,
@@ -243,6 +273,7 @@ export const useHorseStore = create<HorseStore>()(
           completedCyclesAtBlindLevel: number;
           handsCompleted: number;
           handsTarget: number;
+          isAwaitingNextDiscipline: boolean;
           isStarted: boolean;
           isOnBreak: boolean;
           isFinished: boolean;
@@ -263,6 +294,7 @@ export const useHorseStore = create<HorseStore>()(
           completedCyclesAtBlindLevel: persisted.completedCyclesAtBlindLevel ?? 0,
           handsCompleted: persisted.handsCompleted ?? 0,
           handsTarget: persisted.handsTarget ?? DEFAULT_PRESET.config.playersCount,
+          isAwaitingNextDiscipline: persisted.isAwaitingNextDiscipline ?? false,
           isStarted: persisted.isStarted ?? false,
           isOnBreak: persisted.isOnBreak ?? false,
           isFinished: persisted.isFinished ?? false,
