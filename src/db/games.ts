@@ -17,4 +17,10 @@ export const pokerGames = [
     path: "/rules/stud",
     color: "hover:border-amber-500",
   },
+  {
+    title: "🐎 H.O.R.S.E. — смешанная игра",
+    desc: "Ротация пяти дисциплин: Limit Hold’em, Omaha Hi-Lo, Razz, Seven Card Stud и Stud Hi-Lo Eight-or-Better. Все игры — с фиксированным лимитом.",
+    path: "/rules/horse",
+    color: "hover:border-violet-500",
+  },
 ];
