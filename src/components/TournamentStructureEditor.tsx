@@ -259,15 +259,15 @@ export default function TournamentStructureEditor({
                   </span>
                 </div>
 
-                <div className="flex flex-1 flex-wrap items-center justify-start gap-3 lg:justify-end">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center justify-start gap-2 lg:flex-nowrap lg:justify-end xl:gap-3">
                   {row.isBreak ? (
                     <div className="flex-1 text-xs font-bold uppercase tracking-wider text-amber-500/80">
                       ☕ Перерыв
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-bold uppercase text-gray-400">
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
                           {config.format === "horse" ? "Big Bet:" : "ББ:"}
                         </span>
                         <ValidatedNumberInput
@@ -301,8 +301,8 @@ export default function TournamentStructureEditor({
                   )}
 
                   {bringIn !== null && (
-                    <div className="flex items-center gap-1.5 rounded-md bg-violet-500/5 px-2 py-1">
-                      <span className="text-[11px] font-bold uppercase text-violet-500">
+                    <div className="flex shrink-0 items-center gap-1.5 rounded-md bg-violet-500/5 px-2 py-1">
+                      <span className="whitespace-nowrap text-[11px] font-bold uppercase text-violet-500">
                         Bring-in:
                       </span>
                       <ValidatedNumberInput
@@ -319,8 +319,8 @@ export default function TournamentStructureEditor({
                       />
                     </div>
                   )}
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-bold uppercase text-gray-400">Мин:</span>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">Мин:</span>
                     <ValidatedNumberInput
                       value={row.duration}
                       min={1}
