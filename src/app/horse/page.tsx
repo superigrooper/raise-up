@@ -77,6 +77,7 @@ export default function HorsePage() {
   const nextDiscipline =
     HORSE_DISCIPLINES[(currentDisciplineIndex + 1) % HORSE_DISCIPLINES.length];
   const smallBet = config.smallBetLevels[currentBlindLevelIndex];
+  const nextSmallBet = config.smallBetLevels[currentBlindLevelIndex + 1];
   const bigBet = smallBet === undefined ? null : smallBet * 2;
   const progressPercent =
     handsTarget > 0 ? Math.min(100, (handsCompleted / handsTarget) * 100) : 0;
@@ -139,9 +140,9 @@ export default function HorsePage() {
                   Все дисциплины текущего уровня завершены.
                 </p>
                 <p className="mt-2 text-lg font-bold text-gray-900 navy:text-slate-100">
-                  {smallBet === undefined
+                  {nextSmallBet === undefined
                     ? "Структура завершена"
-                    : `Следующий Small Bet: ${formatNumber(config.smallBetLevels[currentBlindLevelIndex + 1])}`}
+                    : `Следующий Small Bet: ${formatNumber(nextSmallBet)}`}
                 </p>
                 <button
                   type="button"
