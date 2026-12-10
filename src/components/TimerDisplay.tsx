@@ -232,16 +232,18 @@ export function TimerDisplay({
     }
     return null;
   };
-  const nextData = getNextPlayingLevel();
+  const nextPlayingData = getNextPlayingLevel();
+  // Для нижней строки важно ближайшее событие, включая перерыв.
+  const immediateNextData = grid[currentIndex + 1] ?? null;
   const currentHorseGame =
     config.format === "horse" && !currentData.isBreak
       ? currentData.horseGame ??
         getHorseGameForLevel(Number(currentData.levelNum))
       : null;
   const nextHorseGame =
-    config.format === "horse" && nextData
-      ? nextData.horseGame ??
-        getHorseGameForLevel(Number(nextData.levelNum))
+    config.format === "horse" && nextPlayingData
+      ? nextPlayingData.horseGame ??
+        getHorseGameForLevel(Number(nextPlayingData.levelNum))
       : null;
   const theater = isTheaterMode;
 
@@ -252,30 +254,40 @@ export function TimerDisplay({
       transition-all duration-300
       bg-white bg-[#161625] navy:bg-[#121224]
       border-gray-200 navy:border-slate-800
-      w-full ${theater ? "py-12 px-10" : "py-6"}`}
+      w-full ${theater
+        ? "min-h-[calc(100vh-8rem)] justify-between py-4 px-4 sm:px-6"
+        : "py-6"}`}
     >
-      {/* Заголовок уровня */}
-      <div
-        className={`
-        font-bold tracking-widest uppercase
-        text-gray-400 navy:text-slate-500
-        ${theater ? "text-xl tracking-[0.2em]" : "text-sm"}`}
-      >
-        {currentData.isBreak
-          ? "⏱️ СЕЙЧАС ПЕРЕРЫВ"
-          : config.format === "horse" && currentHorseGame
-            ? `🐎 H.O.R.S.E. · ${HORSE_GAME_LABELS[currentHorseGame]}`
-            : `🎯 Уровень ${currentData.levelNum}`}
-      </div>
+      {config.format === "horse" && currentHorseGame ? (
+        <div
+          className={`w-full max-w-3xl mb-2 rounded-xl border border-violet-500/60 bg-violet-500/15 text-center ${theater ? "px-4 py-2" : "px-4 py-3"}`}
+        >
+          <div className="text-xs font-bold uppercase tracking-[0.18em] text-violet-500">
+            Текущая дисциплина
+          </div>
+          <div className={`mt-1 font-extrabold text-violet-700 navy:text-violet-200 ${theater ? "text-xl sm:text-2xl" : "text-base"}`}>
+            {HORSE_GAME_LABELS[currentHorseGame]}
+          </div>
+        </div>
+      ) : (
+        <div
+          className={`
+          font-bold tracking-widest uppercase
+          text-gray-400 navy:text-slate-500
+          ${theater ? "text-lg tracking-[0.2em]" : "text-sm"}`}
+        >
+          {currentData.isBreak ? "⏱️ СЕЙЧАС ПЕРЕРЫВ" : `🎯 Уровень ${currentData.levelNum}`}
+        </div>
+      )}
 
       {config.format === "horse" && nextHorseGame && (
         <div
-          className={`w-full max-w-3xl mb-5 rounded-xl border border-violet-500/30 bg-violet-500/10 text-center ${theater ? "px-8 py-4" : "px-4 py-3"}`}
+          className={`w-full max-w-3xl mb-2 rounded-xl border border-sky-500/30 bg-sky-500/10 text-center ${theater ? "px-4 py-2" : "px-4 py-3"}`}
         >
-          <div className="text-xs font-bold uppercase tracking-[0.18em] text-violet-500">
+          <div className="text-xs font-bold uppercase tracking-[0.18em] text-sky-600 navy:text-sky-400">
             Следующая дисциплина
           </div>
-          <div className={`mt-1 font-extrabold text-violet-600 navy:text-violet-300 ${theater ? "text-2xl" : "text-base"}`}>
+          <div className={`mt-1 font-extrabold text-sky-700 navy:text-sky-200 ${theater ? "text-lg sm:text-xl" : "text-base"}`}>
             {HORSE_GAME_LABELS[nextHorseGame]}
           </div>
         </div>
@@ -291,7 +303,7 @@ export function TimerDisplay({
         className={`
         font-extrabold my-4 tracking-tight leading-none text-center
         text-gray-900 navy:text-slate-100
-        ${theater ? "text-6xl sm:text-7xl lg:text-8xl my-6" : "text-4xl md:text-5xl"}`}
+        ${theater ? "text-5xl sm:text-6xl lg:text-7xl my-3" : "text-4xl md:text-5xl"}`}
       >
         {currentData.isBreak
           ? "ОТДЫХ"
@@ -303,7 +315,7 @@ export function TimerDisplay({
         className={`
         text-yellow-600 navy:text-amber-500
         font-semibold min-h-[24px]
-        ${theater ? "text-2xl mb-12" : "text-base mb-6"}`}
+        ${theater ? "text-lg sm:text-xl mb-3" : "text-base mb-6"}`}
       >
         {currentData.isBreak
           ? `Длительность: ${currentData.duration} мин`
@@ -322,7 +334,7 @@ export function TimerDisplay({
         font-mono text-[#e94560] font-black select-none leading-none
         drop-shadow-[0_0_35px_rgba(233,69,96,0.4)]
         transition-all
-        ${theater ? "text-9xl sm:text-[12rem] lg:text-[15rem] mb-12" : "text-7xl md:text-8xl mb-6"}`}
+        ${theater ? "text-7xl sm:text-8xl lg:text-[10rem] mb-5" : "text-7xl md:text-8xl mb-6"}`}
       >
         {formatTime(secondsLeft)}
       </div>
@@ -334,7 +346,7 @@ export function TimerDisplay({
         <button
           type="button"
           className={`
-            flex-1 py-4 font-bold rounded-xl transition-colors
+            flex-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
             text-sm md:text-base uppercase tracking-wider cursor-pointer shadow-md
             ${
               isPaused
@@ -348,12 +360,12 @@ export function TimerDisplay({
 
         <button
           type="button"
-          className="
-            flex-1 py-4 font-bold rounded-xl transition-colors
+          className={`
+            flex-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
             text-xs md:text-sm uppercase tracking-wider cursor-pointer shadow-md
             bg-gray-300 navy:bg-[#521929]
             text-gray-800 navy:text-slate-200
-            hover:bg-gray-400 navy:hover:bg-[#6e2137]"
+            hover:bg-gray-400 navy:hover:bg-[#6e2137]`}
           onClick={() => nextLevel(false)}
         >
           След. Ур.
@@ -382,22 +394,33 @@ export function TimerDisplay({
         w-full border-t pt-5 space-y-3 transition-all max-w-xl
         border-gray-200 navy:border-slate-900/60
         text-gray-500 navy:text-slate-400
-        ${theater ? "mt-12 text-lg" : "mt-8 text-sm"}`}
+        ${theater ? "mt-4 text-base" : "mt-8 text-sm"}`}
       >
         <div
-          className="
-          flex justify-between items-center p-3 rounded-xl border
+          className={`
+          flex justify-between items-center rounded-xl border
+          ${theater ? "p-2" : "p-3"}
           bg-gray-50 navy:bg-[#0b0b14]/40
-          border-gray-100 navy:border-slate-900/30"
+          border-gray-100 navy:border-slate-900/30`}
         >
-          <span className="font-medium tracking-wide">{config.format === "horse" ? "Следующие лимиты:" : "Следующий уровень:"}</span>
+          <span className="font-medium tracking-wide">
+            {immediateNextData?.isBreak
+              ? "Следующий уровень:"
+              : config.format === "horse"
+                ? "Следующие лимиты:"
+                : "Следующий уровень:"}
+          </span>
           <span
             className={`
             font-extrabold transition-all
             text-gray-900 navy:text-slate-200
-            ${theater ? "text-3xl tracking-tight text-[#e94560]" : "text-xl"}`}
+            ${theater ? "text-2xl sm:text-3xl tracking-tight text-[#e94560]" : "text-xl"}`}
           >
-            {nextData ? `${nextData.sb} / ${nextData.bb}` : "Финальный раунд"}
+            {immediateNextData?.isBreak
+              ? "ПЕРЕРЫВ"
+              : immediateNextData
+                ? `${immediateNextData.sb} / ${immediateNextData.bb}`
+                : "Финальный раунд"}
           </span>
         </div>
       </div>
