@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import Footer from "@/components/Footer";
 import HorseStructureEditor from "@/components/HorseStructureEditor";
 import HorseHistoryPanel from "@/components/HorseHistoryPanel";
@@ -253,19 +252,11 @@ export default function HorsePage() {
   return (
     <div
       ref={fullscreenRef}
-      className={`flex min-h-screen flex-col items-center transition-colors duration-200 ${getThemeClass(theme)} ${isFullscreen ? "h-screen overflow-y-auto p-4 md:p-6" : "p-4 md:p-8"}`}
+      className={`flex min-h-screen flex-col items-center transition-colors duration-200 ${getThemeClass(theme)} ${isFullscreen ? "h-screen overflow-y-auto p-4 md:p-6" : "px-4 py-5 md:px-8 md:py-7"}`}
     >
-      <div className={`w-full ${isFullscreen ? "max-w-6xl" : "max-w-4xl"}`}>
+      <div className="w-full max-w-screen-2xl">
         <header className={`flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center sm:justify-between navy:border-slate-850 ${isFullscreen ? "mb-4" : "mb-8"}`}>
           <div className="flex flex-col gap-2">
-            {!isFullscreen && (
-              <Link
-                href="/"
-                className="w-fit text-xs font-bold text-[#e94560] hover:underline"
-              >
-                ◀ В меню
-              </Link>
-            )}
             <h1 className={`${isFullscreen ? "text-2xl md:text-3xl" : "text-3xl"} font-black tracking-tight text-gray-900 navy:text-slate-100`}>
               H.O.R.S.E.
             </h1>
@@ -285,7 +276,7 @@ export default function HorsePage() {
               <span aria-hidden="true" className="mr-1 text-base">⛶</span>
               {isFullscreen ? "Выйти из полного экрана" : "На весь экран"}
             </button>
-            {!isFullscreen && <ThemeSelector />}
+            {isFullscreen && <ThemeSelector />}
           </div>
         </header>
 

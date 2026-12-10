@@ -6,7 +6,6 @@ import ConfigForm from "@/components/ConfigForm";
 import { TimerDisplay } from "@/components/TimerDisplay";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import Footer from "@/components/Footer";
-import Link from "next/link";
 import getThemeClass from "@/utils/getThemeClass";
 import { Theme } from "@/types/poker";
 
@@ -68,44 +67,22 @@ export default function Home() {
       className={`min-h-screen
       transition-colors
       duration-200
-${isTheaterMode ? "p-2 md:p-4" : "p-4 md:p-8"}
+${isTheaterMode ? "p-2 md:p-4" : "px-4 py-5 md:px-8 md:py-7"}
       flex
       flex-col
       items-center ${getThemeClass(theme)}`}
     >
-      <div
-        className={`
-        w-full border-b border-gray-200 navy:border-slate-850
-        flex flex-col sm:flex-row justify-between items-center
-        ${isTheaterMode
-          ? "mb-2 pb-2 gap-2 max-w-7xl"
-          : "mb-6 md:mb-8 pb-4 gap-4 max-w-4xl"}`}
-      >
-        <div className="text-center sm:text-left">
-          <div className="flex items-center gap-2">
-            {!isTheaterMode && (
-              <Link
-                href="/"
-                className="text-xs font-bold text-[#e94560] hover:underline mr-1 cursor-pointer"
-              >
-                ◀ В меню
-              </Link>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
+      {isTheaterMode && (
+        <div className="mb-2 flex w-full max-w-7xl items-center justify-end gap-3 border-b border-gray-200 pb-2 navy:border-slate-850">
           <ThemeSelector />
-          {isTheaterMode && (
-            <button
-              onClick={exitTheaterMode}
-              className="px-4 py-1.5 text-xs font-bold rounded-lg border border-[#e94560] text-[#e94560] hover:bg-[#e94560] hover:text-white transition-all cursor-pointer"
-            >
-              ↩ Выйти из полноэкранного режима
-            </button>
-          )}
+          <button
+            onClick={exitTheaterMode}
+            className="rounded-lg border border-[#e94560] px-4 py-1.5 text-xs font-bold text-[#e94560] transition-all hover:bg-[#e94560] hover:text-white"
+          >
+            ↩ Выйти из полноэкранного режима
+          </button>
         </div>
-      </div>
+      )}
 
       <main
         className={`w-full
@@ -113,7 +90,7 @@ ${isTheaterMode ? "p-2 md:p-4" : "p-4 md:p-8"}
         flex-col
         ${isTheaterMode ? "gap-2" : "gap-6"}
         transition-all
-        duration-300 ${isTheaterMode ? "max-w-7xl" : "max-w-4xl"}`}
+        duration-300 max-w-screen-2xl`}
       >
         {!isTheaterMode && (
           <>

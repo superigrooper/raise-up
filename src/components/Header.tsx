@@ -1,5 +1,3 @@
-import { ThemeSelector } from "./ThemeSelector";
-
 export default function Header() {
   return (
     <header className="mb-10 flex flex-col sm:flex-row justify-between items-center gap-4 border-b pb-6 border-gray-200 navy:border-slate-850">
@@ -8,7 +6,6 @@ export default function Header() {
           RAISE-UP
         </h1>
       </div>
-      <ThemeSelector />
     </header>
   );
 }

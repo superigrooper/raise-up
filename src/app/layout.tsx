@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "@/app/styles/globals.css";
 import { HydrationProvider } from "@/components/HydrationProvider";
+import AppTopBar from "@/components/AppTopBar";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"] });
 
@@ -46,7 +47,10 @@ export default function RootLayout({
         />
       </head>
       <body className={inter.className}>
-        <HydrationProvider>{children}</HydrationProvider>
+        <HydrationProvider>
+          <AppTopBar />
+          {children}
+        </HydrationProvider>
       </body>
     </html>
   );
