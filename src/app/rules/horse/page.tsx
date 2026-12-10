@@ -13,7 +13,7 @@ export default function HorseRules() {
     <div
       className={`min-h-screen transition-colors duration-200 p-4 md:p-8 flex flex-col items-center font-sans ${getThemeClass(theme)}`}
     >
-      <div className="w-full max-w-5xl bg-white navy:bg-[#121224] p-5 md:p-6 rounded-2xl shadow-lg border border-gray-200 navy:border-slate-800">
+      <div className="w-full max-w-screen-2xl bg-white navy:bg-[#121224] p-5 md:p-6 rounded-2xl shadow-lg border border-gray-200 navy:border-slate-800">
         <header className="mb-6 flex items-center justify-between border-b pb-4 border-gray-100 navy:border-slate-900/60 gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-black">🐎 H.O.R.S.E. — смешанная игра</h1>
