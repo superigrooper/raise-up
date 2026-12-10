@@ -8,7 +8,13 @@ import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
 import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 
-export default function TournamentStructureEditor() {
+interface TournamentStructureEditorProps {
+  onSaved: () => void;
+}
+
+export default function TournamentStructureEditor({
+  onSaved,
+}: TournamentStructureEditorProps) {
   const { grid, config, saveCustomGrid } = usePokerStore();
   const [draftGrid, setDraftGrid] = useState<TournamentRow[]>(grid);
   const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<number | null>(null);
@@ -304,7 +310,10 @@ export default function TournamentStructureEditor() {
 
       <button
         type="button"
-        onClick={() => saveCustomGrid(draftGrid)}
+        onClick={() => {
+          saveCustomGrid(draftGrid);
+          onSaved();
+        }}
         className="mt-4 w-full cursor-pointer rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-emerald-500"
       >
         💾 Сохранить ручную структуру
