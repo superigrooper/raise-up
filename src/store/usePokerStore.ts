@@ -51,8 +51,7 @@ export const usePokerStore = create<PokerState>()(
         set({
           config: {
             ...preset.config,
-            // Presets update the structure while retaining the selected game format.
-            format: currentConfig.format,
+            // Selecting a preset also selects its tournament format.
             horseCyclesPerBlindLevel: currentConfig.horseCyclesPerBlindLevel,
           },
           activePresetId: presetId,
