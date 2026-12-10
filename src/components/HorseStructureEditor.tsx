@@ -129,9 +129,21 @@ export default function HorseStructureEditor({
   };
 
   const addLevel = () => {
-    if (!parsedDraftLevels || parsedDraftLevels.length >= HORSE_MAX_STRUCTURE_LEVELS) {
+    if (draftValues.length >= HORSE_MAX_STRUCTURE_LEVELS) return;
+
+    if (draftValues.length === 0) {
+      const first = Number(startSmallBet);
+      if (
+        Number.isSafeInteger(first) &&
+        first > 0 &&
+        Number.isSafeInteger(first * 2)
+      ) {
+        setDraftValues([String(first)]);
+      }
       return;
     }
+
+    if (!parsedDraftLevels) return;
 
     const last = parsedDraftLevels[parsedDraftLevels.length - 1];
     const previous = parsedDraftLevels[parsedDraftLevels.length - 2];
@@ -280,7 +292,10 @@ export default function HorseStructureEditor({
         <button
           type="button"
           onClick={restoreSavedLevels}
-          disabled={draftValues.length === levels.length && draftValues.every((value, index) => value === String(levels[index]))}
+          disabled={
+          draftValues.length === levels.length &&
+          draftValues.every((value, index) => value === String(levels[index]))
+        }
           className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-500 transition-colors hover:border-violet-500 hover:text-violet-600 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:text-slate-300"
         >
           Отменить правки
@@ -352,7 +367,14 @@ export default function HorseStructureEditor({
         <button
           type="button"
           onClick={addLevel}
-          disabled={!isDraftValid || draftValues.length >= HORSE_MAX_STRUCTURE_LEVELS}
+          disabled={
+            draftValues.length >= HORSE_MAX_STRUCTURE_LEVELS ||
+            (draftValues.length === 0
+              ? !Number.isSafeInteger(Number(startSmallBet)) ||
+                Number(startSmallBet) < 1 ||
+                !Number.isSafeInteger(Number(startSmallBet) * 2)
+              : !isDraftValid)
+          }
           className="flex-1 rounded-xl border border-gray-300 bg-gray-50 py-3 text-xs font-bold text-gray-700 transition-colors hover:border-violet-500 hover:text-violet-600 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
         >
           + Добавить уровень
