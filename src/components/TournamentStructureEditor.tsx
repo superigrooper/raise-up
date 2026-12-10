@@ -277,16 +277,16 @@ export default function TournamentStructureEditor({
                           className="w-20 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs font-extrabold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
                         />
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-bold uppercase text-gray-400">
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
                           {config.format === "horse" ? "Small Bet:" : "МБ:"}
                         </span>
                         <span className="w-14 text-center font-mono text-xs font-bold text-gray-400">
                           ({row.sb})
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-bold uppercase text-gray-400">
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
                           {config.anteMode === "bb" ? "BB Ante:" : "Анте:"}
                         </span>
                         <ValidatedNumberInput
