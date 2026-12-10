@@ -126,15 +126,16 @@ export default function ConfigForm() {
           {config.format === "horse" && (
             <div className="space-y-2 rounded-lg border border-violet-500/20 bg-violet-500/5 p-3">
               <NumberField
-                id="horseLevelsPerGame"
-                label="Уровней на дисциплину:"
-                value={config.horseLevelsPerGame}
+                id="horseCyclesPerBlindLevel"
+                label="Кругов H.O.R.S.E. на уровне блайндов:"
+                value={config.horseCyclesPerBlindLevel}
                 min={1}
-                onChange={(v) => handleChange("horseLevelsPerGame", v)}
+                onChange={(v) => handleChange("horseCyclesPerBlindLevel", v)}
               />
               <p className="text-xs leading-relaxed text-gray-500 navy:text-slate-400">
-                Игры переключаются автоматически после указанного числа уровней.
-                Перерывы не влияют на последовательность H.O.R.S.E.
+                Один круг — H → O → R → S → E. Все дисциплины проходят на
+                одинаковых Small Bet / Big Bet; блайнды повышаются после
+                указанного числа полных кругов.
               </p>
             </div>
           )}
@@ -207,7 +208,7 @@ export default function ConfigForm() {
 
           <NumberField
             id="breakEvery"
-            label="Перерыв каждые (ур):"
+            label={config.format === "horse" ? "Перерыв каждые (ур. блайндов):" : "Перерыв каждые (ур):"}
             value={config.breakEvery}
             min={1}
             onChange={(v) => handleChange("breakEvery", v)}
