@@ -20,6 +20,10 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     selectPreset,
   } = usePokerStore();
 
+  const visiblePresets = presets.filter(
+    (preset) => preset.config.format === config.format,
+  );
+
   const handleChange = <K extends keyof TournamentConfig>(
     key: K,
     value: TournamentConfig[K],
@@ -42,7 +46,11 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   const panelHeader = (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-100">
-        {mode === "presets" ? "Выбор пресета" : "Настройки турнира"}
+        {mode === "presets"
+          ? config.format === "horse"
+            ? "Пресеты H.O.R.S.E."
+            : "Пресеты обычного турнира"
+          : "Настройки турнира"}
       </h3>
       <button
         type="button"
@@ -59,10 +67,10 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
       <section className="w-full rounded-xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224]">
         {panelHeader}
         <p className="mb-4 text-xs text-gray-500 navy:text-slate-400">
-          Выбери готовую структуру. После выбора таймер откроется автоматически.
+          Выбери готовую структуру для текущего формата. После выбора таймер откроется автоматически.
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {presets.map((preset) => {
+          {visiblePresets.map((preset) => {
             const isActive = activePresetId === preset.id;
             return (
               <button
