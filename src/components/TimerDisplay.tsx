@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { useTimer } from "@/hooks/useTimer";
-import { usePokerStore } from "@/store/usePokerStore";
-import type { TournamentRow } from "@/types/poker";
 import {
   calculateBringInAmount,
   getHorseGameForLevel,
   HORSE_GAME_LABELS,
   isHorseStudGame,
 } from "@/db/horseGames";
+import { useTimer } from "@/hooks/useTimer";
+import { usePokerStore } from "@/store/usePokerStore";
+import type { TournamentRow } from "@/types/poker";
 
 interface TimerDisplayProps {
   isTheaterMode: boolean;
