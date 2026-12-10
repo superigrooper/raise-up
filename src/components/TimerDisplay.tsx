@@ -255,7 +255,8 @@ export function TimerDisplay({
     currentHorseGame !== null &&
     isHorseStudGame(currentHorseGame) &&
     typeof currentData.sb === "number"
-      ? calculateBringInAmount(currentData.sb, config.bringInPercent)
+      ? currentData.bringIn ??
+        calculateBringInAmount(currentData.sb, config.bringInPercent)
       : null;
   const theater = isTheaterMode;
 
