@@ -212,17 +212,27 @@ export const usePokerStore = create<PokerState>()(
           const updated: TournamentRow = { ...current, ...fields };
 
           if (fields.bb !== undefined && typeof fields.bb === "number") {
-            updated.sb = calcSbFromBb(fields.bb);
+            const newSmallBet = calcSbFromBb(fields.bb);
+            updated.sb = newSmallBet;
             if (
               state.config.format === "horse" &&
               isHorseStudGame(updated.horseGame) &&
               !updated.bringInIsCustom
             ) {
               updated.bringIn = calculateBringInAmount(
-                updated.sb,
+                newSmallBet,
                 state.config.bringInPercent,
               );
               updated.bringInIsCustom = false;
+            } else if (
+              state.config.format === "horse" &&
+              isHorseStudGame(updated.horseGame) &&
+              updated.bringIn !== undefined
+            ) {
+              updated.bringIn = Math.min(
+                updated.bringIn,
+                Math.max(1, newSmallBet - 1),
+              );
             }
           }
 
