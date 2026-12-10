@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { calculateBringInAmount, isHorseStudGame } from "@/db/horseGames";
+import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
-import { calculateBringInAmount, isHorseStudGame } from "@/db/horseGames";
-import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 
 interface TournamentStructureEditorProps {
   onSaved: () => void;
