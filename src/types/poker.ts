@@ -2,8 +2,12 @@ export type Theme = "navy" | "light";
 export type Tab = "combinations" | "charts" | "dictionary";
 
 export type AnteMode = "standard" | "bb";
+export type TournamentFormat = "standard" | "horse";
+export type HorseGame = "holdem" | "omahaHiLo" | "razz" | "stud" | "studHiLo";
 
 export interface TournamentConfig {
+  format: TournamentFormat;
+  horseLevelsPerGame: number;
   anteMode: AnteMode;
   startBB: number;
   levelDuration: number;
@@ -22,6 +26,7 @@ export interface TournamentRow {
   bb: number | "—";
   ante: number | "—";
   duration: number;
+  horseGame?: HorseGame;
 }
 
 export interface Preset {

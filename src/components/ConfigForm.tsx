@@ -98,14 +98,50 @@ export default function ConfigForm() {
         transition-all duration-300 ease-in-out overflow-hidden
         ${
           isCustomOpen
-            ? "max-h-[600px] mt-5 pt-4 border-t border-gray-100 navy:border-slate-900/50"
+            ? "max-h-[800px] mt-5 pt-4 border-t border-gray-100 navy:border-slate-900/50"
             : "max-h-0"
         }`}
       >
         <div className="space-y-3.5 mb-5">
+          <div className="flex justify-between items-center gap-4">
+            <label
+              htmlFor="tournamentFormat"
+              className="text-sm font-medium text-gray-600 navy:text-slate-400"
+            >
+              Формат игры:
+            </label>
+            <select
+              id="tournamentFormat"
+              value={config.format}
+              onChange={(e) =>
+                handleChange("format", e.target.value as TournamentConfig["format"])
+              }
+              className="max-w-[220px] rounded-md border border-gray-300 navy:border-slate-800 bg-gray-50 navy:bg-[#0b0b14] px-3 py-2 text-sm text-gray-900 navy:text-slate-100 outline-none focus:border-[#e94560]"
+            >
+              <option value="standard">Обычный турнир</option>
+              <option value="horse">H.O.R.S.E. — Fixed Limit</option>
+            </select>
+          </div>
+
+          {config.format === "horse" && (
+            <div className="space-y-2 rounded-lg border border-violet-500/20 bg-violet-500/5 p-3">
+              <NumberField
+                id="horseLevelsPerGame"
+                label="Уровней на дисциплину:"
+                value={config.horseLevelsPerGame}
+                min={1}
+                onChange={(v) => handleChange("horseLevelsPerGame", v)}
+              />
+              <p className="text-xs leading-relaxed text-gray-500 navy:text-slate-400">
+                Игры переключаются автоматически после указанного числа уровней.
+                Перерывы не влияют на последовательность H.O.R.S.E.
+              </p>
+            </div>
+          )}
+
           <NumberField
             id="startBB"
-            label="Стартовый ББ:"
+            label={config.format === "horse" ? "Стартовый Small Bet:" : "Стартовый ББ:"}
             value={config.startBB}
             min={1}
             onChange={(v) => handleChange("startBB", v)}
@@ -154,14 +190,14 @@ export default function ConfigForm() {
                   className="max-w-[190px] rounded-md border border-gray-300 navy:border-slate-800 bg-gray-50 navy:bg-[#0b0b14] px-3 py-2 text-sm text-gray-900 navy:text-slate-100 outline-none focus:border-[#e94560]"
                 >
                   <option value="standard">Обычное (10% ББ)</option>
-                  <option value="bb">BB Ante (1 ББ)</option>
+                  <option value="bb">{config.format === "horse" ? "Big Bet Ante (1 Big Bet)" : "BB Ante (1 ББ)"}</option>
                 </select>
               </div>
 
               {/* Порог включения анте */}
               <NumberField
                 id="anteStartBB"
-                label="Анте начиная с ББ ≥:"
+                label={config.format === "horse" ? "Анте начиная с Small Bet ≥:" : "Анте начиная с ББ ≥:"}
                 value={config.anteStartBB}
                 min={1}
                 onChange={(v) => handleChange("anteStartBB", v)}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useTimer } from "@/hooks/useTimer";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
+import { getHorseGameForLevel, HORSE_GAME_LABELS } from "@/db/horseGames";
 
 interface TimerDisplayProps {
   isTheaterMode: boolean;
@@ -232,6 +233,16 @@ export function TimerDisplay({
     return null;
   };
   const nextData = getNextPlayingLevel();
+  const currentHorseGame =
+    config.format === "horse" && !currentData.isBreak
+      ? currentData.horseGame ??
+        getHorseGameForLevel(Number(currentData.levelNum), config.horseLevelsPerGame)
+      : null;
+  const nextHorseGame =
+    config.format === "horse" && nextData
+      ? nextData.horseGame ??
+        getHorseGameForLevel(Number(nextData.levelNum), config.horseLevelsPerGame)
+      : null;
   const theater = isTheaterMode;
 
   return (
@@ -252,10 +263,17 @@ export function TimerDisplay({
       >
         {currentData.isBreak
           ? "⏱️ СЕЙЧАС ПЕРЕРЫВ"
-          : `🎯 Уровень ${currentData.levelNum}`}
+          : config.format === "horse" && currentHorseGame
+            ? `🐎 H.O.R.S.E. · ${HORSE_GAME_LABELS[currentHorseGame]}`
+            : `🎯 Уровень ${currentData.levelNum}`}
       </div>
 
-      {/* Блайнды / ОТДЫХ */}
+      {/* Лимиты / блайнды / ОТДЫХ */}
+      {config.format === "horse" && !currentData.isBreak && (
+        <div className="text-xs font-bold uppercase tracking-widest text-gray-400 navy:text-slate-500">
+          Small Bet / Big Bet · Уровень {currentData.levelNum}
+        </div>
+      )}
       <div
         className={`
         font-extrabold my-4 tracking-tight leading-none text-center
@@ -278,7 +296,9 @@ export function TimerDisplay({
           ? `Длительность: ${currentData.duration} мин`
           : typeof currentData.ante === "number" && currentData.ante > 0
             ? config.anteMode === "bb"
-              ? `BB Ante: ${currentData.ante}`
+              ? config.format === "horse"
+                ? `Big Bet Ante: ${currentData.ante}`
+                : `BB Ante: ${currentData.ante}`
               : `Обычное анте: ${currentData.ante}`
             : "Без анте"}
       </div>
@@ -367,6 +387,11 @@ export function TimerDisplay({
             {nextData ? `${nextData.sb} / ${nextData.bb}` : "Финальный раунд"}
           </span>
         </div>
+        {config.format === "horse" && nextHorseGame && (
+          <div className="text-right text-xs font-semibold text-violet-500">
+            Следующая дисциплина: {HORSE_GAME_LABELS[nextHorseGame]}
+          </div>
+        )}
       </div>
     </div>
   );
