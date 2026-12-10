@@ -9,6 +9,7 @@ export interface TournamentConfig {
   format: TournamentFormat;
   horseCyclesPerBlindLevel: number;
   anteMode: AnteMode;
+  bringInPercent: number;
   startBB: number;
   levelDuration: number;
   useAnte: boolean;
@@ -25,6 +26,10 @@ export interface TournamentRow {
   sb: number | "—";
   bb: number | "—";
   ante: number | "—";
+  /** Calculated bring-in or optional per-row amount. */
+  bringIn?: number;
+  /** True when bringIn was manually set in the structure editor. */
+  bringInIsCustom?: boolean;
   duration: number;
   horseGame?: HorseGame;
   blindLevelNum?: number;
@@ -90,5 +95,6 @@ export interface NumberFieldProps {
   label: string;
   value: number;
   min?: number;
+  max?: number;
   onChange: (value: number) => void;
 }

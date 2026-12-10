@@ -150,6 +150,18 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
               Один круг — H → O → R → S → E. Все дисциплины проходят на одинаковых
               Small Bet / Big Bet; лимиты повышаются после выбранного числа полных кругов.
             </p>
+            <NumberField
+              id="bringInPercent"
+              label="Bring-in (% от Small Bet):"
+              value={config.bringInPercent}
+              min={1}
+              max={99}
+              onChange={(value) => handleChange("bringInPercent", value)}
+            />
+            <p className="text-xs leading-relaxed text-gray-500 navy:text-slate-400">
+              Применяется только к Razz, Seven Card Stud и Stud Hi-Lo. По умолчанию —
+              половина Small Bet; настрой значение под структуру турнира.
+            </p>
           </div>
         )}
 

@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { calculateBringInAmount, isHorseStudGame } from "@/db/horseGames";
+import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
-import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 
 interface TournamentStructureEditorProps {
   onSaved: () => void;
@@ -35,11 +36,33 @@ export default function TournamentStructureEditor({
         updatedRow.sb = calcSbFromBb(newBigBet);
 
         if (config.format === "horse" && sourceRow.blindLevelNum !== undefined) {
-          return updatedGrid.map((row) =>
-            !row.isBreak && row.blindLevelNum === sourceRow.blindLevelNum
-              ? { ...row, bb: newBigBet, sb: calcSbFromBb(newBigBet) }
-              : row,
-          );
+          return updatedGrid.map((row) => {
+            if (row.isBreak || row.blindLevelNum !== sourceRow.blindLevelNum) {
+              return row;
+            }
+            const newSmallBet = calcSbFromBb(newBigBet);
+            if (isHorseStudGame(row.horseGame) && !row.bringInIsCustom) {
+              return {
+                ...row,
+                bb: newBigBet,
+                sb: newSmallBet,
+                bringIn: calculateBringInAmount(newSmallBet, config.bringInPercent),
+                bringInIsCustom: false,
+              };
+            }
+            if (isHorseStudGame(row.horseGame) && row.bringIn !== undefined) {
+              return {
+                ...row,
+                bb: newBigBet,
+                sb: newSmallBet,
+                bringIn: Math.min(
+                  row.bringIn,
+                  Math.max(1, newSmallBet - 1),
+                ),
+              };
+            }
+            return { ...row, bb: newBigBet, sb: newSmallBet };
+          });
         }
       }
 
@@ -71,7 +94,11 @@ export default function TournamentStructureEditor({
             duration: config.levelDuration,
           };
       updatedGrid.splice(index, 0, newRow);
-      return reindexGrid(updatedGrid, config.horseCyclesPerBlindLevel);
+      return reindexGrid(
+        updatedGrid,
+        config.horseCyclesPerBlindLevel,
+        config.bringInPercent,
+      );
     });
   };
 
@@ -80,6 +107,7 @@ export default function TournamentStructureEditor({
       reindexGrid(
         current.filter((_, rowIndex) => rowIndex !== index),
         config.horseCyclesPerBlindLevel,
+        config.bringInPercent,
       ),
     );
   };
@@ -198,6 +226,14 @@ export default function TournamentStructureEditor({
                 ).length;
           const startsCycle =
             config.format === "horse" && !row.isBreak && gameRowsBefore % 5 === 0;
+          const bringIn =
+            config.format === "horse" &&
+            isHorseStudGame(row.horseGame) &&
+            typeof row.sb === "number"
+              ? row.bringInIsCustom
+                ? row.bringIn ?? calculateBringInAmount(row.sb, config.bringInPercent)
+                : calculateBringInAmount(row.sb, config.bringInPercent)
+              : null;
 
           return (
             <div key={index} className="group space-y-1">
@@ -223,15 +259,15 @@ export default function TournamentStructureEditor({
                   </span>
                 </div>
 
-                <div className="flex flex-1 flex-wrap items-center justify-start gap-3 lg:justify-end">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center justify-start gap-2 lg:flex-nowrap lg:justify-end xl:gap-3">
                   {row.isBreak ? (
                     <div className="flex-1 text-xs font-bold uppercase tracking-wider text-amber-500/80">
                       ☕ Перерыв
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-bold uppercase text-gray-400">
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
                           {config.format === "horse" ? "Big Bet:" : "ББ:"}
                         </span>
                         <ValidatedNumberInput
@@ -241,16 +277,16 @@ export default function TournamentStructureEditor({
                           className="w-20 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs font-extrabold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
                         />
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-bold uppercase text-gray-400">
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
                           {config.format === "horse" ? "Small Bet:" : "МБ:"}
                         </span>
                         <span className="w-14 text-center font-mono text-xs font-bold text-gray-400">
                           ({row.sb})
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-bold uppercase text-gray-400">
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
                           {config.anteMode === "bb" ? "BB Ante:" : "Анте:"}
                         </span>
                         <ValidatedNumberInput
@@ -264,8 +300,27 @@ export default function TournamentStructureEditor({
                     </>
                   )}
 
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-bold uppercase text-gray-400">Мин:</span>
+                  {bringIn !== null && (
+                    <div className="flex shrink-0 items-center gap-1.5 rounded-md bg-violet-500/5 px-2 py-1">
+                      <span className="whitespace-nowrap text-[11px] font-bold uppercase text-violet-500">
+                        Bring-in:
+                      </span>
+                      <ValidatedNumberInput
+                        value={bringIn}
+                        min={1}
+                        max={Math.max(1, Number(row.sb) - 1)}
+                        onChange={(value) =>
+                          updateDraftRow(index, {
+                            bringIn: value,
+                            bringInIsCustom: true,
+                          })
+                        }
+                        className="w-16 rounded-md border border-violet-500/20 bg-white py-1 text-center text-xs font-extrabold text-violet-700 outline-none focus:border-violet-500 navy:border-slate-800 navy:bg-slate-900 navy:text-violet-200"
+                      />
+                    </div>
+                  )}
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">Мин:</span>
                     <ValidatedNumberInput
                       value={row.duration}
                       min={1}

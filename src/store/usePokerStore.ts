@@ -1,5 +1,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import {
+  calculateBringInAmount,
+  getHorseGameForLevel,
+  isHorseStudGame,
+} from "@/db/horseGames";
 import { defaultPresets } from "@/db/presets";
 import type { PokerState, Theme, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
@@ -9,7 +14,7 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 10;
+const STORE_VERSION = 11;
 const DEFAULT_THEME = getSystemTheme();
 
 export const usePokerStore = create<PokerState>()(
@@ -131,7 +136,12 @@ export const usePokerStore = create<PokerState>()(
 
       // Применяем временную структуру из конструктора к основному состоянию.
       saveCustomGrid: (grid) => {
-        const savedGrid = reindexGrid(grid, get().config.horseCyclesPerBlindLevel);
+        const config = get().config;
+        const savedGrid = reindexGrid(
+          grid,
+          config.horseCyclesPerBlindLevel,
+          config.bringInPercent,
+        );
         set({
           grid: savedGrid,
           isCustomGrid: true,
@@ -171,7 +181,11 @@ export const usePokerStore = create<PokerState>()(
           updatedGrid.splice(index, 0, newRow);
 
           return {
-            grid: reindexGrid(updatedGrid, state.config.horseCyclesPerBlindLevel),
+            grid: reindexGrid(
+              updatedGrid,
+              state.config.horseCyclesPerBlindLevel,
+              state.config.bringInPercent,
+            ),
             isCustomGrid: true,
           };
         });
@@ -181,7 +195,11 @@ export const usePokerStore = create<PokerState>()(
         set((state) => {
           const updatedGrid = state.grid.filter((_, i) => i !== index);
           return {
-            grid: reindexGrid(updatedGrid, state.config.horseCyclesPerBlindLevel),
+            grid: reindexGrid(
+              updatedGrid,
+              state.config.horseCyclesPerBlindLevel,
+              state.config.bringInPercent,
+            ),
             isCustomGrid: true,
           };
         });
@@ -194,7 +212,28 @@ export const usePokerStore = create<PokerState>()(
           const updated: TournamentRow = { ...current, ...fields };
 
           if (fields.bb !== undefined && typeof fields.bb === "number") {
-            updated.sb = calcSbFromBb(fields.bb);
+            const newSmallBet = calcSbFromBb(fields.bb);
+            updated.sb = newSmallBet;
+            if (
+              state.config.format === "horse" &&
+              isHorseStudGame(updated.horseGame) &&
+              !updated.bringInIsCustom
+            ) {
+              updated.bringIn = calculateBringInAmount(
+                newSmallBet,
+                state.config.bringInPercent,
+              );
+              updated.bringInIsCustom = false;
+            } else if (
+              state.config.format === "horse" &&
+              isHorseStudGame(updated.horseGame) &&
+              updated.bringIn !== undefined
+            ) {
+              updated.bringIn = Math.min(
+                updated.bringIn,
+                Math.max(1, newSmallBet - 1),
+              );
+            }
           }
 
           updatedGrid[index] = updated;
@@ -284,6 +323,7 @@ export const usePokerStore = create<PokerState>()(
           const normalized = {
             ...config,
             anteMode: config.anteMode ?? "standard",
+            bringInPercent: config.bringInPercent ?? 50,
             format: config.format ?? "standard",
             horseCyclesPerBlindLevel: config.horseCyclesPerBlindLevel ?? 1,
           } as PokerState["config"] & { horseLevelsPerGame?: number };
@@ -304,11 +344,39 @@ export const usePokerStore = create<PokerState>()(
           !persisted.isCustomGrid;
         const migratedGrid = rebuildHorseGrid
           ? generateBlindsGrid(migratedConfig).tempGrid
-          : persisted.grid?.map((row) =>
-              typeof row.ante === "number" && row.ante > 0
-                ? { ...row, ante: Math.max(1, Math.round(row.ante)) }
-                : row,
-            );
+          : persisted.grid?.map((row) => {
+              const normalizedRow =
+                typeof row.ante === "number" && row.ante > 0
+                  ? { ...row, ante: Math.max(1, Math.round(row.ante)) }
+                  : row;
+              const horseGame =
+                row.horseGame ??
+                (!row.isBreak && migratedConfig.format === "horse"
+                  ? getHorseGameForLevel(Number(row.levelNum))
+                  : undefined);
+
+              if (
+                !row.isBreak &&
+                migratedConfig.format === "horse" &&
+                isHorseStudGame(horseGame) &&
+                typeof row.sb === "number"
+              ) {
+                return {
+                  ...normalizedRow,
+                  horseGame,
+                  bringIn:
+                    typeof row.bringIn === "number"
+                      ? row.bringIn
+                      : calculateBringInAmount(
+                          row.sb,
+                          migratedConfig.bringInPercent,
+                        ),
+                  bringInIsCustom: row.bringInIsCustom === true,
+                };
+              }
+
+              return normalizedRow;
+            });
 
         return {
           ...persisted,

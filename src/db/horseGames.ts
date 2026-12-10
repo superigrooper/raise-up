@@ -24,6 +24,23 @@ export const HORSE_GAME_SHORT_LABELS: Record<HorseGame, string> = {
   studHiLo: "E",
 };
 
+export const HORSE_STUD_GAMES: HorseGame[] = ["razz", "stud", "studHiLo"];
+
+export function isHorseStudGame(game: HorseGame | undefined): boolean {
+  return game !== undefined && HORSE_STUD_GAMES.includes(game);
+}
+
+/** Calculate a bring-in as a percentage of the current H.O.R.S.E. Small Bet. */
+export function calculateBringInAmount(
+  smallBet: number,
+  percent: number,
+): number {
+  const safeSmallBet = Math.max(0, Math.floor(smallBet));
+  const safePercent = Math.min(99, Math.max(1, Math.floor(percent)));
+  const calculated = Math.max(1, Math.round((safeSmallBet * safePercent) / 100));
+  return safeSmallBet > 1 ? Math.min(safeSmallBet - 1, calculated) : 1;
+}
+
 /** Resolve the H.O.R.S.E. discipline for a 1-based timed game segment. */
 export function getHorseGameForLevel(level: number): HorseGame {
   const safeLevel = Math.max(1, Math.floor(level));
