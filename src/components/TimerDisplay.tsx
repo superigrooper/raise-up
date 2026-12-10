@@ -397,9 +397,9 @@ export function TimerDisplay({
         <div
           className={`
           flex justify-between items-center rounded-xl border
-          ${theater ? "p-2" : "p-3"}`}
+          ${theater ? "p-2" : "p-3"}
           bg-gray-50 navy:bg-[#0b0b14]/40
-          border-gray-100 navy:border-slate-900/30"
+          border-gray-100 navy:border-slate-900/30`}
         >
           <span className="font-medium tracking-wide">
             {immediateNextData?.isBreak
