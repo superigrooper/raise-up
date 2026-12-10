@@ -29,7 +29,13 @@ export type HorseStructureGenerationMode = "standard" | "step";
 export const HORSE_MAX_GENERATED_LEVELS = 50;
 
 export function getStandardHorseSmallBetLevels(startSmallBet: number): number[] {
-  if (!Number.isSafeInteger(startSmallBet) || startSmallBet < 1) return [];
+  if (
+    !Number.isSafeInteger(startSmallBet) ||
+    startSmallBet < 1 ||
+    !Number.isSafeInteger(startSmallBet * 2)
+  ) {
+    return [];
+  }
 
   return [
     startSmallBet,
@@ -46,6 +52,7 @@ export function generateHorseSmallBetLevels(
   if (
     !Number.isSafeInteger(startSmallBet) ||
     startSmallBet < 1 ||
+    !Number.isSafeInteger(startSmallBet * 2) ||
     !Number.isSafeInteger(levelCount) ||
     levelCount < 1 ||
     levelCount > HORSE_MAX_GENERATED_LEVELS
@@ -67,7 +74,11 @@ export function generateHorseSmallBetLevels(
     (_, index) => startSmallBet + index * step,
   );
 
-  return levels.every(Number.isSafeInteger) ? levels : null;
+  return levels.every(
+    (level) => Number.isSafeInteger(level) && Number.isSafeInteger(level * 2),
+  )
+    ? levels
+    : null;
 }
 
 /** Razz and both Stud disciplines use a forced bring-in. */
