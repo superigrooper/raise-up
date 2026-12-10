@@ -26,6 +26,8 @@ export interface TournamentRow {
   sb: number | "—";
   bb: number | "—";
   ante: number | "—";
+  /** Optional per-row override; otherwise calculated from Small Bet and config. */
+  bringIn?: number;
   duration: number;
   horseGame?: HorseGame;
   blindLevelNum?: number;
