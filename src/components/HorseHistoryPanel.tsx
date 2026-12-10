@@ -9,6 +9,7 @@ import type {
 interface HorseHistoryPanelProps {
   history: HorseTournamentHistoryEntry[];
   currentStats: HorseDisciplineStats;
+  isTournamentFinished: boolean;
 }
 
 function formatNumber(value: number): string {
@@ -35,6 +36,7 @@ function formatDate(timestamp: number): string {
 export default function HorseHistoryPanel({
   history,
   currentStats,
+  isTournamentFinished,
 }: HorseHistoryPanelProps) {
   const totals = HORSE_DISCIPLINES.map((discipline) =>
     history.reduce(
@@ -61,14 +63,14 @@ export default function HorseHistoryPanel({
           История и статистика H.O.R.S.E.
         </h2>
         <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-          Данные сохраняются в этом браузере. В историю попадают только полностью завершённые турниры.
+          В сводке и истории отображаются последние 20 полностью завершённых турниров, сохранённых в этом браузере.
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl bg-violet-500/5 p-4 navy:bg-violet-500/10">
           <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
-            Завершено турниров
+            Турниров в истории
           </p>
           <p className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100">
             {history.length}
@@ -127,7 +129,7 @@ export default function HorseHistoryPanel({
         </div>
       </div>
 
-      {currentTotalHands > 0 && (
+      {currentTotalHands > 0 && !isTournamentFinished && (
         <div className="mt-4 rounded-xl border border-dashed border-violet-500/30 p-3">
           <p className="text-xs font-bold text-gray-700 navy:text-slate-200">
             Текущий незавершённый турнир

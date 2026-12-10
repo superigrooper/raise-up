@@ -3,7 +3,6 @@ import { persist } from "zustand/middleware";
 import { defaultHorsePresets, getHorsePreset } from "@/db/horsePresets";
 import { HORSE_DISCIPLINES } from "@/db/horseMode";
 import type {
-  HorseDiscipline,
   HorseDisciplineStats,
   HorseStore,
   HorseTournamentHistoryEntry,

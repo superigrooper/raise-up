@@ -622,6 +622,7 @@ export default function HorsePage() {
             <HorseHistoryPanel
               history={tournamentHistory}
               currentStats={disciplineStats}
+              isTournamentFinished={isFinished}
             />
           )}
         </main>
