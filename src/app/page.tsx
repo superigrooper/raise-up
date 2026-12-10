@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePokerStore } from "@/store/usePokerStore";
-import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { navigation } from "@/lib/navigation";
 import getThemeClass from "@/utils/getThemeClass";
@@ -24,7 +23,6 @@ export default function MainMenu() {
       className={`min-h-screen transition-colors duration-200 p-4 md:p-8 flex flex-col items-center justify-center font-sans ${getThemeClass(theme)}`}
     >
       <div className="w-full max-w-screen-2xl">
-        <Header />
         <main className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {navigation.map((item, index) => (
             <Link

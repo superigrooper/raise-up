@@ -22,11 +22,11 @@ export default function StudRules() {
       className={`min-h-screen transition-colors duration-200 p-4 md:p-8 flex flex-col items-center justify-center font-sans ${getThemeClass(theme)}`}
     >
       <div className="w-full max-w-screen-2xl bg-white navy:bg-[#121224] p-6 rounded-2xl shadow-lg border border-gray-200 navy:border-slate-800">
-        <header className="mb-6 flex items-center justify-between border-b pb-4 border-gray-100 navy:border-slate-900/60">
+        <header className="mb-6 flex flex-col gap-3 border-b pb-4 border-gray-100 navy:border-slate-900/60 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-xl font-black">🐴 Семикарточный Стад (Stud)</h1>
           <Link
             href="/rules"
-            className="text-sm font-bold text-[#e94560] hover:underline"
+            className="ml-auto shrink-0 text-sm font-bold text-[#e94560] hover:underline"
           >
             ◀ К списку
           </Link>
