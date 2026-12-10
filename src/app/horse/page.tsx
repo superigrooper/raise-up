@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import { ThemeSelector } from "@/components/ThemeSelector";
@@ -8,22 +8,8 @@ import { usePokerStore } from "@/store/usePokerStore";
 import { useHorseStore } from "@/store/useHorseStore";
 import { defaultHorsePresets } from "@/db/horsePresets";
 import { calculateBringInAmount, HORSE_DISCIPLINES, isBringInDiscipline } from "@/db/horseMode";
+import HorseStructureEditor from "@/components/HorseStructureEditor";
 import getThemeClass from "@/utils/getThemeClass";
-
-function parseSmallBetLevels(value: string): number[] | null {
-  const parts = value.trim().split(/[\s,;]+/).filter(Boolean);
-  if (parts.length === 0) return null;
-
-  const levels = parts.map(Number);
-  const isValid = levels.every(
-    (level, index) =>
-      Number.isSafeInteger(level) &&
-      level > 0 &&
-      (index === 0 || level > levels[index - 1]),
-  );
-
-  return isValid ? levels : null;
-}
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat("ru-RU").format(value);
@@ -61,22 +47,13 @@ export default function HorsePage() {
   const continueFromBreak = useHorseStore((state) => state.continueFromBreak);
   const resetTournament = useHorseStore((state) => state.resetTournament);
 
-  const [structureText, setStructureText] = useState("");
   const [pendingAction, setPendingAction] = useState<PendingHorseAction | null>(null);
-  const parsedStructure = useMemo(
-    () => parseSmallBetLevels(structureText),
-    [structureText],
-  );
 
   useEffect(() => {
     if (!hasHorseHydrated) {
       void useHorseStore.persist.rehydrate();
     }
   }, [hasHorseHydrated]);
-
-  useEffect(() => {
-    setStructureText(config.smallBetLevels.join(", "));
-  }, [config.smallBetLevels]);
 
   useEffect(() => {
     if (!pendingAction) return;
@@ -136,18 +113,16 @@ export default function HorsePage() {
     setPendingAction({ type: "resetTournament" });
   };
 
-  const handleApplyStructure = () => {
-    if (!parsedStructure) return;
-
+  const handleApplyStructure = (levels: number[]) => {
     if (hasTournamentProgress) {
       setPendingAction({
         type: "applySmallBetLevels",
-        levels: parsedStructure,
+        levels,
       });
       return;
     }
 
-    applySmallBetLevels(parsedStructure);
+    applySmallBetLevels(levels);
   };
 
   const confirmPendingAction = () => {
@@ -450,37 +425,10 @@ export default function HorsePage() {
               </label>
             </div>
 
-            <div className="mt-5">
-              <label className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
-                Структура Small Bet
-              </label>
-              <textarea
-                rows={3}
-                value={structureText}
-                onChange={(event) => setStructureText(event.target.value)}
-                className="w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
-                aria-label="Значения Small Bet по уровням"
-              />
-              <p className="mt-2 text-xs text-gray-400 navy:text-slate-500">
-                Укажи целые положительные значения по возрастанию через запятую или пробел.
-                Применение новой структуры перезапускает турнир.
-              </p>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-gray-500 navy:text-slate-400">
-                  {parsedStructure
-                    ? `${parsedStructure.length} уровней в структуре`
-                    : "Проверь значения: нужны целые числа в строгом порядке возрастания."}
-                </span>
-                <button
-                  type="button"
-                  disabled={!parsedStructure}
-                  onClick={handleApplyStructure}
-                  className="rounded-lg bg-gray-900 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-violet-700 navy:hover:bg-violet-600"
-                >
-                  Применить структуру и начать заново
-                </button>
-              </div>
-            </div>
+            <HorseStructureEditor
+              levels={config.smallBetLevels}
+              onApply={handleApplyStructure}
+            />
 
             <p className="mt-5 rounded-lg bg-violet-500/5 p-3 text-xs leading-relaxed text-gray-600 navy:text-slate-300">
               Количество раздач в текущей дисциплине фиксируется при её начале.
