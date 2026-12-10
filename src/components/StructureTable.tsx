@@ -67,7 +67,7 @@ export const StructureTable: React.FC = () => {
                     {config.format === "horse" && (
                       <td className="p-3 text-violet-600 navy:text-violet-300">
                         {isHorseStudGame(row.horseGame) && typeof row.sb === "number"
-                          ? calculateBringInAmount(row.sb, config.bringInPercent)
+                          ? row.bringIn ?? calculateBringInAmount(row.sb, config.bringInPercent)
                           : "—"}
                       </td>
                     )}
