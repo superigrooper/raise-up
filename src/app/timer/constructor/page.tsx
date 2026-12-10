@@ -43,14 +43,15 @@ export default function StructureConstructor() {
       const updatedRow = { ...sourceRow, ...fields };
 
       if (fields.bb !== undefined && typeof fields.bb === "number") {
-        updatedRow.sb = calcSbFromBb(fields.bb);
+        const newBigBet = fields.bb;
+        updatedRow.sb = calcSbFromBb(newBigBet);
 
         // In H.O.R.S.E. all five disciplines (and all configured cycles)
         // share one Small Bet / Big Bet pair for the blind level.
         if (config.format === "horse" && sourceRow.blindLevelNum !== undefined) {
           return updatedGrid.map((row) =>
             !row.isBreak && row.blindLevelNum === sourceRow.blindLevelNum
-              ? { ...row, bb: fields.bb!, sb: calcSbFromBb(fields.bb!) }
+              ? { ...row, bb: newBigBet, sb: calcSbFromBb(newBigBet) }
               : row,
           );
         }
