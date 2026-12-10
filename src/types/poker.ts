@@ -26,8 +26,10 @@ export interface TournamentRow {
   sb: number | "—";
   bb: number | "—";
   ante: number | "—";
-  /** Optional per-row override; otherwise calculated from Small Bet and config. */
+  /** Calculated bring-in or optional per-row amount. */
   bringIn?: number;
+  /** True when bringIn was manually set in the structure editor. */
+  bringInIsCustom?: boolean;
   duration: number;
   horseGame?: HorseGame;
   blindLevelNum?: number;
