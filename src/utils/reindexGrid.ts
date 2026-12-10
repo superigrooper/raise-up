@@ -1,11 +1,11 @@
-import type { TournamentRow } from "@/types/poker";
 import {
+  calculateBringInAmount,
   getBlindLevelForHorseLevel,
   getHorseGameForLevel,
-  calculateBringInAmount,
   HORSE_GAME_SHORT_LABELS,
   isHorseStudGame,
 } from "@/db/horseGames";
+import type { TournamentRow } from "@/types/poker";
 
 export default function reindexGrid(
   grid: TournamentRow[],
