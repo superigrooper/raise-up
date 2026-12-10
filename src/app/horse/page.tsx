@@ -57,6 +57,7 @@ export default function HorsePage() {
   const resetTournament = useHorseStore((state) => state.resetTournament);
 
   const [structureText, setStructureText] = useState("");
+  const [pendingPresetId, setPendingPresetId] = useState<string | null>(null);
   const parsedStructure = useMemo(
     () => parseSmallBetLevels(structureText),
     [structureText],
@@ -71,6 +72,17 @@ export default function HorsePage() {
   useEffect(() => {
     setStructureText(config.smallBetLevels.join(", "));
   }, [config.smallBetLevels]);
+
+  useEffect(() => {
+    if (!pendingPresetId) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPendingPresetId(null);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [pendingPresetId]);
 
   if (!hasThemeHydrated || !hasHorseHydrated) return null;
 
@@ -91,6 +103,33 @@ export default function HorsePage() {
     config.cyclesPerBlindLevel,
     completedCyclesAtBlindLevel + 1,
   );
+  const hasTournamentProgress =
+    isStarted ||
+    isOnBreak ||
+    isFinished ||
+    handsCompleted > 0 ||
+    currentDisciplineIndex > 0 ||
+    currentBlindLevelIndex > 0 ||
+    completedCyclesAtBlindLevel > 0;
+  const pendingPreset = defaultHorsePresets.find(
+    (preset) => preset.id === pendingPresetId,
+  );
+
+  const handlePresetChange = (presetId: string) => {
+    if (presetId === activePresetId) return;
+
+    if (hasTournamentProgress) {
+      setPendingPresetId(presetId);
+      return;
+    }
+
+    selectPreset(presetId);
+  };
+
+  const confirmPresetChange = () => {
+    if (pendingPresetId) selectPreset(pendingPresetId);
+    setPendingPresetId(null);
+  };
 
   return (
     <div
@@ -271,7 +310,7 @@ export default function HorsePage() {
               </h2>
               <select
                 value={activePresetId}
-                onChange={(event) => selectPreset(event.target.value)}
+                onChange={(event) => handlePresetChange(event.target.value)}
                 className="max-w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
                 aria-label="Пресет H.O.R.S.E."
               >
@@ -390,6 +429,52 @@ export default function HorsePage() {
             </p>
           </section>
         </main>
+
+        {pendingPresetId && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+            onClick={() => setPendingPresetId(null)}
+          >
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="horse-preset-confirm-title"
+              aria-describedby="horse-preset-confirm-description"
+              onClick={(event) => event.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl navy:border-slate-700 navy:bg-[#121224]"
+            >
+              <h2
+                id="horse-preset-confirm-title"
+                className="text-lg font-extrabold text-gray-900 navy:text-slate-100"
+              >
+                Сменить пресет?
+              </h2>
+              <p
+                id="horse-preset-confirm-description"
+                className="mt-2 text-sm leading-relaxed text-gray-600 navy:text-slate-300"
+              >
+                {`Выбран пресет «${pendingPreset?.name ?? "новый"}». Текущий прогресс H.O.R.S.E. будет сброшен, а настройки заменены выбранным пресетом. Продолжить?`}
+              </p>
+              <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => setPendingPresetId(null)}
+                  className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-50 navy:border-slate-700 navy:text-slate-200 navy:hover:bg-slate-800"
+                >
+                  Отмена
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmPresetChange}
+                  className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-violet-500"
+                >
+                  Сменить и сбросить
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         <Footer />
       </div>
