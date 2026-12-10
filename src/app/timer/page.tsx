@@ -67,26 +67,18 @@ export default function Home() {
       className={`min-h-screen
       transition-colors
       duration-200
-      p-4
-      md:p-8
+${isTheaterMode ? "p-2 md:p-4" : "p-4 md:p-8"}
       flex
       flex-col
       items-center ${getThemeClass(theme)}`}
     >
       <div
-        className={`mb-6
-        md:mb-8
-        w-full
-        border-b
-        pb-4
-        border-gray-200
-        navy:border-slate-850
-        flex
-        flex-col
-        sm:flex-row
-        justify-between
-        items-center
-        gap-4 ${isTheaterMode ? "max-w-7xl" : "max-w-4xl"}`}
+        className={`
+        w-full border-b border-gray-200 navy:border-slate-850
+        flex flex-col sm:flex-row justify-between items-center
+        ${isTheaterMode
+          ? "mb-2 pb-2 gap-2 max-w-7xl"
+          : "mb-6 md:mb-8 pb-4 gap-4 max-w-4xl"}`}
       >
         <div className="text-center sm:text-left">
           <div className="flex items-center gap-2">
@@ -118,7 +110,7 @@ export default function Home() {
         className={`w-full
         flex
         flex-col
-        gap-6
+        ${isTheaterMode ? "gap-2" : "gap-6"}
         transition-all
         duration-300 ${isTheaterMode ? "max-w-7xl" : "max-w-4xl"}`}
       >
@@ -130,7 +122,7 @@ export default function Home() {
         />
       </main>
 
-      <Footer />
+      {!isTheaterMode && <Footer />}
     </div>
   );
 }
