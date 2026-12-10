@@ -7,7 +7,7 @@ export type HorseGame = "holdem" | "omahaHiLo" | "razz" | "stud" | "studHiLo";
 
 export interface TournamentConfig {
   format: TournamentFormat;
-  horseLevelsPerGame: number;
+  horseCyclesPerBlindLevel: number;
   anteMode: AnteMode;
   startBB: number;
   levelDuration: number;
@@ -27,6 +27,7 @@ export interface TournamentRow {
   ante: number | "—";
   duration: number;
   horseGame?: HorseGame;
+  blindLevelNum?: number;
 }
 
 export interface Preset {

@@ -1,5 +1,5 @@
 import { TournamentConfig, TournamentRow } from "@/types/poker";
-import { getHorseGameForLevel } from "@/db/horseGames";
+import { HORSE_GAME_SEQUENCE, HORSE_GAME_SHORT_LABELS } from "@/db/horseGames";
 
 const BIG_BLINDS_ARRAY: number[] = [
   2, 5, 10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 250, 300, 400, 500, 600, 800,
@@ -19,7 +19,9 @@ export default function generateBlindsGrid(config: TournamentConfig): {
   let blindsPointer = BIG_BLINDS_ARRAY.findIndex((bb) => bb >= config.startBB);
   if (blindsPointer === -1) blindsPointer = 0;
 
-  while (gameLevelCounter <= BIG_BLINDS_ARRAY.length - 1) {
+  let blindLevelCounter = 1;
+
+  while (blindLevelCounter <= BIG_BLINDS_ARRAY.length - 1) {
     let currentBB = BIG_BLINDS_ARRAY[blindsPointer];
     if (!currentBB) {
       const lastBB = BIG_BLINDS_ARRAY[BIG_BLINDS_ARRAY.length - 1];
@@ -29,8 +31,7 @@ export default function generateBlindsGrid(config: TournamentConfig): {
     }
 
     const standardSB = currentBB === 5 ? 2 : currentBB / 2;
-    // In H.O.R.S.E. the progression represents Fixed Limit Small Bet / Big Bet,
-    // not No-Limit blinds. The selected starting value is the Small Bet.
+    // In H.O.R.S.E. currentBB is the Fixed Limit Small Bet.
     const sb = config.format === "horse" ? currentBB : standardSB;
     const bb = config.format === "horse" ? currentBB * 2 : currentBB;
     const ante =
@@ -42,27 +43,48 @@ export default function generateBlindsGrid(config: TournamentConfig): {
           : Math.max(1, Math.round(currentBB * 0.1))
         : 0;
 
-    tempGrid.push({
-      isBreak: false,
-      levelNum: gameLevelCounter,
-      labelText: `Уровень ${gameLevelCounter}`,
-      sb,
-      bb,
-      ante,
-      duration: config.levelDuration,
-      horseGame:
-        config.format === "horse"
-          ? getHorseGameForLevel(gameLevelCounter, config.horseLevelsPerGame)
-          : undefined,
-    });
-    totalMinutes += config.levelDuration;
+    if (config.format === "horse") {
+      const cycles = Math.max(1, Math.floor(config.horseCyclesPerBlindLevel));
+      for (let cycle = 0; cycle < cycles; cycle++) {
+        for (const horseGame of HORSE_GAME_SEQUENCE) {
+          tempGrid.push({
+            isBreak: false,
+            levelNum: gameLevelCounter,
+            labelText:
+              "Ур. " + blindLevelCounter + " · " + HORSE_GAME_SHORT_LABELS[horseGame],
+            sb,
+            bb,
+            ante,
+            duration: config.levelDuration,
+            horseGame,
+            blindLevelNum: blindLevelCounter,
+          });
+          totalMinutes += config.levelDuration;
+          gameLevelCounter++;
+        }
+      }
+    } else {
+      tempGrid.push({
+        isBreak: false,
+        levelNum: gameLevelCounter,
+        labelText: "Уровень " + gameLevelCounter,
+        sb,
+        bb,
+        ante,
+        duration: config.levelDuration,
+      });
+      totalMinutes += config.levelDuration;
+      gameLevelCounter++;
+    }
+
     blindsPointer++;
 
-    if (gameLevelCounter % config.breakEvery === 0) {
+    const breakEvery = Math.max(1, Math.floor(config.breakEvery));
+    if (blindLevelCounter % breakEvery === 0) {
       tempGrid.push({
         isBreak: true,
         levelNum: "—",
-        labelText: `Перерыв`,
+        labelText: "Перерыв",
         sb: "—",
         bb: "—",
         ante: "—",
@@ -70,7 +92,8 @@ export default function generateBlindsGrid(config: TournamentConfig): {
       });
       totalMinutes += config.breakDuration;
     }
-    gameLevelCounter++;
+
+    blindLevelCounter++;
   }
   return { tempGrid, totalMinutes };
 }

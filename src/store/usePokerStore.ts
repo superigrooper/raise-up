@@ -9,7 +9,7 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 8;
+const STORE_VERSION = 9;
 const DEFAULT_THEME = getSystemTheme();
 
 export const usePokerStore = create<PokerState>()(
@@ -53,7 +53,7 @@ export const usePokerStore = create<PokerState>()(
             ...preset.config,
             // Presets update the structure while retaining the selected game format.
             format: currentConfig.format,
-            horseLevelsPerGame: currentConfig.horseLevelsPerGame,
+            horseCyclesPerBlindLevel: currentConfig.horseCyclesPerBlindLevel,
           },
           activePresetId: presetId,
           isCustomGrid: false,
@@ -132,7 +132,7 @@ export const usePokerStore = create<PokerState>()(
 
       // Применяем временную структуру из конструктора к основному состоянию.
       saveCustomGrid: (grid) => {
-        const savedGrid = reindexGrid(grid);
+        const savedGrid = reindexGrid(grid, get().config.horseCyclesPerBlindLevel);
         set({
           grid: savedGrid,
           isCustomGrid: true,
@@ -172,7 +172,7 @@ export const usePokerStore = create<PokerState>()(
           updatedGrid.splice(index, 0, newRow);
 
           return {
-            grid: reindexGrid(updatedGrid),
+            grid: reindexGrid(updatedGrid, state.config.horseCyclesPerBlindLevel),
             isCustomGrid: true,
           };
         });
@@ -182,7 +182,7 @@ export const usePokerStore = create<PokerState>()(
         set((state) => {
           const updatedGrid = state.grid.filter((_, i) => i !== index);
           return {
-            grid: reindexGrid(updatedGrid),
+            grid: reindexGrid(updatedGrid, state.config.horseCyclesPerBlindLevel),
             isCustomGrid: true,
           };
         });
@@ -282,27 +282,53 @@ export const usePokerStore = create<PokerState>()(
           `[usePokerStore] Миграция с версии ${version} → ${STORE_VERSION}`,
         );
         const persisted = persistedState as Partial<PokerState>;
-        const withAnteMode = (config: PokerState["config"]) => ({
-          ...config,
-          anteMode: config.anteMode ?? "standard",
-          format: config.format ?? "standard",
-          horseLevelsPerGame: config.horseLevelsPerGame ?? 1,
-        });
+        const withAnteMode = (config: PokerState["config"]) => {
+          const normalized = {
+            ...config,
+            anteMode: config.anteMode ?? "standard",
+            format: config.format ?? "standard",
+            horseCyclesPerBlindLevel: config.horseCyclesPerBlindLevel ?? 1,
+          } as PokerState["config"] & { horseLevelsPerGame?: number };
+          delete normalized.horseLevelsPerGame;
+          return normalized;
+        };
+        const migratedConfig = persisted.config
+          ? withAnteMode(persisted.config)
+          : defaultPresets[0].config;
+        const migratedPresets = (persisted.presets ?? defaultPresets).map((preset) => ({
+          ...preset,
+          config: withAnteMode(preset.config),
+        }));
+        // Old H.O.R.S.E. grids assigned a new blind level to every discipline.
+        // Rebuild generated grids using the new shared-blinds rotation and pause
+        // the timer so the new structure starts from a consistent first segment.
+        const rebuildHorseGrid =
+          version < 9 &&
+          migratedConfig.format === "horse" &&
+          !persisted.isCustomGrid;
+        const migratedGrid = rebuildHorseGrid
+          ? generateBlindsGrid(migratedConfig).tempGrid
+          : persisted.grid?.map((row) =>
+              typeof row.ante === "number" && row.ante > 0
+                ? { ...row, ante: Math.max(1, Math.round(row.ante)) }
+                : row,
+            );
+
         return {
           ...persisted,
-          config: persisted.config
-            ? withAnteMode(persisted.config)
-            : defaultPresets[0].config,
-          presets: (persisted.presets ?? defaultPresets).map((preset) => ({
-            ...preset,
-            config: withAnteMode(preset.config),
-          })),
-          // Старые версии могли сохранять дробное обычное анте.
-          grid: persisted.grid?.map((row) =>
-            typeof row.ante === "number" && row.ante > 0
-              ? { ...row, ante: Math.max(1, Math.round(row.ante)) }
-              : row,
-          ),
+          config: migratedConfig,
+          presets: migratedPresets,
+          grid: migratedGrid,
+          ...(rebuildHorseGrid
+            ? {
+                currentIndex: 0,
+                secondsLeft: migratedGrid?.[0]?.duration
+                  ? migratedGrid[0].duration * 60
+                  : 0,
+                isPaused: true,
+                timerUpdatedAt: Date.now(),
+              }
+            : {}),
         } as PokerState;
       },
 

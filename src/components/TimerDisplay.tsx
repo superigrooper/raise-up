@@ -236,12 +236,12 @@ export function TimerDisplay({
   const currentHorseGame =
     config.format === "horse" && !currentData.isBreak
       ? currentData.horseGame ??
-        getHorseGameForLevel(Number(currentData.levelNum), config.horseLevelsPerGame)
+        getHorseGameForLevel(Number(currentData.levelNum))
       : null;
   const nextHorseGame =
     config.format === "horse" && nextData
       ? nextData.horseGame ??
-        getHorseGameForLevel(Number(nextData.levelNum), config.horseLevelsPerGame)
+        getHorseGameForLevel(Number(nextData.levelNum))
       : null;
   const theater = isTheaterMode;
 
@@ -268,10 +268,23 @@ export function TimerDisplay({
             : `🎯 Уровень ${currentData.levelNum}`}
       </div>
 
+      {config.format === "horse" && nextHorseGame && (
+        <div
+          className={`w-full max-w-3xl mb-5 rounded-xl border border-violet-500/30 bg-violet-500/10 text-center ${theater ? "px-8 py-4" : "px-4 py-3"}`}
+        >
+          <div className="text-xs font-bold uppercase tracking-[0.18em] text-violet-500">
+            Следующая дисциплина
+          </div>
+          <div className={`mt-1 font-extrabold text-violet-600 navy:text-violet-300 ${theater ? "text-2xl" : "text-base"}`}>
+            {HORSE_GAME_LABELS[nextHorseGame]}
+          </div>
+        </div>
+      )}
+
       {/* Лимиты / блайнды / ОТДЫХ */}
       {config.format === "horse" && !currentData.isBreak && (
         <div className="text-xs font-bold uppercase tracking-widest text-gray-400 navy:text-slate-500">
-          Small Bet / Big Bet · Уровень {currentData.levelNum}
+          Small Bet / Big Bet · Уровень блайндов {currentData.blindLevelNum ?? currentData.levelNum}
         </div>
       )}
       <div
@@ -377,7 +390,7 @@ export function TimerDisplay({
           bg-gray-50 navy:bg-[#0b0b14]/40
           border-gray-100 navy:border-slate-900/30"
         >
-          <span className="font-medium tracking-wide">Следующий уровень:</span>
+          <span className="font-medium tracking-wide">{config.format === "horse" ? "Следующие лимиты:" : "Следующий уровень:"}</span>
           <span
             className={`
             font-extrabold transition-all
@@ -387,11 +400,6 @@ export function TimerDisplay({
             {nextData ? `${nextData.sb} / ${nextData.bb}` : "Финальный раунд"}
           </span>
         </div>
-        {config.format === "horse" && nextHorseGame && (
-          <div className="text-right text-xs font-semibold text-violet-500">
-            Следующая дисциплина: {HORSE_GAME_LABELS[nextHorseGame]}
-          </div>
-        )}
       </div>
     </div>
   );
