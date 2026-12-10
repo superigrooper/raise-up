@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePokerStore } from "@/store/usePokerStore";
 import ConfigForm from "@/components/ConfigForm";
 import { TimerDisplay } from "@/components/TimerDisplay";
@@ -73,7 +74,14 @@ ${isTheaterMode ? "p-2 md:p-4" : "px-4 py-5 md:px-8 md:py-7"}
       items-center ${getThemeClass(theme)}`}
     >
       {isTheaterMode && (
-        <div className="mb-2 flex w-full max-w-7xl items-center justify-end gap-3 border-b border-gray-200 pb-2 navy:border-slate-850">
+        <div className="mb-2 flex w-full max-w-7xl items-center justify-between gap-3 border-b border-gray-200 pb-2 navy:border-slate-850">
+          <Link
+            href="/"
+            className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-bold text-gray-600 hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:text-slate-300"
+          >
+            ⌂ На главную
+          </Link>
+          <div className="flex items-center gap-3">
           <ThemeSelector />
           <button
             onClick={exitTheaterMode}
@@ -81,6 +89,7 @@ ${isTheaterMode ? "p-2 md:p-4" : "px-4 py-5 md:px-8 md:py-7"}
           >
             ↩ Выйти из полноэкранного режима
           </button>
+          </div>
         </div>
       )}
 

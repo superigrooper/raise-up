@@ -55,12 +55,6 @@ export default function HandbookPage() {
               Шпаргалка по комбинациям, позициям и терминологии
             </p>
           </div>
-          <Link
-            href="/"
-            className="text-sm font-bold text-[#e94560] hover:underline cursor-pointer"
-          >
-            ◀ В меню
-          </Link>
         </header>
 
         {/* Меню переключения вкладок (Табы) */}

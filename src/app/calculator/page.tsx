@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePokerStore } from "@/store/usePokerStore";
 import getThemeClass from "@/utils/getThemeClass";
 import { Theme } from "@/types/poker";
@@ -14,14 +13,8 @@ export default function CalculatorPage() {
     >
       <div className="w-full max-w-4xl bg-white navy:bg-[#121224] p-6 rounded-2xl shadow-lg border border-gray-200 navy:border-slate-800">
         {/* Шапка страницы */}
-        <header className="mb-6 flex items-center justify-between border-b pb-4 border-gray-100 navy:border-slate-900/60">
+        <header className="mb-6 border-b pb-4 border-gray-100 navy:border-slate-900/60">
           <h1 className="text-2xl font-black">🧮 Покерный калькулятор</h1>
-          <Link
-            href="/"
-            className="text-sm font-bold text-[#e94560] hover:underline cursor-pointer"
-          >
-            ◀ В меню
-          </Link>
         </header>
 
         {/* Стильный блок-заглушка */}
