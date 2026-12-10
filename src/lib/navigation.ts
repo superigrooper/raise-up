@@ -8,6 +8,12 @@ export const navigation: Navigation[] = [
     color: "hover:border-[#e94560]",
   },
   {
+    title: "🐎 H.O.R.S.E.",
+    desc: "Самостоятельный режим: пять дисциплин, раздачи и отдельная структура лимитов.",
+    path: "/horse",
+    color: "hover:border-violet-500",
+  },
+  {
     title: "🧮 Покерный калькулятор",
     desc: "Расчет шансов на победу (эквити) комбинаций и распределения призового фонда.",
     path: "/calculator",
