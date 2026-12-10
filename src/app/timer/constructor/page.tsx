@@ -55,12 +55,12 @@ export default function StructureConstructor() {
         ? { isBreak: true, levelNum: "—", labelText: "Перерыв", sb: "—", bb: "—", ante: "—", duration: 10 }
         : { isBreak: false, levelNum: 1, labelText: "Уровень 1", sb: 100, bb: 200, ante: 0, duration: 15 };
       updatedGrid.splice(index, 0, newRow);
-      return reindexGrid(updatedGrid);
+      return reindexGrid(updatedGrid, config.horseCyclesPerBlindLevel);
     });
   };
 
   const removeDraftRow = (index: number) => {
-    setDraftGrid((current) => reindexGrid(current.filter((_, i) => i !== index)));
+    setDraftGrid((current) => reindexGrid(current.filter((_, i) => i !== index), config.horseCyclesPerBlindLevel));
   };
 
   const resetDraftGrid = () => {
