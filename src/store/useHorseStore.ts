@@ -28,6 +28,7 @@ function isValidSmallBetLevels(levels: number[]): boolean {
       (level, index) =>
         Number.isSafeInteger(level) &&
         level > 0 &&
+        Number.isSafeInteger(level * 2) &&
         (index === 0 || level > levels[index - 1]),
     )
   );
