@@ -33,6 +33,7 @@ export default function HorsePage() {
   const handsTarget = useHorseStore((state) => state.handsTarget);
   const isStarted = useHorseStore((state) => state.isStarted);
   const isOnBreak = useHorseStore((state) => state.isOnBreak);
+  const breakEndsAt = useHorseStore((state) => state.breakEndsAt);
   const isFinished = useHorseStore((state) => state.isFinished);
   const hasHorseHydrated = useHorseStore((state) => state._hasHydrated);
   const isAwaitingNextDiscipline = useHorseStore((state) => state.isAwaitingNextDiscipline);
@@ -42,6 +43,7 @@ export default function HorsePage() {
   const setBringInPercent = useHorseStore((state) => state.setBringInPercent);
   const setCyclesPerBlindLevel = useHorseStore((state) => state.setCyclesPerBlindLevel);
   const setBreakEveryLevels = useHorseStore((state) => state.setBreakEveryLevels);
+  const setBreakDurationMinutes = useHorseStore((state) => state.setBreakDurationMinutes);
   const applySmallBetLevels = useHorseStore((state) => state.applySmallBetLevels);
   const startTournament = useHorseStore((state) => state.startTournament);
   const completeHand = useHorseStore((state) => state.completeHand);
@@ -51,6 +53,7 @@ export default function HorsePage() {
 
   const [pendingAction, setPendingAction] = useState<PendingHorseAction | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [now, setNow] = useState<number | null>(null);
   const fullscreenRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,6 +61,18 @@ export default function HorsePage() {
       void useHorseStore.persist.rehydrate();
     }
   }, [hasHorseHydrated]);
+
+  useEffect(() => {
+    if (!isOnBreak || breakEndsAt === null) {
+      setNow(null);
+      return;
+    }
+
+    const updateTime = () => setNow(Date.now());
+    updateTime();
+    const intervalId = window.setInterval(updateTime, 1000);
+    return () => window.clearInterval(intervalId);
+  }, [isOnBreak, breakEndsAt]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -81,6 +96,16 @@ export default function HorsePage() {
 
   if (!hasThemeHydrated || !hasHorseHydrated) return null;
 
+  const breakSecondsLeft =
+    isOnBreak && breakEndsAt !== null && now !== null
+      ? Math.max(0, Math.ceil((breakEndsAt - now) / 1000))
+      : null;
+  const breakTimeLabel =
+    breakSecondsLeft === null
+      ? "--:--"
+      : String(Math.floor(breakSecondsLeft / 60)).padStart(2, "0") +
+        ":" +
+        String(breakSecondsLeft % 60).padStart(2, "0");
   const currentDiscipline = HORSE_DISCIPLINES[currentDisciplineIndex] ?? HORSE_DISCIPLINES[0];
   const smallBet = config.smallBetLevels[currentBlindLevelIndex];
   const nextSmallBet = config.smallBetLevels[currentBlindLevelIndex + 1];
@@ -295,6 +320,21 @@ export default function HorsePage() {
                     ? "Структура завершена"
                     : `Следующий уровень ${currentBlindLevelNumber + 1}: ${formatNumber(nextSmallBet)} / ${formatNumber(nextSmallBet * 2)}`}
                 </p>
+                <div className="mt-5 rounded-2xl bg-white/80 px-5 py-4 navy:bg-slate-950/50">
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-700 navy:text-amber-300">
+                    До конца перерыва
+                  </p>
+                  <p
+                    role="timer"
+                    aria-label={breakSecondsLeft === 0 ? "Перерыв завершён" : "Обратный отсчёт перерыва"}
+                    className="my-1 text-5xl font-black tabular-nums tracking-tight text-gray-900 navy:text-slate-100"
+                  >
+                    {breakTimeLabel}
+                  </p>
+                  <p className="text-xs font-semibold text-gray-500 navy:text-slate-400">
+                    {breakSecondsLeft === 0 ? "Перерыв завершён" : "Таймер запущен автоматически"}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={continueFromBreak}
@@ -302,6 +342,9 @@ export default function HorsePage() {
                 >
                   Продолжить турнир
                 </button>
+                <p className="mt-2 text-xs text-gray-400 navy:text-slate-500">
+                  Можно продолжить турнир раньше окончания перерыва.
+                </p>
               </div>
             ) : (
               <>
@@ -477,7 +520,7 @@ export default function HorsePage() {
               </select>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <label className="block">
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Игроков за столом
@@ -538,6 +581,23 @@ export default function HorsePage() {
                 />
                 <span className="mt-1 block text-[10px] text-gray-400">
                   0 — без автоматических перерывов
+                </span>
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
+                  Длительность перерыва (мин)
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={60}
+                  step={1}
+                  value={config.breakDurationMinutes}
+                  onChange={(event) => setBreakDurationMinutes(Number(event.target.value))}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                />
+                <span className="mt-1 block text-[10px] text-gray-400">
+                  Таймер запускается при начале перерыва
                 </span>
               </label>
             </div>

@@ -5,7 +5,7 @@ import { HORSE_DISCIPLINES } from "@/db/horseMode";
 import type { HorseStore } from "@/types/horse";
 
 const STORE_NAME = "horse-mode";
-const STORE_VERSION = 3;
+const STORE_VERSION = 4;
 const DEFAULT_PRESET = defaultHorsePresets[0];
 
 function initialProgress(playersCount: number) {
@@ -18,6 +18,7 @@ function initialProgress(playersCount: number) {
     isAwaitingNextDiscipline: false,
     isStarted: false,
     isOnBreak: false,
+    breakEndsAt: null,
     isFinished: false,
   };
 }
@@ -91,6 +92,14 @@ export const useHorseStore = create<HorseStore>()(
         if (!Number.isInteger(count) || count < 0 || count > 50) return;
         set((state) => ({
           config: { ...state.config, breakEveryLevels: count },
+          activePresetId: "custom",
+        }));
+      },
+
+      setBreakDurationMinutes: (minutes) => {
+        if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60) return;
+        set((state) => ({
+          config: { ...state.config, breakDurationMinutes: minutes },
           activePresetId: "custom",
         }));
       },
@@ -208,6 +217,7 @@ export const useHorseStore = create<HorseStore>()(
             handsTarget: state.config.playersCount,
             isStarted: false,
             isOnBreak: true,
+            breakEndsAt: Date.now() + state.config.breakDurationMinutes * 60_000,
             isAwaitingNextDiscipline: false,
           });
           return;
@@ -234,6 +244,7 @@ export const useHorseStore = create<HorseStore>()(
           handsCompleted: 0,
           handsTarget: state.config.playersCount,
           isOnBreak: false,
+          breakEndsAt: null,
           isStarted: true,
           isAwaitingNextDiscipline: false,
         });
@@ -262,6 +273,7 @@ export const useHorseStore = create<HorseStore>()(
         isAwaitingNextDiscipline: state.isAwaitingNextDiscipline,
         isStarted: state.isStarted,
         isOnBreak: state.isOnBreak,
+        breakEndsAt: state.breakEndsAt,
         isFinished: state.isFinished,
       }),
       migrate: (persistedState) => {
@@ -276,12 +288,15 @@ export const useHorseStore = create<HorseStore>()(
           isAwaitingNextDiscipline: boolean;
           isStarted: boolean;
           isOnBreak: boolean;
+          breakEndsAt: number | null;
           isFinished: boolean;
         }>;
         return {
           config: {
             ...DEFAULT_PRESET.config,
             ...persisted.config,
+            breakDurationMinutes:
+              persisted.config?.breakDurationMinutes ?? DEFAULT_PRESET.config.breakDurationMinutes,
             bringInPercent:
               persisted.config?.bringInPercent ?? DEFAULT_PRESET.config.bringInPercent,
             smallBetLevels: [
@@ -297,6 +312,14 @@ export const useHorseStore = create<HorseStore>()(
           isAwaitingNextDiscipline: persisted.isAwaitingNextDiscipline ?? false,
           isStarted: persisted.isStarted ?? false,
           isOnBreak: persisted.isOnBreak ?? false,
+          breakEndsAt:
+            persisted.breakEndsAt ??
+            (persisted.isOnBreak
+              ? Date.now() +
+                (persisted.config?.breakDurationMinutes ??
+                  DEFAULT_PRESET.config.breakDurationMinutes) *
+                  60_000
+              : null),
           isFinished: persisted.isFinished ?? false,
         };
       },

@@ -14,6 +14,8 @@ export interface HorseConfig {
   cyclesPerBlindLevel: number;
   /** Insert a manual break after this many completed blind levels; 0 disables breaks. */
   breakEveryLevels: number;
+  /** Duration of each break in minutes. */
+  breakDurationMinutes: number;
   /** Ordered Small Bet values. Each value represents one blind level. */
   smallBetLevels: number[];
 }
@@ -38,6 +40,8 @@ export interface HorseStore {
   isAwaitingNextDiscipline: boolean;
   isStarted: boolean;
   isOnBreak: boolean;
+  /** Absolute timestamp when the current break should end. */
+  breakEndsAt: number | null;
   isFinished: boolean;
   _hasHydrated: boolean;
 
@@ -46,6 +50,7 @@ export interface HorseStore {
   setBringInPercent: (percent: number) => void;
   setCyclesPerBlindLevel: (count: number) => void;
   setBreakEveryLevels: (count: number) => void;
+  setBreakDurationMinutes: (minutes: number) => void;
   applySmallBetLevels: (levels: number[]) => void;
   startTournament: () => void;
   completeHand: () => void;
