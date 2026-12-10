@@ -3,6 +3,7 @@ import {
   getBlindLevelForHorseLevel,
   getHorseGameForLevel,
   HORSE_GAME_SHORT_LABELS,
+  isHorseStudGame,
 } from "@/db/horseGames";
 
 export default function reindexGrid(
@@ -25,6 +26,7 @@ export default function reindexGrid(
       const horseGame = getHorseGameForLevel(counter);
       const updated: TournamentRow = {
         ...row,
+        ...(isHorseStudGame(horseGame) ? {} : { bringIn: undefined }),
         levelNum: counter,
         labelText:
           "Ур. " + blindLevelNum + " · " + HORSE_GAME_SHORT_LABELS[horseGame],
