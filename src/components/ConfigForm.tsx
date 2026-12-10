@@ -20,8 +20,11 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     selectPreset,
   } = usePokerStore();
 
-  const visiblePresets = presets.filter(
-    (preset) => preset.config.format === config.format,
+  const standardPresets = presets.filter(
+    (preset) => preset.config.format === "standard",
+  );
+  const horsePresets = presets.filter(
+    (preset) => preset.config.format === "horse",
   );
 
   const handleChange = <K extends keyof TournamentConfig>(
@@ -46,11 +49,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   const panelHeader = (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-100">
-        {mode === "presets"
-          ? config.format === "horse"
-            ? "Пресеты H.O.R.S.E."
-            : "Пресеты обычного турнира"
-          : "Настройки турнира"}
+        {mode === "presets" ? "Выбор пресета" : "Настройки турнира"}
       </h3>
       <button
         type="button"
@@ -66,28 +65,41 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     return (
       <section className="w-full rounded-xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224]">
         {panelHeader}
-        <p className="mb-4 text-xs text-gray-500 navy:text-slate-400">
-          Выбери готовую структуру для текущего формата. После выбора таймер откроется автоматически.
+        <p className="mb-5 text-xs text-gray-500 navy:text-slate-400">
+          Выбери пресет нужного формата. Формат турнира переключится автоматически.
         </p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {visiblePresets.map((preset) => {
-            const isActive = activePresetId === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => {
-                  selectPreset(preset.id);
-                  onClose();
-                }}
-                aria-pressed={isActive}
-                className={`min-h-16 rounded-lg border px-3 py-3 text-xs font-bold transition-all ${isActive ? "border-[#e94560] bg-[#e94560] text-white shadow-md" : "border-gray-200 bg-gray-50 text-gray-600 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-800 navy:bg-[#0b0b14] navy:text-slate-300"}`}
-              >
-                {preset.name.trim()}
-              </button>
-            );
-          })}
-        </div>
+
+        {[
+          { title: "Обычный турнир", items: standardPresets },
+          { title: "H.O.R.S.E.", items: horsePresets },
+        ].map((group) => (
+          <div key={group.title} className="mb-6 last:mb-0">
+            <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">
+              {group.title}
+            </h4>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {group.items.map((preset) => {
+                const isActive =
+                  activePresetId === preset.id &&
+                  config.format === preset.config.format;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => {
+                      selectPreset(preset.id);
+                      onClose();
+                    }}
+                    aria-pressed={isActive}
+                    className={`min-h-16 rounded-lg border px-3 py-3 text-xs font-bold transition-all ${isActive ? "border-[#e94560] bg-[#e94560] text-white shadow-md" : "border-gray-200 bg-gray-50 text-gray-600 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-800 navy:bg-[#0b0b14] navy:text-slate-300"}`}
+                  >
+                    {preset.name.trim()}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </section>
     );
   }
