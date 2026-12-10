@@ -36,11 +36,33 @@ export default function TournamentStructureEditor({
         updatedRow.sb = calcSbFromBb(newBigBet);
 
         if (config.format === "horse" && sourceRow.blindLevelNum !== undefined) {
-          return updatedGrid.map((row) =>
-            !row.isBreak && row.blindLevelNum === sourceRow.blindLevelNum
-              ? { ...row, bb: newBigBet, sb: calcSbFromBb(newBigBet) }
-              : row,
-          );
+          return updatedGrid.map((row) => {
+            if (row.isBreak || row.blindLevelNum !== sourceRow.blindLevelNum) {
+              return row;
+            }
+            const newSmallBet = calcSbFromBb(newBigBet);
+            if (isHorseStudGame(row.horseGame) && !row.bringInIsCustom) {
+              return {
+                ...row,
+                bb: newBigBet,
+                sb: newSmallBet,
+                bringIn: calculateBringInAmount(newSmallBet, config.bringInPercent),
+                bringInIsCustom: false,
+              };
+            }
+            if (isHorseStudGame(row.horseGame) && row.bringIn !== undefined) {
+              return {
+                ...row,
+                bb: newBigBet,
+                sb: newSmallBet,
+                bringIn: Math.min(
+                  row.bringIn,
+                  Math.max(1, newSmallBet - 1),
+                ),
+              };
+            }
+            return { ...row, bb: newBigBet, sb: newSmallBet };
+          });
         }
       }
 
@@ -72,7 +94,11 @@ export default function TournamentStructureEditor({
             duration: config.levelDuration,
           };
       updatedGrid.splice(index, 0, newRow);
-      return reindexGrid(updatedGrid, config.horseCyclesPerBlindLevel);
+      return reindexGrid(
+        updatedGrid,
+        config.horseCyclesPerBlindLevel,
+        config.bringInPercent,
+      );
     });
   };
 
@@ -81,6 +107,7 @@ export default function TournamentStructureEditor({
       reindexGrid(
         current.filter((_, rowIndex) => rowIndex !== index),
         config.horseCyclesPerBlindLevel,
+        config.bringInPercent,
       ),
     );
   };
@@ -279,7 +306,13 @@ export default function TournamentStructureEditor({
                       <ValidatedNumberInput
                         value={bringIn}
                         min={1}
-                        onChange={(value) => updateDraftRow(index, { bringIn: value })}
+                        max={Math.max(1, Number(row.sb) - 1)}
+                        onChange={(value) =>
+                          updateDraftRow(index, {
+                            bringIn: value,
+                            bringInIsCustom: true,
+                          })
+                        }
                         className="w-16 rounded-md border border-violet-500/20 bg-white py-1 text-center text-xs font-extrabold text-violet-700 outline-none focus:border-violet-500 navy:border-slate-800 navy:bg-slate-900 navy:text-violet-200"
                       />
                     </div>
