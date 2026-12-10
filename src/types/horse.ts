@@ -34,6 +34,8 @@ export interface HorseStore {
   handsCompleted: number;
   /** Snapshot of playersCount taken when the current discipline begins. */
   handsTarget: number;
+  /** The current discipline is complete and awaits an explicit advance. */
+  isAwaitingNextDiscipline: boolean;
   isStarted: boolean;
   isOnBreak: boolean;
   isFinished: boolean;
@@ -47,6 +49,7 @@ export interface HorseStore {
   applySmallBetLevels: (levels: number[]) => void;
   startTournament: () => void;
   completeHand: () => void;
+  advanceDiscipline: () => void;
   continueFromBreak: () => void;
   resetTournament: () => void;
   setHasHydrated: (value: boolean) => void;

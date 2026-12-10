@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import HorseStructureEditor from "@/components/HorseStructureEditor";
@@ -35,6 +35,7 @@ export default function HorsePage() {
   const isOnBreak = useHorseStore((state) => state.isOnBreak);
   const isFinished = useHorseStore((state) => state.isFinished);
   const hasHorseHydrated = useHorseStore((state) => state._hasHydrated);
+  const isAwaitingNextDiscipline = useHorseStore((state) => state.isAwaitingNextDiscipline);
 
   const selectPreset = useHorseStore((state) => state.selectPreset);
   const setPlayersCount = useHorseStore((state) => state.setPlayersCount);
@@ -44,16 +45,28 @@ export default function HorsePage() {
   const applySmallBetLevels = useHorseStore((state) => state.applySmallBetLevels);
   const startTournament = useHorseStore((state) => state.startTournament);
   const completeHand = useHorseStore((state) => state.completeHand);
+  const advanceDiscipline = useHorseStore((state) => state.advanceDiscipline);
   const continueFromBreak = useHorseStore((state) => state.continueFromBreak);
   const resetTournament = useHorseStore((state) => state.resetTournament);
 
   const [pendingAction, setPendingAction] = useState<PendingHorseAction | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const fullscreenRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!hasHorseHydrated) {
       void useHorseStore.persist.rehydrate();
     }
   }, [hasHorseHydrated]);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(document.fullscreenElement === fullscreenRef.current);
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
 
   useEffect(() => {
     if (!pendingAction) return;
@@ -69,8 +82,6 @@ export default function HorsePage() {
   if (!hasThemeHydrated || !hasHorseHydrated) return null;
 
   const currentDiscipline = HORSE_DISCIPLINES[currentDisciplineIndex] ?? HORSE_DISCIPLINES[0];
-  const nextDiscipline =
-    HORSE_DISCIPLINES[(currentDisciplineIndex + 1) % HORSE_DISCIPLINES.length];
   const smallBet = config.smallBetLevels[currentBlindLevelIndex];
   const nextSmallBet = config.smallBetLevels[currentBlindLevelIndex + 1];
   const bigBet = smallBet === undefined ? null : smallBet * 2;
@@ -85,6 +96,49 @@ export default function HorsePage() {
     config.cyclesPerBlindLevel,
     completedCyclesAtBlindLevel + 1,
   );
+  const isLastBlindLevel = currentBlindLevelIndex >= config.smallBetLevels.length - 1;
+  const shouldBreakAfterCurrentLevel =
+    !isLastBlindLevel &&
+    config.breakEveryLevels > 0 &&
+    currentBlindLevelNumber % config.breakEveryLevels === 0;
+  const upcomingSmallBet = config.smallBetLevels[currentBlindLevelIndex + 1];
+  const isFinalCycleAtLevel = completedCyclesAtBlindLevel + 1 >= config.cyclesPerBlindLevel;
+  const willFinishAfterCurrentLevel =
+    currentDisciplineIndex === HORSE_DISCIPLINES.length - 1 &&
+    isFinalCycleAtLevel &&
+    isLastBlindLevel;
+  const willBreakAfterCurrentLevelNow =
+    currentDisciplineIndex === HORSE_DISCIPLINES.length - 1 &&
+    isFinalCycleAtLevel &&
+    shouldBreakAfterCurrentLevel;
+  const nextDisciplineForDisplay = HORSE_DISCIPLINES[
+    (currentDisciplineIndex + 1) % HORSE_DISCIPLINES.length
+  ];
+  const advanceButtonLabel =
+    currentDisciplineIndex < HORSE_DISCIPLINES.length - 1 ||
+    !isFinalCycleAtLevel
+      ? "Следующая дисциплина"
+      : isLastBlindLevel
+        ? "Завершить турнир"
+        : shouldBreakAfterCurrentLevel
+          ? "Начать перерыв"
+          : "Следующий уровень";
+
+  const handleFullscreenToggle = async () => {
+    const element = fullscreenRef.current;
+    if (!element) return;
+
+    try {
+      if (document.fullscreenElement === element) {
+        await document.exitFullscreen();
+      } else {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        await element.requestFullscreen();
+      }
+    } catch {
+      // Fullscreen can be unavailable when the browser blocks the request.
+    }
+  };
   const hasTournamentProgress =
     isStarted ||
     isOnBreak ||
@@ -170,29 +224,45 @@ export default function HorsePage() {
 
   return (
     <div
-      className={`min-h-screen p-4 md:p-8 flex flex-col items-center transition-colors duration-200 ${getThemeClass(theme)}`}
+      ref={fullscreenRef}
+      className={`flex min-h-screen flex-col items-center transition-colors duration-200 ${getThemeClass(theme)} ${isFullscreen ? "h-screen overflow-y-auto p-4 md:p-6" : "p-4 md:p-8"}`}
     >
-      <div className="w-full max-w-4xl">
-        <header className="mb-8 flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center sm:justify-between navy:border-slate-850">
+      <div className={`w-full ${isFullscreen ? "max-w-6xl" : "max-w-4xl"}`}>
+        <header className={`flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center sm:justify-between navy:border-slate-850 ${isFullscreen ? "mb-4" : "mb-8"}`}>
           <div className="flex flex-col gap-2">
-            <Link
-              href="/"
-              className="w-fit text-xs font-bold text-[#e94560] hover:underline"
-            >
-              ◀ В меню
-            </Link>
-            <h1 className="text-3xl font-black tracking-tight text-gray-900 navy:text-slate-100">
+            {!isFullscreen && (
+              <Link
+                href="/"
+                className="w-fit text-xs font-bold text-[#e94560] hover:underline"
+              >
+                ◀ В меню
+              </Link>
+            )}
+            <h1 className={`${isFullscreen ? "text-2xl md:text-3xl" : "text-3xl"} font-black tracking-tight text-gray-900 navy:text-slate-100`}>
               H.O.R.S.E.
             </h1>
-            <p className="text-sm text-gray-500 navy:text-slate-400">
-              Турнирный режим с переходами по количеству раздач
-            </p>
+            {!isFullscreen && (
+              <p className="text-sm text-gray-500 navy:text-slate-400">
+                Турнирный режим с переходами по количеству раздач
+              </p>
+            )}
           </div>
-          <ThemeSelector />
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <button
+              type="button"
+              onClick={handleFullscreenToggle}
+              aria-pressed={isFullscreen}
+              className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:text-slate-300"
+            >
+              <span aria-hidden="true" className="mr-1 text-base">⛶</span>
+              {isFullscreen ? "Выйти из полного экрана" : "На весь экран"}
+            </button>
+            {!isFullscreen && <ThemeSelector />}
+          </div>
         </header>
 
         <main className="space-y-6">
-          <section className="rounded-2xl border border-violet-500/30 bg-white p-5 shadow-sm navy:bg-[#121224] sm:p-6">
+          <section className={`rounded-2xl border border-violet-500/30 bg-white shadow-sm navy:bg-[#121224] ${isFullscreen ? "p-5 md:p-8" : "p-5 sm:p-6"}`}>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-600 navy:text-violet-300">
@@ -223,7 +293,7 @@ export default function HorsePage() {
                 <p className="mt-2 text-lg font-bold text-gray-900 navy:text-slate-100">
                   {nextSmallBet === undefined
                     ? "Структура завершена"
-                    : `Следующий Small Bet: ${formatNumber(nextSmallBet)}`}
+                    : `Следующий уровень ${currentBlindLevelNumber + 1}: ${formatNumber(nextSmallBet)} / ${formatNumber(nextSmallBet * 2)}`}
                 </p>
                 <button
                   type="button"
@@ -269,16 +339,54 @@ export default function HorsePage() {
                   <div className="text-xs font-bold uppercase tracking-[0.18em] text-gray-400 navy:text-slate-500">
                     Small Bet / Big Bet
                   </div>
-                  <div className="my-2 text-4xl font-black tracking-tight text-gray-900 navy:text-slate-100 sm:text-5xl">
+                  <div className={`my-2 font-black tracking-tight text-gray-900 navy:text-slate-100 ${isFullscreen ? "text-5xl md:text-7xl" : "text-4xl sm:text-5xl"}`}>
                     {smallBet === undefined || bigBet === null
                       ? "—"
                       : `${formatNumber(smallBet)} / ${formatNumber(bigBet)}`}
                   </div>
                   <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-semibold text-gray-500 navy:text-slate-400">
                     <span>Круг {currentCycleNumber} из {config.cyclesPerBlindLevel}</span>
-                    <span>Следующая дисциплина: {nextDiscipline.letter}</span>
                     {bringIn !== null && (
                       <span>Bring-in: {formatNumber(bringIn)}</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-3 navy:bg-violet-500/10">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
+                      {isFinished || willFinishAfterCurrentLevel
+                        ? "Статус турнира"
+                        : willBreakAfterCurrentLevelNow
+                          ? "Дисциплина после перерыва"
+                          : "Следующая дисциплина"}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-gray-900 navy:text-slate-100">
+                      {isFinished || willFinishAfterCurrentLevel
+                        ? "Турнир будет завершён"
+                        : nextDisciplineForDisplay.name}
+                    </p>
+                  </div>
+                  <div className={`rounded-xl border p-3 ${shouldBreakAfterCurrentLevel ? "border-amber-500/30 bg-amber-500/5" : "border-gray-200 bg-gray-50 navy:border-slate-800 navy:bg-slate-900/50"}`}>
+                    <p className={`text-[10px] font-bold uppercase tracking-wider ${shouldBreakAfterCurrentLevel ? "text-amber-600 navy:text-amber-300" : "text-gray-500 navy:text-slate-400"}`}>
+                      {isLastBlindLevel ? "После текущего уровня" : shouldBreakAfterCurrentLevel ? "Следующий этап" : "Следующий уровень ставок"}
+                    </p>
+                    <p className="mt-1 text-[10px] text-gray-400 navy:text-slate-500">
+                      После завершения всех дисциплин и кругов
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-gray-900 navy:text-slate-100">
+                      {isLastBlindLevel
+                        ? "Завершение турнира"
+                        : shouldBreakAfterCurrentLevel
+                          ? `Перерыв после уровня ${currentBlindLevelNumber}`
+                          : upcomingSmallBet === undefined
+                            ? "Структура завершена"
+                            : `${formatNumber(upcomingSmallBet)} / ${formatNumber(upcomingSmallBet * 2)}`}
+                    </p>
+                    {shouldBreakAfterCurrentLevel && upcomingSmallBet !== undefined && (
+                      <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                        После перерыва: {formatNumber(upcomingSmallBet)} / {formatNumber(upcomingSmallBet * 2)}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -308,7 +416,15 @@ export default function HorsePage() {
                 </div>
 
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                  {!isStarted ? (
+                  {isAwaitingNextDiscipline ? (
+                    <button
+                      type="button"
+                      onClick={advanceDiscipline}
+                      className="flex-1 rounded-xl bg-emerald-600 px-5 py-4 text-sm font-bold text-white transition-colors hover:bg-emerald-500"
+                    >
+                      {advanceButtonLabel}
+                    </button>
+                  ) : !isStarted ? (
                     <button
                       type="button"
                       onClick={startTournament}
@@ -340,7 +456,8 @@ export default function HorsePage() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-gray-200 bg-white p-5 navy:border-slate-800 navy:bg-[#121224] sm:p-6">
+          {!isFullscreen && (
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 navy:border-slate-800 navy:bg-[#121224] sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-200">
                 Настройки H.O.R.S.E.
@@ -435,7 +552,8 @@ export default function HorsePage() {
               Если изменить число игроков во время дисциплины, новое значение
               применяется со следующей дисциплины.
             </p>
-          </section>
+            </section>
+          )}
         </main>
 
         {pendingAction && confirmationContent && (
@@ -484,7 +602,7 @@ export default function HorsePage() {
           </div>
         )}
 
-        <Footer />
+        {!isFullscreen && <Footer />}
       </div>
     </div>
   );
