@@ -37,7 +37,8 @@ export function calculateBringInAmount(
 ): number {
   const safeSmallBet = Math.max(0, Math.floor(smallBet));
   const safePercent = Math.min(99, Math.max(1, Math.floor(percent)));
-  return Math.max(1, Math.round((safeSmallBet * safePercent) / 100));
+  const calculated = Math.max(1, Math.round((safeSmallBet * safePercent) / 100));
+  return safeSmallBet > 1 ? Math.min(safeSmallBet - 1, calculated) : 1;
 }
 
 /** Resolve the H.O.R.S.E. discipline for a 1-based timed game segment. */
