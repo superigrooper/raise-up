@@ -34,6 +34,8 @@ export function ThemeSelector() {
       {themes.map((t) => (
         <button
           key={t.id}
+          type="button"
+          aria-pressed={theme === t.id}
           onClick={() => setTheme(t.id)}
           className={`flex 
             items-center 

@@ -82,13 +82,14 @@ ${isTheaterMode ? "p-2 md:p-4" : "px-4 py-5 md:px-8 md:py-7"}
             ⌂ На главную
           </Link>
           <div className="flex items-center gap-3">
-          <ThemeSelector />
-          <button
-            onClick={exitTheaterMode}
+            <ThemeSelector />
+            <button
+              type="button"
+              onClick={exitTheaterMode}
             className="rounded-lg border border-[#e94560] px-4 py-1.5 text-xs font-bold text-[#e94560] transition-all hover:bg-[#e94560] hover:text-white"
           >
             ↩ Выйти из полноэкранного режима
-          </button>
+            </button>
           </div>
         </div>
       )}
