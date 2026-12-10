@@ -116,7 +116,7 @@ export default function HorsePage() {
   );
 
   const handlePresetChange = (presetId: string) => {
-    if (presetId === activePresetId) return;
+    if (presetId === activePresetId || presetId === "custom") return;
 
     if (hasTournamentProgress) {
       setPendingPresetId(presetId);
@@ -314,7 +314,7 @@ export default function HorsePage() {
                 className="max-w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
                 aria-label="Пресет H.O.R.S.E."
               >
-                <option value="custom">Пользовательская структура</option>
+                <option value="custom" disabled>Пользовательская структура</option>
                 {defaultHorsePresets.map((preset) => (
                   <option key={preset.id} value={preset.id}>
                     {preset.name}
