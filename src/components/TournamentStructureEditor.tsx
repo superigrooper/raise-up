@@ -230,7 +230,9 @@ export default function TournamentStructureEditor({
             config.format === "horse" &&
             isHorseStudGame(row.horseGame) &&
             typeof row.sb === "number"
-              ? row.bringIn ?? calculateBringInAmount(row.sb, config.bringInPercent)
+              ? row.bringInIsCustom
+                ? row.bringIn ?? calculateBringInAmount(row.sb, config.bringInPercent)
+                : calculateBringInAmount(row.sb, config.bringInPercent)
               : null;
 
           return (
