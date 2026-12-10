@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { usePokerStore } from "@/store/usePokerStore";
-import { TournamentRow } from "@/types/poker";
 import { calculateBringInAmount, isHorseStudGame } from "@/db/horseGames";
+import { usePokerStore } from "@/store/usePokerStore";
+import type { TournamentRow } from "@/types/poker";
 
 export const StructureTable: React.FC = () => {
   const { grid, currentIndex, config } = usePokerStore();
