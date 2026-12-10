@@ -9,7 +9,7 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 10;
+const STORE_VERSION = 11;
 const DEFAULT_THEME = getSystemTheme();
 
 export const usePokerStore = create<PokerState>()(
@@ -284,6 +284,7 @@ export const usePokerStore = create<PokerState>()(
           const normalized = {
             ...config,
             anteMode: config.anteMode ?? "standard",
+            bringInPercent: config.bringInPercent ?? 50,
             format: config.format ?? "standard",
             horseCyclesPerBlindLevel: config.horseCyclesPerBlindLevel ?? 1,
           } as PokerState["config"] & { horseLevelsPerGame?: number };
