@@ -1,16 +1,16 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import {
+  calculateBringInAmount,
+  getHorseGameForLevel,
+  isHorseStudGame,
+} from "@/db/horseGames";
 import { defaultPresets } from "@/db/presets";
 import type { PokerState, Theme, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import getSystemTheme from "@/utils/getSystemTheme";
 import reindexGrid from "@/utils/reindexGrid";
-import {
-  calculateBringInAmount,
-  getHorseGameForLevel,
-  isHorseStudGame,
-} from "@/db/horseGames";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
