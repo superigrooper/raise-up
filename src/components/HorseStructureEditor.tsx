@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   generateHorseSmallBetLevels,
   getStandardHorseSmallBetLevels,
-  HORSE_MAX_STRUCTURE_LEVELS,
+  HORSE_MAX_GENERATED_LEVELS,
 } from "@/db/horseMode";
 import type { HorseStructureGenerationMode } from "@/db/horseMode";
 
@@ -21,12 +21,7 @@ function formatNumber(value: number): string {
 }
 
 function parseDraftLevels(values: string[]): number[] | null {
-  if (
-    values.length === 0 ||
-    values.length > HORSE_MAX_STRUCTURE_LEVELS
-  ) {
-    return null;
-  }
+  if (values.length === 0) return null;
 
   const parsed = values.map(Number);
   const isValid = parsed.every(
@@ -85,10 +80,6 @@ export default function HorseStructureEditor({
 
   const validationMessage = (() => {
     if (draftValues.length === 0) return "Добавь хотя бы один уровень.";
-    if (draftValues.length > HORSE_MAX_STRUCTURE_LEVELS) {
-      return `В структуре может быть не более ${HORSE_MAX_STRUCTURE_LEVELS} уровней.`;
-    }
-
     for (let index = 0; index < draftValues.length; index += 1) {
       const value = draftValues[index]?.trim() ?? "";
       const level = Number(value);
@@ -129,8 +120,6 @@ export default function HorseStructureEditor({
   };
 
   const addLevel = () => {
-    if (draftValues.length >= HORSE_MAX_STRUCTURE_LEVELS) return;
-
     if (draftValues.length === 0) {
       const first = Number(startSmallBet);
       if (
@@ -225,7 +214,7 @@ export default function HorseStructureEditor({
             <input
               type="number"
               min={1}
-              max={HORSE_MAX_STRUCTURE_LEVELS}
+              max={HORSE_MAX_GENERATED_LEVELS}
               step={1}
               value={levelCount}
               onChange={(event) => setLevelCount(event.target.value)}
@@ -286,7 +275,7 @@ export default function HorseStructureEditor({
             Предпросмотр структуры
           </h4>
           <p className="mt-1 text-[11px] text-gray-400 navy:text-slate-500">
-            {draftValues.length} из {HORSE_MAX_STRUCTURE_LEVELS} возможных уровней
+            Всего уровней: {draftValues.length}
           </p>
         </div>
         <button
@@ -368,12 +357,11 @@ export default function HorseStructureEditor({
           type="button"
           onClick={addLevel}
           disabled={
-            draftValues.length >= HORSE_MAX_STRUCTURE_LEVELS ||
-            (draftValues.length === 0
+            draftValues.length === 0
               ? !Number.isSafeInteger(Number(startSmallBet)) ||
                 Number(startSmallBet) < 1 ||
                 !Number.isSafeInteger(Number(startSmallBet) * 2)
-              : !isDraftValid)
+              : !isDraftValid
           }
           className="flex-1 rounded-xl border border-gray-300 bg-gray-50 py-3 text-xs font-bold text-gray-700 transition-colors hover:border-violet-500 hover:text-violet-600 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
         >
