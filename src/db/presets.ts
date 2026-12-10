@@ -1,6 +1,6 @@
 import { Preset } from "@/types/poker";
 
-export const defaultPresets: Preset[] = [
+const standardPresets: Preset[] = [
   {
     id: "regular",
     name: " Регулярный",
@@ -82,3 +82,88 @@ export const defaultPresets: Preset[] = [
     },
   },
 ];
+
+const horsePresets: Preset[] = [
+  {
+    id: "horse-regular",
+    name: "Регулярный H.O.R.S.E.",
+    config: {
+      format: "horse",
+      horseCyclesPerBlindLevel: 1,
+      anteMode: "standard",
+      startBB: 2,
+      levelDuration: 10,
+      useAnte: false,
+      anteStartBB: 200,
+      breakEvery: 2,
+      breakDuration: 10,
+      warningTime: 30,
+    },
+  },
+  {
+    id: "horse-turbo",
+    name: "Турбо H.O.R.S.E.",
+    config: {
+      format: "horse",
+      horseCyclesPerBlindLevel: 1,
+      anteMode: "standard",
+      startBB: 10,
+      levelDuration: 5,
+      useAnte: true,
+      anteStartBB: 150,
+      breakEvery: 3,
+      breakDuration: 10,
+      warningTime: 30,
+    },
+  },
+  {
+    id: "horse-hyper",
+    name: "Гипер H.O.R.S.E.",
+    config: {
+      format: "horse",
+      horseCyclesPerBlindLevel: 1,
+      anteMode: "standard",
+      startBB: 50,
+      levelDuration: 3,
+      useAnte: true,
+      anteStartBB: 50,
+      breakEvery: 3,
+      breakDuration: 5,
+      warningTime: 30,
+    },
+  },
+  {
+    id: "horse-hyper-turbo",
+    name: "Гипер-турбо H.O.R.S.E.",
+    config: {
+      format: "horse",
+      horseCyclesPerBlindLevel: 1,
+      anteMode: "standard",
+      startBB: 100,
+      levelDuration: 1,
+      useAnte: true,
+      anteStartBB: 100,
+      breakEvery: 3,
+      breakDuration: 3,
+      warningTime: 30,
+    },
+  },
+  {
+    id: "horse-demo-test",
+    name: "ДЕМО-ТЕСТ H.O.R.S.E.",
+    config: {
+      format: "horse",
+      horseCyclesPerBlindLevel: 1,
+      anteMode: "standard",
+      startBB: 100,
+      levelDuration: 1,
+      useAnte: true,
+      anteStartBB: 100,
+      breakEvery: 2,
+      breakDuration: 1,
+      warningTime: 5,
+    },
+  },
+];
+
+export const defaultPresets: Preset[] = [...standardPresets, ...horsePresets];
