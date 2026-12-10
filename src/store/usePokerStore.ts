@@ -9,7 +9,7 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 9;
+const STORE_VERSION = 10;
 const DEFAULT_THEME = getSystemTheme();
 
 export const usePokerStore = create<PokerState>()(
@@ -265,7 +265,6 @@ export const usePokerStore = create<PokerState>()(
       // Сохраняем структуру турнира и состояние активного таймера.
       partialize: (state) => ({
         config: state.config,
-        presets: state.presets,
         activePresetId: state.activePresetId,
         theme: state.theme,
         grid: state.grid,
@@ -295,10 +294,8 @@ export const usePokerStore = create<PokerState>()(
         const migratedConfig = persisted.config
           ? withAnteMode(persisted.config)
           : defaultPresets[0].config;
-        const migratedPresets = (persisted.presets ?? defaultPresets).map((preset) => ({
-          ...preset,
-          config: withAnteMode(preset.config),
-        }));
+        // Built-in presets are code-owned data; refresh them for existing installations.
+        const migratedPresets = defaultPresets;
         // Old H.O.R.S.E. grids assigned a new blind level to every discipline.
         // Rebuild generated grids using the new shared-blinds rotation and pause
         // the timer so the new structure starts from a consistent first segment.
