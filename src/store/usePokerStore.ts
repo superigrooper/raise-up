@@ -9,7 +9,7 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 7;
+const STORE_VERSION = 8;
 const DEFAULT_THEME = getSystemTheme();
 
 export const usePokerStore = create<PokerState>()(
@@ -47,8 +47,14 @@ export const usePokerStore = create<PokerState>()(
           return;
         }
 
+        const currentConfig = get().config;
         set({
-          config: { ...preset.config },
+          config: {
+            ...preset.config,
+            // Presets update the structure while retaining the selected game format.
+            format: currentConfig.format,
+            horseLevelsPerGame: currentConfig.horseLevelsPerGame,
+          },
           activePresetId: presetId,
           isCustomGrid: false,
         });
@@ -279,6 +285,8 @@ export const usePokerStore = create<PokerState>()(
         const withAnteMode = (config: PokerState["config"]) => ({
           ...config,
           anteMode: config.anteMode ?? "standard",
+          format: config.format ?? "standard",
+          horseLevelsPerGame: config.horseLevelsPerGame ?? 1,
         });
         return {
           ...persisted,
