@@ -4,7 +4,12 @@ import { useCallback, useEffect, useRef } from "react";
 import { useTimer } from "@/hooks/useTimer";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
-import { getHorseGameForLevel, HORSE_GAME_LABELS } from "@/db/horseGames";
+import {
+  calculateBringInAmount,
+  getHorseGameForLevel,
+  HORSE_GAME_LABELS,
+  isHorseStudGame,
+} from "@/db/horseGames";
 
 interface TimerDisplayProps {
   isTheaterMode: boolean;
@@ -245,6 +250,13 @@ export function TimerDisplay({
       ? nextPlayingData.horseGame ??
         getHorseGameForLevel(Number(nextPlayingData.levelNum))
       : null;
+  const currentBringIn =
+    config.format === "horse" &&
+    currentHorseGame !== null &&
+    isHorseStudGame(currentHorseGame) &&
+    typeof currentData.sb === "number"
+      ? calculateBringInAmount(currentData.sb, config.bringInPercent)
+      : null;
   const theater = isTheaterMode;
 
   return (
@@ -310,22 +322,30 @@ export function TimerDisplay({
           : `${currentData.sb} / ${currentData.bb}`}
       </div>
 
-      {/* Анте / Длительность перерыва */}
+      {/* Анте / Bring-in / Длительность перерыва */}
       <div
         className={`
-        text-yellow-600 navy:text-amber-500
-        font-semibold min-h-[24px]
-        ${theater ? "text-lg sm:text-xl mb-3" : "text-base mb-6"}`}
+        flex min-h-[24px] flex-wrap items-center justify-center gap-x-4 gap-y-1
+        font-semibold
+        ${theater ? "text-lg sm:text-xl mb-3" : "text-base mb-6"}
+        `}
       >
-        {currentData.isBreak
-          ? `Длительность: ${currentData.duration} мин`
-          : typeof currentData.ante === "number" && currentData.ante > 0
-            ? config.anteMode === "bb"
-              ? config.format === "horse"
-                ? `Big Bet Ante: ${currentData.ante}`
-                : `BB Ante: ${currentData.ante}`
-              : `Обычное анте: ${currentData.ante}`
-            : "Без анте"}
+        <span className="text-yellow-600 navy:text-amber-500">
+          {currentData.isBreak
+            ? `Длительность: ${currentData.duration} мин`
+            : typeof currentData.ante === "number" && currentData.ante > 0
+              ? config.anteMode === "bb"
+                ? config.format === "horse"
+                  ? `Big Bet Ante: ${currentData.ante}`
+                  : `BB Ante: ${currentData.ante}`
+                : `Обычное анте: ${currentData.ante}`
+              : "Без анте"}
+        </span>
+        {currentBringIn !== null && (
+          <span className="text-violet-600 navy:text-violet-300">
+            Bring-in: {currentBringIn}
+          </span>
+        )}
       </div>
 
       {/* Таймер */}
