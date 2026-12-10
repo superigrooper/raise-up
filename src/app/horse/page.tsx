@@ -102,6 +102,15 @@ export default function HorsePage() {
     config.breakEveryLevels > 0 &&
     currentBlindLevelNumber % config.breakEveryLevels === 0;
   const upcomingSmallBet = config.smallBetLevels[currentBlindLevelIndex + 1];
+  const isFinalCycleAtLevel = completedCyclesAtBlindLevel + 1 >= config.cyclesPerBlindLevel;
+  const willFinishAfterCurrentLevel =
+    currentDisciplineIndex === HORSE_DISCIPLINES.length - 1 &&
+    isFinalCycleAtLevel &&
+    isLastBlindLevel;
+  const willBreakAfterCurrentLevelNow =
+    currentDisciplineIndex === HORSE_DISCIPLINES.length - 1 &&
+    isFinalCycleAtLevel &&
+    shouldBreakAfterCurrentLevel;
   const nextDisciplineForDisplay = HORSE_DISCIPLINES[
     (currentDisciplineIndex + 1) % HORSE_DISCIPLINES.length
   ];
@@ -346,14 +355,16 @@ export default function HorsePage() {
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-3 navy:bg-violet-500/10">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
-                      {isFinished
+                      {isFinished || willFinishAfterCurrentLevel
                         ? "Статус турнира"
-                        : currentDisciplineIndex === HORSE_DISCIPLINES.length - 1 && shouldBreakAfterCurrentLevel
+                        : willBreakAfterCurrentLevelNow
                           ? "Дисциплина после перерыва"
                           : "Следующая дисциплина"}
                     </p>
                     <p className="mt-1 text-sm font-bold text-gray-900 navy:text-slate-100">
-                      {isFinished ? "Турнир завершён" : nextDisciplineForDisplay.name}
+                      {isFinished || willFinishAfterCurrentLevel
+                        ? "Турнир будет завершён"
+                        : nextDisciplineForDisplay.name}
                     </p>
                   </div>
                   <div className={`rounded-xl border p-3 ${shouldBreakAfterCurrentLevel ? "border-amber-500/30 bg-amber-500/5" : "border-gray-200 bg-gray-50 navy:border-slate-800 navy:bg-slate-900/50"}`}>
