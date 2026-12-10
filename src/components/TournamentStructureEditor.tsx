@@ -226,7 +226,7 @@ export default function TournamentStructureEditor() {
                     <>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[11px] font-bold uppercase text-gray-400">
-                          {config.format === "horse" ? "ББ:" : "ББ:"}
+                          {config.format === "horse" ? "Big Bet:" : "ББ:"}
                         </span>
                         <ValidatedNumberInput
                           value={Number(row.bb)}
@@ -237,7 +237,7 @@ export default function TournamentStructureEditor() {
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[11px] font-bold uppercase text-gray-400">
-                          {config.format === "horse" ? "МБ:" : "МБ:"}
+                          {config.format === "horse" ? "Small Bet:" : "МБ:"}
                         </span>
                         <span className="w-14 text-center font-mono text-xs font-bold text-gray-400">
                           ({row.sb})
