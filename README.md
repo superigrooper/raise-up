@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RAISE-UP
 
-## Getting Started
+RAISE-UP — веб-приложение с турнирным покерным таймером, поддержкой обычной структуры турнира и смешанного формата H.O.R.S.E., а также справочными материалами по покеру.
 
-First, run the development server:
+## Возможности
+
+- Турнирный таймер: уровни, блайнды, анте и перерывы.
+- Два формата расписания: обычный турнир и H.O.R.S.E. (Fixed Limit).
+- Пресеты структуры и ручное редактирование расписания.
+- Полноэкранный режим для отдельного монитора или телевизора.
+- Сохранение конфигурации и состояния таймера в браузере с восстановлением после перезагрузки.
+- Справочник комбинаций, чартов стартовых рук и покерных терминов.
+- Раздел с правилами Hold’em, Omaha, Stud и H.O.R.S.E.
+
+Покерный калькулятор пока находится в разработке.
+
+## Документация
+
+- [Руководство пользователя](docs/USER_GUIDE.md) — как пользоваться таймером, пресетами, настройками, редактором структуры и справочником.
+- [Устройство проекта](docs/DEVELOPMENT.md) — структура исходного кода, основные модули, правила изменения логики и локальная разработка.
+
+## Локальный запуск
+
+Требуется Node.js и pnpm. Версия пакетного менеджера зафиксирована в `package.json`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+После запуска откройте [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Проверки и сборка
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm build
+pnpm lint
+```
 
-## Learn More
+- `pnpm build` — production-сборка Next.js с проверкой TypeScript.
+- `pnpm lint` — проверка Biome.
 
-To learn more about Next.js, take a look at the following resources:
+## Разработка и выпуск
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Рабочий процесс проекта — небольшие изменения в отдельной ветке, Pull Request, проверка Vercel Preview и ручное тестирование, затем merge в `main`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Перед merge следует проверить как минимум затронутый сценарий в Preview. Для изменений таймера дополнительно проверяйте обычный режим и H.O.R.S.E., если изменение касается общей логики.
