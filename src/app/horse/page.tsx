@@ -116,7 +116,7 @@ export default function HorsePage() {
   ];
   const advanceButtonLabel =
     currentDisciplineIndex < HORSE_DISCIPLINES.length - 1 ||
-    completedCyclesAtBlindLevel + 1 < config.cyclesPerBlindLevel
+    !isFinalCycleAtLevel
       ? "Следующая дисциплина"
       : isLastBlindLevel
         ? "Завершить турнир"
@@ -371,11 +371,9 @@ export default function HorsePage() {
                     <p className={`text-[10px] font-bold uppercase tracking-wider ${shouldBreakAfterCurrentLevel ? "text-amber-600 navy:text-amber-300" : "text-gray-500 navy:text-slate-400"}`}>
                       {isLastBlindLevel ? "После текущего уровня" : shouldBreakAfterCurrentLevel ? "Следующий этап" : "Следующий уровень ставок"}
                     </p>
-                    {!isLastBlindLevel && (
-                      <p className="mt-1 text-[10px] text-gray-400 navy:text-slate-500">
-                        После завершения всех дисциплин и кругов
-                      </p>
-                    )}
+                    <p className="mt-1 text-[10px] text-gray-400 navy:text-slate-500">
+                      После завершения всех дисциплин и кругов
+                    </p>
                     <p className="mt-1 text-sm font-bold text-gray-900 navy:text-slate-100">
                       {isLastBlindLevel
                         ? "Завершение турнира"
