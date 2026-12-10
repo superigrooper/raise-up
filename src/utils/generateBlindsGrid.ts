@@ -1,10 +1,10 @@
-import { TournamentConfig, TournamentRow } from "@/types/poker";
 import {
   calculateBringInAmount,
   HORSE_GAME_SEQUENCE,
   HORSE_GAME_SHORT_LABELS,
   isHorseStudGame,
 } from "@/db/horseGames";
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
 
 const BIG_BLINDS_ARRAY: number[] = [
   2, 5, 10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 250, 300, 400, 500, 600, 800,
