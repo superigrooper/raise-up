@@ -284,7 +284,7 @@ export default function HorsePage() {
                 <p className="mt-2 text-lg font-bold text-gray-900 navy:text-slate-100">
                   {nextSmallBet === undefined
                     ? "Структура завершена"
-                    : `Следующий уровень: ${formatNumber(nextSmallBet)} / ${formatNumber(nextSmallBet * 2)}`}
+                    : `Следующий уровень ${currentBlindLevelNumber + 1}: ${formatNumber(nextSmallBet)} / ${formatNumber(nextSmallBet * 2)}`}
                 </p>
                 <button
                   type="button"
@@ -346,10 +346,14 @@ export default function HorsePage() {
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-3 navy:bg-violet-500/10">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
-                      Следующая дисциплина
+                      {isFinished
+                        ? "Статус турнира"
+                        : currentDisciplineIndex === HORSE_DISCIPLINES.length - 1 && shouldBreakAfterCurrentLevel
+                          ? "Дисциплина после перерыва"
+                          : "Следующая дисциплина"}
                     </p>
                     <p className="mt-1 text-sm font-bold text-gray-900 navy:text-slate-100">
-                      {nextDisciplineForDisplay.name}
+                      {isFinished ? "Турнир завершён" : nextDisciplineForDisplay.name}
                     </p>
                   </div>
                   <div className={`rounded-xl border p-3 ${shouldBreakAfterCurrentLevel ? "border-amber-500/30 bg-amber-500/5" : "border-gray-200 bg-gray-50 navy:border-slate-800 navy:bg-slate-900/50"}`}>
