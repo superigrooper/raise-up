@@ -82,8 +82,6 @@ export default function HorsePage() {
   if (!hasThemeHydrated || !hasHorseHydrated) return null;
 
   const currentDiscipline = HORSE_DISCIPLINES[currentDisciplineIndex] ?? HORSE_DISCIPLINES[0];
-  const nextDiscipline =
-    HORSE_DISCIPLINES[(currentDisciplineIndex + 1) % HORSE_DISCIPLINES.length];
   const smallBet = config.smallBetLevels[currentBlindLevelIndex];
   const nextSmallBet = config.smallBetLevels[currentBlindLevelIndex + 1];
   const bigBet = smallBet === undefined ? null : smallBet * 2;
@@ -286,7 +284,7 @@ export default function HorsePage() {
                 <p className="mt-2 text-lg font-bold text-gray-900 navy:text-slate-100">
                   {nextSmallBet === undefined
                     ? "Структура завершена"
-                    : `Следующий Small Bet: ${formatNumber(nextSmallBet)}`}
+                    : `Следующий уровень: ${formatNumber(nextSmallBet)} / ${formatNumber(nextSmallBet * 2)}`}
                 </p>
                 <button
                   type="button"
@@ -339,7 +337,6 @@ export default function HorsePage() {
                   </div>
                   <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-semibold text-gray-500 navy:text-slate-400">
                     <span>Круг {currentCycleNumber} из {config.cyclesPerBlindLevel}</span>
-                    <span>Следующая дисциплина: {nextDisciplineForDisplay.name}</span>
                     {bringIn !== null && (
                       <span>Bring-in: {formatNumber(bringIn)}</span>
                     )}
@@ -359,6 +356,11 @@ export default function HorsePage() {
                     <p className={`text-[10px] font-bold uppercase tracking-wider ${shouldBreakAfterCurrentLevel ? "text-amber-600 navy:text-amber-300" : "text-gray-500 navy:text-slate-400"}`}>
                       {isLastBlindLevel ? "После текущего уровня" : shouldBreakAfterCurrentLevel ? "Следующий этап" : "Следующий уровень ставок"}
                     </p>
+                    {!isLastBlindLevel && (
+                      <p className="mt-1 text-[10px] text-gray-400 navy:text-slate-500">
+                        После завершения всех дисциплин и кругов
+                      </p>
+                    )}
                     <p className="mt-1 text-sm font-bold text-gray-900 navy:text-slate-100">
                       {isLastBlindLevel
                         ? "Завершение турнира"
@@ -442,7 +444,7 @@ export default function HorsePage() {
           </section>
 
           {!isFullscreen && (
-          <section className="rounded-2xl border border-gray-200 bg-white p-5 navy:border-slate-800 navy:bg-[#121224] sm:p-6">
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 navy:border-slate-800 navy:bg-[#121224] sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-200">
                 Настройки H.O.R.S.E.
@@ -537,7 +539,7 @@ export default function HorsePage() {
               Если изменить число игроков во время дисциплины, новое значение
               применяется со следующей дисциплины.
             </p>
-          </section>
+            </section>
           )}
         </main>
 
