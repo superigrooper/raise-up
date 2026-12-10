@@ -1,15 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import {
-  calculateBringInAmount,
-  getHorseGameForLevel,
-  HORSE_GAME_LABELS,
-  isHorseStudGame,
-} from "@/db/horseGames";
 import { useTimer } from "@/hooks/useTimer";
 import { usePokerStore } from "@/store/usePokerStore";
-import type { TournamentRow } from "@/types/poker";
 
 interface TimerDisplayProps {
   isTheaterMode: boolean;
@@ -230,34 +223,8 @@ export function TimerDisplay({
     );
   }
 
-  // Ищем следующий игровой уровень (пропускаем перерывы)
-  const getNextPlayingLevel = (): TournamentRow | null => {
-    for (let i = currentIndex + 1; i < grid.length; i++) {
-      if (!grid[i].isBreak) return grid[i];
-    }
-    return null;
-  };
-  const nextPlayingData = getNextPlayingLevel();
   // Для нижней строки важно ближайшее событие, включая перерыв.
   const immediateNextData = grid[currentIndex + 1] ?? null;
-  const currentHorseGame =
-    config.format === "horse" && !currentData.isBreak
-      ? currentData.horseGame ??
-        getHorseGameForLevel(Number(currentData.levelNum))
-      : null;
-  const nextHorseGame =
-    config.format === "horse" && nextPlayingData
-      ? nextPlayingData.horseGame ??
-        getHorseGameForLevel(Number(nextPlayingData.levelNum))
-      : null;
-  const currentBringIn =
-    config.format === "horse" &&
-    currentHorseGame !== null &&
-    isHorseStudGame(currentHorseGame) &&
-    typeof currentData.sb === "number"
-      ? currentData.bringIn ??
-        calculateBringInAmount(currentData.sb, config.bringInPercent)
-      : null;
   const theater = isTheaterMode;
 
   return (
@@ -271,47 +238,15 @@ export function TimerDisplay({
         ? "min-h-[calc(100vh-8rem)] justify-between py-4 px-4 sm:px-6"
         : "py-6"}`}
     >
-      {config.format === "horse" && currentHorseGame ? (
-        <div
-          className={`w-full max-w-3xl mb-2 rounded-xl border border-violet-500/60 bg-violet-500/15 text-center ${theater ? "px-4 py-2" : "px-4 py-3"}`}
-        >
-          <div className="text-xs font-bold uppercase tracking-[0.18em] text-violet-500">
-            Текущая дисциплина
-          </div>
-          <div className={`mt-1 font-extrabold text-violet-700 navy:text-violet-200 ${theater ? "text-xl sm:text-2xl" : "text-base"}`}>
-            {HORSE_GAME_LABELS[currentHorseGame]}
-          </div>
-        </div>
-      ) : (
-        <div
-          className={`
-          font-bold tracking-widest uppercase
-          text-gray-400 navy:text-slate-500
-          ${theater ? "text-lg tracking-[0.2em]" : "text-sm"}`}
-        >
-          {currentData.isBreak ? "⏱️ СЕЙЧАС ПЕРЕРЫВ" : `🎯 Уровень ${currentData.levelNum}`}
-        </div>
-      )}
+      <div
+        className={`
+        font-bold tracking-widest uppercase
+        text-gray-400 navy:text-slate-500
+        ${theater ? "text-lg tracking-[0.2em]" : "text-sm"}`}
+      >
+        {currentData.isBreak ? "⏱️ СЕЙЧАС ПЕРЕРЫВ" : `🎯 Уровень ${currentData.levelNum}`}
+      </div>
 
-      {config.format === "horse" && nextHorseGame && (
-        <div
-          className={`w-full max-w-3xl mb-2 rounded-xl border border-sky-500/30 bg-sky-500/10 text-center ${theater ? "px-4 py-2" : "px-4 py-3"}`}
-        >
-          <div className="text-xs font-bold uppercase tracking-[0.18em] text-sky-600 navy:text-sky-400">
-            Следующая дисциплина
-          </div>
-          <div className={`mt-1 font-extrabold text-sky-700 navy:text-sky-200 ${theater ? "text-lg sm:text-xl" : "text-base"}`}>
-            {HORSE_GAME_LABELS[nextHorseGame]}
-          </div>
-        </div>
-      )}
-
-      {/* Лимиты / блайнды / ОТДЫХ */}
-      {config.format === "horse" && !currentData.isBreak && (
-        <div className="text-xs font-bold uppercase tracking-widest text-gray-400 navy:text-slate-500">
-          Small Bet / Big Bet · Уровень блайндов {currentData.blindLevelNum ?? currentData.levelNum}
-        </div>
-      )}
       <div
         className={`
         font-extrabold my-4 tracking-tight leading-none text-center
@@ -323,7 +258,7 @@ export function TimerDisplay({
           : `${currentData.sb} / ${currentData.bb}`}
       </div>
 
-      {/* Анте / Bring-in / Длительность перерыва */}
+      {/* Анте / длительность перерыва */}
       <div
         className={`
         flex min-h-[24px] flex-wrap items-center justify-center gap-x-4 gap-y-1
@@ -336,17 +271,10 @@ export function TimerDisplay({
             ? `Длительность: ${currentData.duration} мин`
             : typeof currentData.ante === "number" && currentData.ante > 0
               ? config.anteMode === "bb"
-                ? config.format === "horse"
-                  ? `Big Bet Ante: ${currentData.ante}`
-                  : `BB Ante: ${currentData.ante}`
+                ? `BB Ante: ${currentData.ante}`
                 : `Обычное анте: ${currentData.ante}`
               : "Без анте"}
         </span>
-        {currentBringIn !== null && (
-          <span className="text-violet-600 navy:text-violet-300">
-            Bring-in: {currentBringIn}
-          </span>
-        )}
       </div>
 
       {/* Таймер */}
@@ -425,11 +353,7 @@ export function TimerDisplay({
           border-gray-100 navy:border-slate-900/30`}
         >
           <span className="font-medium tracking-wide">
-            {immediateNextData?.isBreak
-              ? "Следующий уровень:"
-              : config.format === "horse"
-                ? "Следующие лимиты:"
-                : "Следующий уровень:"}
+            Следующий уровень:
           </span>
           <span
             className={`

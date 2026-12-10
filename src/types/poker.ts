@@ -2,17 +2,12 @@ export type Theme = "navy" | "light";
 export type Tab = "combinations" | "charts" | "dictionary";
 
 export type AnteMode = "standard" | "bb";
-export type TournamentFormat = "standard" | "horse";
-export type HorseGame = "holdem" | "omahaHiLo" | "razz" | "stud" | "studHiLo";
 
 export interface TournamentConfig {
-  format: TournamentFormat;
-  horseCyclesPerBlindLevel: number;
-  anteMode: AnteMode;
-  bringInPercent: number;
   startBB: number;
   levelDuration: number;
   useAnte: boolean;
+  anteMode: AnteMode;
   anteStartBB: number;
   breakEvery: number;
   breakDuration: number;
@@ -26,13 +21,7 @@ export interface TournamentRow {
   sb: number | "—";
   bb: number | "—";
   ante: number | "—";
-  /** Calculated bring-in or optional per-row amount. */
-  bringIn?: number;
-  /** True when bringIn was manually set in the structure editor. */
-  bringInIsCustom?: boolean;
   duration: number;
-  horseGame?: HorseGame;
-  blindLevelNum?: number;
 }
 
 export interface Preset {
@@ -80,7 +69,6 @@ export interface PokerState {
   resetCustomGrid: () => void;
   setTheme: (theme: Theme) => void;
   setHasHydrated: (state: boolean) => void;
-  // setAutoStart: (value: boolean) => void;
 }
 
 export interface Navigation {

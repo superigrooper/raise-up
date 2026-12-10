@@ -7,7 +7,7 @@ import { ThemeSelector } from "@/components/ThemeSelector";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useHorseStore } from "@/store/useHorseStore";
 import { defaultHorsePresets } from "@/db/horsePresets";
-import { HORSE_DISCIPLINES } from "@/db/horseMode";
+import { calculateBringInAmount, HORSE_DISCIPLINES, isBringInDiscipline } from "@/db/horseMode";
 import getThemeClass from "@/utils/getThemeClass";
 
 function parseSmallBetLevels(value: string): number[] | null {
@@ -47,6 +47,7 @@ export default function HorsePage() {
 
   const selectPreset = useHorseStore((state) => state.selectPreset);
   const setPlayersCount = useHorseStore((state) => state.setPlayersCount);
+  const setBringInPercent = useHorseStore((state) => state.setBringInPercent);
   const setCyclesPerBlindLevel = useHorseStore((state) => state.setCyclesPerBlindLevel);
   const setBreakEveryLevels = useHorseStore((state) => state.setBreakEveryLevels);
   const applySmallBetLevels = useHorseStore((state) => state.applySmallBetLevels);
@@ -79,6 +80,10 @@ export default function HorsePage() {
   const smallBet = config.smallBetLevels[currentBlindLevelIndex];
   const nextSmallBet = config.smallBetLevels[currentBlindLevelIndex + 1];
   const bigBet = smallBet === undefined ? null : smallBet * 2;
+  const bringIn =
+    smallBet !== undefined && isBringInDiscipline(currentDiscipline.id)
+      ? calculateBringInAmount(smallBet, config.bringInPercent)
+      : null;
   const progressPercent =
     handsTarget > 0 ? Math.min(100, (handsCompleted / handsTarget) * 100) : 0;
   const currentBlindLevelNumber = currentBlindLevelIndex + 1;
@@ -196,6 +201,9 @@ export default function HorsePage() {
                   <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-semibold text-gray-500 navy:text-slate-400">
                     <span>Круг {currentCycleNumber} из {config.cyclesPerBlindLevel}</span>
                     <span>Следующая дисциплина: {nextDiscipline.letter}</span>
+                    {bringIn !== null && (
+                      <span>Bring-in: {formatNumber(bringIn)}</span>
+                    )}
                   </div>
                 </div>
 
@@ -276,7 +284,7 @@ export default function HorsePage() {
               </select>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="block">
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Игроков за столом
@@ -290,6 +298,23 @@ export default function HorsePage() {
                   onChange={(event) => setPlayersCount(Number(event.target.value))}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
                 />
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
+                  Bring-in (% Small Bet)
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={99}
+                  step={1}
+                  value={config.bringInPercent}
+                  onChange={(event) => setBringInPercent(Number(event.target.value))}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                />
+                <span className="mt-1 block text-[10px] text-gray-400">
+                  Для Razz, Stud и Stud Hi-Lo; по умолчанию 50%.
+                </span>
               </label>
               <label className="block">
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
