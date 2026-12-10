@@ -9,6 +9,7 @@ export interface TournamentConfig {
   format: TournamentFormat;
   horseCyclesPerBlindLevel: number;
   anteMode: AnteMode;
+  bringInPercent: number;
   startBB: number;
   levelDuration: number;
   useAnte: boolean;
@@ -90,5 +91,6 @@ export interface NumberFieldProps {
   label: string;
   value: number;
   min?: number;
+  max?: number;
   onChange: (value: number) => void;
 }
