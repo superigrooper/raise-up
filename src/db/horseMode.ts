@@ -24,6 +24,52 @@ export const HORSE_SMALL_BET_LEVELS: number[] = [
   800000, 1000000,
 ];
 
+export type HorseStructureGenerationMode = "standard" | "step";
+
+export const HORSE_MAX_STRUCTURE_LEVELS = 50;
+
+export function getStandardHorseSmallBetLevels(startSmallBet: number): number[] {
+  if (!Number.isSafeInteger(startSmallBet) || startSmallBet < 1) return [];
+
+  return [
+    startSmallBet,
+    ...HORSE_SMALL_BET_LEVELS.filter((level) => level > startSmallBet),
+  ];
+}
+
+export function generateHorseSmallBetLevels(
+  startSmallBet: number,
+  levelCount: number,
+  mode: HorseStructureGenerationMode,
+  step = 1,
+): number[] | null {
+  if (
+    !Number.isSafeInteger(startSmallBet) ||
+    startSmallBet < 1 ||
+    !Number.isSafeInteger(levelCount) ||
+    levelCount < 1 ||
+    levelCount > HORSE_MAX_STRUCTURE_LEVELS
+  ) {
+    return null;
+  }
+
+  if (mode === "standard") {
+    const standardLevels = getStandardHorseSmallBetLevels(startSmallBet);
+    return levelCount <= standardLevels.length
+      ? standardLevels.slice(0, levelCount)
+      : null;
+  }
+
+  if (!Number.isSafeInteger(step) || step < 1) return null;
+
+  const levels = Array.from(
+    { length: levelCount },
+    (_, index) => startSmallBet + index * step,
+  );
+
+  return levels.every(Number.isSafeInteger) ? levels : null;
+}
+
 /** Razz and both Stud disciplines use a forced bring-in. */
 export function isBringInDiscipline(discipline: HorseDiscipline): boolean {
   return discipline === "razz" || discipline === "stud" || discipline === "studHiLo";
