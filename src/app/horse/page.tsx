@@ -1,16 +1,90 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { usePokerStore } from "@/store/usePokerStore";
+import { useHorseStore } from "@/store/useHorseStore";
+import { defaultHorsePresets } from "@/db/horsePresets";
+import { HORSE_DISCIPLINES } from "@/db/horseMode";
 import getThemeClass from "@/utils/getThemeClass";
+
+function parseSmallBetLevels(value: string): number[] | null {
+  const parts = value.trim().split(/[\s,;]+/).filter(Boolean);
+  if (parts.length === 0) return null;
+
+  const levels = parts.map(Number);
+  const isValid = levels.every(
+    (level, index) =>
+      Number.isSafeInteger(level) &&
+      level > 0 &&
+      (index === 0 || level > levels[index - 1]),
+  );
+
+  return isValid ? levels : null;
+}
+
+function formatNumber(value: number): string {
+  return new Intl.NumberFormat("ru-RU").format(value);
+}
 
 export default function HorsePage() {
   const theme = usePokerStore((state) => state.theme);
-  const hasHydrated = usePokerStore((state) => state._hasHydrated);
+  const hasThemeHydrated = usePokerStore((state) => state._hasHydrated);
 
-  if (!hasHydrated) return null;
+  const config = useHorseStore((state) => state.config);
+  const activePresetId = useHorseStore((state) => state.activePresetId);
+  const currentDisciplineIndex = useHorseStore((state) => state.currentDisciplineIndex);
+  const currentBlindLevelIndex = useHorseStore((state) => state.currentBlindLevelIndex);
+  const completedCyclesAtBlindLevel = useHorseStore((state) => state.completedCyclesAtBlindLevel);
+  const handsCompleted = useHorseStore((state) => state.handsCompleted);
+  const handsTarget = useHorseStore((state) => state.handsTarget);
+  const isStarted = useHorseStore((state) => state.isStarted);
+  const isOnBreak = useHorseStore((state) => state.isOnBreak);
+  const isFinished = useHorseStore((state) => state.isFinished);
+  const hasHorseHydrated = useHorseStore((state) => state._hasHydrated);
+
+  const selectPreset = useHorseStore((state) => state.selectPreset);
+  const setPlayersCount = useHorseStore((state) => state.setPlayersCount);
+  const setCyclesPerBlindLevel = useHorseStore((state) => state.setCyclesPerBlindLevel);
+  const setBreakEveryLevels = useHorseStore((state) => state.setBreakEveryLevels);
+  const applySmallBetLevels = useHorseStore((state) => state.applySmallBetLevels);
+  const startTournament = useHorseStore((state) => state.startTournament);
+  const completeHand = useHorseStore((state) => state.completeHand);
+  const continueFromBreak = useHorseStore((state) => state.continueFromBreak);
+  const resetTournament = useHorseStore((state) => state.resetTournament);
+
+  const [structureText, setStructureText] = useState("");
+  const parsedStructure = useMemo(
+    () => parseSmallBetLevels(structureText),
+    [structureText],
+  );
+
+  useEffect(() => {
+    if (!hasHorseHydrated) {
+      void useHorseStore.persist.rehydrate();
+    }
+  }, [hasHorseHydrated]);
+
+  useEffect(() => {
+    setStructureText(config.smallBetLevels.join(", "));
+  }, [config.smallBetLevels]);
+
+  if (!hasThemeHydrated || !hasHorseHydrated) return null;
+
+  const currentDiscipline = HORSE_DISCIPLINES[currentDisciplineIndex] ?? HORSE_DISCIPLINES[0];
+  const nextDiscipline =
+    HORSE_DISCIPLINES[(currentDisciplineIndex + 1) % HORSE_DISCIPLINES.length];
+  const smallBet = config.smallBetLevels[currentBlindLevelIndex];
+  const bigBet = smallBet === undefined ? null : smallBet * 2;
+  const progressPercent =
+    handsTarget > 0 ? Math.min(100, (handsCompleted / handsTarget) * 100) : 0;
+  const currentBlindLevelNumber = currentBlindLevelIndex + 1;
+  const currentCycleNumber = Math.min(
+    config.cyclesPerBlindLevel,
+    completedCyclesAtBlindLevel + 1,
+  );
 
   return (
     <div
@@ -29,76 +103,265 @@ export default function HorsePage() {
               H.O.R.S.E.
             </h1>
             <p className="text-sm text-gray-500 navy:text-slate-400">
-              Самостоятельный режим смешанного турнира
+              Турнирный режим с переходами по количеству раздач
             </p>
           </div>
           <ThemeSelector />
         </header>
 
         <main className="space-y-6">
-          <section className="rounded-2xl border border-violet-500/30 bg-white p-6 shadow-sm navy:bg-[#121224]">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-violet-600 navy:text-violet-300">
-              Новый игровой режим
-            </p>
-            <h2 className="mb-3 text-xl font-bold text-gray-900 navy:text-slate-100">
-              Игра по раздачам, а не по времени
-            </h2>
-            <p className="text-sm leading-relaxed text-gray-600 navy:text-slate-300">
-              Новый H.O.R.S.E. будет работать независимо от классического
-              турнирного таймера. Переход между дисциплинами будет происходить
-              после заданного числа раздач, а лимиты будут повышаться по
-              собственной структуре режима.
-            </p>
-          </section>
+          <section className="rounded-2xl border border-violet-500/30 bg-white p-5 shadow-sm navy:bg-[#121224] sm:p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-600 navy:text-violet-300">
+                  {isFinished ? "Турнир завершён" : isOnBreak ? "Перерыв" : "Текущая дисциплина"}
+                </p>
+                <h2 className="mt-1 text-xl font-extrabold text-gray-900 navy:text-slate-100 sm:text-2xl">
+                  {isOnBreak
+                    ? `Перерыв после уровня ${currentBlindLevelNumber}`
+                    : currentDiscipline.name}
+                </h2>
+              </div>
+              <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 px-4 py-2 text-center">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-violet-500">
+                  {isOnBreak ? "Следующий уровень" : "Уровень блайндов"}
+                </div>
+                <div className="text-2xl font-black text-violet-700 navy:text-violet-200">
+                  {isOnBreak ? currentBlindLevelNumber + 1 : currentBlindLevelNumber}
+                </div>
+              </div>
+            </div>
 
-          <section className="rounded-2xl border border-gray-200 bg-white p-6 navy:border-slate-800 navy:bg-[#121224]">
-            <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-200">
-              Порядок дисциплин
-            </h2>
-            <div className="grid grid-cols-5 gap-2 text-center">
-              {[
-                ["H", "Hold’em"],
-                ["O", "Omaha"],
-                ["R", "Razz"],
-                ["S", "Stud"],
-                ["E", "Stud Hi-Lo"],
-              ].map(([letter, name]) => (
-                <div
-                  key={letter}
-                  className="rounded-xl border border-violet-500/20 bg-violet-500/5 px-1 py-3"
+            {isOnBreak ? (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-center">
+                <div className="mb-2 text-3xl">☕</div>
+                <p className="text-sm text-gray-600 navy:text-slate-300">
+                  Все дисциплины текущего уровня завершены.
+                </p>
+                <p className="mt-2 text-lg font-bold text-gray-900 navy:text-slate-100">
+                  {smallBet === undefined
+                    ? "Структура завершена"
+                    : `Следующий Small Bet: ${formatNumber(config.smallBetLevels[currentBlindLevelIndex + 1])}`}
+                </p>
+                <button
+                  type="button"
+                  onClick={continueFromBreak}
+                  className="mt-5 w-full rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-500 sm:w-auto"
                 >
-                  <div className="text-2xl font-black text-violet-600 navy:text-violet-300">
-                    {letter}
+                  Продолжить турнир
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="mb-5 grid grid-cols-5 gap-2 text-center">
+                  {HORSE_DISCIPLINES.map((discipline, index) => {
+                    const isCurrent = index === currentDisciplineIndex;
+                    const isComplete = index < currentDisciplineIndex;
+                    return (
+                      <div
+                        key={discipline.id}
+                        className={`rounded-xl border px-1 py-3 transition-colors ${
+                          isCurrent
+                            ? "border-violet-500 bg-violet-500 text-white shadow-sm"
+                            : isComplete
+                              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 navy:text-emerald-300"
+                              : "border-gray-200 bg-gray-50 text-gray-400 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-500"
+                        }`}
+                      >
+                        <div className="text-xl font-black">{discipline.letter}</div>
+                        <div className="mt-1 text-[9px] font-semibold leading-tight sm:text-[10px]">
+                          {discipline.id === "omahaHiLo"
+                            ? "Omaha"
+                            : discipline.id === "studHiLo"
+                              ? "Stud Hi-Lo"
+                              : discipline.id === "holdem"
+                                ? "Hold’em"
+                                : discipline.name}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="rounded-2xl bg-gray-50 p-5 text-center navy:bg-[#0b0b14] sm:p-7">
+                  <div className="text-xs font-bold uppercase tracking-[0.18em] text-gray-400 navy:text-slate-500">
+                    Small Bet / Big Bet
                   </div>
-                  <div className="mt-1 text-[10px] font-semibold text-gray-500 navy:text-slate-400 sm:text-xs">
-                    {name}
+                  <div className="my-2 text-4xl font-black tracking-tight text-gray-900 navy:text-slate-100 sm:text-5xl">
+                    {smallBet === undefined || bigBet === null
+                      ? "—"
+                      : `${formatNumber(smallBet)} / ${formatNumber(bigBet)}`}
+                  </div>
+                  <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-semibold text-gray-500 navy:text-slate-400">
+                    <span>Круг {currentCycleNumber} из {config.cyclesPerBlindLevel}</span>
+                    <span>Следующая дисциплина: {nextDiscipline.letter}</span>
                   </div>
                 </div>
-              ))}
-            </div>
-            <p className="mt-4 text-sm leading-relaxed text-gray-500 navy:text-slate-400">
-              В каждой дисциплине число раздач будет связано с количеством
-              игроков. Параметры, пресеты и сохранённое состояние нового режима
-              будут отделены от классического турнирного таймера.
-            </p>
+
+                <div className="mt-5">
+                  <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                    <span className="font-semibold text-gray-600 navy:text-slate-300">
+                      Завершено раздач
+                    </span>
+                    <span className="font-black tabular-nums text-gray-900 navy:text-slate-100">
+                      {handsCompleted} / {handsTarget}
+                    </span>
+                  </div>
+                  <div
+                    className="h-3 overflow-hidden rounded-full bg-gray-200 navy:bg-slate-800"
+                    role="progressbar"
+                    aria-label="Прогресс раздач текущей дисциплины"
+                    aria-valuemin={0}
+                    aria-valuemax={handsTarget}
+                    aria-valuenow={handsCompleted}
+                  >
+                    <div
+                      className="h-full rounded-full bg-violet-500 transition-all"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                  {!isStarted ? (
+                    <button
+                      type="button"
+                      onClick={startTournament}
+                      className="flex-1 rounded-xl bg-emerald-600 px-5 py-4 text-sm font-bold text-white transition-colors hover:bg-emerald-500"
+                    >
+                      {isFinished ? "Начать заново" : "Начать турнир"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={completeHand}
+                      className="flex-1 rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white transition-colors hover:bg-violet-500"
+                    >
+                      ✓ Раздача завершена
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={resetTournament}
+                    className="rounded-xl border border-gray-300 px-5 py-4 text-sm font-bold text-gray-600 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300 sm:flex-none"
+                  >
+                    Сбросить
+                  </button>
+                </div>
+                <p className="mt-3 text-center text-xs text-gray-400 navy:text-slate-500">
+                  Раздачу отмечает дилер или организатор после её завершения.
+                </p>
+              </>
+            )}
           </section>
 
-          <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5">
-            <h2 className="mb-2 text-sm font-bold text-amber-700 navy:text-amber-300">
-              Перенос выполняется поэтапно
-            </h2>
-            <p className="mb-4 text-sm leading-relaxed text-gray-600 navy:text-slate-300">
-              Сейчас создана отдельная страница и точка входа. Счётчик раздач,
-              настройки игроков, редактор структуры и независимое сохранение
-              будут добавлены следующими этапами. Старый H.O.R.S.E. пока
-              остаётся доступен в пресетах турнирного таймера.
+          <section className="rounded-2xl border border-gray-200 bg-white p-5 navy:border-slate-800 navy:bg-[#121224] sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-200">
+                Настройки H.O.R.S.E.
+              </h2>
+              <select
+                value={activePresetId}
+                onChange={(event) => selectPreset(event.target.value)}
+                className="max-w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
+                aria-label="Пресет H.O.R.S.E."
+              >
+                <option value="custom">Пользовательская структура</option>
+                {defaultHorsePresets.map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className="block">
+                <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
+                  Игроков за столом
+                </span>
+                <input
+                  type="number"
+                  min={2}
+                  max={10}
+                  step={1}
+                  value={config.playersCount}
+                  onChange={(event) => setPlayersCount(Number(event.target.value))}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
+                  Кругов на уровень
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={10}
+                  step={1}
+                  value={config.cyclesPerBlindLevel}
+                  onChange={(event) => setCyclesPerBlindLevel(Number(event.target.value))}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
+                  Перерыв каждые N уровней
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={50}
+                  step={1}
+                  value={config.breakEveryLevels}
+                  onChange={(event) => setBreakEveryLevels(Number(event.target.value))}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                />
+                <span className="mt-1 block text-[10px] text-gray-400">
+                  0 — без автоматических перерывов
+                </span>
+              </label>
+            </div>
+
+            <div className="mt-5">
+              <label className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
+                Структура Small Bet
+              </label>
+              <textarea
+                rows={3}
+                value={structureText}
+                onChange={(event) => setStructureText(event.target.value)}
+                className="w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                aria-label="Значения Small Bet по уровням"
+              />
+              <p className="mt-2 text-xs text-gray-400 navy:text-slate-500">
+                Укажи целые положительные значения по возрастанию через запятую или пробел.
+                Применение новой структуры перезапускает турнир.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-gray-500 navy:text-slate-400">
+                  {parsedStructure
+                    ? `${parsedStructure.length} уровней в структуре`
+                    : "Проверь значения: нужны целые числа в строгом порядке возрастания."}
+                </span>
+                <button
+                  type="button"
+                  disabled={!parsedStructure}
+                  onClick={() => {
+                    if (parsedStructure) applySmallBetLevels(parsedStructure);
+                  }}
+                  className="rounded-lg bg-gray-900 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-violet-700 navy:hover:bg-violet-600"
+                >
+                  Применить структуру и начать заново
+                </button>
+              </div>
+            </div>
+
+            <p className="mt-5 rounded-lg bg-violet-500/5 p-3 text-xs leading-relaxed text-gray-600 navy:text-slate-300">
+              Количество раздач в текущей дисциплине фиксируется при её начале.
+              Если изменить число игроков во время дисциплины, новое значение
+              применяется со следующей дисциплины.
             </p>
-            <Link
-              href="/timer"
-              className="inline-flex items-center justify-center rounded-xl bg-[#e94560] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#d63853]"
-            >
-              Открыть текущий турнирный таймер
-            </Link>
           </section>
         </main>
 
