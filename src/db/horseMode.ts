@@ -26,7 +26,7 @@ export const HORSE_SMALL_BET_LEVELS: number[] = [
 
 export type HorseStructureGenerationMode = "standard" | "step";
 
-export const HORSE_MAX_STRUCTURE_LEVELS = 50;
+export const HORSE_MAX_GENERATED_LEVELS = 50;
 
 export function getStandardHorseSmallBetLevels(startSmallBet: number): number[] {
   if (!Number.isSafeInteger(startSmallBet) || startSmallBet < 1) return [];
@@ -48,7 +48,7 @@ export function generateHorseSmallBetLevels(
     startSmallBet < 1 ||
     !Number.isSafeInteger(levelCount) ||
     levelCount < 1 ||
-    levelCount > HORSE_MAX_STRUCTURE_LEVELS
+    levelCount > HORSE_MAX_GENERATED_LEVELS
   ) {
     return null;
   }
