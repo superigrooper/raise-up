@@ -234,9 +234,19 @@ export const useHorseStore = create<HorseStore>()(
         isFinished: state.isFinished,
       }),
       migrate: (persistedState) => {
-        const persisted = persistedState as Partial<HorseStore>;
+        const persisted = persistedState as Partial<{
+          config: Partial<HorseStore["config"]>;
+          activePresetId: string;
+          currentDisciplineIndex: number;
+          currentBlindLevelIndex: number;
+          completedCyclesAtBlindLevel: number;
+          handsCompleted: number;
+          handsTarget: number;
+          isStarted: boolean;
+          isOnBreak: boolean;
+          isFinished: boolean;
+        }>;
         return {
-          ...persisted,
           config: {
             ...DEFAULT_PRESET.config,
             ...persisted.config,
@@ -246,6 +256,15 @@ export const useHorseStore = create<HorseStore>()(
               ...(persisted.config?.smallBetLevels ?? DEFAULT_PRESET.config.smallBetLevels),
             ],
           },
+          activePresetId: persisted.activePresetId ?? DEFAULT_PRESET.id,
+          currentDisciplineIndex: persisted.currentDisciplineIndex ?? 0,
+          currentBlindLevelIndex: persisted.currentBlindLevelIndex ?? 0,
+          completedCyclesAtBlindLevel: persisted.completedCyclesAtBlindLevel ?? 0,
+          handsCompleted: persisted.handsCompleted ?? 0,
+          handsTarget: persisted.handsTarget ?? DEFAULT_PRESET.config.playersCount,
+          isStarted: persisted.isStarted ?? false,
+          isOnBreak: persisted.isOnBreak ?? false,
+          isFinished: persisted.isFinished ?? false,
         };
       },
       onRehydrateStorage: () => (state) => {
