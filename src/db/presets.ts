@@ -5,6 +5,8 @@ export const defaultPresets: Preset[] = [
     id: "regular",
     name: " Регулярный",
     config: {
+      format: "standard",
+      horseLevelsPerGame: 1,
       anteMode: "standard",
       startBB: 2,
       levelDuration: 15,
@@ -19,6 +21,8 @@ export const defaultPresets: Preset[] = [
     id: "turbo",
     name: "Турбо",
     config: {
+      format: "standard",
+      horseLevelsPerGame: 1,
       anteMode: "standard",
       startBB: 10,
       levelDuration: 10,
@@ -33,6 +37,8 @@ export const defaultPresets: Preset[] = [
     id: "hyper",
     name: "Гипер",
     config: {
+      format: "standard",
+      horseLevelsPerGame: 1,
       anteMode: "standard",
       startBB: 50,
       levelDuration: 5,
@@ -47,6 +53,8 @@ export const defaultPresets: Preset[] = [
     id: "hyper-turbo",
     name: "Гипер-турбо",
     config: {
+      format: "standard",
+      horseLevelsPerGame: 1,
       anteMode: "standard",
       startBB: 100,
       levelDuration: 1,
@@ -61,6 +69,8 @@ export const defaultPresets: Preset[] = [
     id: "demo-test",
     name: "ДЕМО-ТЕСТ",
     config: {
+      format: "standard",
+      horseLevelsPerGame: 1,
       anteMode: "standard",
       startBB: 100,
       levelDuration: 1,
