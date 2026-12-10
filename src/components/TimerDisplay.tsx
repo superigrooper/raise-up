@@ -296,7 +296,7 @@ export function TimerDisplay({
           ? `Длительность: ${currentData.duration} мин`
           : typeof currentData.ante === "number" && currentData.ante > 0
             ? config.anteMode === "bb"
-              ? `BB Ante: ${currentData.ante}`
+              ? config.format === "horse"\n                ? `Big Bet Ante: ${currentData.ante}`\n                : `BB Ante: ${currentData.ante}`
               : `Обычное анте: ${currentData.ante}`
             : "Без анте"}
       </div>
