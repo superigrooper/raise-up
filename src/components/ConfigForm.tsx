@@ -141,7 +141,7 @@ export default function ConfigForm() {
 
           <NumberField
             id="startBB"
-            label={config.format === "horse" ? "Стартовый Small Bet:" : "Стартовый ББ:"
+            label={config.format === "horse" ? "Стартовый Small Bet:" : "Стартовый ББ:"}
             value={config.startBB}
             min={1}
             onChange={(v) => handleChange("startBB", v)}
