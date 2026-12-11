@@ -30,8 +30,6 @@ type AxeWindow = Window & {
   };
 };
 
-
-
 const headingRoutes = [
   "/",
   "/timer",
