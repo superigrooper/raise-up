@@ -107,10 +107,10 @@ test.describe("Доступность интерфейса", () => {
 
     const themeGroup = page.getByRole("group", { name: "Выбор темы" });
     const darkTheme = themeGroup.getByRole("button", {
-      name: "Темная тема",
+      name: "Темно: темная тема",
     });
     const lightTheme = themeGroup.getByRole("button", {
-      name: "Светлая тема",
+      name: "Светло: светлая тема",
     });
 
     await expect(darkTheme).toBeVisible();
@@ -205,8 +205,8 @@ test.describe("Доступность интерфейса", () => {
 });
 
 for (const theme of [
-  { id: "light", label: "светлой теме", button: "Светлая тема" },
-  { id: "navy", label: "тёмно-синей теме", button: "Темная тема" },
+  { id: "light", label: "светлой теме", button: "Светло: светлая тема" },
+  { id: "navy", label: "тёмно-синей теме", button: "Темно: темная тема" },
 ]) {
   for (const route of axeRoutes) {
     test(`axe-core: ${route.label} в ${theme.label}`, async ({ page }) => {
