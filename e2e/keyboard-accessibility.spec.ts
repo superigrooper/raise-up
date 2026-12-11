@@ -43,7 +43,9 @@ test.describe("Клавиатурное управление классичес�
     await page.keyboard.press("Enter");
     await expect(durationInput).toHaveValue(String(originalDuration + 1));
 
-    const initialBreakCount = await page.locator('[data-row-kind="break"]').count();
+    const initialBreakCount = await page
+      .locator('[data-row-kind="break"]')
+      .count();
     const addBreakButton = page.getByRole("button", {
       name: "Добавить перерыв после последнего блока",
     });
