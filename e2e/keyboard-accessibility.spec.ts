@@ -100,7 +100,7 @@ test.describe("Клавиатурное управление классичес�
     await expect(
       page.getByRole("button", {
         name: "Открыть меню добавления строк перед Уровень 1",
-      exact: true,
+        exact: true,
       }),
     ).toBeFocused();
   });
