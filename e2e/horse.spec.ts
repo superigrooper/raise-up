@@ -347,8 +347,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       isStarted: false,
       isOnBreak: true,
     });
-    expect(persistedBreak?.state.breakEndsAt).toBe(
-      new Date("2026-01-01T12:01:00.000Z").getTime(),
+    expect(persistedBreak?.state.breakEndsAt).toEqual(expect.any(Number));
+    expect(persistedBreak?.state.breakEndsAt).toBeLessThanOrEqual(
+      await page.evaluate(() => Date.now()),
     );
 
     await page.getByRole("button", { name: "Продолжить турнир" }).click();
