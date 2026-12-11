@@ -84,5 +84,6 @@ export interface NumberFieldProps {
   value: number;
   min?: number;
   max?: number;
+  step?: number;
   onChange: (value: number) => void;
 }

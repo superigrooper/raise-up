@@ -233,7 +233,8 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
             id="startBB"
             label="Стартовый ББ:"
             value={config.startBB}
-            min={1}
+            min={5}
+            step={5}
             onChange={(value) => handleChange("startBB", value)}
           />
 

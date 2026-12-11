@@ -7,6 +7,7 @@ interface ValidatedNumberInputProps {
   value: number;
   min: number;
   max?: number;
+  step?: number;
   onChange: (value: number) => void;
   className?: string;
   disabled?: boolean;
@@ -17,6 +18,7 @@ export default function ValidatedNumberInput({
   value,
   min,
   max,
+  step = 1,
   onChange,
   className,
   disabled = false,
@@ -33,7 +35,9 @@ export default function ValidatedNumberInput({
       draft.trim() !== "" &&
       Number.isFinite(parsed) &&
       Number.isInteger(parsed) &&
-      parsed >= min && (max === undefined || parsed <= max);
+      parsed >= min &&
+      (max === undefined || parsed <= max) &&
+      (parsed - min) % step === 0;
 
     if (!isValid) {
       setDraft(String(value));
@@ -49,7 +53,7 @@ export default function ValidatedNumberInput({
       type="number"
       min={min}
       max={max}
-      step={1}
+      step={step}
       value={draft}
       disabled={disabled}
       onChange={(event) => setDraft(event.target.value)}

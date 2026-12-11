@@ -15,6 +15,7 @@ export default function NumberField({
   value,
   min = 0,
   max,
+  step,
   onChange,
 }: NumberFieldProps) {
   return (
@@ -33,6 +34,7 @@ export default function NumberField({
         value={value}
         min={min}
         max={max}
+        step={step}
         onChange={onChange}
         className={INPUT_CLASS}
       />
