@@ -262,6 +262,7 @@ export function TimerDisplay({
       </div>
 
       <div
+        data-testid="timer-level"
         className={`
         font-bold tracking-widest uppercase
         text-gray-400 navy:text-slate-500
@@ -302,6 +303,7 @@ export function TimerDisplay({
 
       {/* Таймер */}
       <div
+        data-testid="timer-clock"
         className={`
         font-mono text-[#e94560] font-black select-none leading-none
         drop-shadow-[0_0_35px_rgba(233,69,96,0.4)]
@@ -346,6 +348,7 @@ export function TimerDisplay({
         {!theater && (
           <button
             type="button"
+            aria-label="Перейти в полноэкранный режим"
             className="
               px-5 py-4 font-bold rounded-xl transition-colors
               text-base cursor-pointer
