@@ -55,7 +55,6 @@ async function startHorseBreak(page: import("@playwright/test").Page) {
 }
 
 test.describe("Восстановление после закрытия браузерного сеанса", () => {
-
   test("мигрирует сохранённую структуру классического таймера с версии 12 на 13", async ({
     page,
   }) => {
@@ -114,10 +113,7 @@ test.describe("Восстановление после закрытия брау
     };
 
     await page.addInitScript((storageValue) => {
-      window.localStorage.setItem(
-        "poker-timer",
-        JSON.stringify(storageValue),
-      );
+      window.localStorage.setItem("poker-timer", JSON.stringify(storageValue));
     }, legacyStorage);
 
     await page.goto(`${BASE_URL}/timer`);
@@ -143,6 +139,7 @@ test.describe("Восстановление после закрытия брау
       isPaused: true,
     });
   });
+
   test("восстанавливает работающий классический таймер и продолжает отсчёт", async ({
     browser,
   }) => {
