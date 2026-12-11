@@ -7,11 +7,40 @@ import type {
   HorseStore,
   HorseTournamentHistoryEntry,
 } from "@/types/horse";
+import migrateHorseStore from "@/store/migrateHorseStore";
 
 const STORE_NAME = "horse-mode";
 const STORE_VERSION = 5;
 const DEFAULT_PRESET = defaultHorsePresets[0];
 const MAX_HISTORY_ENTRIES = 20;
+
+function createEmptyDisciplineStats(): HorseDisciplineStats {
+  return {
+    holdem: { hands: 0, completedRuns: 0 },
+    omahaHiLo: { hands: 0, completedRuns: 0 },
+    razz: { hands: 0, completedRuns: 0 },
+    stud: { hands: 0, completedRuns: 0 },
+    studHiLo: { hands: 0, completedRuns: 0 },
+  };
+}
+
+function initialProgress(playersCount: number) {
+  return {
+    currentDisciplineIndex: 0,
+    currentBlindLevelIndex: 0,
+    completedCyclesAtBlindLevel: 0,
+    handsCompleted: 0,
+    handsTarget: playersCount,
+    isAwaitingNextDiscipline: false,
+    isStarted: false,
+    isOnBreak: false,
+    breakEndsAt: null,
+    tournamentStartedAt: null,
+    tournamentPlayersCount: null,
+    disciplineStats: createEmptyDisciplineStats(),
+    isFinished: false,
+  };
+}
 
 function isValidSmallBetLevels(levels: number[]): boolean {
   return (
