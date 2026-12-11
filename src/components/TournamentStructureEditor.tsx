@@ -303,7 +303,12 @@ export default function TournamentStructureEditor({
             : `Удалить строку ${row.labelText}`;
 
           return (
-            <div key={index} data-testid="tournament-structure-row" className="group space-y-1">
+            <div
+              key={index}
+              data-testid="tournament-structure-row"
+              data-row-kind={row.isBreak ? "break" : "level"}
+              className="group space-y-1"
+            >
               <div
                 className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition-colors lg:flex-nowrap ${row.isBreak ? "border-amber-500/20 bg-amber-500/5 text-amber-500" : "border-gray-200 bg-white navy:border-slate-850 navy:bg-[#0b0b14]"}`}
               >
