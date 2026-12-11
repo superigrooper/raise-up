@@ -98,9 +98,7 @@ test.describe("Навигация приложения", () => {
   }) => {
     await page.goto("/rules");
 
-    const guideLink = page.locator(
-      'a[aria-label="Справка и документация"]',
-    );
+    const guideLink = page.locator('a[aria-label="Справка и документация"]');
     await expect(guideLink).toBeVisible();
     await guideLink.click();
 
