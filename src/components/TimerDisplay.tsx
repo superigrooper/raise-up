@@ -113,6 +113,9 @@ export function TimerDisplay({
     setSecondsLeft,
     nextLevel,
     config,
+    activePresetId,
+    presets,
+    customPresets,
   } = usePokerStore();
 
   const onTickRef = useRef(setSecondsLeft);
@@ -209,6 +212,11 @@ export function TimerDisplay({
   };
 
   const currentData = grid[currentIndex] ?? null;
+  const structureName = activePresetId.startsWith("user:")
+    ? customPresets.find((preset) => preset.id === activePresetId.slice(5))?.name ??
+      "Пользовательская структура"
+    : presets.find((preset) => preset.id === activePresetId)?.name.trim() ??
+      "Пользовательская структура";
 
   if (!currentData) {
     return (
@@ -238,6 +246,12 @@ export function TimerDisplay({
         ? "h-full min-h-0 flex-1 justify-between py-4 px-4 sm:px-6"
         : "py-6"}`}
     >
+      <div
+        className="mb-2 text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500"
+      >
+        {structureName}
+      </div>
+
       <div
         className={`
         font-bold tracking-widest uppercase

@@ -189,6 +189,7 @@ export const usePokerStore = create<PokerState>()(
         const savedGrid = reindexGrid(grid);
         set({
           grid: savedGrid,
+          activePresetId: CUSTOM_PRESET_ID,
           isCustomGrid: true,
           currentIndex: 0,
           isPaused: true,
