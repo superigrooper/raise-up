@@ -228,14 +228,16 @@ for (const theme of [
     test(`axe-core: ${route.label} в ${theme.label}`, async ({ page }) => {
       await page.goto(route.path);
 
-      // Wait until client-side hydration has rendered route-specific controls
-      // before changing the persisted theme.
-      if ("openSettings" in route && route.openSettings) {
-        await expect(page.getByRole("button", { name: /Настройки/ })).toBeVisible();
-      }
+      // Timer and handbook defer their page content until client hydration.
+      // Wait for the page heading before interacting with route-specific controls.
+      const needsHydration =
+        ("openSettings" in route && route.openSettings) ||
+        ("openDictionary" in route && route.openDictionary);
 
-      if ("openDictionary" in route && route.openDictionary) {
-        await expect(page.getByRole("button", { name: /Словарь/ })).toBeVisible();
+      if (needsHydration) {
+        await expect(page.locator("h1")).toHaveCount(1, {
+          timeout: 15_000,
+        });
       }
 
       // Accessibility checks must inspect stable colors, not an intermediate
@@ -257,11 +259,15 @@ for (const theme of [
         .click();
 
       if ("openSettings" in route && route.openSettings) {
-        await page.getByRole("button", { name: /Настройки/ }).click();
+        const settingsButton = page.getByRole("button", { name: /Настройки/ });
+        await expect(settingsButton).toBeVisible({ timeout: 15_000 });
+        await settingsButton.click();
       }
 
       if ("openDictionary" in route && route.openDictionary) {
-        await page.getByRole("button", { name: /Словарь/ }).click();
+        const dictionaryButton = page.getByRole("button", { name: /Словарь/ });
+        await expect(dictionaryButton).toBeVisible({ timeout: 15_000 });
+        await dictionaryButton.click();
       }
 
       await page.addScriptTag({ content: axe.source });
