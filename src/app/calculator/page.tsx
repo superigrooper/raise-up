@@ -3,6 +3,7 @@
 import { usePokerStore } from "@/store/usePokerStore";
 import getThemeClass from "@/utils/getThemeClass";
 import { Theme } from "@/types/poker";
+import Footer from "@/components/Footer";
 
 export default function CalculatorPage() {
   const theme: Theme = usePokerStore((state) => state.theme);
@@ -28,14 +29,8 @@ export default function CalculatorPage() {
             призового фонда и расчет эквити стартовых рук.
           </p>
         </div>
-
-        {/* Подвал */}
-        <footer className="mt-6 border-t pt-4 border-gray-100 navy:border-slate-900/40 text-center text-[10px] tracking-wider uppercase text-gray-400 navy:text-slate-600 font-medium select-none">
-          <span>RAISE -UP</span>
-          <span className="mx-2">•</span>
-          <span>v{process.env.NEXT_PUBLIC_APP_VERSION || "1.5.0"}</span>
-        </footer>
       </div>
+      <Footer/>
     </div>
   );
 }
