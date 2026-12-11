@@ -282,7 +282,8 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                 id="anteStartBB"
                 label="Анте начиная с ББ ≥:"
                 value={config.anteStartBB}
-                min={1}
+                min={5}
+                step={5}
                 onChange={(value) => handleChange("anteStartBB", value)}
               />
             </>
