@@ -253,7 +253,7 @@ export default function HorsePage() {
   return (
     <div
       ref={fullscreenRef}
-      className={`flex flex-col items-center transition-colors duration-200 ${getThemeClass(theme)} ${isFullscreen ? "h-screen overflow-y-auto p-4 md:p-6" : "min-h-[calc(100dvh-4.0625rem)] px-4 py-5 md:px-8 md:py-7"}`}
+      className={`flex min-h-screen flex-col items-center transition-colors duration-200 ${getThemeClass(theme)} ${isFullscreen ? "h-screen overflow-y-auto p-4 md:p-6" : "px-4 py-5 md:px-8 md:py-7"}`}
     >
       <div className="w-full max-w-screen-2xl">
         <header className={`flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center sm:justify-between navy:border-slate-850 ${isFullscreen ? "mb-4" : "mb-8"}`}>
