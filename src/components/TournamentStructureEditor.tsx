@@ -37,6 +37,32 @@ export default function TournamentStructureEditor({
     }
   }, [customBlindValues]);
 
+  const recalculateFollowingBlinds = (index: number) => {
+    setDraftGrid((current) => {
+      const selectedRow = current[index];
+      if (!selectedRow || selectedRow.isBreak || typeof selectedRow.bb !== "number") {
+        return current;
+      }
+
+      let previousBB = selectedRow.bb;
+
+      return current.map((row, rowIndex) => {
+        if (rowIndex <= index || row.isBreak) return row;
+
+        const bb = !customBlindValues && previousBB === 2
+          ? 5
+          : previousBB + (customBlindValues ? 1 : 5);
+        previousBB = bb;
+
+        return {
+          ...row,
+          bb,
+          sb: calcSbFromBb(bb),
+        };
+      });
+    });
+  };
+
   const updateDraftRow = (index: number, fields: Partial<TournamentRow>) => {
     setDraftGrid((current) => {
       const updatedGrid = [...current];
@@ -161,7 +187,7 @@ export default function TournamentStructureEditor({
             Ручная настройка структуры
           </h4>
           <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-            Настрой длительность отдельных уровней, лимиты и перерывы.
+            Настрой длительность отдельных уровней, лимиты и перерывы. Кнопка «Пересчитать ниже» обновляет последующие ББ с шагом 5, а в кастомном режиме — с шагом 1.
           </p>
         </div>
         <button
@@ -215,6 +241,15 @@ export default function TournamentStructureEditor({
                           onChange={(bb) => updateDraftRow(index, { bb })}
                           className="w-20 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs font-extrabold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
                         />
+                        <button
+                          type="button"
+                          disabled={!draftGrid.slice(index + 1).some((nextRow) => !nextRow.isBreak)}
+                          onClick={() => recalculateFollowingBlinds(index)}
+                          title={`Пересчитать ББ последующих уровней с шагом ${customBlindValues ? 1 : 5}`}
+                          className="whitespace-nowrap rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-[10px] font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-400"
+                        >
+                          Пересчитать ниже
+                        </button>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
