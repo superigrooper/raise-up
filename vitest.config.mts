@@ -15,7 +15,11 @@ export default defineConfig({
       reporter: ["text", "html", "lcov"],
       reportsDirectory: "./coverage",
       reportOnFailure: true,
-      include: ["src/**/*.{ts,tsx}"],
+      include: [
+        "src/hooks/**/*.{ts,tsx}",
+        "src/store/**/*.{ts,tsx}",
+        "src/utils/**/*.{ts,tsx}",
+      ],
       exclude: ["src/**/*.test.ts", "src/**/*.d.ts", "src/types/**"],
     },
   },
