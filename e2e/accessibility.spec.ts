@@ -116,7 +116,9 @@ test.describe("Доступность интерфейса", () => {
     page.on("console", (message) => {
       if (
         message.type() === "error" &&
-        /(hydration|hydrated|server rendered html|didn't match)/i.test(message.text())
+        /(hydration|hydrated|server rendered html|didn't match)/i.test(
+          message.text(),
+        )
       ) {
         hydrationErrors.push(message.text());
       }
