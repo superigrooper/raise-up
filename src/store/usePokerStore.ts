@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { defaultPresets } from "@/db/presets";
-import type { PokerState, Theme, TournamentRow } from "@/types/poker";
+import type { PokerState, SavedTournamentPreset, Theme, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import getSystemTheme from "@/utils/getSystemTheme";
@@ -9,7 +9,7 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 12;
+const STORE_VERSION = 13;
 const DEFAULT_THEME = getSystemTheme();
 
 export const usePokerStore = create<PokerState>()(
@@ -18,6 +18,7 @@ export const usePokerStore = create<PokerState>()(
       // ── Начальное состояние ──
       config: { ...defaultPresets[0].config },
       presets: defaultPresets,
+      customPresets: [],
       activePresetId: defaultPresets[0].id,
       grid: [],
       isCustomGrid: false,
@@ -53,6 +54,59 @@ export const usePokerStore = create<PokerState>()(
           isCustomGrid: false,
         });
         get().buildTournament();
+      },
+
+      saveUserPreset: (name, grid) => {
+        const trimmedName = name.trim();
+        if (!trimmedName) return;
+
+        const preset: SavedTournamentPreset = {
+          id: `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+          name: trimmedName,
+          config: { ...get().config },
+          grid: reindexGrid(grid.map((row) => ({ ...row }))),
+        };
+
+        set((state) => ({
+          customPresets: [...state.customPresets, preset],
+        }));
+      },
+
+      selectUserPreset: (presetId) => {
+        const preset = get().customPresets.find((item) => item.id === presetId);
+        if (!preset) return;
+
+        const restoredGrid = reindexGrid(preset.grid.map((row) => ({ ...row })));
+        set({
+          config: { ...preset.config },
+          activePresetId: `user:${preset.id}`,
+          grid: restoredGrid,
+          isCustomGrid: true,
+          currentIndex: 0,
+          isPaused: true,
+          secondsLeft: restoredGrid.length > 0 ? restoredGrid[0].duration * 60 : 0,
+          timerUpdatedAt: Date.now(),
+        });
+      },
+
+      renameUserPreset: (presetId, name) => {
+        const trimmedName = name.trim();
+        if (!trimmedName) return;
+
+        set((state) => ({
+          customPresets: state.customPresets.map((preset) =>
+            preset.id === presetId ? { ...preset, name: trimmedName } : preset,
+          ),
+        }));
+      },
+
+      deleteUserPreset: (presetId) => {
+        set((state) => ({
+          customPresets: state.customPresets.filter((preset) => preset.id !== presetId),
+          activePresetId: state.activePresetId === `user:${presetId}`
+            ? CUSTOM_PRESET_ID
+            : state.activePresetId,
+        }));
       },
 
       buildTournament: () => {
@@ -260,6 +314,7 @@ export const usePokerStore = create<PokerState>()(
       partialize: (state) => ({
         config: state.config,
         activePresetId: state.activePresetId,
+        customPresets: state.customPresets,
         theme: state.theme,
         grid: state.grid,
         isCustomGrid: state.isCustomGrid,
@@ -269,13 +324,31 @@ export const usePokerStore = create<PokerState>()(
         timerUpdatedAt: state.timerUpdatedAt,
       }),
 
-      // The retired timed H.O.R.S.E. schema is intentionally not migrated.
-      // Version 12 starts the classic timer from its standard defaults.
-      migrate: (persistedState) => {
+      migrate: (persistedState, version) => {
         const persisted = persistedState as Partial<PokerState>;
+
+        // Version 12 contains the current classic timer state. Keep it intact
+        // while adding the new local collection of user-defined structures.
+        if (version === 12) {
+          return {
+            config: { ...defaultPresets[0].config, ...persisted.config },
+            activePresetId: persisted.activePresetId ?? defaultPresets[0].id,
+            customPresets: persisted.customPresets ?? [],
+            grid: persisted.grid ?? [],
+            isCustomGrid: persisted.isCustomGrid ?? false,
+            currentIndex: persisted.currentIndex ?? 0,
+            secondsLeft: persisted.secondsLeft ?? defaultPresets[0].config.levelDuration * 60,
+            isPaused: persisted.isPaused ?? true,
+            timerUpdatedAt: persisted.timerUpdatedAt ?? Date.now(),
+            theme: persisted.theme ?? DEFAULT_THEME,
+          };
+        }
+
+        // Older schemas may contain the retired timed H.O.R.S.E. state.
         return {
           config: { ...defaultPresets[0].config },
           activePresetId: defaultPresets[0].id,
+          customPresets: [],
           grid: [],
           isCustomGrid: false,
           currentIndex: 0,

@@ -30,6 +30,13 @@ export interface Preset {
   config: TournamentConfig;
 }
 
+export interface SavedTournamentPreset {
+  id: string;
+  name: string;
+  config: TournamentConfig;
+  grid: TournamentRow[];
+}
+
 export interface UseTimerOptions {
   secondsLeft: number;
   isPaused: boolean;
@@ -42,6 +49,7 @@ export interface UseTimerOptions {
 export interface PokerState {
   config: TournamentConfig;
   presets: Preset[];
+  customPresets: SavedTournamentPreset[];
   activePresetId: string;
   grid: TournamentRow[];
   isCustomGrid: boolean;
@@ -57,6 +65,10 @@ export interface PokerState {
     value: TournamentConfig[K],
   ) => void;
   selectPreset: (presetId: string) => void;
+  saveUserPreset: (name: string, grid: TournamentRow[]) => void;
+  selectUserPreset: (presetId: string) => void;
+  renameUserPreset: (presetId: string, name: string) => void;
+  deleteUserPreset: (presetId: string) => void;
   buildTournament: () => void;
   setIsPaused: (paused: boolean) => void;
   restoreTimerState: () => void;

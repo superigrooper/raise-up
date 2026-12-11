@@ -20,9 +20,11 @@ export default function TournamentStructureEditor({
   onSaved,
   customBlindValues,
 }: TournamentStructureEditorProps) {
-  const { grid, config, saveCustomGrid } = usePokerStore();
+  const { grid, config, saveCustomGrid, saveUserPreset } = usePokerStore();
   const [draftGrid, setDraftGrid] = useState<TournamentRow[]>(grid);
   const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<number | null>(null);
+  const [presetName, setPresetName] = useState("");
+  const [savedPresetName, setSavedPresetName] = useState("");
 
   useEffect(() => {
     setDraftGrid(grid.map((row) => ({ ...row })));
@@ -116,6 +118,17 @@ export default function TournamentStructureEditor({
   const resetDraftGrid = () => {
     setDraftGrid(generateBlindsGrid(config).tempGrid);
   };
+
+  const handleSaveUserPreset = () => {
+    const trimmedName = presetName.trim();
+    if (!trimmedName) return;
+
+    saveUserPreset(trimmedName, draftGrid);
+    setSavedPresetName(trimmedName);
+    setPresetName("");
+  };
+
+
 
   const InsertionBar = ({ index }: { index: number }) => {
     const isOpen = activeMobileMenuIndex === index;
@@ -317,6 +330,45 @@ export default function TournamentStructureEditor({
         >
           ➕ Перерыв в конец списка
         </button>
+      </div>
+
+      <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-3 navy:border-slate-800 navy:bg-[#0b0b14]">
+        <label htmlFor="userPresetName" className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500 navy:text-slate-400">
+          Сохранить структуру в «Мои структуры»
+        </label>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            id="userPresetName"
+            type="text"
+            value={presetName}
+            maxLength={50}
+            onChange={(event) => {
+              setPresetName(event.target.value);
+              setSavedPresetName("");
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") handleSaveUserPreset();
+            }}
+            placeholder="Название структуры"
+            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-slate-100"
+          />
+          <button
+            type="button"
+            onClick={handleSaveUserPreset}
+            disabled={!presetName.trim()}
+            className="rounded-lg border border-[#e94560] px-4 py-2 text-xs font-bold text-[#e94560] transition-colors hover:bg-[#e94560] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Сохранить пресет
+          </button>
+        </div>
+        <p className="mt-2 text-[11px] text-gray-500 navy:text-slate-500">
+          Сохраняется копия всей структуры вместе с параметрами турнира. Текущий таймер не изменяется.
+        </p>
+        {savedPresetName && (
+          <p role="status" className="mt-2 text-xs font-semibold text-emerald-600 navy:text-emerald-400">
+            Структура «{savedPresetName}» сохранена.
+          </p>
+        )}
       </div>
 
       <button
