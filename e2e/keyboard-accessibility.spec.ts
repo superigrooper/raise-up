@@ -104,7 +104,9 @@ test.describe("Клавиатурное управление классичес�
     await reopenedRenameInput.pressSequentially(renamedName);
     await page.keyboard.press("Enter");
 
-    await expect(page.getByText(renamedName, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: renamedName, exact: true }),
+    ).toBeVisible();
     const renamedButton = page.getByRole("button", { name: "Переименовать" });
     await expect(renamedButton).toBeFocused();
   });
