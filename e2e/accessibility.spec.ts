@@ -228,6 +228,16 @@ for (const theme of [
     test(`axe-core: ${route.label} в ${theme.label}`, async ({ page }) => {
       await page.goto(route.path);
 
+      // Wait until client-side hydration has rendered route-specific controls
+      // before changing the persisted theme.
+      if ("openSettings" in route && route.openSettings) {
+        await expect(page.getByRole("button", { name: /Настройки/ })).toBeVisible();
+      }
+
+      if ("openDictionary" in route && route.openDictionary) {
+        await expect(page.getByRole("button", { name: /Словарь/ })).toBeVisible();
+      }
+
       // Accessibility checks must inspect stable colors, not an intermediate
       // frame of the theme transition triggered by the following click.
       await page.addStyleTag({
