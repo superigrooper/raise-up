@@ -1,6 +1,99 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Клавиатурное управление классическим таймером", () => {
+  test("добавляет уровень, редактирует длительность и удаляет строку с клавиатуры", async ({
+    page,
+  }) => {
+    await page.goto("/timer");
+    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
+
+    await page.getByRole("button", { name: /Настройки/ }).focus();
+    await page.keyboard.press("Enter");
+
+    await expect(
+      page.getByRole("heading", { name: "Ручная настройка структуры" }),
+    ).toBeVisible();
+
+    const rows = page.getByTestId("tournament-structure-row");
+    const initialCount = await rows.count();
+
+    const addLevelButton = page.getByRole("button", {
+      name: "Добавить уровень перед первым блоком",
+    });
+    await addLevelButton.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(rows).toHaveCount(initialCount + 1);
+    const nextInsertionButton = page.getByRole("button", {
+      name: "Добавить уровень перед Уровень 2",
+    });
+    await expect(nextInsertionButton).toBeFocused();
+
+    const durationInput = page.getByRole("spinbutton", {
+      name: "Длительность, Уровень 1",
+    });
+    const increaseDurationButton = page.getByRole("button", {
+      name: "Увеличить значение поля Длительность, Уровень 1",
+    });
+    const originalDuration = Number(await durationInput.inputValue());
+    await increaseDurationButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(durationInput).toHaveValue(String(originalDuration + 1));
+
+    const addBreakButton = page.getByRole("button", {
+      name: "Добавить перерыв после последнего блока",
+    });
+    await addBreakButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(rows).toHaveCount(initialCount + 2);
+
+    const removeBreakButton = page.getByRole("button", {
+      name: "Удалить строку Перерыв",
+    });
+    await expect(removeBreakButton).toBeVisible();
+    await removeBreakButton.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(rows).toHaveCount(initialCount + 1);
+    await expect(
+      page.getByRole("button", { name: /Удалить строку Уровень/ }).last(),
+    ).toBeFocused();
+  });
+
+  test("открывает мобильное меню вставки и добавляет перерыв клавиатурой", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/timer");
+    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
+
+    await page.getByRole("button", { name: /Настройки/ }).focus();
+    await page.keyboard.press("Enter");
+
+    const rows = page.getByTestId("tournament-structure-row");
+    const initialCount = await rows.count();
+    const openInsertionMenu = page.getByRole("button", {
+      name: "Открыть меню добавления строк перед первым блоком",
+    });
+
+    await expect(openInsertionMenu).toBeVisible();
+    await openInsertionMenu.focus();
+    await page.keyboard.press("Enter");
+    await expect(openInsertionMenu).toHaveAttribute("aria-expanded", "true");
+
+    const addBreakButton = page.getByRole("button", {
+      name: "Добавить перерыв перед первым блоком",
+    });
+    await page.keyboard.press("Tab");
+    await expect(addBreakButton).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(rows).toHaveCount(initialCount + 1);
+    await expect(
+      page.getByRole("button", { name: "Открыть меню добавления строк перед Уровень 1" }),
+    ).toBeFocused();
+  });
+
   test("открывает настройки клавишей Enter и возвращает фокус на кнопку", async ({
     page,
   }) => {

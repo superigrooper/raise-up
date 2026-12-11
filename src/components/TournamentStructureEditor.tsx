@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
@@ -25,10 +25,45 @@ export default function TournamentStructureEditor({
   const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<number | null>(null);
   const [presetName, setPresetName] = useState("");
   const [savedPresetName, setSavedPresetName] = useState("");
+  const insertionButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const rowRemoveButtonRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+  const addLevelAtEndButtonRef = useRef<HTMLButtonElement | null>(null);
+  const pendingEditorFocusRef = useRef<
+    | { kind: "insertion"; index: number }
+    | { kind: "row"; index: number }
+    | { kind: "end" }
+    | null
+  >(null);
 
   useEffect(() => {
     setDraftGrid(grid.map((row) => ({ ...row })));
   }, [grid]);
+
+  useEffect(() => {
+    const pendingFocus = pendingEditorFocusRef.current;
+    if (!pendingFocus) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      if (pendingFocus.kind === "insertion") {
+        const mobileButton =
+          insertionButtonRefs.current[`${pendingFocus.index}:mobile`];
+        const desktopButton =
+          insertionButtonRefs.current[`${pendingFocus.index}:desktop`];
+        const target = [mobileButton, desktopButton].find(
+          (button) => button && button.getClientRects().length > 0,
+        );
+        target?.focus();
+      } else if (pendingFocus.kind === "row") {
+        rowRemoveButtonRefs.current[pendingFocus.index]?.focus();
+      } else {
+        addLevelAtEndButtonRef.current?.focus();
+      }
+
+      pendingEditorFocusRef.current = null;
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [draftGrid]);
 
   useEffect(() => {
     if (!customBlindValues) {
@@ -83,6 +118,7 @@ export default function TournamentStructureEditor({
   };
 
   const insertDraftRow = (index: number, isBreak: boolean) => {
+    pendingEditorFocusRef.current = { kind: "insertion", index: index + 1 };
     setDraftGrid((current) => {
       const updatedGrid = [...current];
       const newRow: TournamentRow = isBreak
@@ -110,12 +146,16 @@ export default function TournamentStructureEditor({
   };
 
   const removeDraftRow = (index: number) => {
+    pendingEditorFocusRef.current = draftGrid.length > 1
+      ? { kind: "row", index: Math.min(index, draftGrid.length - 2) }
+      : { kind: "end" };
     setDraftGrid((current) =>
       reindexGrid(current.filter((_, rowIndex) => rowIndex !== index)),
     );
   };
 
   const resetDraftGrid = () => {
+    pendingEditorFocusRef.current = { kind: "insertion", index: 0 };
     setDraftGrid(generateBlindsGrid(config, customBlindValues).tempGrid);
   };
 
@@ -132,26 +172,42 @@ export default function TournamentStructureEditor({
 
   const InsertionBar = ({ index }: { index: number }) => {
     const isOpen = activeMobileMenuIndex === index;
+    const positionLabel =
+      index === 0
+        ? "перед первым блоком"
+        : index >= draftGrid.length
+          ? "после последнего блока"
+          : `перед ${draftGrid[index]?.labelText ?? "следующим блоком"}`;
+    const menuId = `insertion-options-${index}`;
 
     return (
       <div className="relative z-20 -my-3 flex h-6 items-center justify-center">
         <div className="pointer-events-none absolute inset-x-4 h-[2px] bg-gradient-to-r from-transparent via-[#e94560]/30 to-transparent opacity-0 transition-opacity md:group-hover:opacity-100" />
         <button
+          ref={(element) => {
+            insertionButtonRefs.current[`${index}:mobile`] = element;
+          }}
           type="button"
           onClick={(event) => {
             event.stopPropagation();
             setActiveMobileMenuIndex(isOpen ? null : index);
           }}
-          className={`h-5 w-5 cursor-pointer items-center justify-center rounded-full text-xs font-bold shadow transition-all md:hidden ${isOpen ? "rotate-45 bg-[#e94560] text-white" : "border border-gray-200 bg-white text-gray-400 navy:border-slate-800 navy:bg-[#121224]"}`}
-          aria-label="Добавить строку"
+          className={`inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-xs font-bold shadow transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] md:hidden ${isOpen ? "rotate-45 bg-[#e94560] text-white" : "border border-gray-200 bg-white text-gray-400 navy:border-slate-800 navy:bg-[#121224]"}`}
+          aria-label={`Открыть меню добавления строк ${positionLabel}`}
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? menuId : undefined}
         >
           ＋
         </button>
-        <div className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 shadow-md transition-all md:flex md:scale-95 md:opacity-0 md:group-hover:scale-100 md:group-hover:opacity-100 navy:border-slate-800 navy:bg-[#121224]">
+        <div className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 shadow-md transition-all md:flex md:scale-95 md:opacity-0 md:group-hover:scale-100 md:group-hover:opacity-100 md:focus-within:scale-100 md:focus-within:opacity-100 navy:border-slate-800 navy:bg-[#121224]">
           <button
+            ref={(element) => {
+              insertionButtonRefs.current[`${index}:desktop`] = element;
+            }}
             type="button"
             onClick={() => insertDraftRow(index, false)}
-            className="cursor-pointer text-[10px] font-black uppercase text-emerald-500 hover:text-emerald-400"
+            aria-label={`Добавить уровень ${positionLabel}`}
+            className="cursor-pointer text-[10px] font-black uppercase text-emerald-500 hover:text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
           >
             ➕ Уровень
           </button>
@@ -159,20 +215,22 @@ export default function TournamentStructureEditor({
           <button
             type="button"
             onClick={() => insertDraftRow(index, true)}
-            className="cursor-pointer text-[10px] font-black uppercase text-amber-500 hover:text-amber-400"
+            aria-label={`Добавить перерыв ${positionLabel}`}
+            className="cursor-pointer text-[10px] font-black uppercase text-amber-500 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
           >
             ➕ Перерыв
           </button>
         </div>
         {isOpen && (
-          <div className="absolute top-6 z-30 flex gap-4 rounded-xl border border-gray-200 bg-white px-2 py-1.5 shadow-xl navy:border-slate-800 navy:bg-[#121224]">
+          <div id={menuId} role="group" aria-label={`Добавить блок ${positionLabel}`} className="absolute top-6 z-30 flex gap-4 rounded-xl border border-gray-200 bg-white px-2 py-1.5 shadow-xl navy:border-slate-800 navy:bg-[#121224]">
             <button
               type="button"
               onClick={() => {
                 insertDraftRow(index, false);
                 setActiveMobileMenuIndex(null);
               }}
-              className="flex cursor-pointer items-center gap-1 text-xs font-bold text-emerald-500"
+              aria-label={`Добавить уровень ${positionLabel}`}
+              className="flex cursor-pointer items-center gap-1 text-xs font-bold text-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
             >
               🟢 + Уровень
             </button>
@@ -183,7 +241,8 @@ export default function TournamentStructureEditor({
                 insertDraftRow(index, true);
                 setActiveMobileMenuIndex(null);
               }}
-              className="flex cursor-pointer items-center gap-1 text-xs font-bold text-amber-500"
+              aria-label={`Добавить перерыв ${positionLabel}`}
+              className="flex cursor-pointer items-center gap-1 text-xs font-bold text-amber-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
             >
               🟡 + Перерыв
             </button>
@@ -226,7 +285,7 @@ export default function TournamentStructureEditor({
         <InsertionBar index={0} />
         {draftGrid.map((row, index) => {
           return (
-            <div key={index} className="group space-y-1">
+            <div key={index} data-testid="tournament-structure-row" className="group space-y-1">
               <div
                 className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition-colors lg:flex-nowrap ${row.isBreak ? "border-amber-500/20 bg-amber-500/5 text-amber-500" : "border-gray-200 bg-white navy:border-slate-850 navy:bg-[#0b0b14]"}`}
               >
@@ -303,9 +362,12 @@ export default function TournamentStructureEditor({
                 </div>
 
                 <button
+                  ref={(element) => {
+                    rowRemoveButtonRefs.current[index] = element;
+                  }}
                   type="button"
                   onClick={() => removeDraftRow(index)}
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent bg-gray-100 text-xs font-bold text-gray-400 transition-all hover:border-red-500/20 hover:text-[#e94560] navy:bg-slate-900"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent bg-gray-100 text-xs font-bold text-gray-400 transition-all hover:border-red-500/20 hover:text-[#e94560] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:bg-slate-900"
                   title="Удалить эту строку"
                   aria-label={`Удалить строку ${row.labelText}`}
                 >
@@ -320,16 +382,17 @@ export default function TournamentStructureEditor({
 
       <div className="mt-3 flex flex-col gap-3 sm:flex-row">
         <button
+          ref={addLevelAtEndButtonRef}
           type="button"
           onClick={() => insertDraftRow(draftGrid.length, false)}
-          className="flex-1 cursor-pointer rounded-xl border border-gray-300 bg-gray-100 py-3 text-xs font-bold uppercase tracking-wider text-gray-700 transition-all hover:border-emerald-500 hover:text-emerald-500 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
+          className="flex-1 cursor-pointer rounded-xl border border-gray-300 bg-gray-100 py-3 text-xs font-bold uppercase tracking-wider text-gray-700 transition-all hover:border-emerald-500 hover:text-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
         >
           ➕ Уровень в конец списка
         </button>
         <button
           type="button"
           onClick={() => insertDraftRow(draftGrid.length, true)}
-          className="flex-1 cursor-pointer rounded-xl border border-gray-300 bg-gray-100 py-3 text-xs font-bold uppercase tracking-wider text-gray-700 transition-all hover:border-amber-500 hover:text-amber-500 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
+          className="flex-1 cursor-pointer rounded-xl border border-gray-300 bg-gray-100 py-3 text-xs font-bold uppercase tracking-wider text-gray-700 transition-all hover:border-amber-500 hover:text-amber-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
         >
           ➕ Перерыв в конец списка
         </button>
