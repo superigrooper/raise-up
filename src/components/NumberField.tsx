@@ -40,6 +40,7 @@ export default function NumberField({
         blindScale={blindScale}
         customValues={customValues}
         onChange={onChange}
+        controlLabel={label.replace(/:$/, "")}
         className={INPUT_CLASS}
       />
     </div>

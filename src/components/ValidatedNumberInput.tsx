@@ -17,6 +17,7 @@ interface ValidatedNumberInputProps {
   customValues?: boolean;
   onChange: (value: number) => void;
   className?: string;
+  controlLabel?: string;
   disabled?: boolean;
 }
 
@@ -30,6 +31,7 @@ export default function ValidatedNumberInput({
   customValues = false,
   onChange,
   className,
+  controlLabel,
   disabled = false,
 }: ValidatedNumberInputProps) {
   const [draft, setDraft] = useState(String(value));
@@ -74,7 +76,7 @@ export default function ValidatedNumberInput({
 
   return (
     <div className="inline-flex items-stretch">
-      <button type="button" disabled={disabled || value <= min} onClick={() => changeByButton(-1)} className="rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-2 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300" aria-label="Уменьшить значение">−</button>
+      <button type="button" disabled={disabled || value <= min} onClick={() => changeByButton(-1)} className="rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-2 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300" aria-label={controlLabel ? `${controlLabel}: уменьшить` : "Уменьшить значение"}>−</button>
     <input
       id={id}
       type="number"
@@ -90,7 +92,7 @@ export default function ValidatedNumberInput({
       }}
       className={`${className ?? ""} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none rounded-none`}
     />
-      <button type="button" disabled={disabled || (max !== undefined && value >= max)} onClick={() => changeByButton(1)} className="rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-2 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300" aria-label="Увеличить значение">+</button>
+      <button type="button" disabled={disabled || (max !== undefined && value >= max)} onClick={() => changeByButton(1)} className="rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-2 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300" aria-label={controlLabel ? `${controlLabel}: увеличить` : "Увеличить значение"}>+</button>
     </div>
   );
 }

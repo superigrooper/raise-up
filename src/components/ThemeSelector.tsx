@@ -19,6 +19,8 @@ export function ThemeSelector() {
 
   return (
     <div
+      role="group"
+      aria-label="Выбор темы"
       className="
     flex 
     gap-1.5
@@ -35,6 +37,7 @@ export function ThemeSelector() {
         <button
           key={t.id}
           type="button"
+          aria-label={t.id === "navy" ? "Темная тема" : "Светлая тема"}
           aria-pressed={theme === t.id}
           onClick={() => setTheme(t.id)}
           className={`flex 

@@ -24,6 +24,7 @@ export default function MainMenu() {
     >
       <div className="w-full max-w-screen-2xl">
         <main className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <h1 className="sr-only">Главное меню RAISE-UP</h1>
           {navigation.map((item, index) => (
             <Link
               href={item.path}

@@ -298,6 +298,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                             <div className="flex min-w-0 flex-1 flex-wrap gap-2">
                               <input
                                 type="text"
+                                aria-label={`Название структуры «${preset.name}»`}
                                 value={editingCustomPresetName}
                                 maxLength={50}
                                 autoFocus

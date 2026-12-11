@@ -48,8 +48,16 @@ export default function RootLayout({
       </head>
       <body className={inter.className}>
         <HydrationProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:border focus:border-[#e94560] focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-gray-900 navy:focus:bg-[#121224] navy:focus:text-white"
+          >
+            Перейти к содержимому
+          </a>
           <AppTopBar />
-          {children}
+          <div id="main-content" tabIndex={-1}>
+            {children}
+          </div>
         </HydrationProvider>
       </body>
     </html>

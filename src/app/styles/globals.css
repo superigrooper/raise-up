@@ -29,6 +29,18 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Единый, хорошо заметный индикатор клавиатурного фокуса. */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid #e94560;
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
 /* 2. СТИЛИЗАЦИЯ СКРОЛЛБАРА ДЛЯ ТАБЛИЦЫ УРОВНЕЙ */
 /* Из-за ограничений @apply в v4, пишем чистые свойства CSS для безопасности сборки */
 .table-wrapper::-webkit-scrollbar {

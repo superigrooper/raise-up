@@ -99,6 +99,7 @@ export default function Home() {
         transition-all
         duration-300 max-w-screen-2xl`}
       >
+        <h1 className="sr-only">Турнирный таймер</h1>
         {!isTheaterMode && (
           <>
             <div className="grid grid-cols-2 gap-3">

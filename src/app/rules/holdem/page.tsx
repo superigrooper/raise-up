@@ -35,9 +35,9 @@ export default function HoldemRules() {
         </header>
         <article className="space-y-4 text-xs md:text-sm text-gray-600 navy:text-slate-300 leading-relaxed">
           <header className="border-b border-slate-200 navy:border-slate-700 pb-6 mb-8">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 navy:text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 navy:text-white tracking-tight mb-4">
               Правила Безлимитного Холдема
-            </h1>
+            </h2>
             <p className="text-lg text-slate-600 navy:text-[#9BA1A6]">
               Эта страница описывает безлимитный формат (No-Limit). В H.O.R.S.E.
               используется другая версия — Fixed Limit Hold’em с заранее заданными
