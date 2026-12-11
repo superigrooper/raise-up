@@ -2,6 +2,7 @@ import { env } from "node:process";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = env.CI ? 3000 : 3001;
+const nextDistDir = ".next-playwright";
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
@@ -28,6 +29,7 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       NEXT_TELEMETRY_DISABLED: "1",
+      NEXT_DIST_DIR: nextDistDir,
     },
   },
 });
