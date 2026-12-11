@@ -188,7 +188,9 @@ test.describe("Изоляция состояния игровых режимов
       pokerStateBefore.activePresetId,
     );
     expect(pokerStateAfterHorse.grid).toEqual(pokerStateBefore.grid);
-    expect(pokerStateAfterHorse.currentIndex).toBe(pokerStateBefore.currentIndex);
+    expect(pokerStateAfterHorse.currentIndex).toBe(
+      pokerStateBefore.currentIndex,
+    );
     expect(pokerStateAfterHorse.secondsLeft).toBe(pokerStateBefore.secondsLeft);
     expect(pokerStateAfterHorse.isPaused).toBe(pokerStateBefore.isPaused);
     // Root hydration refreshes this timestamp through restoreTimerState().
