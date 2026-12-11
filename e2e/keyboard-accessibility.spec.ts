@@ -85,6 +85,7 @@ test.describe("Клавиатурное управление классичес�
       name: "Добавить перерыв перед первым блоком",
     });
     await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
     await expect(addBreakButton).toBeFocused();
     await page.keyboard.press("Enter");
 
