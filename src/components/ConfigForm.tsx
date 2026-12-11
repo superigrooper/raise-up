@@ -18,11 +18,20 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     setConfigValue,
     buildTournament,
     presets,
+    customPresets,
     activePresetId,
     selectPreset,
+    selectUserPreset,
+    renameUserPreset,
+    deleteUserPreset,
   } = usePokerStore();
 
   const [customBlindValues, setCustomBlindValues] = useState(false);
+  const [presetView, setPresetView] = useState<"standard" | "mine">("standard");
+  const [previewCustomPresetId, setPreviewCustomPresetId] = useState("");
+  const [editingCustomPresetId, setEditingCustomPresetId] = useState<string | null>(null);
+  const [editingCustomPresetName, setEditingCustomPresetName] = useState("");
+  const [confirmDeleteCustomPresetId, setConfirmDeleteCustomPresetId] = useState<string | null>(null);
   const [previewPresetId, setPreviewPresetId] = useState(
     () => presets.find((preset) => preset.id === "regular")?.id ?? presets[0]?.id ?? "",
   );
@@ -31,6 +40,12 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   const previewSchedule = previewPreset
     ? generateBlindsGrid(previewPreset.config)
     : null;
+  const previewCustomPreset =
+    customPresets.find((preset) => preset.id === previewCustomPresetId) ?? customPresets[0];
+  const customPreviewRows = previewCustomPreset?.grid ?? [];
+  const customPreviewGameLevels = customPreviewRows.filter((row) => !row.isBreak).length;
+  const customPreviewBreakCount = customPreviewRows.filter((row) => row.isBreak).length;
+  const customPreviewTotalMinutes = customPreviewRows.reduce((total, row) => total + row.duration, 0);
   const formatNumber = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
   const formatDuration = (minutes: number) => {
     const hours = Math.floor(minutes / 60);
@@ -85,6 +100,26 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     return (
       <section className="w-full rounded-xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224]">
         {panelHeader}
+        <div className="mb-5 flex gap-2 border-b border-gray-200 navy:border-slate-800">
+          <button
+            type="button"
+            onClick={() => setPresetView("standard")}
+            aria-pressed={presetView === "standard"}
+            className={`border-b-2 px-3 py-2 text-xs font-bold transition-colors ${presetView === "standard" ? "border-[#e94560] text-[#e94560]" : "border-transparent text-gray-500 hover:text-gray-800 navy:text-slate-400 navy:hover:text-slate-200"}`}
+          >
+            Стандартные
+          </button>
+          <button
+            type="button"
+            onClick={() => setPresetView("mine")}
+            aria-pressed={presetView === "mine"}
+            className={`border-b-2 px-3 py-2 text-xs font-bold transition-colors ${presetView === "mine" ? "border-[#e94560] text-[#e94560]" : "border-transparent text-gray-500 hover:text-gray-800 navy:text-slate-400 navy:hover:text-slate-200"}`}
+          >
+            Мои структуры ({customPresets.length})
+          </button>
+        </div>
+        {presetView === "standard" ? (
+          <>
         <p className="mb-5 text-xs text-gray-500 navy:text-slate-400">
           Выбери пресет, чтобы посмотреть его параметры и полную структуру уровней.
         </p>
@@ -222,6 +257,228 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                 </table>
               </div>
             </div>
+          </div>
+        )}
+          </>
+        ) : (
+          <div>
+            {customPresets.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-10 text-center navy:border-slate-700 navy:bg-[#0b0b14]">
+                <p className="text-sm font-bold text-gray-700 navy:text-slate-200">Пока нет сохранённых структур</p>
+                <p className="mx-auto mt-2 max-w-md text-xs text-gray-500 navy:text-slate-400">
+                  Создай структуру в редакторе настроек и сохрани её под своим названием. Она появится здесь.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  {customPresets.map((preset) => {
+                    const isPreviewed = previewCustomPreset?.id === preset.id;
+                    const isEditing = editingCustomPresetId === preset.id;
+                    const isConfirmingDelete = confirmDeleteCustomPresetId === preset.id;
+                    const gameLevels = preset.grid.filter((row) => !row.isBreak).length;
+
+                    return (
+                      <div
+                        key={preset.id}
+                        className={`rounded-lg border p-3 transition-colors ${isPreviewed ? "border-[#e94560] bg-[#e94560]/5" : "border-gray-200 bg-white navy:border-slate-800 navy:bg-[#0b0b14]"}`}
+                      >
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                          {isEditing ? (
+                            <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+                              <input
+                                type="text"
+                                value={editingCustomPresetName}
+                                maxLength={50}
+                                autoFocus
+                                onChange={(event) => setEditingCustomPresetName(event.target.value)}
+                                onKeyDown={(event) => {
+                                  if (event.key === "Enter" && editingCustomPresetName.trim()) {
+                                    renameUserPreset(preset.id, editingCustomPresetName);
+                                    setEditingCustomPresetId(null);
+                                  }
+                                  if (event.key === "Escape") setEditingCustomPresetId(null);
+                                }}
+                                className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-slate-100"
+                              />
+                              <button
+                                type="button"
+                                disabled={!editingCustomPresetName.trim()}
+                                onClick={() => {
+                                  renameUserPreset(preset.id, editingCustomPresetName);
+                                  setEditingCustomPresetId(null);
+                                }}
+                                className="rounded-md bg-[#e94560] px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                Сохранить
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingCustomPresetId(null)}
+                                className="rounded-md border border-gray-300 px-3 py-2 text-xs font-bold text-gray-500 navy:border-slate-700 navy:text-slate-300"
+                              >
+                                Отмена
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPreviewCustomPresetId(preset.id);
+                                setConfirmDeleteCustomPresetId(null);
+                              }}
+                              aria-pressed={isPreviewed}
+                              className="min-w-0 flex-1 text-left"
+                            >
+                              <span className="block truncate text-sm font-bold text-gray-800 navy:text-slate-100">{preset.name}</span>
+                              <span className="mt-1 block text-[11px] text-gray-500 navy:text-slate-400">
+                                {gameLevels} уровней · {preset.grid.filter((row) => row.isBreak).length} перерывов
+                              </span>
+                            </button>
+                          )}
+
+                          {!isEditing && (
+                            <div className="flex shrink-0 flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingCustomPresetId(preset.id);
+                                  setEditingCustomPresetName(preset.name);
+                                  setConfirmDeleteCustomPresetId(null);
+                                }}
+                                className="rounded-md border border-gray-300 px-2.5 py-1.5 text-[10px] font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300"
+                              >
+                                Переименовать
+                              </button>
+                              {isConfirmingDelete ? (
+                                <>
+                                  <span className="text-[10px] font-semibold text-red-600 navy:text-red-400">Удалить?</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      deleteUserPreset(preset.id);
+                                      setConfirmDeleteCustomPresetId(null);
+                                    }}
+                                    className="rounded-md bg-red-600 px-2.5 py-1.5 text-[10px] font-bold text-white"
+                                  >
+                                    Да
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteCustomPresetId(null)}
+                                    className="rounded-md border border-gray-300 px-2.5 py-1.5 text-[10px] font-bold text-gray-500 navy:border-slate-700 navy:text-slate-300"
+                                  >
+                                    Нет
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setConfirmDeleteCustomPresetId(preset.id);
+                                    setEditingCustomPresetId(null);
+                                  }}
+                                  className="rounded-md border border-gray-300 px-2.5 py-1.5 text-[10px] font-bold text-gray-500 transition-colors hover:border-red-500 hover:text-red-600 navy:border-slate-700 navy:text-slate-300"
+                                >
+                                  Удалить
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {previewCustomPreset && (
+                  <div className="mt-5 rounded-xl border border-gray-200 bg-gray-50 p-4 navy:border-slate-800 navy:bg-[#0b0b14] sm:p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h4 className="text-lg font-extrabold text-gray-900 navy:text-slate-100">{previewCustomPreset.name}</h4>
+                        <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                          Предварительный просмотр сохранённой структуры.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectUserPreset(previewCustomPreset.id);
+                          onClose();
+                        }}
+                        className="rounded-lg bg-[#e94560] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#ff5270]"
+                      >
+                        Выбрать структуру
+                      </button>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">Стартовые блайнды</p>
+                        <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">
+                          {formatNumber(Number(customPreviewRows.find((row) => !row.isBreak)?.sb ?? 0))} / {formatNumber(Number(customPreviewRows.find((row) => !row.isBreak)?.bb ?? 0))}
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">Игровые уровни</p>
+                        <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">{customPreviewGameLevels}</p>
+                      </div>
+                      <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">Общее время</p>
+                        <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">{formatDuration(customPreviewTotalMinutes)}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 rounded-lg bg-white p-3 navy:bg-[#121224]">
+                      <p className="text-xs font-bold text-gray-700 navy:text-slate-200">Анте</p>
+                      <p className="mt-1 text-xs text-gray-600 navy:text-slate-400">
+                        {previewCustomPreset.config.useAnte
+                          ? `${previewCustomPreset.config.anteMode === "bb" ? "BB Ante — 1 ББ" : "Обычное — 10% ББ"}, начиная с ${formatNumber(previewCustomPreset.config.anteStartBB)} ББ`
+                          : "Не используется"}
+                      </p>
+                    </div>
+
+                    <div className="mt-5">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <h5 className="text-xs font-bold uppercase tracking-wider text-gray-600 navy:text-slate-300">Полная структура блайндов</h5>
+                        <span className="text-[10px] text-gray-400 navy:text-slate-500">
+                          {customPreviewGameLevels} уровней · {customPreviewBreakCount} перерывов
+                        </span>
+                      </div>
+                      <div className="max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white navy:border-slate-800 navy:bg-[#121224]">
+                        <table className="w-full border-collapse text-left text-xs">
+                          <thead className="sticky top-0 bg-gray-100 text-[10px] uppercase tracking-wider text-gray-500 navy:bg-slate-900 navy:text-slate-400">
+                            <tr>
+                              <th className="px-3 py-2 font-bold">Уровень</th>
+                              <th className="px-3 py-2 font-bold">SB</th>
+                              <th className="px-3 py-2 font-bold">BB</th>
+                              <th className="px-3 py-2 font-bold">Анте</th>
+                              <th className="px-3 py-2 text-right font-bold">Время</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {customPreviewRows.map((row, index) => (
+                              <tr
+                                key={index}
+                                className={row.isBreak
+                                  ? "bg-amber-50 text-amber-800 navy:bg-amber-500/10 navy:text-amber-300"
+                                  : "border-t border-gray-100 text-gray-700 navy:border-slate-800 navy:text-slate-300"}
+                              >
+                                <td className="px-3 py-2 font-semibold">{row.labelText}</td>
+                                <td className="px-3 py-2">{row.isBreak ? "—" : formatNumber(Number(row.sb))}</td>
+                                <td className="px-3 py-2">{row.isBreak ? "—" : formatNumber(Number(row.bb))}</td>
+                                <td className="px-3 py-2">{row.isBreak || !row.ante ? "—" : formatNumber(Number(row.ante))}</td>
+                                <td className="px-3 py-2 text-right tabular-nums">{row.duration} мин</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         )}
       </section>
