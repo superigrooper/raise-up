@@ -521,7 +521,7 @@ describe("usePokerStore — restoration, theme and persistence", () => {
       currentIndex: 0,
       secondsLeft: 30,
       isPaused: false,
-      timerUpdatedAt: NOW.getTime() - 90_000,
+      timerUpdatedAt: NOW.getTime() - 390_000,
     });
 
     usePokerStore.getState().restoreTimerState();
@@ -577,10 +577,11 @@ describe("usePokerStore — restoration, theme and persistence", () => {
           customBlindValues: false,
           theme: "light",
           grid: [],
+          isCustomGrid: false,
           currentIndex: 0,
           secondsLeft: defaultPresets[0].config.levelDuration * 60,
           isPaused: true,
-          timerUpdatedAt: NOW.getTime(),
+          timerUpdatedAt: 0,
         }),
       }),
     );
