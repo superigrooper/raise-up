@@ -145,7 +145,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
 
     await secondLevel.fill("4");
     await expect(
-      page.getByText("Значения Small Bet должны строго возрастать сверху вниз."),
+      page.getByText(
+        "Значения Small Bet должны строго возрастать сверху вниз.",
+      ),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Применить структуру и начать заново" }),
@@ -153,9 +155,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
 
     await secondLevel.fill("9");
     await page.getByRole("button", { name: "Удалить уровень 3" }).click();
-    await expect(
-      page.getByLabel("Small Bet, уровень 3"),
-    ).toHaveCount(0);
+    await expect(page.getByLabel("Small Bet, уровень 3")).toHaveCount(0);
 
     await page.getByRole("button", { name: "+ Добавить уровень" }).click();
     await expect(page.getByLabel("Small Bet, уровень 3")).toHaveValue("14");
@@ -210,9 +210,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       page.getByRole("button", { name: "Начать турнир" }),
     ).toBeVisible();
     await expect(page.getByTestId("horse-history-count")).toHaveText("0");
-    await expect(
-      page.getByText(/Пока нет завершённых турниров/),
-    ).toBeVisible();
+    await expect(page.getByText(/Пока нет завершённых турниров/)).toBeVisible();
   });
 
   test("сохраняет завершённый турнир с полной статистикой и восстанавливает историю после перезагрузки", async ({
@@ -249,7 +247,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
 
     await expect(page.getByText("Турнир завершён")).toBeVisible();
     await expect(page.getByTestId("horse-history-count")).toHaveText("1");
-    await expect(page.getByTestId("horse-history-total-hands")).toHaveText("10");
+    await expect(page.getByTestId("horse-history-total-hands")).toHaveText(
+      "10",
+    );
     await expect(page.getByTestId("horse-history-total-runs")).toHaveText("5");
 
     const historyEntry = page.getByTestId("horse-history-entry").first();
@@ -257,8 +257,12 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await expect(historyEntry).toContainText("10 раздач");
     await expect(historyEntry).toContainText("2 игроков");
     await historyEntry.locator("summary").click();
-    await expect(historyEntry.getByText("2 раздач", { exact: true })).toHaveCount(5);
-    await expect(historyEntry.getByText("1 отрезков", { exact: true })).toHaveCount(5);
+    await expect(
+      historyEntry.getByText("2 раздач", { exact: true }),
+    ).toHaveCount(5);
+    await expect(
+      historyEntry.getByText("1 отрезков", { exact: true }),
+    ).toHaveCount(5);
 
     await page.reload();
     await expect(page.getByTestId("horse-history-count")).toHaveText("1");
