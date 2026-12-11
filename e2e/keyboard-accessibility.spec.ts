@@ -49,6 +49,71 @@ test.describe("Клавиатурное управление классичес�
     await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
   });
 
+  test("отменяет и подтверждает удаление пользовательского пресета с клавиатуры", async ({
+    page,
+  }) => {
+    const presetName = "E2E: структура для удаления";
+
+    await page.goto("/timer");
+    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
+
+    const settingsButton = page.getByRole("button", { name: /Настройки/ });
+    await settingsButton.focus();
+    await page.keyboard.press("Enter");
+
+    const presetNameInput = page.getByLabel(/Сохранить структуру в/);
+    await presetNameInput.focus();
+    await presetNameInput.pressSequentially(presetName);
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("status")).toContainText(
+      `Структура «${presetName}» сохранена.`,
+    );
+
+    await page.getByRole("button", { name: "← К таймеру" }).focus();
+    await page.keyboard.press("Enter");
+
+    const presetsButton = page.getByRole("button", { name: /Пресеты/ });
+    await presetsButton.focus();
+    await page.keyboard.press("Enter");
+
+    const myStructuresTab = page.getByRole("button", { name: /Мои структуры/ });
+    await myStructuresTab.focus();
+    await page.keyboard.press("Space");
+
+    const deleteButton = page.getByRole("button", { name: "Удалить" });
+    await expect(deleteButton).toBeVisible();
+    await deleteButton.focus();
+    await page.keyboard.press("Enter");
+
+    const confirmation = page.getByRole("group", {
+      name: `Подтверждение удаления структуры «${presetName}»`,
+    });
+    await expect(confirmation).toBeVisible();
+
+    const cancelButton = confirmation.getByRole("button", { name: "Нет" });
+    await expect(cancelButton).toBeFocused();
+    await page.keyboard.press("Escape");
+
+    await expect(confirmation).toHaveCount(0);
+    await expect(deleteButton).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(cancelButton).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+
+    const confirmButton = confirmation.getByRole("button", { name: "Да" });
+    await expect(confirmButton).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(
+      page.getByRole("button", { name: presetName, exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByText("Пока нет сохранённых структур"),
+    ).toBeVisible();
+    await expect(myStructuresTab).toBeFocused();
+  });
+
   test("создаёт и переименовывает пользовательский пресет с клавиатуры", async ({
     page,
   }) => {

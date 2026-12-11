@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import generateBlindsGrid, { getNearestStandardBigBlind } from "@/utils/generateBlindsGrid";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentConfig } from "@/types/poker";
@@ -37,6 +37,9 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     () => presets.find((preset) => preset.id === "regular")?.id ?? presets[0]?.id ?? "",
   );
   const renameButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const deleteButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const cancelDeleteButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const myStructuresTabRef = useRef<HTMLButtonElement | null>(null);
 
   const previewPreset = presets.find((preset) => preset.id === previewPresetId);
   const previewSchedule = previewPreset
@@ -85,6 +88,31 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     requestAnimationFrame(() => renameButtonRefs.current[presetId]?.focus());
   };
 
+  useEffect(() => {
+    if (confirmDeleteCustomPresetId) {
+      cancelDeleteButtonRefs.current[confirmDeleteCustomPresetId]?.focus();
+    }
+  }, [confirmDeleteCustomPresetId]);
+
+  const cancelCustomPresetDelete = (presetId: string) => {
+    setConfirmDeleteCustomPresetId(null);
+    requestAnimationFrame(() => deleteButtonRefs.current[presetId]?.focus());
+  };
+
+  const confirmCustomPresetDelete = (presetId: string) => {
+    const nextPreset = customPresets.find((preset) => preset.id !== presetId);
+    deleteUserPreset(presetId);
+    setConfirmDeleteCustomPresetId(null);
+
+    requestAnimationFrame(() => {
+      if (nextPreset) {
+        deleteButtonRefs.current[nextPreset.id]?.focus();
+      } else {
+        myStructuresTabRef.current?.focus();
+      }
+    });
+  };
+
   const panelHeader = (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-100">
@@ -120,6 +148,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
             Стандартные
           </button>
           <button
+            ref={myStructuresTabRef}
             type="button"
             onClick={() => setPresetView("mine")}
             aria-pressed={presetView === "mine"}
@@ -373,28 +402,43 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                 Переименовать
                               </button>
                               {isConfirmingDelete ? (
-                                <>
-                                  <span className="text-[10px] font-semibold text-red-600 navy:text-red-400">Удалить?</span>
+                                <div
+                                  role="group"
+                                  aria-label={`Подтверждение удаления структуры «${preset.name}»`}
+                                  onKeyDown={(event) => {
+                                    if (event.key === "Escape") {
+                                      event.preventDefault();
+                                      cancelCustomPresetDelete(preset.id);
+                                    }
+                                  }}
+                                  className="flex items-center gap-2"
+                                >
+                                  <span className="text-[10px] font-semibold text-red-600 navy:text-red-400">
+                                    Удалить?
+                                  </span>
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      deleteUserPreset(preset.id);
-                                      setConfirmDeleteCustomPresetId(null);
-                                    }}
+                                    onClick={() => confirmCustomPresetDelete(preset.id)}
                                     className="rounded-md bg-red-600 px-2.5 py-1.5 text-[10px] font-bold text-white"
                                   >
                                     Да
                                   </button>
                                   <button
+                                    ref={(element) => {
+                                      cancelDeleteButtonRefs.current[preset.id] = element;
+                                    }}
                                     type="button"
-                                    onClick={() => setConfirmDeleteCustomPresetId(null)}
+                                    onClick={() => cancelCustomPresetDelete(preset.id)}
                                     className="rounded-md border border-gray-300 px-2.5 py-1.5 text-[10px] font-bold text-gray-500 navy:border-slate-700 navy:text-slate-300"
                                   >
                                     Нет
                                   </button>
-                                </>
+                                </div>
                               ) : (
                                 <button
+                                  ref={(element) => {
+                                    deleteButtonRefs.current[preset.id] = element;
+                                  }}
                                   type="button"
                                   onClick={() => {
                                     setConfirmDeleteCustomPresetId(preset.id);
