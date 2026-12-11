@@ -56,6 +56,12 @@ pnpm start
 
 Unit-тесты Vitest и браузерные e2e-тесты Playwright запускаются отдельно: `pnpm test` не запускает браузерные сценарии, а `pnpm test:e2e` не запускает unit-тесты.
 
+### Непрерывная интеграция (GitHub Actions)
+
+Workflow `.github/workflows/ci.yml` автоматически запускается при push в `development/custom-presets`, при создании/обновлении pull request в эту ветку и вручную через GitHub Actions. В одном job он выполняет установку зависимостей с `--frozen-lockfile`, Biome, unit-тесты Vitest, production-сборку Next.js, установку Chromium и e2e-тесты Playwright. При завершении запуска HTML-отчёт Playwright загружается в Actions artifacts, чтобы его можно было открыть из страницы конкретного workflow run.
+
+Для workflow используются Node.js 24 и версия pnpm, зафиксированная полем `packageManager` в `package.json`. Для установки и кэширования применяются официальные GitHub Actions: `actions/checkout`, `pnpm/action-setup`, `actions/setup-node` и `actions/upload-artifact`.
+
 ## 2. Где что находится
 
 | Путь | Ответственность |
