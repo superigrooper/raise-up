@@ -8,18 +8,36 @@ const disciplines = [
   "Stud Hi-Lo 8-or-Better",
 ];
 
-async function applySingleLevelStructure(
+async function applyCustomStructure(
   page: import("@playwright/test").Page,
-  startSmallBet = 2,
+  startSmallBet: number,
+  levelCount: number,
+  step: number,
 ) {
   await page.getByRole("button", { name: "Фиксированный шаг" }).click();
   await page.getByLabel("Стартовый Small Bet").fill(String(startSmallBet));
-  await page.getByLabel("Количество уровней").fill("1");
-  await page.getByLabel("Шаг Small Bet").fill("1");
+  await page.getByLabel("Количество уровней").fill(String(levelCount));
+  await page.getByLabel("Шаг Small Bet").fill(String(step));
   await page.getByRole("button", { name: "Сформировать черновик" }).click();
   await page
     .getByRole("button", { name: "Применить структуру и начать заново" })
     .click();
+}
+
+async function applySingleLevelStructure(
+  page: import("@playwright/test").Page,
+  startSmallBet = 2,
+) {
+  await applyCustomStructure(page, startSmallBet, 1, 1);
+}
+
+async function completeHands(
+  page: import("@playwright/test").Page,
+  count: number,
+) {
+  for (let index = 0; index < count; index += 1) {
+    await page.getByRole("button", { name: /Раздача завершена/ }).click();
+  }
 }
 
 test.describe("Самостоятельный режим H.O.R.S.E.", () => {
@@ -274,4 +292,203 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       "Пользовательская структура",
     );
   });
+
+  test("оставляет турнир на экране перерыва после 00:00 до ручного продолжения", async ({
+    page,
+  }) => {
+    await page.clock.install({
+      time: new Date("2026-01-01T12:00:00.000Z"),
+    });
+    await page.goto("/horse");
+    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByLabel("Перерыв каждые N уровней").fill("1");
+    await page.getByLabel("Длительность перерыва (мин)").fill("1");
+    await applyCustomStructure(page, 2, 2, 1);
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+
+    for (const [index, discipline] of disciplines.entries()) {
+      await expect(
+        page.getByRole("heading", { name: discipline, exact: true }),
+      ).toBeVisible();
+      await completeHands(page, 2);
+      await page
+        .getByRole("button", {
+          name: index === disciplines.length - 1
+            ? "Начать перерыв"
+            : "Следующая дисциплина",
+        })
+        .click();
+    }
+
+    await expect(
+      page.getByRole("heading", { name: "Перерыв после уровня 1" }),
+    ).toBeVisible();
+    const breakTimer = page.getByRole("timer");
+    await expect(breakTimer).toHaveText("01:00");
+
+    await page.clock.fastForward(60_000);
+
+    await expect(breakTimer).toHaveText("00:00");
+    await expect(breakTimer).toHaveAttribute("aria-label", "Перерыв завершён");
+    await expect(
+      page.getByRole("heading", { name: "Перерыв после уровня 1" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Продолжить турнир" }),
+    ).toBeVisible();
+
+    const persistedBreak = await page.evaluate(() => {
+      const raw = window.localStorage.getItem("horse-mode");
+      return raw ? JSON.parse(raw) : null;
+    });
+    expect(persistedBreak?.state).toMatchObject({
+      currentBlindLevelIndex: 0,
+      isStarted: false,
+      isOnBreak: true,
+    });
+    expect(persistedBreak?.state.breakEndsAt).toBe(
+      new Date("2026-01-01T12:01:00.000Z").getTime(),
+    );
+
+    await page.getByRole("button", { name: "Продолжить турнир" }).click();
+    await expect(
+      page.getByRole("heading", { name: disciplines[0], exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("3 / 6", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("progressbar", {
+        name: "Прогресс раздач текущей дисциплины",
+      }),
+    ).toHaveAttribute("aria-valuemax", "2");
+  });
+
+  test("применяет новое число игроков со следующей дисциплины, не меняя текущую цель", async ({
+    page,
+  }) => {
+    await page.goto("/horse");
+    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+
+    const progress = page.getByRole("progressbar", {
+      name: "Прогресс раздач текущей дисциплины",
+    });
+    await completeHands(page, 1);
+    await expect(progress).toHaveAttribute("aria-valuenow", "1");
+    await expect(progress).toHaveAttribute("aria-valuemax", "2");
+
+    await page.getByLabel("Игроков за столом").fill("3");
+    await expect(progress).toHaveAttribute("aria-valuenow", "1");
+    await expect(progress).toHaveAttribute("aria-valuemax", "2");
+    await completeHands(page, 1);
+    await expect(progress).toHaveAttribute("aria-valuenow", "2");
+
+    await page.getByRole("button", { name: "Следующая дисциплина" }).click();
+    await expect(
+      page.getByRole("heading", { name: disciplines[1], exact: true }),
+    ).toBeVisible();
+    await expect(progress).toHaveAttribute("aria-valuenow", "0");
+    await expect(progress).toHaveAttribute("aria-valuemax", "3");
+    await expect(page.getByText("0 / 3", { exact: true })).toBeVisible();
+
+    const persisted = await page.evaluate(() => {
+      const raw = window.localStorage.getItem("horse-mode");
+      return raw ? JSON.parse(raw) : null;
+    });
+    expect(persisted?.state).toMatchObject({
+      config: { playersCount: 3 },
+      currentDisciplineIndex: 1,
+      handsCompleted: 0,
+      handsTarget: 3,
+      isStarted: true,
+    });
+  });
+
+  test("показывает Bring-in только в Razz и Stud, пересчитывая его по настройке", async ({
+    page,
+  }) => {
+    await page.goto("/horse");
+    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByLabel("Bring-in (% Small Bet)").fill("40");
+    await applyCustomStructure(page, 10, 1, 1);
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+
+    await expect(page.getByText(/Bring-in:/)).toHaveCount(0);
+    await completeHands(page, 2);
+    await page.getByRole("button", { name: "Следующая дисциплина" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: disciplines[1], exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText(/Bring-in:/)).toHaveCount(0);
+    await completeHands(page, 2);
+    await page.getByRole("button", { name: "Следующая дисциплина" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: disciplines[2], exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Bring-in: 4", { exact: true })).toBeVisible();
+
+    await page.getByLabel("Bring-in (% Small Bet)").fill("30");
+    await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
+    await completeHands(page, 2);
+    await page.getByRole("button", { name: "Следующая дисциплина" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: disciplines[3], exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
+    await completeHands(page, 2);
+    await page.getByRole("button", { name: "Следующая дисциплина" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: disciplines[4], exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
+  });
+
+  test("сохраняет состояние игры и настройки при входе в полноэкранный режим", async ({
+    page,
+  }) => {
+    await page.goto("/horse");
+    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByLabel("Bring-in (% Small Bet)").fill("40");
+    await applyCustomStructure(page, 10, 1, 1);
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+
+    await completeHands(page, 2);
+    await page.getByRole("button", { name: "Следующая дисциплина" }).click();
+    await completeHands(page, 2);
+    await page.getByRole("button", { name: "Следующая дисциплина" }).click();
+    await expect(page.getByText("Bring-in: 4", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: /На весь экран/ }).click();
+    const exitFullscreen = page.getByRole("button", {
+      name: "Выйти из полного экрана",
+    });
+    await expect(exitFullscreen).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("heading", { name: "Настройки H.O.R.S.E." }),
+    ).toHaveCount(0);
+    await expect(page.getByText("Bring-in: 4", { exact: true })).toBeVisible();
+
+    await completeHands(page, 2);
+    await page.getByRole("button", { name: "Следующая дисциплина" }).click();
+    await expect(
+      page.getByRole("heading", { name: disciplines[3], exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Bring-in: 4", { exact: true })).toBeVisible();
+
+    await exitFullscreen.click();
+    await expect(
+      page.getByRole("button", { name: "На весь экран" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    await expect(
+      page.getByRole("heading", { name: "Настройки H.O.R.S.E." }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Bring-in (% Small Bet)")).toHaveValue("40");
+
+    await page.getByLabel("Bring-in (% Small Bet)").fill("30");
+    await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
+  });
+
 });
