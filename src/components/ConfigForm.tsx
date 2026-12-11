@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentConfig } from "@/types/poker";
 import NumberField from "./NumberField";
@@ -19,6 +21,23 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     activePresetId,
     selectPreset,
   } = usePokerStore();
+
+  const [previewPresetId, setPreviewPresetId] = useState(
+    () => presets.find((preset) => preset.id === "regular")?.id ?? presets[0]?.id ?? "",
+  );
+
+  const previewPreset = presets.find((preset) => preset.id === previewPresetId);
+  const previewSchedule = previewPreset
+    ? generateBlindsGrid(previewPreset.config)
+    : null;
+  const formatNumber = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
+  const formatDuration = (minutes: number) => {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    if (hours === 0) return `${remainingMinutes} мин`;
+    if (remainingMinutes === 0) return `${hours} ч`;
+    return `${hours} ч ${remainingMinutes} мин`;
+  };
 
   const handleChange = <K extends keyof TournamentConfig>(
     key: K,
@@ -48,31 +67,154 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   );
 
   if (mode === "presets") {
+    const previewConfig = previewPreset?.config;
+    const scheduleRows = previewSchedule?.tempGrid ?? [];
+    const gameLevels = scheduleRows.filter((row) => !row.isBreak).length;
+    const breakCount = scheduleRows.filter((row) => row.isBreak).length;
+    const previewIsActive = previewPreset?.id === activePresetId;
+
     return (
       <section className="w-full rounded-xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224]">
         {panelHeader}
         <p className="mb-5 text-xs text-gray-500 navy:text-slate-400">
-          Выбери пресет классического турнира.
+          Выбери пресет, чтобы посмотреть его параметры и полную структуру уровней.
         </p>
+
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {presets.map((preset) => {
+            const isPreviewed = previewPresetId === preset.id;
             const isActive = activePresetId === preset.id;
+
             return (
               <button
                 key={preset.id}
                 type="button"
-                onClick={() => {
-                  selectPreset(preset.id);
-                  onClose();
-                }}
-                aria-pressed={isActive}
-                className={`min-h-16 rounded-lg border px-3 py-3 text-xs font-bold transition-all ${isActive ? "border-[#e94560] bg-[#e94560] text-white shadow-md" : "border-gray-200 bg-gray-50 text-gray-600 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-800 navy:bg-[#0b0b14] navy:text-slate-300"}`}
+                onClick={() => setPreviewPresetId(preset.id)}
+                aria-pressed={isPreviewed}
+                className={`min-h-16 rounded-lg border px-3 py-3 text-xs font-bold transition-all ${isPreviewed ? "border-[#e94560] bg-[#e94560] text-white shadow-md" : "border-gray-200 bg-gray-50 text-gray-600 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-800 navy:bg-[#0b0b14] navy:text-slate-300"}`}
               >
-                {preset.name.trim()}
+                <span className="block">{preset.name.trim()}</span>
+                {isActive && (
+                  <span className={`mt-1 block text-[9px] font-semibold ${isPreviewed ? "text-white/80" : "text-emerald-600 navy:text-emerald-400"}`}>
+                    Уже применён
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
+
+        {previewPreset && previewConfig && previewSchedule && (
+          <div className="mt-5 rounded-xl border border-gray-200 bg-gray-50 p-4 navy:border-slate-800 navy:bg-[#0b0b14] sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h4 className="text-lg font-extrabold text-gray-900 navy:text-slate-100">
+                  {previewPreset.name.trim()}
+                </h4>
+                <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                  {previewIsActive
+                    ? "Этот пресет сейчас используется в турнире."
+                    : "Предварительный просмотр. Настройки турнира пока не изменены."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  selectPreset(previewPreset.id);
+                  onClose();
+                }}
+                disabled={previewIsActive}
+                className="rounded-lg bg-[#e94560] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#ff5270] disabled:cursor-default disabled:bg-gray-300 disabled:text-gray-600 navy:disabled:bg-slate-700 navy:disabled:text-slate-400"
+              >
+                {previewIsActive ? "Пресет уже выбран" : "Выбрать пресет"}
+              </button>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">Стартовые блайнды</p>
+                <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">
+                  {formatNumber(Number(scheduleRows.find((row) => !row.isBreak)?.sb ?? 0))} / {formatNumber(Number(scheduleRows.find((row) => !row.isBreak)?.bb ?? 0))}
+                </p>
+              </div>
+              <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">Время уровня</p>
+                <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">{previewConfig.levelDuration} мин</p>
+              </div>
+              <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">Игровые уровни</p>
+                <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">{gameLevels}</p>
+              </div>
+              <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">Общее время</p>
+                <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">{formatDuration(previewSchedule.totalMinutes)}</p>
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
+                <p className="text-xs font-bold text-gray-700 navy:text-slate-200">Анте</p>
+                <p className="mt-1 text-xs text-gray-600 navy:text-slate-400">
+                  {previewConfig.useAnte
+                    ? `${previewConfig.anteMode === "bb" ? "BB Ante — 1 ББ" : "Обычное — 10% ББ"}, начиная с ${formatNumber(previewConfig.anteStartBB)} ББ`
+                    : "Не используется"}
+                </p>
+              </div>
+              <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
+                <p className="text-xs font-bold text-gray-700 navy:text-slate-200">Перерывы</p>
+                <p className="mt-1 text-xs text-gray-600 navy:text-slate-400">
+                  Каждые {previewConfig.breakEvery} уровня · {previewConfig.breakDuration} мин · {breakCount} {breakCount === 1 ? "перерыв" : breakCount >= 2 && breakCount <= 4 ? "перерыва" : "перерывов"}
+                </p>
+              </div>
+              <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
+                <p className="text-xs font-bold text-gray-700 navy:text-slate-200">Предупреждение</p>
+                <p className="mt-1 text-xs text-gray-600 navy:text-slate-400">
+                  За {previewConfig.warningTime} сек. до конца уровня
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-gray-600 navy:text-slate-300">
+                  Полная структура блайндов
+                </h5>
+                <span className="text-[10px] text-gray-400 navy:text-slate-500">
+                  {gameLevels} уровней · {breakCount} перерывов
+                </span>
+              </div>
+              <div className="max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white navy:border-slate-800 navy:bg-[#121224]">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead className="sticky top-0 bg-gray-100 text-[10px] uppercase tracking-wider text-gray-500 navy:bg-slate-900 navy:text-slate-400">
+                    <tr>
+                      <th className="px-3 py-2 font-bold">Уровень</th>
+                      <th className="px-3 py-2 font-bold">SB</th>
+                      <th className="px-3 py-2 font-bold">BB</th>
+                      <th className="px-3 py-2 font-bold">Анте</th>
+                      <th className="px-3 py-2 text-right font-bold">Время</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {scheduleRows.map((row, index) => (
+                      <tr
+                        key={index}
+                        className={row.isBreak
+                          ? "bg-amber-50 text-amber-800 navy:bg-amber-500/10 navy:text-amber-300"
+                          : "border-t border-gray-100 text-gray-700 navy:border-slate-800 navy:text-slate-300"}
+                      >
+                        <td className="px-3 py-2 font-semibold">{row.labelText}</td>
+                        <td className="px-3 py-2">{row.isBreak ? "—" : formatNumber(Number(row.sb))}</td>
+                        <td className="px-3 py-2">{row.isBreak ? "—" : formatNumber(Number(row.bb))}</td>
+                        <td className="px-3 py-2">{row.isBreak || !row.ante ? "—" : formatNumber(Number(row.ante))}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{row.duration} мин</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
     );
   }
