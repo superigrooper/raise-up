@@ -24,11 +24,16 @@ test.describe("Клавиатурное управление классичес�
     await page.keyboard.press("Enter");
 
     await expect(rows).toHaveCount(initialCount + 1);
+    const bigBlindInput = page.getByRole("spinbutton", {
+      name: "Большой блайнд, Уровень 1",
+      exact: true,
+    });
+    await expect(bigBlindInput).toBeFocused();
+
     const durationInput = page.getByRole("spinbutton", {
       name: "Длительность, Уровень 1",
       exact: true,
     });
-    await expect(durationInput).toBeFocused();
     const increaseDurationButton = page.getByRole("button", {
       name: "Увеличить значение поля Длительность, Уровень 1",
       exact: true,

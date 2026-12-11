@@ -26,10 +26,12 @@ export default function TournamentStructureEditor({
   const [presetName, setPresetName] = useState("");
   const [savedPresetName, setSavedPresetName] = useState("");
   const mobileMenuFirstActionRef = useRef<HTMLButtonElement | null>(null);
+  const bigBlindInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
   const durationInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
   const rowRemoveButtonRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const addLevelAtEndButtonRef = useRef<HTMLButtonElement | null>(null);
   const pendingEditorFocusRef = useRef<
+    | { kind: "bigBlind"; index: number }
     | { kind: "duration"; index: number }
     | { kind: "row"; index: number }
     | { kind: "end" }
@@ -55,7 +57,9 @@ export default function TournamentStructureEditor({
     if (!pendingFocus) return;
 
     const frameId = window.requestAnimationFrame(() => {
-      if (pendingFocus.kind === "duration") {
+      if (pendingFocus.kind === "bigBlind") {
+        bigBlindInputRefs.current[pendingFocus.index]?.focus();
+      } else if (pendingFocus.kind === "duration") {
         durationInputRefs.current[pendingFocus.index]?.focus();
       } else if (pendingFocus.kind === "row") {
         rowRemoveButtonRefs.current[pendingFocus.index]?.focus();
@@ -122,7 +126,10 @@ export default function TournamentStructureEditor({
   };
 
   const insertDraftRow = (index: number, isBreak: boolean) => {
-    pendingEditorFocusRef.current = { kind: "duration", index };
+    pendingEditorFocusRef.current = {
+      kind: isBreak ? "duration" : "bigBlind",
+      index,
+    };
     setDraftGrid((current) => {
       const updatedGrid = [...current];
       const newRow: TournamentRow = isBreak
@@ -159,7 +166,7 @@ export default function TournamentStructureEditor({
   };
 
   const resetDraftGrid = () => {
-    pendingEditorFocusRef.current = { kind: "duration", index: 0 };
+    pendingEditorFocusRef.current = { kind: "bigBlind", index: 0 };
     setDraftGrid(generateBlindsGrid(config, customBlindValues).tempGrid);
   };
 
@@ -306,6 +313,9 @@ export default function TournamentStructureEditor({
                           ББ:
                         </span>
                         <ValidatedNumberInput
+                          inputRef={(element) => {
+                            bigBlindInputRefs.current[index] = element;
+                          }}
                           controlLabel={`Большой блайнд, ${row.labelText}`}
                           value={Number(row.bb)}
                           min={customBlindValues ? 1 : 2}
