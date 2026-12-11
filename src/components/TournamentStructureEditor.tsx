@@ -25,12 +25,12 @@ export default function TournamentStructureEditor({
   const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<number | null>(null);
   const [presetName, setPresetName] = useState("");
   const [savedPresetName, setSavedPresetName] = useState("");
-  const insertionButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const mobileMenuFirstActionRef = useRef<HTMLButtonElement | null>(null);
+  const durationInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
   const rowRemoveButtonRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const addLevelAtEndButtonRef = useRef<HTMLButtonElement | null>(null);
   const pendingEditorFocusRef = useRef<
-    | { kind: "insertion"; index: number }
+    | { kind: "duration"; index: number }
     | { kind: "row"; index: number }
     | { kind: "end" }
     | null
@@ -55,15 +55,8 @@ export default function TournamentStructureEditor({
     if (!pendingFocus) return;
 
     const frameId = window.requestAnimationFrame(() => {
-      if (pendingFocus.kind === "insertion") {
-        const mobileButton =
-          insertionButtonRefs.current[`${pendingFocus.index}:mobile`];
-        const desktopButton =
-          insertionButtonRefs.current[`${pendingFocus.index}:desktop`];
-        const target = [mobileButton, desktopButton].find(
-          (button) => button && button.getClientRects().length > 0,
-        );
-        target?.focus();
+      if (pendingFocus.kind === "duration") {
+        durationInputRefs.current[pendingFocus.index]?.focus();
       } else if (pendingFocus.kind === "row") {
         rowRemoveButtonRefs.current[pendingFocus.index]?.focus();
       } else {
@@ -129,7 +122,7 @@ export default function TournamentStructureEditor({
   };
 
   const insertDraftRow = (index: number, isBreak: boolean) => {
-    pendingEditorFocusRef.current = { kind: "insertion", index: index + 1 };
+    pendingEditorFocusRef.current = { kind: "duration", index };
     setDraftGrid((current) => {
       const updatedGrid = [...current];
       const newRow: TournamentRow = isBreak
@@ -166,7 +159,7 @@ export default function TournamentStructureEditor({
   };
 
   const resetDraftGrid = () => {
-    pendingEditorFocusRef.current = { kind: "insertion", index: 0 };
+    pendingEditorFocusRef.current = { kind: "duration", index: 0 };
     setDraftGrid(generateBlindsGrid(config, customBlindValues).tempGrid);
   };
 
@@ -195,9 +188,6 @@ export default function TournamentStructureEditor({
       <div className="relative z-20 -my-3 flex h-6 items-center justify-center">
         <div className="pointer-events-none absolute inset-x-4 h-[2px] bg-gradient-to-r from-transparent via-[#e94560]/30 to-transparent opacity-0 transition-opacity md:group-hover:opacity-100" />
         <button
-          ref={(element) => {
-            insertionButtonRefs.current[`${index}:mobile`] = element;
-          }}
           type="button"
           onClick={(event) => {
             event.stopPropagation();
@@ -212,9 +202,6 @@ export default function TournamentStructureEditor({
         </button>
         <div className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 shadow-md transition-all md:flex md:scale-95 md:opacity-0 md:group-hover:scale-100 md:group-hover:opacity-100 md:focus-within:scale-100 md:focus-within:opacity-100 navy:border-slate-800 navy:bg-[#121224]">
           <button
-            ref={(element) => {
-              insertionButtonRefs.current[`${index}:desktop`] = element;
-            }}
             type="button"
             onClick={() => insertDraftRow(index, false)}
             aria-label={`Добавить уровень ${positionLabel}`}
@@ -364,6 +351,9 @@ export default function TournamentStructureEditor({
                   <div className="flex shrink-0 items-center gap-1.5">
                     <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">Мин:</span>
                     <ValidatedNumberInput
+                      inputRef={(element) => {
+                        durationInputRefs.current[index] = element;
+                      }}
                       controlLabel={`Длительность, ${row.labelText}`}
                       value={row.duration}
                       min={1}

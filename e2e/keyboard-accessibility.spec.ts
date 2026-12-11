@@ -32,9 +32,12 @@ test.describe("Клавиатурное управление классичес�
 
     const durationInput = page.getByRole("spinbutton", {
       name: "Длительность, Уровень 1",
+      exact: true,
     });
+    await expect(durationInput).toBeFocused();
     const increaseDurationButton = page.getByRole("button", {
       name: "Увеличить значение поля Длительность, Уровень 1",
+      exact: true,
     });
     const originalDuration = Number(await durationInput.inputValue());
     await increaseDurationButton.focus();
@@ -98,8 +101,8 @@ test.describe("Клавиатурное управление классичес�
 
     await expect(rows).toHaveCount(initialCount + 1);
     await expect(
-      page.getByRole("button", {
-        name: "Открыть меню добавления строк перед Уровень 1",
+      page.getByRole("spinbutton", {
+        name: "Длительность, Перерыв",
         exact: true,
       }),
     ).toBeFocused();

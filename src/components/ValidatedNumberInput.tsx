@@ -18,6 +18,7 @@ interface ValidatedNumberInputProps {
   onChange: (value: number) => void;
   className?: string;
   controlLabel?: string;
+  inputRef?: (element: HTMLInputElement | null) => void;
   disabled?: boolean;
 }
 
@@ -32,6 +33,7 @@ export default function ValidatedNumberInput({
   onChange,
   className,
   controlLabel,
+  inputRef,
   disabled = false,
 }: ValidatedNumberInputProps) {
   const [draft, setDraft] = useState(String(value));
@@ -78,6 +80,7 @@ export default function ValidatedNumberInput({
     <div className="inline-flex items-stretch">
       <button type="button" disabled={disabled || value <= min} onClick={() => changeByButton(-1)} className="rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-2 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300" aria-label={controlLabel ? `Уменьшить значение поля ${controlLabel}` : "Уменьшить значение"}>−</button>
     <input
+      ref={inputRef}
       id={id}
       aria-label={id ? undefined : controlLabel}
       type="number"
