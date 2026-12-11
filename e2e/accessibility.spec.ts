@@ -108,6 +108,39 @@ test.describe("Доступность интерфейса", () => {
     await expect(page.locator("#main-content")).toBeFocused();
   });
 
+  test("серверная и клиентская отрисовка совпадают при сохранённой тёмной теме", async ({
+    page,
+  }) => {
+    const hydrationErrors: string[] = [];
+
+    page.on("console", (message) => {
+      if (
+        message.type() === "error" &&
+        /(hydration|hydrated|server rendered html|didn't match)/i.test(message.text())
+      ) {
+        hydrationErrors.push(message.text());
+      }
+    });
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        "poker-timer",
+        JSON.stringify({ state: { theme: "navy" }, version: 13 }),
+      );
+    });
+
+    await page.goto("/timer");
+    await expect(page.getByTestId("timer-clock")).toBeVisible();
+
+    // A full document navigation exercises SSR again with the same saved theme.
+    await page.goto("/handbook");
+    await expect(
+      page.getByRole("heading", { name: "Справочник игрока" }),
+    ).toBeVisible();
+
+    expect(hydrationErrors).toEqual([]);
+  });
+
   test("основные страницы имеют один главный заголовок", async ({ page }) => {
     for (const route of headingRoutes) {
       await page.goto(route);

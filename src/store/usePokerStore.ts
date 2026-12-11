@@ -4,7 +4,6 @@ import { defaultPresets } from "@/db/presets";
 import type { PokerState, SavedTournamentPreset, Theme, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
-import getSystemTheme from "@/utils/getSystemTheme";
 import migratePokerStore from "@/store/migratePokerStore";
 import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
 import reindexGrid from "@/utils/reindexGrid";
@@ -12,7 +11,7 @@ import reindexGrid from "@/utils/reindexGrid";
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
 const STORE_VERSION = 13;
-const DEFAULT_THEME = getSystemTheme();
+const DEFAULT_THEME: Theme = "light";
 
 export const usePokerStore = create<PokerState>()(
   persist(
@@ -319,6 +318,8 @@ export const usePokerStore = create<PokerState>()(
       name: STORE_NAME,
       version: STORE_VERSION,
       storage: createSafeJSONStorage<ReturnType<typeof migratePokerStore>>(),
+      // Keep the first client render identical to SSR; hydrate in HydrationProvider.
+      skipHydration: true,
 
       // Сохраняем структуру турнира и состояние активного таймера.
       partialize: (state) => ({

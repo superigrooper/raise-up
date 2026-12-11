@@ -4,6 +4,29 @@ import { useEffect } from "react";
 import { usePokerStore } from "@/store/usePokerStore";
 import { Theme } from "@/types/poker";
 
+function hasStoredThemePreference(): boolean {
+  try {
+    const serialized = localStorage.getItem("poker-timer");
+    if (!serialized) return false;
+
+    const parsed: unknown = JSON.parse(serialized);
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      !("state" in parsed) ||
+      typeof parsed.state !== "object" ||
+      parsed.state === null ||
+      !("theme" in parsed.state)
+    ) {
+      return false;
+    }
+
+    return parsed.state.theme === "light" || parsed.state.theme === "navy";
+  } catch {
+    return false;
+  }
+}
+
 function getSystemTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches
     ? "navy"
@@ -12,18 +35,15 @@ function getSystemTheme(): Theme {
 
 export function HydrationProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // 1. Читаем localStorage через Zustand
-    usePokerStore.persist.rehydrate();
+    const hasStoredTheme = hasStoredThemePreference();
 
-    // 2. После регидрации проверяем: есть ли сохранённая тема?
-    //    Если нет (первый визит) — применяем системную тему
-    const stored = localStorage.getItem("poker-timer");
-
-    if (!stored) {
-      // Первый визит — синхронизируем стор с системной темой
-      const systemTheme = getSystemTheme();
-      usePokerStore.getState().setTheme(systemTheme);
-    }
+    // Persist hydration is intentionally deferred until after the first
+    // React render so server and browser start from the same deterministic state.
+    void Promise.resolve(usePokerStore.persist.rehydrate()).then(() => {
+      if (!hasStoredTheme) {
+        usePokerStore.getState().setTheme(getSystemTheme());
+      }
+    });
   }, []);
 
   // Подписка на изменение системной темы во время сессии
