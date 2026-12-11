@@ -7,7 +7,9 @@ test.describe("Классический таймер", () => {
     await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
   });
 
-  test("запускается, отсчитывает время и ставится на паузу", async ({ page }) => {
+  test("запускается, отсчитывает время и ставится на паузу", async ({
+    page,
+  }) => {
     await page.clock.install({ time: new Date("2026-01-01T12:00:00") });
 
     const timerClock = page.getByTestId("timer-clock");
@@ -34,10 +36,14 @@ test.describe("Классический таймер", () => {
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 2");
   });
 
-  test("открывает справочник в новой вкладке, не покидая таймер", async ({ page }) => {
+  test("открывает справочник в новой вкладке, не покидая таймер", async ({
+    page,
+  }) => {
     const popupPromise = page.waitForEvent("popup");
 
-    await page.getByRole("link", { name: /Открыть справочник в новой вкладке/ }).click();
+    await page
+      .getByRole("link", { name: /Открыть справочник в новой вкладке/ })
+      .click();
 
     const handbook = await popupPromise;
     await expect(handbook).toHaveURL(/\/handbook\/?$/);
