@@ -7,6 +7,22 @@ const axeRoutes = [
   { path: "/horse", label: "H.O.R.S.E." },
   { path: "/handbook", label: "Справочник", openDictionary: true },
   { path: "/rules/holdem", label: "Правила Холдема" },
+  { path: "/guide", label: "Справка" },
+  { path: "/calculator", label: "Калькулятор" },
+  { path: "/rules", label: "Раздел правил" },
+  { path: "/rules/horse", label: "Правила H.O.R.S.E." },
+  { path: "/rules/omaha", label: "Правила Омахи" },
+  { path: "/rules/stud", label: "Правила Стада" },
+  { path: "/handbook/flush", label: "Комбинация Флеш" },
+  { path: "/handbook/four-of-a-kind", label: "Комбинация Каре" },
+  { path: "/handbook/full-house", label: "Комбинация Фулл-хаус" },
+  { path: "/handbook/high-card", label: "Комбинация Старшая карта" },
+  { path: "/handbook/one-pair", label: "Комбинация Пара" },
+  { path: "/handbook/royal-flush", label: "Комбинация Роял-флеш" },
+  { path: "/handbook/straight-flush", label: "Комбинация Стрит-флеш" },
+  { path: "/handbook/straight", label: "Комбинация Стрит" },
+  { path: "/handbook/three-of-a-kind", label: "Комбинация Сет" },
+  { path: "/handbook/two-pair", label: "Комбинация Две пары" },
 ] as const;
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
