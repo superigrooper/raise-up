@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import generateBlindsGrid, { getNearestStandardBigBlind } from "@/utils/generateBlindsGrid";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentConfig } from "@/types/poker";
@@ -36,6 +36,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   const [previewPresetId, setPreviewPresetId] = useState(
     () => presets.find((preset) => preset.id === "regular")?.id ?? presets[0]?.id ?? "",
   );
+  const renameButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const previewPreset = presets.find((preset) => preset.id === previewPresetId);
   const previewSchedule = previewPreset
@@ -74,6 +75,14 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   const handleApply = () => {
     buildTournament();
     onClose();
+  };
+
+  const finishCustomPresetRename = (presetId: string, save: boolean) => {
+    if (save && editingCustomPresetName.trim()) {
+      renameUserPreset(presetId, editingCustomPresetName);
+    }
+    setEditingCustomPresetId(null);
+    requestAnimationFrame(() => renameButtonRefs.current[presetId]?.focus());
   };
 
   const panelHeader = (
@@ -304,28 +313,27 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                 autoFocus
                                 onChange={(event) => setEditingCustomPresetName(event.target.value)}
                                 onKeyDown={(event) => {
-                                  if (event.key === "Enter" && editingCustomPresetName.trim()) {
-                                    renameUserPreset(preset.id, editingCustomPresetName);
-                                    setEditingCustomPresetId(null);
+                                  if (event.key === "Enter") {
+                                    event.preventDefault();
+                                    finishCustomPresetRename(preset.id, true);
                                   }
-                                  if (event.key === "Escape") setEditingCustomPresetId(null);
+                                  if (event.key === "Escape") {
+                                    finishCustomPresetRename(preset.id, false);
+                                  }
                                 }}
                                 className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-slate-100"
                               />
                               <button
                                 type="button"
                                 disabled={!editingCustomPresetName.trim()}
-                                onClick={() => {
-                                  renameUserPreset(preset.id, editingCustomPresetName);
-                                  setEditingCustomPresetId(null);
-                                }}
+                                onClick={() => finishCustomPresetRename(preset.id, true)}
                                 className="rounded-md bg-[#e94560] px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 Сохранить
                               </button>
                               <button
                                 type="button"
-                                onClick={() => setEditingCustomPresetId(null)}
+                                onClick={() => finishCustomPresetRename(preset.id, false)}
                                 className="rounded-md border border-gray-300 px-3 py-2 text-xs font-bold text-gray-500 navy:border-slate-700 navy:text-slate-300"
                               >
                                 Отмена
@@ -351,6 +359,9 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                           {!isEditing && (
                             <div className="flex shrink-0 flex-wrap items-center gap-2">
                               <button
+                                ref={(element) => {
+                                  renameButtonRefs.current[preset.id] = element;
+                                }}
                                 type="button"
                                 onClick={() => {
                                   setEditingCustomPresetId(preset.id);

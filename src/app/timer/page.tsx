@@ -17,6 +17,9 @@ export default function Home() {
   const [activePanel, setActivePanel] = useState<"presets" | "settings" | null>(null);
   const buildTournament = usePokerStore((state) => state.buildTournament);
   const timerPageRef = useRef<HTMLDivElement>(null);
+  const presetsButtonRef = useRef<HTMLButtonElement>(null);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
+  const previousActivePanelRef = useRef<typeof activePanel>(null);
 
   useEffect(() => {
     if (!hasHydrated) return;
@@ -24,6 +27,16 @@ export default function Home() {
       buildTournament();
     }
   }, [buildTournament, hasHydrated]);
+
+  useEffect(() => {
+    const previousPanel = previousActivePanelRef.current;
+    if (previousPanel !== null && activePanel === null) {
+      const trigger =
+        previousPanel === "presets" ? presetsButtonRef.current : settingsButtonRef.current;
+      trigger?.focus();
+    }
+    previousActivePanelRef.current = activePanel;
+  }, [activePanel]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -104,6 +117,7 @@ export default function Home() {
           <>
             <div className="grid grid-cols-2 gap-3">
               <button
+                ref={presetsButtonRef}
                 type="button"
                 onClick={() =>
                   setActivePanel((current) => current === "presets" ? null : "presets")
@@ -114,6 +128,7 @@ export default function Home() {
                 🎯 Пресеты
               </button>
               <button
+                ref={settingsButtonRef}
                 type="button"
                 onClick={() =>
                   setActivePanel((current) => current === "settings" ? null : "settings")
