@@ -29,6 +29,8 @@ test.describe("Клавиатурное управление классичес�
       exact: true,
     });
     await expect(bigBlindInput).toBeFocused();
+    await expect(bigBlindInput).toHaveCSS("outline-width", "1px");
+    await expect(bigBlindInput).toHaveCSS("outline-offset", "1px");
 
     const durationInput = page.getByRole("spinbutton", {
       name: "Длительность, Уровень 1",

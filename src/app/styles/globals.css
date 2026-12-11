@@ -101,6 +101,12 @@ body {
   outline-offset: 3px;
 }
 
+/* Тонкая рамка для полей ввода; индикаторы фокуса на кнопках остаются прежними. */
+:where(input, select, textarea):focus-visible {
+  outline-width: 1px;
+  outline-offset: 1px;
+}
+
 @media (forced-colors: active) {
   :where(a, button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
     outline-color: Highlight;
