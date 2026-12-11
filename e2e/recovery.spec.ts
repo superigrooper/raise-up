@@ -214,6 +214,104 @@ test.describe("Восстановление после закрытия брау
     }
   });
 
+  test("мигрирует настройки, прогресс и историю H.O.R.S.E. с версии 4 на 5", async ({
+    page,
+  }) => {
+    const config = {
+      playersCount: 3,
+      bringInPercent: 40,
+      cyclesPerBlindLevel: 2,
+      breakEveryLevels: 3,
+      breakDurationMinutes: 7,
+      smallBetLevels: [4, 8, 16],
+    };
+    const stats = {
+      holdem: { hands: 2, completedRuns: 1 },
+      omahaHiLo: { hands: 2, completedRuns: 1 },
+      razz: { hands: 2, completedRuns: 1 },
+      stud: { hands: 2, completedRuns: 1 },
+      studHiLo: { hands: 2, completedRuns: 1 },
+    };
+    const historyEntry = {
+      id: "legacy-history",
+      startedAt: Date.now() - 600_000,
+      completedAt: Date.now() - 100_000,
+      durationMs: 500_000,
+      presetId: "custom",
+      presetName: "Старая пользовательская структура",
+      playersCountAtStart: 3,
+      cyclesPerBlindLevel: 2,
+      smallBetLevels: [4, 8, 16],
+      totalHands: 10,
+      disciplineStats: stats,
+    };
+    const legacyStorage = {
+      version: 4,
+      state: {
+        config,
+        activePresetId: "custom",
+        currentDisciplineIndex: 2,
+        currentBlindLevelIndex: 1,
+        completedCyclesAtBlindLevel: 1,
+        handsCompleted: 1,
+        handsTarget: 3,
+        isAwaitingNextDiscipline: false,
+        isStarted: true,
+        isOnBreak: false,
+        breakEndsAt: null,
+        tournamentStartedAt: Date.now() - 60_000,
+        tournamentPlayersCount: 3,
+        disciplineStats: stats,
+        tournamentHistory: [historyEntry],
+        isFinished: false,
+      },
+    };
+
+    await page.addInitScript((storageValue) => {
+      window.localStorage.setItem("horse-mode", JSON.stringify(storageValue));
+    }, legacyStorage);
+
+    await page.goto(`${BASE_URL}/horse`);
+    await expect(
+      page.getByRole("heading", { name: "Razz", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("8 / 16", { exact: true })).toBeVisible();
+
+    const progress = page.getByRole("progressbar", {
+      name: "Прогресс раздач текущей дисциплины",
+    });
+    await expect(progress).toHaveAttribute("aria-valuenow", "1");
+    await expect(progress).toHaveAttribute("aria-valuemax", "3");
+
+    await expect(page.getByTestId("horse-history-count")).toHaveText("1");
+    await expect(page.getByTestId("horse-history-total-hands")).toHaveText("10");
+    await expect(page.getByTestId("horse-history-total-runs")).toHaveText("5");
+    await expect(
+      page.getByTestId("horse-history-entry").first(),
+    ).toContainText("Старая пользовательская структура");
+
+    const persistedValue = await page.evaluate(() => {
+      const raw = window.localStorage.getItem("horse-mode");
+      return raw ? JSON.parse(raw) : null;
+    });
+    expect(persistedValue?.version).toBe(5);
+    expect(persistedValue?.state).toMatchObject({
+      config,
+      activePresetId: "custom",
+      currentDisciplineIndex: 2,
+      currentBlindLevelIndex: 1,
+      completedCyclesAtBlindLevel: 1,
+      handsCompleted: 1,
+      handsTarget: 3,
+      isStarted: true,
+      isOnBreak: false,
+      tournamentPlayersCount: 3,
+      disciplineStats: stats,
+      tournamentHistory: [historyEntry],
+      isFinished: false,
+    });
+  });
+
   test("восстанавливает активный перерыв H.O.R.S.E. без перезапуска отсчёта", async ({
     browser,
   }) => {
