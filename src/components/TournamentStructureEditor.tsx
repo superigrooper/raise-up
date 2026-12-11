@@ -26,6 +26,7 @@ export default function TournamentStructureEditor({
   const [presetName, setPresetName] = useState("");
   const [savedPresetName, setSavedPresetName] = useState("");
   const insertionButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const mobileMenuFirstActionRef = useRef<HTMLButtonElement | null>(null);
   const rowRemoveButtonRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const addLevelAtEndButtonRef = useRef<HTMLButtonElement | null>(null);
   const pendingEditorFocusRef = useRef<
@@ -38,6 +39,16 @@ export default function TournamentStructureEditor({
   useEffect(() => {
     setDraftGrid(grid.map((row) => ({ ...row })));
   }, [grid]);
+
+  useEffect(() => {
+    if (activeMobileMenuIndex === null) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      mobileMenuFirstActionRef.current?.focus();
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [activeMobileMenuIndex]);
 
   useEffect(() => {
     const pendingFocus = pendingEditorFocusRef.current;
@@ -224,6 +235,7 @@ export default function TournamentStructureEditor({
         {isOpen && (
           <div id={menuId} role="group" aria-label={`Добавить блок ${positionLabel}`} className="absolute top-6 z-30 flex gap-4 rounded-xl border border-gray-200 bg-white px-2 py-1.5 shadow-xl navy:border-slate-800 navy:bg-[#121224]">
             <button
+              ref={mobileMenuFirstActionRef}
               type="button"
               onClick={() => {
                 insertDraftRow(index, false);

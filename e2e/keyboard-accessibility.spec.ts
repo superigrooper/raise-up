@@ -26,6 +26,7 @@ test.describe("Клавиатурное управление классичес�
     await expect(rows).toHaveCount(initialCount + 1);
     const nextInsertionButton = page.getByRole("button", {
       name: "Добавить уровень перед Уровень 2",
+      exact: true,
     });
     await expect(nextInsertionButton).toBeFocused();
 
@@ -74,6 +75,7 @@ test.describe("Клавиатурное управление классичес�
     const initialCount = await rows.count();
     const openInsertionMenu = page.getByRole("button", {
       name: "Открыть меню добавления строк перед первым блоком",
+      exact: true,
     });
 
     await expect(openInsertionMenu).toBeVisible();
@@ -81,10 +83,15 @@ test.describe("Клавиатурное управление классичес�
     await page.keyboard.press("Enter");
     await expect(openInsertionMenu).toHaveAttribute("aria-expanded", "true");
 
+    const addLevelButton = page.getByRole("button", {
+      name: "Добавить уровень перед первым блоком",
+      exact: true,
+    });
     const addBreakButton = page.getByRole("button", {
       name: "Добавить перерыв перед первым блоком",
+      exact: true,
     });
-    await page.keyboard.press("Tab");
+    await expect(addLevelButton).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(addBreakButton).toBeFocused();
     await page.keyboard.press("Enter");
@@ -93,6 +100,7 @@ test.describe("Клавиатурное управление классичес�
     await expect(
       page.getByRole("button", {
         name: "Открыть меню добавления строк перед Уровень 1",
+      exact: true,
       }),
     ).toBeFocused();
   });
