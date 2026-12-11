@@ -288,9 +288,9 @@ test.describe("Восстановление после закрытия брау
       "10",
     );
     await expect(page.getByTestId("horse-history-total-runs")).toHaveText("5");
-    await expect(
-      page.getByTestId("horse-history-entry").first(),
-    ).toContainText("Старая пользовательская структура");
+    await expect(page.getByTestId("horse-history-entry").first()).toContainText(
+      "Старая пользовательская структура",
+    );
 
     const persistedValue = await page.evaluate(() => {
       const raw = window.localStorage.getItem("horse-mode");
