@@ -235,7 +235,7 @@ export function TimerDisplay({
       bg-white bg-[#161625] navy:bg-[#121224]
       border-gray-200 navy:border-slate-800
       w-full ${theater
-        ? "min-h-[calc(100vh-8rem)] justify-between py-4 px-4 sm:px-6"
+        ? "h-full min-h-0 flex-1 justify-between py-4 px-4 sm:px-6"
         : "py-6"}`}
     >
       <div

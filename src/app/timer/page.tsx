@@ -65,13 +65,10 @@ export default function Home() {
   return (
     <div
       ref={timerPageRef}
-      className={`min-h-screen
-      transition-colors
-      duration-200
-${isTheaterMode ? "p-2 md:p-4" : "px-4 py-5 md:px-8 md:py-7"}
+      className={`${isTheaterMode ? "h-screen min-h-0 overflow-y-auto p-2 md:p-4" : "min-h-screen px-4 py-5 md:px-8 md:py-7"}
       flex
       flex-col
-      items-center ${getThemeClass(theme)}`}
+      items-center transition-colors duration-200 ${getThemeClass(theme)}`}
     >
       {isTheaterMode && (
         <div className="mb-2 flex w-full max-w-7xl items-center justify-between gap-3 border-b border-gray-200 pb-2 navy:border-slate-850">
@@ -98,7 +95,7 @@ ${isTheaterMode ? "p-2 md:p-4" : "px-4 py-5 md:px-8 md:py-7"}
         className={`w-full
         flex
         flex-col
-        ${isTheaterMode ? "gap-2" : "gap-6"}
+        ${isTheaterMode ? "min-h-0 flex-1 gap-2" : "gap-6"}
         transition-all
         duration-300 max-w-screen-2xl`}
       >
@@ -136,7 +133,15 @@ ${isTheaterMode ? "p-2 md:p-4" : "px-4 py-5 md:px-8 md:py-7"}
           </>
         )}
 
-        <div className={!isTheaterMode && activePanel ? "hidden" : undefined}>
+        <div
+          className={
+            isTheaterMode
+              ? "flex min-h-0 flex-1 flex-col"
+              : activePanel
+                ? "hidden"
+                : undefined
+          }
+        >
           <TimerDisplay
             isTheaterMode={isTheaterMode}
             onToggleTheater={enterTheaterMode}
