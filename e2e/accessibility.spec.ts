@@ -20,7 +20,7 @@ async function expectNamedFormControls(page: Page) {
   expect(count).toBeGreaterThan(0);
 
   for (let index = 0; index < count; index += 1) {
-    await expect(controls.nth(index)).toHaveAccessibleName();
+    await expect(controls.nth(index)).toHaveAccessibleName(/.+/);
   }
 }
 
@@ -29,7 +29,7 @@ async function expectNamedInteractiveElements(page: Page) {
   const count = await controls.count();
 
   for (let index = 0; index < count; index += 1) {
-    await expect(controls.nth(index)).toHaveAccessibleName();
+    await expect(controls.nth(index)).toHaveAccessibleName(/.+/);
   }
 }
 
