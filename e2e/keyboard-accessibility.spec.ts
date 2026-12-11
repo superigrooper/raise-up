@@ -108,9 +108,7 @@ test.describe("Клавиатурное управление классичес�
     await expect(
       page.getByRole("button", { name: presetName, exact: true }),
     ).toHaveCount(0);
-    await expect(
-      page.getByText("Пока нет сохранённых структур"),
-    ).toBeVisible();
+    await expect(page.getByText("Пока нет сохранённых структур")).toBeVisible();
     await expect(myStructuresTab).toBeFocused();
   });
 
