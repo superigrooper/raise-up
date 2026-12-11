@@ -193,11 +193,21 @@ export function TimerDisplay({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
-      if (e.code === "Space") {
-        e.preventDefault();
-        setIsPaused(!isPaused);
+      if (e.code !== "Space" || e.repeat) return;
+
+      const target = e.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest(
+            "button, a[href], input, select, textarea, [role='button'], [role='link']",
+          ))
+      ) {
+        return;
       }
+
+      e.preventDefault();
+      setIsPaused(!isPaused);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);

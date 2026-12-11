@@ -46,6 +46,7 @@ test.describe("Клавиатурное управление классичес�
 
     await expect(presetsButton).toHaveAttribute("aria-pressed", "false");
     await expect(presetsButton).toBeFocused();
+    await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
   });
 
   test("создаёт и переименовывает пользовательский пресет с клавиатуры", async ({
