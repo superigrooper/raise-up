@@ -27,7 +27,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       ).toBeVisible();
 
       if (index >= 2) {
-        await expect(page.getByText("Bring-in: 1", { exact: true })).toBeVisible();
+        await expect(
+          page.getByText("Bring-in: 1", { exact: true }),
+        ).toBeVisible();
       } else {
         await expect(page.getByText(/Bring-in:/)).toHaveCount(0);
       }

@@ -25,14 +25,18 @@ test("создаёт, переименовывает, применяет и уд
 
   await page.getByRole("button", { name: /Пресеты/ }).click();
   await page.getByRole("button", { name: /Мои структуры/ }).click();
-  await expect(page.getByText(originalName, { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByText(originalName, { exact: true }).first(),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Переименовать" }).click();
   const renameInput = page.locator('input[maxlength="50"]');
   await renameInput.fill(renamedName);
   await page.getByRole("button", { name: "Сохранить", exact: true }).click();
 
-  await expect(page.getByText(renamedName, { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByText(renamedName, { exact: true }).first(),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Выбрать структуру" }).click();
 
   await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
