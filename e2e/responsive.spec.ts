@@ -38,9 +38,12 @@ async function expectInsideViewport(
 ) {
   const bounds = await locator.boundingBox();
 
-  expect(bounds, "Элемент должен иметь видимую область").not.toBeNull();
-  expect(bounds!.x).toBeGreaterThanOrEqual(0);
-  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewportWidth + 1);
+  if (!bounds) {
+    throw new Error("Элемент должен иметь видимую область");
+  }
+
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewportWidth + 1);
 }
 
 test.describe("Адаптивность интерфейса", () => {
@@ -70,19 +73,12 @@ test.describe("Адаптивность интерфейса", () => {
 
       await page.goto("/handbook");
       const homeLink = page.locator('a[aria-label="На главную"]');
-      const guideLink = page.locator(
-        'a[aria-label="Справка и документация"]',
-      );
+      const guideLink = page.locator('a[aria-label="Справка и документация"]');
 
       await expect(homeLink).toBeVisible();
       await expect(guideLink).toBeVisible();
       await expectInsideViewport(homeLink, viewport.width);
       await expectInsideViewport(guideLink, viewport.width);
-
-      const themeButtons = page.locator(
-        'header button[aria-pressed], nav button[aria-pressed]',
-      );
-      await expect(themeButtons).toHaveCount(0).catch(() => undefined);
 
       await page.goto("/");
       const mainCards = page.locator("main a[href]");
