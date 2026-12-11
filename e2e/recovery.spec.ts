@@ -284,7 +284,7 @@ test.describe("Восстановление после закрытия брау
     await expect(progress).toHaveAttribute("aria-valuemax", "3");
 
     await expect(page.getByTestId("horse-history-count")).toHaveText("1");
-    await expect(page.getByTestId("horse-history-total-hands")).toHaveText("10");
+    await expect(page.getByTestId("horse-history-total-hands")).toHaveText(\n      "10",\n    );
     await expect(page.getByTestId("horse-history-total-runs")).toHaveText("5");
     await expect(
       page.getByTestId("horse-history-entry").first(),
