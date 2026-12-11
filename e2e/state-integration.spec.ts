@@ -1,9 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const disciplines = [
-  "Fixed Limit Hold’em",
-  "Fixed Limit Omaha Hi-Lo",
-];
+const disciplines = ["Fixed Limit Hold’em", "Fixed Limit Omaha Hi-Lo"];
 
 test.describe("Интеграция интерфейса и сохранённого состояния", () => {
   test("классический таймер применяет настройки, запускается, ставится на паузу и восстанавливает следующий уровень", async ({
@@ -116,9 +113,7 @@ test.describe("Интеграция интерфейса и сохранённо
 
     await page.getByRole("button", { name: /Раздача завершена/ }).click();
     await expect(progress).toHaveAttribute("aria-valuenow", "2");
-    await page
-      .getByRole("button", { name: "Следующая дисциплина" })
-      .click();
+    await page.getByRole("button", { name: "Следующая дисциплина" }).click();
 
     await expect(
       page.getByRole("heading", { name: disciplines[1], exact: true }),
