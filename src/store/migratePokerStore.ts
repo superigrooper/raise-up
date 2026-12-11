@@ -1,6 +1,21 @@
 import { defaultPresets } from "@/db/presets";
 import type { PokerState, Theme, TournamentConfig } from "@/types/poker";
 
+type MigratedPokerState = Pick<
+  PokerState,
+  | "config"
+  | "activePresetId"
+  | "customPresets"
+  | "customBlindValues"
+  | "theme"
+  | "grid"
+  | "isCustomGrid"
+  | "currentIndex"
+  | "secondsLeft"
+  | "isPaused"
+  | "timerUpdatedAt"
+>;
+
 type PersistedPokerState = Partial<
   Pick<
     PokerState,
@@ -28,7 +43,7 @@ export default function migratePokerStore(
   version: number,
   defaultTheme: Theme,
   now = Date.now(),
-): Partial<PokerState> {
+): MigratedPokerState {
   const persisted = (
     isRecord(persistedState) ? persistedState : {}
   ) as PersistedPokerState;
