@@ -248,6 +248,7 @@ export default function TournamentStructureEditor({
                           ББ:
                         </span>
                         <ValidatedNumberInput
+                          controlLabel={`Большой блайнд, ${row.labelText}`}
                           value={Number(row.bb)}
                           min={customBlindValues ? 1 : 2}
                           blindScale
@@ -278,6 +279,7 @@ export default function TournamentStructureEditor({
                           {config.anteMode === "bb" ? "BB Ante:" : "Анте:"}
                         </span>
                         <ValidatedNumberInput
+                          controlLabel={`Анте, ${row.labelText}`}
                           value={Number(row.ante)}
                           min={0}
                           disabled={!config.useAnte}
@@ -291,6 +293,7 @@ export default function TournamentStructureEditor({
                   <div className="flex shrink-0 items-center gap-1.5">
                     <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">Мин:</span>
                     <ValidatedNumberInput
+                      controlLabel={`Длительность, ${row.labelText}`}
                       value={row.duration}
                       min={1}
                       onChange={(duration) => updateDraftRow(index, { duration })}

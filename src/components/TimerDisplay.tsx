@@ -334,7 +334,7 @@ export function TimerDisplay({
 
         <button
           type="button"
-          aria-label="Перейти к следующему уровню"
+          aria-description="Переходит к следующему уровню ставок"
           className={`
             flex-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
             text-xs md:text-sm uppercase tracking-wider cursor-pointer shadow-md

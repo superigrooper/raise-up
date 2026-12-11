@@ -111,6 +111,9 @@ test.describe("Доступность интерфейса", () => {
     page,
   }) => {
     await page.goto("/horse");
+    await expect(
+      page.getByRole("heading", { name: "H.O.R.S.E.", exact: true }),
+    ).toBeVisible();
     await expectNamedFormControls(page);
 
     await page.getByRole("button", { name: "Фиксированный шаг" }).click();
@@ -155,8 +158,14 @@ test.describe("Доступность интерфейса", () => {
   }) => {
     await page.goto("/timer");
 
-    await expect(
-      page.getByRole("button", { name: "Перейти к следующему уровню" }),
-    ).toBeVisible();
+    const nextLevelButton = page.getByRole("button", {
+      name: "След. Ур.",
+      exact: true,
+    });
+    await expect(nextLevelButton).toBeVisible();
+    await expect(nextLevelButton).toHaveAttribute(
+      "aria-description",
+      "Переходит к следующему уровню ставок",
+    );
   });
 });
