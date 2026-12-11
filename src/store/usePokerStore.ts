@@ -19,6 +19,7 @@ export const usePokerStore = create<PokerState>()(
       config: { ...defaultPresets[0].config },
       presets: defaultPresets,
       customPresets: [],
+      customBlindValues: false,
       activePresetId: defaultPresets[0].id,
       grid: [],
       isCustomGrid: false,
@@ -65,6 +66,7 @@ export const usePokerStore = create<PokerState>()(
           name: trimmedName,
           config: { ...get().config },
           grid: reindexGrid(grid.map((row) => ({ ...row }))),
+          customBlindValues: get().customBlindValues,
         };
 
         set((state) => ({
@@ -79,6 +81,7 @@ export const usePokerStore = create<PokerState>()(
         const restoredGrid = reindexGrid(preset.grid.map((row) => ({ ...row })));
         set({
           config: { ...preset.config },
+          customBlindValues: preset.customBlindValues,
           activePresetId: `user:${preset.id}`,
           grid: restoredGrid,
           isCustomGrid: true,
@@ -108,6 +111,8 @@ export const usePokerStore = create<PokerState>()(
             : state.activePresetId,
         }));
       },
+
+      setCustomBlindValues: (enabled) => set({ customBlindValues: enabled }),
 
       buildTournament: () => {
         const { config, isCustomGrid, grid } = get();
@@ -315,6 +320,7 @@ export const usePokerStore = create<PokerState>()(
         config: state.config,
         activePresetId: state.activePresetId,
         customPresets: state.customPresets,
+        customBlindValues: state.customBlindValues,
         theme: state.theme,
         grid: state.grid,
         isCustomGrid: state.isCustomGrid,
@@ -334,6 +340,7 @@ export const usePokerStore = create<PokerState>()(
             config: { ...defaultPresets[0].config, ...persisted.config },
             activePresetId: persisted.activePresetId ?? defaultPresets[0].id,
             customPresets: persisted.customPresets ?? [],
+            customBlindValues: persisted.customBlindValues ?? false,
             grid: persisted.grid ?? [],
             isCustomGrid: persisted.isCustomGrid ?? false,
             currentIndex: persisted.currentIndex ?? 0,
@@ -349,6 +356,7 @@ export const usePokerStore = create<PokerState>()(
           config: { ...defaultPresets[0].config },
           activePresetId: defaultPresets[0].id,
           customPresets: [],
+          customBlindValues: false,
           grid: [],
           isCustomGrid: false,
           currentIndex: 0,

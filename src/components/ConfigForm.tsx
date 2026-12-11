@@ -19,6 +19,8 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     buildTournament,
     presets,
     customPresets,
+    customBlindValues,
+    setCustomBlindValues,
     activePresetId,
     selectPreset,
     selectUserPreset,
@@ -26,7 +28,6 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     deleteUserPreset,
   } = usePokerStore();
 
-  const [customBlindValues, setCustomBlindValues] = useState(false);
   const [presetView, setPresetView] = useState<"standard" | "mine">("standard");
   const [previewCustomPresetId, setPreviewCustomPresetId] = useState("");
   const [editingCustomPresetId, setEditingCustomPresetId] = useState<string | null>(null);
