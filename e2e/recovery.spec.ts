@@ -55,6 +55,94 @@ async function startHorseBreak(page: import("@playwright/test").Page) {
 }
 
 test.describe("Восстановление после закрытия браузерного сеанса", () => {
+
+  test("мигрирует сохранённую структуру классического таймера с версии 12 на 13", async ({
+    page,
+  }) => {
+    const config = {
+      startBB: 11,
+      levelDuration: 12,
+      useAnte: true,
+      anteMode: "bb",
+      anteStartBB: 20,
+      breakEvery: 3,
+      breakDuration: 7,
+      warningTime: 20,
+    };
+    const grid = [
+      {
+        isBreak: false,
+        levelNum: 1,
+        labelText: "Уровень 1",
+        sb: 5,
+        bb: 10,
+        ante: 0,
+        duration: 12,
+      },
+      {
+        isBreak: false,
+        levelNum: 2,
+        labelText: "Уровень 2",
+        sb: 10,
+        bb: 20,
+        ante: 2,
+        duration: 12,
+      },
+    ];
+    const customPreset = {
+      id: "user-legacy-v12",
+      name: "Структура из версии 12",
+      config,
+      grid,
+      customBlindValues: true,
+    };
+    const legacyStorage = {
+      version: 12,
+      state: {
+        config,
+        activePresetId: "user:user-legacy-v12",
+        customPresets: [customPreset],
+        customBlindValues: true,
+        theme: "navy",
+        grid,
+        isCustomGrid: true,
+        currentIndex: 1,
+        secondsLeft: 321,
+        isPaused: true,
+        timerUpdatedAt: Date.now() - 60_000,
+      },
+    };
+
+    await page.addInitScript((storageValue) => {
+      window.localStorage.setItem(
+        "poker-timer",
+        JSON.stringify(storageValue),
+      );
+    }, legacyStorage);
+
+    await page.goto(`${BASE_URL}/timer`);
+    await expect(page.getByTestId("timer-level")).toContainText("Уровень 2");
+    await expect(page.getByTestId("timer-clock")).toHaveText("05:21");
+
+    const persistedValue = await page.evaluate(() => {
+      const raw = window.localStorage.getItem("poker-timer");
+      return raw ? JSON.parse(raw) : null;
+    });
+
+    expect(persistedValue?.version).toBe(13);
+    expect(persistedValue?.state).toMatchObject({
+      config,
+      activePresetId: "user:user-legacy-v12",
+      customPresets: [customPreset],
+      customBlindValues: true,
+      theme: "navy",
+      grid,
+      isCustomGrid: true,
+      currentIndex: 1,
+      secondsLeft: 321,
+      isPaused: true,
+    });
+  });
   test("восстанавливает работающий классический таймер и продолжает отсчёт", async ({
     browser,
   }) => {

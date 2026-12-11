@@ -5,6 +5,7 @@ import type { PokerState, SavedTournamentPreset, Theme, TournamentRow } from "@/
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import getSystemTheme from "@/utils/getSystemTheme";
+import migratePokerStore from "@/store/migratePokerStore";
 import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
@@ -332,42 +333,8 @@ export const usePokerStore = create<PokerState>()(
         timerUpdatedAt: state.timerUpdatedAt,
       }),
 
-      migrate: (persistedState, version) => {
-        const persisted = persistedState as Partial<PokerState>;
-
-        // Version 12 contains the current classic timer state. Keep it intact
-        // while adding the new local collection of user-defined structures.
-        if (version === 12) {
-          return {
-            config: { ...defaultPresets[0].config, ...persisted.config },
-            activePresetId: persisted.activePresetId ?? defaultPresets[0].id,
-            customPresets: persisted.customPresets ?? [],
-            customBlindValues: persisted.customBlindValues ?? false,
-            grid: persisted.grid ?? [],
-            isCustomGrid: persisted.isCustomGrid ?? false,
-            currentIndex: persisted.currentIndex ?? 0,
-            secondsLeft: persisted.secondsLeft ?? defaultPresets[0].config.levelDuration * 60,
-            isPaused: persisted.isPaused ?? true,
-            timerUpdatedAt: persisted.timerUpdatedAt ?? Date.now(),
-            theme: persisted.theme ?? DEFAULT_THEME,
-          };
-        }
-
-        // Older schemas may contain the retired timed H.O.R.S.E. state.
-        return {
-          config: { ...defaultPresets[0].config },
-          activePresetId: defaultPresets[0].id,
-          customPresets: [],
-          customBlindValues: false,
-          grid: [],
-          isCustomGrid: false,
-          currentIndex: 0,
-          secondsLeft: defaultPresets[0].config.levelDuration * 60,
-          isPaused: true,
-          timerUpdatedAt: Date.now(),
-          theme: persisted.theme ?? DEFAULT_THEME,
-        };
-      },
+      migrate: (persistedState, version) =>
+        migratePokerStore(persistedState, version, DEFAULT_THEME),
 
       onRehydrateStorage: () => (state) => {
         state?.restoreTimerState();
