@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import HorseStructureEditor from "@/components/HorseStructureEditor";
+import HorseNumberInput from "@/components/HorseNumberInput";
 import HorseHistoryPanel from "@/components/HorseHistoryPanel";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { usePokerStore } from "@/store/usePokerStore";
@@ -528,28 +529,24 @@ export default function HorsePage() {
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Игроков за столом
                 </span>
-                <input
-                  type="number"
+                <HorseNumberInput
+                  label="Игроков за столом"
+                  value={config.playersCount}
                   min={2}
                   max={10}
-                  step={1}
-                  value={config.playersCount}
-                  onChange={(event) => setPlayersCount(Number(event.target.value))}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                  onChange={(value) => setPlayersCount(Number(value))}
                 />
               </label>
               <label className="block">
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Bring-in (% Small Bet)
                 </span>
-                <input
-                  type="number"
+                <HorseNumberInput
+                  label="Bring-in (% Small Bet)"
+                  value={config.bringInPercent}
                   min={1}
                   max={99}
-                  step={1}
-                  value={config.bringInPercent}
-                  onChange={(event) => setBringInPercent(Number(event.target.value))}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                  onChange={(value) => setBringInPercent(Number(value))}
                 />
                 <span className="mt-1 block text-[10px] text-gray-400">
                   Для Razz, Stud и Stud Hi-Lo; по умолчанию 50%.
@@ -559,28 +556,24 @@ export default function HorsePage() {
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Кругов на уровень
                 </span>
-                <input
-                  type="number"
+                <HorseNumberInput
+                  label="Кругов на уровень"
+                  value={config.cyclesPerBlindLevel}
                   min={1}
                   max={10}
-                  step={1}
-                  value={config.cyclesPerBlindLevel}
-                  onChange={(event) => setCyclesPerBlindLevel(Number(event.target.value))}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                  onChange={(value) => setCyclesPerBlindLevel(Number(value))}
                 />
               </label>
               <label className="block">
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Перерыв каждые N уровней
                 </span>
-                <input
-                  type="number"
+                <HorseNumberInput
+                  label="Перерыв каждые N уровней"
+                  value={config.breakEveryLevels}
                   min={0}
                   max={50}
-                  step={1}
-                  value={config.breakEveryLevels}
-                  onChange={(event) => setBreakEveryLevels(Number(event.target.value))}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                  onChange={(value) => setBreakEveryLevels(Number(value))}
                 />
                 <span className="mt-1 block text-[10px] text-gray-400">
                   0 — без автоматических перерывов
@@ -590,14 +583,12 @@ export default function HorsePage() {
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Длительность перерыва (мин)
                 </span>
-                <input
-                  type="number"
+                <HorseNumberInput
+                  label="Длительность перерыва (мин)"
+                  value={config.breakDurationMinutes}
                   min={1}
                   max={60}
-                  step={1}
-                  value={config.breakDurationMinutes}
-                  onChange={(event) => setBreakDurationMinutes(Number(event.target.value))}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                  onChange={(value) => setBreakDurationMinutes(Number(value))}
                 />
                 <span className="mt-1 block text-[10px] text-gray-400">
                   Таймер запускается при начале перерыва

@@ -1,0 +1,76 @@
+"use client";
+
+interface HorseNumberInputProps {
+  label: string;
+  value: number | string;
+  min: number;
+  max?: number;
+  step?: number;
+  onChange: (value: string) => void;
+  className?: string;
+  disabled?: boolean;
+}
+
+const buttonBaseClassName =
+  "flex w-8 shrink-0 items-center justify-center border border-gray-300 bg-gray-100 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300";
+
+export default function HorseNumberInput({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  onChange,
+  className = "",
+  disabled = false,
+}: HorseNumberInputProps) {
+  const numericValue = Number(value);
+  const hasValidValue =
+    String(value).trim() !== "" &&
+    Number.isSafeInteger(numericValue) &&
+    numericValue >= min &&
+    (max === undefined || numericValue <= max);
+
+  const updateByStep = (direction: -1 | 1) => {
+    const currentValue = hasValidValue ? numericValue : min;
+    const nextValue = Math.max(
+      min,
+      Math.min(max ?? Number.MAX_SAFE_INTEGER, currentValue + direction * step),
+    );
+    onChange(String(nextValue));
+  };
+
+  return (
+    <div className="flex w-full min-w-0 items-stretch">
+      <button
+        type="button"
+        disabled={disabled || !hasValidValue || numericValue <= min}
+        onClick={() => updateByStep(-1)}
+        aria-label={`Уменьшить значение поля ${label}`}
+        className={`${buttonBaseClassName} rounded-l-lg border-r-0`}
+      >
+        −
+      </button>
+      <input
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label={label}
+        className={`min-w-0 flex-1 rounded-none border-y border-x-0 border-gray-300 bg-white px-2 py-2 text-center text-sm font-bold text-gray-900 outline-none transition-colors focus:border-violet-500 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none navy:bg-slate-900 navy:text-slate-100 ${className}`}
+      />
+      <button
+        type="button"
+        disabled={disabled || (hasValidValue && max !== undefined && numericValue >= max)}
+        onClick={() => updateByStep(1)}
+        aria-label={`Увеличить значение поля ${label}`}
+        className={`${buttonBaseClassName} rounded-r-lg border-l-0`}
+      >
+        +
+      </button>
+    </div>
+  );
+}

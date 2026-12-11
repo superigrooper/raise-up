@@ -115,6 +115,48 @@ test.describe("Клавиатурное управление классичес�
     ).toBeFocused();
   });
 
+  test("изменяет числовые поля H.O.R.S.E. кнопками плюс и минус", async ({
+    page,
+  }) => {
+    await page.goto("/horse");
+
+    const playersInput = page.getByLabel("Игроков за столом");
+    await playersInput.fill("5");
+
+    const increasePlayers = page.getByRole("button", {
+      name: "Увеличить значение поля Игроков за столом",
+    });
+    await increasePlayers.focus();
+    await page.keyboard.press("Enter");
+    await expect(playersInput).toHaveValue("6");
+
+    const decreasePlayers = page.getByRole("button", {
+      name: "Уменьшить значение поля Игроков за столом",
+    });
+    await decreasePlayers.focus();
+    await page.keyboard.press("Enter");
+    await expect(playersInput).toHaveValue("5");
+
+    await page.getByRole("button", { name: "Фиксированный шаг" }).click();
+    const stepInput = page.getByLabel("Шаг Small Bet");
+    const increaseStep = page.getByRole("button", {
+      name: "Увеличить значение поля Шаг Small Bet",
+    });
+    await increaseStep.focus();
+    await page.keyboard.press("Enter");
+    await expect(stepInput).toHaveValue("6");
+
+    await page.getByRole("button", { name: "Сформировать черновик" }).click();
+    const firstLevel = page.getByLabel("Small Bet, уровень 1");
+    const originalSmallBet = Number(await firstLevel.inputValue());
+    const increaseSmallBet = page.getByRole("button", {
+      name: "Увеличить значение поля Small Bet, уровень 1",
+    });
+    await increaseSmallBet.focus();
+    await page.keyboard.press("Enter");
+    await expect(firstLevel).toHaveValue(String(originalSmallBet + 1));
+  });
+
   test("открывает настройки клавишей Enter и возвращает фокус на кнопку", async ({
     page,
   }) => {

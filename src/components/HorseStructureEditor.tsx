@@ -7,6 +7,7 @@ import {
   HORSE_MAX_GENERATED_LEVELS,
 } from "@/db/horseMode";
 import type { HorseStructureGenerationMode } from "@/db/horseMode";
+import HorseNumberInput from "@/components/HorseNumberInput";
 
 interface HorseStructureEditorProps {
   levels: number[];
@@ -14,7 +15,8 @@ interface HorseStructureEditorProps {
 }
 
 const inputClassName =
-  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none transition-colors focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100";
+  "bg-white text-sm font-bold text-gray-900 outline-none transition-colors focus:border-violet-500 navy:bg-slate-900 navy:text-slate-100";
+const maximumSmallBet = Math.floor(Number.MAX_SAFE_INTEGER / 2);
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat("ru-RU").format(value);
@@ -197,12 +199,12 @@ export default function HorseStructureEditor({
             <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
               Стартовый Small Bet
             </span>
-            <input
-              type="number"
-              min={1}
-              step={1}
+            <HorseNumberInput
+              label="Стартовый Small Bet"
               value={startSmallBet}
-              onChange={(event) => setStartSmallBet(event.target.value)}
+              min={1}
+              max={maximumSmallBet}
+              onChange={setStartSmallBet}
               className={inputClassName}
             />
           </label>
@@ -211,13 +213,12 @@ export default function HorseStructureEditor({
             <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
               Количество уровней
             </span>
-            <input
-              type="number"
+            <HorseNumberInput
+              label="Количество уровней"
+              value={levelCount}
               min={1}
               max={HORSE_MAX_GENERATED_LEVELS}
-              step={1}
-              value={levelCount}
-              onChange={(event) => setLevelCount(event.target.value)}
+              onChange={setLevelCount}
               className={inputClassName}
             />
           </label>
@@ -227,12 +228,12 @@ export default function HorseStructureEditor({
               <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
                 Шаг Small Bet
               </span>
-              <input
-                type="number"
-                min={1}
-                step={1}
+              <HorseNumberInput
+                label="Шаг Small Bet"
                 value={step}
-                onChange={(event) => setStep(event.target.value)}
+                min={1}
+                max={maximumSmallBet}
+                onChange={setStep}
                 className={inputClassName}
               />
             </label>
@@ -318,17 +319,16 @@ export default function HorseStructureEditor({
                   <span className="text-center text-xs font-bold tabular-nums text-gray-400">
                     {index + 1}
                   </span>
-                  <label className="relative min-w-0">
-                    <span className="sr-only">{`Small Bet, уровень ${index + 1}`}</span>
-                    <input
-                      type="number"
-                      min={1}
-                      step={1}
+                  <div className="min-w-0">
+                    <HorseNumberInput
+                      label={`Small Bet, уровень ${index + 1}`}
                       value={value}
-                      onChange={(event) => updateLevel(index, event.target.value)}
-                      className="w-full rounded-md border border-gray-200 bg-white px-2 py-2 text-center text-sm font-bold tabular-nums text-gray-900 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+                      min={1}
+                      max={maximumSmallBet}
+                      onChange={(nextValue) => updateLevel(index, nextValue)}
+                      className="text-center tabular-nums"
                     />
-                  </label>
+                  </div>
                   <div className="rounded-md bg-violet-500/5 px-2 py-2 text-center text-sm font-semibold tabular-nums text-violet-700 navy:text-violet-200">
                     {bigBet}
                   </div>
