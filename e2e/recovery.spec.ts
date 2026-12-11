@@ -62,11 +62,15 @@ test.describe("Восстановление после закрытия брау
     const firstPage = await firstContext.newPage();
 
     await firstPage.goto(`${BASE_URL}/timer`);
-    await expect(firstPage.getByTestId("timer-level")).toContainText("Уровень 1");
+    await expect(firstPage.getByTestId("timer-level")).toContainText(
+      "Уровень 1",
+    );
 
     const firstClock = firstPage.getByTestId("timer-clock");
     await firstPage.getByRole("button", { name: "Старт" }).click();
-    await expect(firstPage.getByRole("button", { name: "Пауза" })).toBeVisible();
+    await expect(
+      firstPage.getByRole("button", { name: "Пауза" }),
+    ).toBeVisible();
 
     await expect
       .poll(async () => parseClock(await firstClock.innerText()))
@@ -93,9 +97,9 @@ test.describe("Восстановление после закрытия брау
 
     try {
       await reopenedPage.goto(`${BASE_URL}/timer`);
-      await expect(
-        reopenedPage.getByTestId("timer-level"),
-      ).toContainText("Уровень 1");
+      await expect(reopenedPage.getByTestId("timer-level")).toContainText(
+        "Уровень 1",
+      );
       await expect(
         reopenedPage.getByRole("button", { name: "Пауза" }),
       ).toBeVisible();
@@ -201,7 +205,9 @@ test.describe("Восстановление после закрытия брау
           exact: true,
         }),
       ).toBeVisible();
-      await expect(reopenedPage.getByTestId("horse-blind-level")).toHaveText("2");
+      await expect(reopenedPage.getByTestId("horse-blind-level")).toHaveText(
+        "2",
+      );
       await expect(reopenedPage.getByRole("timer")).toHaveCount(0);
 
       await reopenedPage.reload();
@@ -211,7 +217,9 @@ test.describe("Восстановление после закрытия брау
           exact: true,
         }),
       ).toBeVisible();
-      await expect(reopenedPage.getByTestId("horse-blind-level")).toHaveText("2");
+      await expect(reopenedPage.getByTestId("horse-blind-level")).toHaveText(
+        "2",
+      );
 
       const horseStorageAfterContinue = await reopenedPage.evaluate(() =>
         window.localStorage.getItem("horse-mode"),
