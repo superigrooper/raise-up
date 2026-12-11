@@ -488,8 +488,6 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await expect(page.getByLabel("Bring-in (% Small Bet)")).toHaveValue("40");
 
     await page.getByLabel("Bring-in (% Small Bet)").fill("30");
-    await expect(
-      page.getByText("Bring-in: 3", { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
   });
 });
