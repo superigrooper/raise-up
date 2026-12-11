@@ -7,6 +7,7 @@ import { ThemeSelector } from "@/components/ThemeSelector";
 export default function AppTopBar() {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
+  const isGuidePage = pathname === "/guide";
 
   return (
     <div className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white/90 shadow-sm backdrop-blur-xl navy:border-slate-800 navy:bg-[#090916]/90">
@@ -22,11 +23,23 @@ export default function AppTopBar() {
               className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm font-bold text-gray-700 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-violet-300"
             >
               <span aria-hidden="true" className="text-base">⌂</span>
-              На главную
+              <span className="hidden sm:inline">На главную</span>
             </Link>
           )}
         </div>
-        <ThemeSelector />
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {!isGuidePage && (
+            <Link
+              href="/guide"
+              aria-label="Справка и документация"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm font-bold text-gray-700 transition-colors hover:border-cyan-500 hover:text-cyan-700 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-cyan-300"
+            >
+              <span aria-hidden="true" className="text-base">?</span>
+              <span className="hidden sm:inline">Справка</span>
+            </Link>
+          )}
+          <ThemeSelector />
+        </div>
       </div>
     </div>
   );
