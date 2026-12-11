@@ -5,7 +5,10 @@ import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
-import generateBlindsGrid from "@/utils/generateBlindsGrid";
+import generateBlindsGrid, {
+  getNearestStandardBigBlind,
+  getNextStandardBigBlind,
+} from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
 
 interface TournamentStructureEditorProps {
@@ -29,9 +32,7 @@ export default function TournamentStructureEditor({
     if (!customBlindValues) {
       setDraftGrid((current) => current.map((row) => {
         if (row.isBreak || typeof row.bb !== "number") return row;
-        const lower = row.bb <= 2 ? 2 : 5 + Math.floor((row.bb - 5) / 5) * 5;
-        const upper = lower === 2 ? 5 : lower + 5;
-        const bb = row.bb <= 2 ? 2 : row.bb - lower <= upper - row.bb ? lower : upper;
+        const bb = getNearestStandardBigBlind(row.bb);
         return { ...row, bb, sb: calcSbFromBb(bb) };
       }));
     }
@@ -49,9 +50,9 @@ export default function TournamentStructureEditor({
       return current.map((row, rowIndex) => {
         if (rowIndex <= index || row.isBreak) return row;
 
-        const bb = !customBlindValues && previousBB === 2
-          ? 5
-          : previousBB + (customBlindValues ? 1 : 5);
+        const bb = customBlindValues
+          ? previousBB + 1
+          : getNextStandardBigBlind(previousBB);
         previousBB = bb;
 
         return {
@@ -187,7 +188,7 @@ export default function TournamentStructureEditor({
             Ручная настройка структуры
           </h4>
           <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-            Настрой длительность отдельных уровней, лимиты и перерывы. Кнопка «Пересчитать ниже» обновляет последующие ББ с шагом 5, а в кастомном режиме — с шагом 1.
+            Настрой длительность отдельных уровней, лимиты и перерывы. Кнопка «Пересчитать ниже» обновляет последующие ББ по стандартной сетке, а в кастомном режиме — с шагом 1.
           </p>
         </div>
         <button
@@ -245,7 +246,7 @@ export default function TournamentStructureEditor({
                           type="button"
                           disabled={!draftGrid.slice(index + 1).some((nextRow) => !nextRow.isBreak)}
                           onClick={() => recalculateFollowingBlinds(index)}
-                          title={`Пересчитать ББ последующих уровней с шагом ${customBlindValues ? 1 : 5}`}
+                          title={customBlindValues ? "Пересчитать последующие ББ с шагом 1" : "Пересчитать последующие ББ по стандартной сетке"}
                           className="whitespace-nowrap rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-[10px] font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-400"
                         >
                           Пересчитать ниже

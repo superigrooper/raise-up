@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  getNextStandardBigBlind,
+  getPreviousStandardBigBlind,
+  isStandardBigBlind,
+} from "@/utils/generateBlindsGrid";
 
 interface ValidatedNumberInputProps {
   id?: string;
@@ -42,7 +47,7 @@ export default function ValidatedNumberInput({
       parsed >= min &&
       (max === undefined || parsed <= max) &&
       (blindScale && !customValues
-        ? parsed === 2 || (parsed >= 5 && parsed % 5 === 0)
+        ? isStandardBigBlind(parsed)
         : blindScale || (parsed - min) % step === 0);
 
     if (!isValid) {
@@ -56,8 +61,9 @@ export default function ValidatedNumberInput({
   const changeByButton = (direction: -1 | 1) => {
     let nextValue: number;
     if (blindScale && !customValues) {
-      if (direction > 0) nextValue = value < 2 ? 2 : value < 5 ? 5 : value + 5;
-      else nextValue = value <= 2 ? 2 : value <= 5 ? 2 : value - 5;
+      nextValue = direction > 0
+        ? getNextStandardBigBlind(value)
+        : getPreviousStandardBigBlind(value);
     } else {
       nextValue = value + direction * step;
     }

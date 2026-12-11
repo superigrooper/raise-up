@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import generateBlindsGrid from "@/utils/generateBlindsGrid";
+import generateBlindsGrid, { getNearestStandardBigBlind } from "@/utils/generateBlindsGrid";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentConfig } from "@/types/poker";
 import NumberField from "./NumberField";
@@ -47,18 +47,11 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     setConfigValue(key, value);
   };
 
-  const nearestStandardBlind = (value: number) => {
-    if (value <= 2) return 2;
-    const lower = 5 + Math.floor((value - 5) / 5) * 5;
-    const upper = lower + 5;
-    return value - lower <= upper - value ? lower : upper;
-  };
-
   const handleCustomBlindValuesChange = (enabled: boolean) => {
     setCustomBlindValues(enabled);
     if (!enabled) {
-      handleChange("startBB", nearestStandardBlind(config.startBB));
-      handleChange("anteStartBB", nearestStandardBlind(config.anteStartBB));
+      handleChange("startBB", getNearestStandardBigBlind(config.startBB));
+      handleChange("anteStartBB", getNearestStandardBigBlind(config.anteStartBB));
     }
   };
 
