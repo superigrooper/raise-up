@@ -211,6 +211,21 @@ for (const theme of [
   for (const route of axeRoutes) {
     test(`axe-core: ${route.label} в ${theme.label}`, async ({ page }) => {
       await page.goto(route.path);
+
+      // Accessibility checks must inspect stable colors, not an intermediate
+      // frame of the theme transition triggered by the following click.
+      await page.addStyleTag({
+        content: `
+          *,
+          *::before,
+          *::after {
+            animation: none !important;
+            transition: none !important;
+            scroll-behavior: auto !important;
+          }
+        `,
+      });
+
       await page
         .getByRole("button", { name: theme.button, exact: true })
         .click();
