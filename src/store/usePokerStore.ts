@@ -6,6 +6,7 @@ import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import getSystemTheme from "@/utils/getSystemTheme";
 import migratePokerStore from "@/store/migratePokerStore";
+import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
 import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
@@ -317,6 +318,7 @@ export const usePokerStore = create<PokerState>()(
     {
       name: STORE_NAME,
       version: STORE_VERSION,
+      storage: createSafeJSONStorage<PokerState>(),
 
       // Сохраняем структуру турнира и состояние активного таймера.
       partialize: (state) => ({
@@ -335,6 +337,10 @@ export const usePokerStore = create<PokerState>()(
 
       migrate: (persistedState, version) =>
         migratePokerStore(persistedState, version, DEFAULT_THEME),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...migratePokerStore(persistedState, 12, DEFAULT_THEME),
+      }),
 
       onRehydrateStorage: () => (state) => {
         state?.restoreTimerState();

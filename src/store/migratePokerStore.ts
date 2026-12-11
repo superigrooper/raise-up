@@ -1,5 +1,11 @@
 import { defaultPresets } from "@/db/presets";
-import type { PokerState, Theme, TournamentConfig } from "@/types/poker";
+import type {
+  PokerState,
+  SavedTournamentPreset,
+  Theme,
+  TournamentConfig,
+  TournamentRow,
+} from "@/types/poker";
 
 type MigratedPokerState = Pick<
   PokerState,
@@ -16,26 +22,207 @@ type MigratedPokerState = Pick<
   | "timerUpdatedAt"
 >;
 
-type PersistedPokerState = Partial<
-  Pick<
-    PokerState,
-    | "activePresetId"
-    | "customPresets"
-    | "customBlindValues"
-    | "grid"
-    | "isCustomGrid"
-    | "currentIndex"
-    | "secondsLeft"
-    | "isPaused"
-    | "timerUpdatedAt"
-    | "theme"
-  >
-> & {
-  config?: Partial<TournamentConfig>;
-};
+const DEFAULT_CONFIG = defaultPresets[0].config;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isPositiveInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+}
+
+function isNonNegativeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isFinitePositiveNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+function normalizeConfig(value: unknown): TournamentConfig {
+  const persisted = isRecord(value) ? value : {};
+
+  return {
+    startBB: isPositiveInteger(persisted.startBB)
+      ? persisted.startBB
+      : DEFAULT_CONFIG.startBB,
+    levelDuration: isPositiveInteger(persisted.levelDuration)
+      ? persisted.levelDuration
+      : DEFAULT_CONFIG.levelDuration,
+    useAnte:
+      typeof persisted.useAnte === "boolean"
+        ? persisted.useAnte
+        : DEFAULT_CONFIG.useAnte,
+    anteMode:
+      persisted.anteMode === "standard" || persisted.anteMode === "bb"
+        ? persisted.anteMode
+        : DEFAULT_CONFIG.anteMode,
+    anteStartBB: isPositiveInteger(persisted.anteStartBB)
+      ? persisted.anteStartBB
+      : DEFAULT_CONFIG.anteStartBB,
+    breakEvery: isNonNegativeInteger(persisted.breakEvery)
+      ? persisted.breakEvery
+      : DEFAULT_CONFIG.breakEvery,
+    breakDuration: isPositiveInteger(persisted.breakDuration)
+      ? persisted.breakDuration
+      : DEFAULT_CONFIG.breakDuration,
+    warningTime: isNonNegativeInteger(persisted.warningTime)
+      ? persisted.warningTime
+      : DEFAULT_CONFIG.warningTime,
+  };
+}
+
+function normalizeTournamentRow(value: unknown): TournamentRow | null {
+  if (
+    !isRecord(value) ||
+    typeof value.isBreak !== "boolean" ||
+    typeof value.labelText !== "string" ||
+    !isPositiveInteger(value.duration)
+  ) {
+    return null;
+  }
+
+  if (value.isBreak) {
+    if (
+      value.levelNum !== "—" ||
+      value.sb !== "—" ||
+      value.bb !== "—" ||
+      value.ante !== "—"
+    ) {
+      return null;
+    }
+
+    return {
+      isBreak: true,
+      levelNum: "—",
+      labelText: value.labelText,
+      sb: "—",
+      bb: "—",
+      ante: "—",
+      duration: value.duration,
+    };
+  }
+
+  if (
+    !isPositiveInteger(value.levelNum) ||
+    !isFinitePositiveNumber(value.sb) ||
+    !isFinitePositiveNumber(value.bb) ||
+    typeof value.ante !== "number" ||
+    !Number.isFinite(value.ante) ||
+    value.ante < 0
+  ) {
+    return null;
+  }
+
+  return {
+    isBreak: false,
+    levelNum: value.levelNum,
+    labelText: value.labelText,
+    sb: value.sb,
+    bb: value.bb,
+    ante: value.ante,
+    duration: value.duration,
+  };
+}
+
+function normalizeGrid(value: unknown): TournamentRow[] {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .map(normalizeTournamentRow)
+    .filter((row): row is TournamentRow => row !== null);
+}
+
+function normalizeSavedPreset(value: unknown): SavedTournamentPreset | null {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    value.id.length === 0 ||
+    typeof value.name !== "string" ||
+    value.name.trim().length === 0 ||
+    !Array.isArray(value.grid)
+  ) {
+    return null;
+  }
+
+  const grid = normalizeGrid(value.grid);
+  if (grid.length === 0) return null;
+
+  return {
+    id: value.id,
+    name: value.name,
+    config: normalizeConfig(value.config),
+    grid,
+    customBlindValues:
+      typeof value.customBlindValues === "boolean"
+        ? value.customBlindValues
+        : false,
+  };
+}
+
+function normalizeCustomPresets(value: unknown): SavedTournamentPreset[] {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .map(normalizeSavedPreset)
+    .filter((preset): preset is SavedTournamentPreset => preset !== null);
+}
+
+function normalizeTheme(value: unknown, fallback: Theme): Theme {
+  return value === "navy" || value === "light" ? value : fallback;
+}
+
+function normalizeCurrentState(
+  persisted: Record<string, unknown>,
+  defaultTheme: Theme,
+  now: number,
+): MigratedPokerState {
+  const config = normalizeConfig(persisted.config);
+  const grid = normalizeGrid(persisted.grid);
+  const customGridRequested = persisted.isCustomGrid === true;
+  const isCustomGrid = customGridRequested && grid.length > 0;
+  const maxIndex = Math.max(0, grid.length - 1);
+  const currentIndex =
+    typeof persisted.currentIndex === "number" &&
+    Number.isSafeInteger(persisted.currentIndex) &&
+    persisted.currentIndex >= 0
+      ? Math.min(persisted.currentIndex, maxIndex)
+      : 0;
+
+  return {
+    config,
+    activePresetId:
+      typeof persisted.activePresetId === "string" &&
+      persisted.activePresetId.length > 0
+        ? persisted.activePresetId
+        : defaultPresets[0].id,
+    customPresets: normalizeCustomPresets(persisted.customPresets),
+    customBlindValues:
+      typeof persisted.customBlindValues === "boolean"
+        ? persisted.customBlindValues
+        : false,
+    theme: normalizeTheme(persisted.theme, defaultTheme),
+    grid,
+    isCustomGrid,
+    currentIndex,
+    secondsLeft:
+      grid.length === 0
+        ? config.levelDuration * 60
+        : isNonNegativeInteger(persisted.secondsLeft)
+          ? persisted.secondsLeft
+          : grid[currentIndex].duration * 60,
+    isPaused:
+      grid.length === 0 || typeof persisted.isPaused !== "boolean"
+        ? true
+        : persisted.isPaused,
+    timerUpdatedAt:
+      typeof persisted.timerUpdatedAt === "number" &&
+      Number.isFinite(persisted.timerUpdatedAt) &&
+      persisted.timerUpdatedAt >= 0
+        ? persisted.timerUpdatedAt
+        : now,
+  };
 }
 
 export default function migratePokerStore(
@@ -44,41 +231,26 @@ export default function migratePokerStore(
   defaultTheme: Theme,
   now = Date.now(),
 ): MigratedPokerState {
-  const persisted = (
-    isRecord(persistedState) ? persistedState : {}
-  ) as PersistedPokerState;
+  const persisted = isRecord(persistedState) ? persistedState : {};
 
-  // Version 12 contains the current classic timer state. Keep it intact
-  // while filling in fields that may be absent from older saved records.
+  // Version 12 contains the current classic timer state. Keep valid values
+  // while filling missing or malformed fields with safe defaults.
   if (version === 12) {
-    return {
-      config: { ...defaultPresets[0].config, ...persisted.config },
-      activePresetId: persisted.activePresetId ?? defaultPresets[0].id,
-      customPresets: persisted.customPresets ?? [],
-      customBlindValues: persisted.customBlindValues ?? false,
-      grid: persisted.grid ?? [],
-      isCustomGrid: persisted.isCustomGrid ?? false,
-      currentIndex: persisted.currentIndex ?? 0,
-      secondsLeft:
-        persisted.secondsLeft ?? defaultPresets[0].config.levelDuration * 60,
-      isPaused: persisted.isPaused ?? true,
-      timerUpdatedAt: persisted.timerUpdatedAt ?? now,
-      theme: persisted.theme ?? defaultTheme,
-    };
+    return normalizeCurrentState(persisted, defaultTheme, now);
   }
 
   // Older schemas may contain the retired timed H.O.R.S.E. state.
   return {
-    config: { ...defaultPresets[0].config },
+    ...normalizeCurrentState({ theme: persisted.theme }, defaultTheme, now),
+    config: { ...DEFAULT_CONFIG },
     activePresetId: defaultPresets[0].id,
     customPresets: [],
     customBlindValues: false,
     grid: [],
     isCustomGrid: false,
     currentIndex: 0,
-    secondsLeft: defaultPresets[0].config.levelDuration * 60,
+    secondsLeft: DEFAULT_CONFIG.levelDuration * 60,
     isPaused: true,
     timerUpdatedAt: now,
-    theme: persisted.theme ?? defaultTheme,
   };
 }

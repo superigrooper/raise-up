@@ -55,6 +55,211 @@ async function startHorseBreak(page: import("@playwright/test").Page) {
 }
 
 test.describe("Восстановление после закрытия браузерного сеанса", () => {
+  test("запускает классический таймер с чистого состояния при повреждённом JSON", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem("poker-timer", "{ this is not valid JSON");
+    });
+
+    await page.goto(`${BASE_URL}/timer`);
+    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
+    await expect(page.getByTestId("timer-clock")).toHaveText("15:00");
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const raw = window.localStorage.getItem("poker-timer");
+          if (!raw) return null;
+          try {
+            return JSON.parse(raw).version;
+          } catch {
+            return "invalid";
+          }
+        }),
+      )
+      .toBe(13);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("нормализует частично повреждённое сохранение классического таймера", async ({
+    page,
+  }) => {
+    const partialStorage = {
+      version: 13,
+      state: {
+        config: {
+          startBB: 10,
+          levelDuration: "invalid",
+          useAnte: true,
+          anteMode: "unknown",
+        },
+        customPresets: "not-an-array",
+        customBlindValues: "yes",
+        theme: "unknown",
+        grid: [
+          null,
+          {
+            isBreak: false,
+            levelNum: 1,
+            labelText: "Повреждённый уровень",
+            sb: "bad",
+            bb: 10,
+            ante: 0,
+            duration: 15,
+          },
+        ],
+        isCustomGrid: true,
+        currentIndex: 99,
+        secondsLeft: -30,
+        isPaused: "false",
+        timerUpdatedAt: "yesterday",
+      },
+    };
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+
+    await page.addInitScript((storageValue) => {
+      window.localStorage.setItem("poker-timer", JSON.stringify(storageValue));
+    }, partialStorage);
+
+    await page.goto(`${BASE_URL}/timer`);
+    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
+    await expect(page.getByTestId("timer-clock")).toHaveText("15:00");
+
+    const persistedValue = await page.evaluate(() => {
+      const raw = window.localStorage.getItem("poker-timer");
+      return raw ? JSON.parse(raw) : null;
+    });
+    expect(persistedValue?.version).toBe(13);
+    expect(persistedValue?.state).toMatchObject({
+      config: {
+        startBB: 10,
+        levelDuration: 15,
+        useAnte: true,
+        anteMode: "standard",
+      },
+      customPresets: [],
+      customBlindValues: false,
+      grid: expect.any(Array),
+      isCustomGrid: false,
+      currentIndex: 0,
+      secondsLeft: 900,
+      isPaused: true,
+    });
+    expect(persistedValue.state.grid.length).toBeGreaterThan(0);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("открывает H.O.R.S.E. с чистым состоянием при повреждённом JSON", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem("horse-mode", "{ malformed JSON");
+    });
+
+    await page.goto(`${BASE_URL}/horse`);
+    await expect(
+      page.getByRole("heading", { name: disciplines[0], exact: true }),
+    ).toBeVisible();
+    await expect(page.getByTestId("horse-history-count")).toHaveText("0");
+    await expect(page.getByTestId("horse-history-total-hands")).toHaveText("0");
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const raw = window.localStorage.getItem("horse-mode");
+          if (!raw) return null;
+          try {
+            return JSON.parse(raw).version;
+          } catch {
+            return "invalid";
+          }
+        }),
+      )
+      .toBe(5);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("нормализует частично повреждённые настройки и историю H.O.R.S.E.", async ({
+    page,
+  }) => {
+    const partialStorage = {
+      version: 5,
+      state: {
+        config: {
+          playersCount: 3,
+          bringInPercent: 150,
+          breakDurationMinutes: 7,
+          smallBetLevels: "not-an-array",
+        },
+        activePresetId: 123,
+        currentDisciplineIndex: 99,
+        currentBlindLevelIndex: 99,
+        completedCyclesAtBlindLevel: -2,
+        handsCompleted: "one",
+        handsTarget: 1,
+        isStarted: "yes",
+        isOnBreak: false,
+        disciplineStats: {
+          holdem: { hands: "many", completedRuns: -1 },
+        },
+        tournamentHistory: "not-an-array",
+        isFinished: false,
+      },
+    };
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+
+    await page.addInitScript((storageValue) => {
+      window.localStorage.setItem("horse-mode", JSON.stringify(storageValue));
+    }, partialStorage);
+
+    await page.goto(`${BASE_URL}/horse`);
+    await expect(
+      page.getByRole("heading", { name: disciplines[0], exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("2 / 4", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("horse-history-count")).toHaveText("0");
+    await expect(page.getByTestId("horse-history-total-hands")).toHaveText("0");
+
+    const persistedValue = await page.evaluate(() => {
+      const raw = window.localStorage.getItem("horse-mode");
+      return raw ? JSON.parse(raw) : null;
+    });
+    expect(persistedValue?.version).toBe(5);
+    expect(persistedValue?.state).toMatchObject({
+      config: {
+        playersCount: 3,
+        bringInPercent: 50,
+        breakDurationMinutes: 7,
+      },
+      activePresetId: "regular",
+      currentDisciplineIndex: 0,
+      currentBlindLevelIndex: 0,
+      completedCyclesAtBlindLevel: 0,
+      handsCompleted: 0,
+      handsTarget: 3,
+      isStarted: false,
+      isOnBreak: false,
+      disciplineStats: {
+        holdem: { hands: 0, completedRuns: 0 },
+        razz: { hands: 0, completedRuns: 0 },
+      },
+      tournamentHistory: [],
+    });
+    expect(persistedValue.state.config.smallBetLevels).toEqual(
+      expect.arrayContaining([2, 4, 8]),
+    );
+    expect(pageErrors).toEqual([]);
+  });
+
   test("мигрирует сохранённую структуру классического таймера с версии 12 на 13", async ({
     page,
   }) => {

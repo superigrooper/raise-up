@@ -205,7 +205,7 @@ export default function migrateHorseStore(
 
   const handsTarget = boundedInteger(
     persisted.handsTarget,
-    1,
+    2,
     10,
     config.playersCount,
   );

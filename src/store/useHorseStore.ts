@@ -8,6 +8,7 @@ import type {
   HorseTournamentHistoryEntry,
 } from "@/types/horse";
 import migrateHorseStore from "@/store/migrateHorseStore";
+import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
 
 const STORE_NAME = "horse-mode";
 const STORE_VERSION = 5;
@@ -344,6 +345,7 @@ export const useHorseStore = create<HorseStore>()(
     {
       name: STORE_NAME,
       version: STORE_VERSION,
+      storage: createSafeJSONStorage<HorseStore>(),
       skipHydration: true,
       partialize: (state) => ({
         config: state.config,
@@ -364,6 +366,10 @@ export const useHorseStore = create<HorseStore>()(
         isFinished: state.isFinished,
       }),
       migrate: (persistedState) => migrateHorseStore(persistedState),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...migrateHorseStore(persistedState),
+      }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },
