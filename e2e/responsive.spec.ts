@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const viewports = [
   { name: "мобильном экране 320 px", width: 320, height: 800 },
@@ -32,10 +32,7 @@ async function expectNoHorizontalOverflow(page: Page, route: string) {
   ).toBeLessThanOrEqual(dimensions.viewportWidth + 1);
 }
 
-async function expectInsideViewport(
-  locator: Locator,
-  viewportWidth: number,
-) {
+async function expectInsideViewport(locator: Locator, viewportWidth: number) {
   const bounds = await locator.boundingBox();
 
   if (!bounds) {
