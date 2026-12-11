@@ -7,7 +7,8 @@ const mainRoutes = [
   },
   {
     path: "/horse",
-    heading: /H\.O\.R\.S\.E\./,
+    heading: "H.O.R.S.E.",
+    exactHeading: true,
   },
   {
     path: "/calculator",
@@ -80,7 +81,10 @@ test.describe("Навигация приложения", () => {
         await expect(page.getByTestId(route.testId)).toBeVisible();
       } else {
         await expect(
-          page.getByRole("heading", { name: route.heading }),
+          page.getByRole("heading", {
+            name: route.heading,
+            exact: "exactHeading" in route && route.exactHeading,
+          }),
         ).toBeVisible();
       }
 
