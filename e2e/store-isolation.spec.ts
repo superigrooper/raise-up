@@ -8,7 +8,9 @@ const disciplines = [
   "Stud Hi-Lo 8-or-Better",
 ];
 
-async function applySingleLevelStructure(page: import("@playwright/test").Page) {
+async function applySingleLevelStructure(
+  page: import("@playwright/test").Page,
+) {
   await page.getByRole("button", { name: "Фиксированный шаг" }).click();
   await page.getByLabel("Стартовый Small Bet").fill("2");
   await page.getByLabel("Количество уровней").fill("1");
@@ -19,7 +21,9 @@ async function applySingleLevelStructure(page: import("@playwright/test").Page) 
     .click();
 }
 
-async function completeShortHorseTournament(page: import("@playwright/test").Page) {
+async function completeShortHorseTournament(
+  page: import("@playwright/test").Page,
+) {
   await page.getByRole("button", { name: "Начать турнир" }).click();
 
   for (const [index] of disciplines.entries()) {
@@ -155,7 +159,9 @@ test.describe("Изоляция состояния игровых режимов
 
     await expect(page.getByText("2 / 4", { exact: true })).toBeVisible();
     await completeShortHorseTournament(page);
-    await expect(page.getByTestId("horse-history-total-hands")).toHaveText("10");
+    await expect(page.getByTestId("horse-history-total-hands")).toHaveText(
+      "10",
+    );
     await expect(page.getByTestId("horse-history-total-runs")).toHaveText("5");
 
     const horseStorage = await page.evaluate(() =>
@@ -187,7 +193,9 @@ test.describe("Изоляция состояния игровых режимов
 
     await page.goto("/horse");
     await expect(page.getByTestId("horse-history-count")).toHaveText("1");
-    await expect(page.getByTestId("horse-history-total-hands")).toHaveText("10");
+    await expect(page.getByTestId("horse-history-total-hands")).toHaveText(
+      "10",
+    );
     await expect(page.getByTestId("horse-history-total-runs")).toHaveText("5");
   });
 });
