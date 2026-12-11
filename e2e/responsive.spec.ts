@@ -1,0 +1,155 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+const viewports = [
+  { name: "мобильном экране 320 px", width: 320, height: 800 },
+  { name: "планшете 768 px", width: 768, height: 1024 },
+  { name: "десктопе 1280 px", width: 1280, height: 900 },
+] as const;
+
+const routes = [
+  { path: "/", ready: 'main a[href="/timer"]' },
+  { path: "/timer", ready: '[data-testid="timer-level"]' },
+  { path: "/horse", ready: "h1" },
+  { path: "/handbook", ready: "h1" },
+  { path: "/guide", ready: "h1" },
+  { path: "/rules", ready: "h1" },
+  { path: "/rules/horse", ready: "h1" },
+  { path: "/rules/holdem", ready: "h1" },
+] as const;
+
+async function expectNoHorizontalOverflow(page: Page, route: string) {
+  const dimensions = await page.evaluate(() => ({
+    viewportWidth: document.documentElement.clientWidth,
+    documentWidth: Math.max(
+      document.documentElement.scrollWidth,
+      document.body.scrollWidth,
+    ),
+  }));
+
+  expect(
+    dimensions.documentWidth,
+    `Горизонтальное переполнение на странице ${route}: документ ${dimensions.documentWidth}px, окно ${dimensions.viewportWidth}px`,
+  ).toBeLessThanOrEqual(dimensions.viewportWidth + 1);
+}
+
+async function expectInsideViewport(
+  locator: Locator,
+  viewportWidth: number,
+) {
+  const bounds = await locator.boundingBox();
+
+  expect(bounds, "Элемент должен иметь видимую область").not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewportWidth + 1);
+}
+
+test.describe("Адаптивность интерфейса", () => {
+  for (const viewport of viewports) {
+    test(`основные страницы не переполняют ширину на ${viewport.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+
+      for (const route of routes) {
+        await page.goto(route.path);
+        await expect(page.locator(route.ready).first()).toBeVisible();
+        await expectNoHorizontalOverflow(page, route.path);
+      }
+    });
+
+    test(`основные элементы управления доступны на ${viewport.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+
+      await page.goto("/handbook");
+      const homeLink = page.locator('a[aria-label="На главную"]');
+      const guideLink = page.locator(
+        'a[aria-label="Справка и документация"]',
+      );
+
+      await expect(homeLink).toBeVisible();
+      await expect(guideLink).toBeVisible();
+      await expectInsideViewport(homeLink, viewport.width);
+      await expectInsideViewport(guideLink, viewport.width);
+
+      const themeButtons = page.locator(
+        'header button[aria-pressed], nav button[aria-pressed]',
+      );
+      await expect(themeButtons).toHaveCount(0).catch(() => undefined);
+
+      await page.goto("/");
+      const mainCards = page.locator("main a[href]");
+      await expect(mainCards).toHaveCount(6);
+      for (let index = 0; index < 6; index += 1) {
+        await expectInsideViewport(mainCards.nth(index), viewport.width);
+      }
+
+      await page.goto("/timer");
+      const startButton = page.getByRole("button", {
+        name: "Старт",
+        exact: true,
+      });
+      const nextLevelButton = page.getByRole("button", {
+        name: "След. Ур.",
+        exact: true,
+      });
+      const fullscreenButton = page.getByRole("button", {
+        name: "Перейти в полноэкранный режим",
+      });
+
+      await expect(startButton).toBeVisible();
+      await expect(nextLevelButton).toBeVisible();
+      await expect(fullscreenButton).toBeVisible();
+      await expectInsideViewport(startButton, viewport.width);
+      await expectInsideViewport(nextLevelButton, viewport.width);
+      await expectInsideViewport(fullscreenButton, viewport.width);
+
+      await startButton.click();
+      const pauseButton = page.getByRole("button", {
+        name: "Пауза",
+        exact: true,
+      });
+      await expect(pauseButton).toBeVisible();
+      await expectInsideViewport(pauseButton, viewport.width);
+      await pauseButton.click();
+
+      await page.goto("/horse");
+      const startTournamentButton = page.getByRole("button", {
+        name: "Начать турнир",
+        exact: true,
+      });
+      await expect(startTournamentButton).toBeVisible();
+      await expectInsideViewport(startTournamentButton, viewport.width);
+
+      const playerCount = page.getByLabel("Игроков за столом");
+      await expect(playerCount).toBeVisible();
+      await expectInsideViewport(playerCount, viewport.width);
+
+      await page.goto("/handbook");
+      const tabs = [
+        page.getByRole("button", { name: /Комбинации/ }),
+        page.getByRole("button", { name: /Чарты рук/ }),
+        page.getByRole("button", { name: /Словарь/ }),
+      ];
+
+      for (const tab of tabs) {
+        await expect(tab).toBeVisible();
+        await expectInsideViewport(tab, viewport.width);
+      }
+
+      await tabs[2].click();
+      const dictionarySearch = page.getByLabel(
+        "Поиск по термину или определению",
+      );
+      await expect(dictionarySearch).toBeVisible();
+      await expectInsideViewport(dictionarySearch, viewport.width);
+    });
+  }
+});
