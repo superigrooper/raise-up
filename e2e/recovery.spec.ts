@@ -205,9 +205,9 @@ test.describe("Восстановление после закрытия брау
           exact: true,
         }),
       ).toBeVisible();
-      await expect(reopenedPage.getByTestId("horse-blind-level")).toHaveText(
-        "2",
-      );
+      await expect(
+        reopenedPage.getByText("5 / 10", { exact: true }),
+      ).toBeVisible();
       await expect(reopenedPage.getByRole("timer")).toHaveCount(0);
 
       await reopenedPage.reload();
@@ -217,9 +217,9 @@ test.describe("Восстановление после закрытия брау
           exact: true,
         }),
       ).toBeVisible();
-      await expect(reopenedPage.getByTestId("horse-blind-level")).toHaveText(
-        "2",
-      );
+      await expect(
+        reopenedPage.getByText("5 / 10", { exact: true }),
+      ).toBeVisible();
 
       const horseStorageAfterContinue = await reopenedPage.evaluate(() =>
         window.localStorage.getItem("horse-mode"),
