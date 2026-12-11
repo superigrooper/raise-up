@@ -91,7 +91,9 @@ test.describe("Клавиатурное управление классичес�
 
     await expect(rows).toHaveCount(initialCount + 1);
     await expect(
-      page.getByRole("button", { name: "Открыть меню добавления строк перед Уровень 1" }),
+      page.getByRole("button", {
+        name: "Открыть меню добавления строк перед Уровень 1",
+      }),
     ).toBeFocused();
   });
 
