@@ -123,7 +123,7 @@ export default function StudRules() {
                     <span className="font-semibold">Стол (Флоп):</span>{" "}
                     <span className="font-mono">7♠️ K♥️ 2♣️</span>
                   </div>
-                  <div className="text-emerald-600 dark:text-cyan-400 font-medium mt-1">
+                  <div className="text-emerald-600 navy:text-cyan-400 font-medium mt-1">
                     Итог: Скрытая, мощная ловушка для оппонента.
                   </div>
                 </div>
@@ -146,7 +146,7 @@ export default function StudRules() {
                     <span className="font-semibold">Стол (Флоп):</span>{" "}
                     <span className="font-mono">J♥️ J♦️ 4♠️</span>
                   </div>
-                  <div className="text-amber-600 dark:text-amber-400 font-medium mt-1">
+                  <div className="text-amber-600 navy:text-amber-400 font-medium mt-1">
                     Итог: Очевидная рука. Оппоненты видят пару и играют
                     осторожно.
                   </div>

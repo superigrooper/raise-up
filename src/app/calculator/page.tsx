@@ -24,7 +24,7 @@ export default function CalculatorPage() {
           <div className="text-sm font-bold uppercase tracking-wider text-gray-800 navy:text-slate-200">
             Раздел в разработке
           </div>
-          <p className="text-xs mt-2 opacity-70 max-w-sm mx-auto leading-relaxed">
+          <p className="text-xs mt-2 max-w-sm mx-auto leading-relaxed text-gray-600 navy:text-slate-300">
             В будущих обновлениях здесь появится калькулятор распределения
             призового фонда и расчет эквити стартовых рук.
           </p>

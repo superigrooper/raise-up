@@ -110,7 +110,7 @@ export default function StudRules() {
               </h3>
               <p className="text-sm mb-3 text-slate-600 navy:text-slate-400">
                 На общем столе лежат карты:{" "}
-                <span className="font-mono bg-slate-100 dark:bg-slate-900 p-0.5 rounded">
+                <span className="font-mono bg-slate-100 navy:bg-slate-900 p-0.5 rounded">
                   J-8-4-2-9
                 </span>{" "}
                 (разные масти).
@@ -127,7 +127,7 @@ export default function StudRules() {
                 </li>
                 <li>
                   <strong>Игрок 2</strong> удерживает карманные{" "}
-                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                  <span className="font-mono font-bold text-slate-900 navy:text-white">
                     K♠️ J♣️
                   </span>
                   . Его лучшая рука — пара валетов с кикером Королем:{" "}

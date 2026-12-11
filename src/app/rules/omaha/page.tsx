@@ -96,12 +96,12 @@ export default function OmahaRules() {
               </h3>
               <p className="text-sm mb-3 text-slate-600 navy:text-slate-400">
                 На доске лежат 4 пиковые карты:{" "}
-                <span className="font-mono bg-slate-100 dark:bg-slate-900 p-0.5 rounded">
+                <span className="font-mono bg-slate-100 navy:bg-slate-900 p-0.5 rounded">
                   A♠️ - K♠️ - 8♠️ - 2♠️ - J♣️
                 </span>
                 .
                 <br />У вас на руках одна пиковая карта:{" "}
-                <span className="font-mono bg-slate-100 dark:bg-slate-900 p-0.5 rounded">
+                <span className="font-mono bg-slate-100 navy:bg-slate-900 p-0.5 rounded">
                   Q♠️ - 9♣️ - 7♥️ - 4♦️
                 </span>
                 .

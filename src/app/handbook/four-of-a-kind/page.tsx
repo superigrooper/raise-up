@@ -82,7 +82,7 @@ export default function StudRules() {
                 <span className="bg-white navy:bg-[#1C2541] px-3 py-1.5 rounded-lg shadow-sm text-slate-900 navy:text-white">
                   Q♣️
                 </span>
-                <span className="bg-white navy:bg-[#1C2541] px-3 py-1.5 rounded-lg shadow-sm text-red-500 border border-emerald-400 dark:border-cyan-500">
+                <span className="bg-white navy:bg-[#1C2541] px-3 py-1.5 rounded-lg shadow-sm text-red-500 border border-emerald-400 navy:border-cyan-500">
                   A♥️
                 </span>
               </div>
@@ -109,7 +109,7 @@ export default function StudRules() {
               </h3>
               <p className="text-sm mb-3 text-slate-600 navy:text-slate-400">
                 Представьте, что на стол вышли карты:{" "}
-                <span className="font-mono bg-slate-100 dark:bg-slate-900 p-0.5 rounded">
+                <span className="font-mono bg-slate-100 navy:bg-slate-900 p-0.5 rounded">
                   8-8-8-8-K
                 </span>
                 . У всех игроков автоматически собрано Каре восьмерок.
