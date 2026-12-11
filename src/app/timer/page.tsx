@@ -101,7 +101,7 @@ export default function Home() {
       >
         {!isTheaterMode && (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <button
                 type="button"
                 onClick={() =>
@@ -122,6 +122,16 @@ export default function Home() {
               >
                 ⚙️ Настройки
               </button>
+              <Link
+                href="/handbook"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Открыть справочник игрока в новой вкладке"
+                aria-label="Открыть справочник игрока в новой вкладке"
+                className="col-span-2 inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-700 transition-all hover:border-indigo-500 hover:text-indigo-600 navy:border-slate-800 navy:bg-[#121224] navy:text-slate-200 sm:col-span-1"
+              >
+                📚 Открыть справочник
+              </Link>
             </div>
 
             {activePanel && (
