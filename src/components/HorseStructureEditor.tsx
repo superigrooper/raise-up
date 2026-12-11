@@ -318,7 +318,7 @@ export default function HorseStructureEditor({
                   <span className="text-center text-xs font-bold tabular-nums text-gray-400">
                     {index + 1}
                   </span>
-                  <label className="min-w-0">
+                  <label className="relative min-w-0">
                     <span className="sr-only">{`Small Bet, уровень ${index + 1}`}</span>
                     <input
                       type="number"
