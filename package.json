@@ -28,11 +28,13 @@
     "@biomejs/biome": "2.4.2",
     "@playwright/test": "1.64.1",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "4.1.11",
     "babel-plugin-react-compiler": "1.0.0",
+    "jsdom": "^31.1.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "4.1.11"
