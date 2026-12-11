@@ -460,10 +460,7 @@ describe("useHorseStore — start and hand progression", () => {
     ["finished", { isStarted: false, isFinished: true }],
     ["waiting for the next discipline", { isStarted: true, isAwaitingNextDiscipline: true }],
   ])("does not complete a hand when %s", (_description, state) => {
-    useHorseStore.setState({
-      isStarted: true,
-      ...state,
-    });
+    useHorseStore.setState(state);
     const before = useHorseStore.getState();
 
     useHorseStore.getState().completeHand();
