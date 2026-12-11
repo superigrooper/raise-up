@@ -100,10 +100,14 @@ test.describe("Доступность интерфейса", () => {
 
     await expectNamedFormControls(page);
     await expect(
-      page.getByRole("button", { name: "Стартовый ББ: уменьшить" }),
+      page.getByRole("button", {
+        name: "Уменьшить значение поля Стартовый ББ",
+      }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Стартовый ББ: увеличить" }),
+      page.getByRole("button", {
+        name: "Увеличить значение поля Стартовый ББ",
+      }),
     ).toBeVisible();
   });
 
