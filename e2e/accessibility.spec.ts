@@ -9,13 +9,7 @@ const axeRoutes = [
   { path: "/rules/holdem", label: "Правила Холдема" },
 ] as const;
 
-const wcagTags = [
-  "wcag2a",
-  "wcag2aa",
-  "wcag21a",
-  "wcag21aa",
-  "wcag22aa",
-];
+const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 type AxeViolation = {
   id: string;
@@ -233,26 +227,29 @@ for (const theme of [
 
       await page.addScriptTag({ content: axe.source });
 
-      const violations = await page.evaluate(async (tags) => {
-        const axeRunner = (window as AxeWindow).axe;
-        if (!axeRunner) {
-          throw new Error("axe-core не удалось загрузить на страницу");
-        }
+      const violations = await page.evaluate(
+        async (tags) => {
+          const axeRunner = (window as AxeWindow).axe;
+          if (!axeRunner) {
+            throw new Error("axe-core не удалось загрузить на страницу");
+          }
 
-        const results = await axeRunner.run(document, {
-          runOnly: { type: "tag", values: tags },
-        });
+          const results = await axeRunner.run(document, {
+            runOnly: { type: "tag", values: tags },
+          });
 
-        return results.violations.map((violation) => ({
-          id: violation.id,
-          impact: violation.impact,
-          help: violation.help,
-          nodes: violation.nodes.map((node) => ({
-            target: node.target,
-            failureSummary: node.failureSummary,
-          })),
-        }));
-      }, [...wcagTags]);
+          return results.violations.map((violation) => ({
+            id: violation.id,
+            impact: violation.impact,
+            help: violation.help,
+            nodes: violation.nodes.map((node) => ({
+              target: node.target,
+              failureSummary: node.failureSummary,
+            })),
+          }));
+        },
+        [...wcagTags],
+      );
 
       expect(
         violations,
