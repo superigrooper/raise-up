@@ -318,7 +318,7 @@ export const usePokerStore = create<PokerState>()(
     {
       name: STORE_NAME,
       version: STORE_VERSION,
-      storage: createSafeJSONStorage<PokerState>(),
+      storage: createSafeJSONStorage<ReturnType<typeof migratePokerStore>>(),
 
       // Сохраняем структуру турнира и состояние активного таймера.
       partialize: (state) => ({

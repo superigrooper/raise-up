@@ -345,7 +345,7 @@ export const useHorseStore = create<HorseStore>()(
     {
       name: STORE_NAME,
       version: STORE_VERSION,
-      storage: createSafeJSONStorage<HorseStore>(),
+      storage: createSafeJSONStorage<ReturnType<typeof migrateHorseStore>>(),
       skipHydration: true,
       partialize: (state) => ({
         config: state.config,
