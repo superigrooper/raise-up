@@ -99,7 +99,7 @@ test.describe("Клавиатурное управление классичес�
       name: "Название структуры «E2E: клавиатурная структура»",
     });
     await expect(reopenedRenameInput).toBeFocused();
-    await reopenedRenameInput.press("Control+A");
+    await reopenedRenameInput.press("ControlOrMeta+A");
     await reopenedRenameInput.pressSequentially(renamedName);
     await page.keyboard.press("Enter");
 

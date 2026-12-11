@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - development/custom-presets
+      - development/keyboard-accessibility
   pull_request:
     branches:
       - development/custom-presets
+      - development/keyboard-accessibility
   workflow_dispatch:
 
 permissions:
