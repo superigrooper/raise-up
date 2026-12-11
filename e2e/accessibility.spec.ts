@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const headingRoutes = [
   "/",
@@ -14,9 +14,7 @@ const headingRoutes = [
 ] as const;
 
 async function expectNamedFormControls(page: Page) {
-  const controls = page.locator(
-    'input:not([type="hidden"]), select, textarea',
-  );
+  const controls = page.locator('input:not([type="hidden"]), select, textarea');
   const count = await controls.count();
 
   expect(count).toBeGreaterThan(0);
