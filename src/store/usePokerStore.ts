@@ -51,6 +51,7 @@ export const usePokerStore = create<PokerState>()(
 
         set({
           config: { ...preset.config },
+          customBlindValues: false,
           activePresetId: presetId,
           isCustomGrid: false,
         });

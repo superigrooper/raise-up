@@ -439,6 +439,13 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                       </p>
                     </div>
 
+                    <div className="mt-3 rounded-lg bg-white p-3 navy:bg-[#121224]">
+                      <p className="text-xs font-bold text-gray-700 navy:text-slate-200">Режим блайндов</p>
+                      <p className="mt-1 text-xs text-gray-600 navy:text-slate-400">
+                        {previewCustomPreset.customBlindValues ? "Разрешены любые целые значения" : "Только значения стандартной сетки"}
+                      </p>
+                    </div>
+
                     <div className="mt-5">
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <h5 className="text-xs font-bold uppercase tracking-wider text-gray-600 navy:text-slate-300">Полная структура блайндов</h5>
