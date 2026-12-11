@@ -37,10 +37,13 @@ pnpm start
 
 - `pnpm test` — однократный запуск всех тестов без watch-режима.
 - `pnpm test:watch` — интерактивный запуск с повторным выполнением после изменений.
+- `pnpm test:coverage` — запуск unit-тестов с измерением покрытия кода.
 - Конфигурация находится в `vitest.config.mts`; тесты размещаются рядом с исходными модулями и имеют суффикс `.test.ts`.
-- Первое покрытие включает генерацию классической сетки блайндов и перерывов, стандартные/кастомные значения ББ, расчёт малого блайнда и анте, а также перенумерацию строк.
+- Покрытие измеряется провайдером V8. В отчёт включаются исходники `src/**/*.{ts,tsx}`; тестовые файлы, декларации типов и каталог доменных типов исключены.
+- После запуска `pnpm test:coverage` текстовая сводка выводится в терминал, HTML-отчёт создаётся в `coverage/index.html`, а формат LCOV — в `coverage/lcov.info`. Каталог `coverage/` не коммитится.
+- Отчёт включает и файлы, которые пока не импортируются тестами, поэтому непроверенные модули будут видны с нулевым покрытием. Порог покрытия пока не установлен: сначала собираем исходные показатели и определяем приоритеты тестирования.
 
-После добавления или обновления зависимостей выполните `pnpm install`, чтобы синхронизировать `pnpm-lock.yaml`. Перед отправкой изменений запускайте `pnpm test`, `pnpm build` и `pnpm lint`.
+После добавления или обновления зависимостей выполните `pnpm install`, чтобы синхронизировать `pnpm-lock.yaml`. Перед отправкой изменений запускайте `pnpm test`, при анализе покрытия — `pnpm test:coverage`, а также `pnpm build` и `pnpm lint`.
 
 ### Автоматические e2e-тесты
 
@@ -65,7 +68,7 @@ Unit-тесты Vitest и браузерные e2e-тесты Playwright зап�
 
 ### Непрерывная интеграция (GitHub Actions)
 
-Workflow `.github/workflows/ci.yml` автоматически запускается при push в `development/custom-presets`, при создании/обновлении pull request в эту ветку и вручную через GitHub Actions. В одном job он выполняет установку зависимостей с `--frozen-lockfile`, Biome, unit-тесты Vitest, production-сборку Next.js, установку Chromium и e2e-тесты Playwright. При завершении запуска HTML-отчёт Playwright загружается в Actions artifacts, чтобы его можно было открыть из страницы конкретного workflow run.
+Workflow `.github/workflows/ci.yml` автоматически запускается при push в `development/custom-presets`, при создании/обновлении pull request в эту ветку и вручную через GitHub Actions. В одном job он выполняет установку зависимостей с `--frozen-lockfile`, Biome, unit-тесты Vitest с покрытием V8, production-сборку Next.js, установку Chromium и e2e-тесты Playwright. HTML-отчёты Playwright и Vitest Coverage загружаются в Actions artifacts, чтобы их можно было открыть со страницы конкретного workflow run.
 
 Для workflow используются Node.js 24 и версия pnpm, зафиксированная полем `packageManager` в `package.json`. Для установки и кэширования применяются официальные GitHub Actions: `actions/checkout`, `pnpm/action-setup`, `actions/setup-node` и `actions/upload-artifact`.
 
