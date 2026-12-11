@@ -319,7 +319,6 @@ export function TimerDisplay({
       >
         <button
           type="button"
-          aria-label="Перейти к следующему уровню"
           className={`
             flex-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
             text-sm md:text-base uppercase tracking-wider cursor-pointer shadow-md
@@ -335,6 +334,7 @@ export function TimerDisplay({
 
         <button
           type="button"
+          aria-label="Перейти к следующему уровню"
           className={`
             flex-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
             text-xs md:text-sm uppercase tracking-wider cursor-pointer shadow-md
