@@ -8,6 +8,8 @@ interface ValidatedNumberInputProps {
   min: number;
   max?: number;
   step?: number;
+  blindScale?: boolean;
+  customValues?: boolean;
   onChange: (value: number) => void;
   className?: string;
   disabled?: boolean;
@@ -19,6 +21,8 @@ export default function ValidatedNumberInput({
   min,
   max,
   step = 1,
+  blindScale = false,
+  customValues = false,
   onChange,
   className,
   disabled = false,
@@ -37,7 +41,9 @@ export default function ValidatedNumberInput({
       Number.isInteger(parsed) &&
       parsed >= min &&
       (max === undefined || parsed <= max) &&
-      (parsed - min) % step === 0;
+      (blindScale && !customValues
+        ? parsed === 2 || (parsed >= 5 && parsed % 5 === 0)
+        : blindScale || (parsed - min) % step === 0);
 
     if (!isValid) {
       setDraft(String(value));
@@ -47,13 +53,28 @@ export default function ValidatedNumberInput({
     onChange(parsed);
   };
 
+  const changeByButton = (direction: -1 | 1) => {
+    let nextValue: number;
+    if (blindScale && !customValues) {
+      if (direction > 0) nextValue = value < 2 ? 2 : value < 5 ? 5 : value + 5;
+      else nextValue = value <= 2 ? 2 : value <= 5 ? 2 : value - 5;
+    } else {
+      nextValue = value + direction * step;
+    }
+    nextValue = Math.max(min, max === undefined ? nextValue : Math.min(max, nextValue));
+    setDraft(String(nextValue));
+    onChange(nextValue);
+  };
+
   return (
+    <div className="inline-flex items-stretch">
+      <button type="button" disabled={disabled || value <= min} onClick={() => changeByButton(-1)} className="rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-2 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300" aria-label="Уменьшить значение">−</button>
     <input
       id={id}
       type="number"
       min={min}
       max={max}
-      step={step}
+      step={blindScale ? "any" : step}
       value={draft}
       disabled={disabled}
       onChange={(event) => setDraft(event.target.value)}
@@ -61,7 +82,9 @@ export default function ValidatedNumberInput({
       onKeyDown={(event) => {
         if (event.key === "Enter") event.currentTarget.blur();
       }}
-      className={className}
+      className={`${className ?? ""} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none rounded-none`}
     />
+      <button type="button" disabled={disabled || (max !== undefined && value >= max)} onClick={() => changeByButton(1)} className="rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-2 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300" aria-label="Увеличить значение">+</button>
+    </div>
   );
 }

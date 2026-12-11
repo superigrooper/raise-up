@@ -22,6 +22,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     selectPreset,
   } = usePokerStore();
 
+  const [customBlindValues, setCustomBlindValues] = useState(false);
   const [previewPresetId, setPreviewPresetId] = useState(
     () => presets.find((preset) => preset.id === "regular")?.id ?? presets[0]?.id ?? "",
   );
@@ -44,6 +45,21 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     value: TournamentConfig[K],
   ) => {
     setConfigValue(key, value);
+  };
+
+  const nearestStandardBlind = (value: number) => {
+    if (value <= 2) return 2;
+    const lower = 5 + Math.floor((value - 5) / 5) * 5;
+    const upper = lower + 5;
+    return value - lower <= upper - value ? lower : upper;
+  };
+
+  const handleCustomBlindValuesChange = (enabled: boolean) => {
+    setCustomBlindValues(enabled);
+    if (!enabled) {
+      handleChange("startBB", nearestStandardBlind(config.startBB));
+      handleChange("anteStartBB", nearestStandardBlind(config.anteStartBB));
+    }
   };
 
   const handleApply = () => {
@@ -224,6 +240,10 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
       {panelHeader}
 
       <div className="mb-4 border-t border-gray-100 pt-4 navy:border-slate-900/50">
+        <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-600 navy:text-slate-300">
+          <input type="checkbox" checked={customBlindValues} onChange={(event) => handleCustomBlindValuesChange(event.target.checked)} className="h-4 w-4 cursor-pointer accent-[#e94560]" />
+          Кастомные значения блайндов
+        </label>
         <div className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">
           Основные параметры
         </div>
@@ -233,8 +253,9 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
             id="startBB"
             label="Стартовый ББ:"
             value={config.startBB}
-            min={5}
-            step={5}
+            min={2}
+            blindScale
+            customValues={customBlindValues}
             onChange={(value) => handleChange("startBB", value)}
           />
 
@@ -282,8 +303,9 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                 id="anteStartBB"
                 label="Анте начиная с ББ ≥:"
                 value={config.anteStartBB}
-                min={5}
-                step={5}
+                min={2}
+                blindScale
+                customValues={customBlindValues}
                 onChange={(value) => handleChange("anteStartBB", value)}
               />
             </>
@@ -319,7 +341,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
         </p>
       </div>
 
-      <TournamentStructureEditor onSaved={onClose} />
+      <TournamentStructureEditor onSaved={onClose} customBlindValues={customBlindValues} />
     </section>
   );
 }

@@ -10,10 +10,12 @@ import reindexGrid from "@/utils/reindexGrid";
 
 interface TournamentStructureEditorProps {
   onSaved: () => void;
+  customBlindValues: boolean;
 }
 
 export default function TournamentStructureEditor({
   onSaved,
+  customBlindValues,
 }: TournamentStructureEditorProps) {
   const { grid, config, saveCustomGrid } = usePokerStore();
   const [draftGrid, setDraftGrid] = useState<TournamentRow[]>(grid);
@@ -22,6 +24,18 @@ export default function TournamentStructureEditor({
   useEffect(() => {
     setDraftGrid(grid.map((row) => ({ ...row })));
   }, [grid]);
+
+  useEffect(() => {
+    if (!customBlindValues) {
+      setDraftGrid((current) => current.map((row) => {
+        if (row.isBreak || typeof row.bb !== "number") return row;
+        const lower = row.bb <= 2 ? 2 : 5 + Math.floor((row.bb - 5) / 5) * 5;
+        const upper = lower === 2 ? 5 : lower + 5;
+        const bb = row.bb <= 2 ? 2 : row.bb - lower <= upper - row.bb ? lower : upper;
+        return { ...row, bb, sb: calcSbFromBb(bb) };
+      }));
+    }
+  }, [customBlindValues]);
 
   const updateDraftRow = (index: number, fields: Partial<TournamentRow>) => {
     setDraftGrid((current) => {
@@ -195,7 +209,9 @@ export default function TournamentStructureEditor({
                         </span>
                         <ValidatedNumberInput
                           value={Number(row.bb)}
-                          min={1}
+                          min={2}
+                          blindScale
+                          customValues={customBlindValues}
                           onChange={(bb) => updateDraftRow(index, { bb })}
                           className="w-20 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs font-extrabold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
                         />
