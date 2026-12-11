@@ -253,7 +253,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
             id="startBB"
             label="Стартовый ББ:"
             value={config.startBB}
-            min={2}
+            min={customBlindValues ? 1 : 2}
             blindScale
             customValues={customBlindValues}
             onChange={(value) => handleChange("startBB", value)}
@@ -303,7 +303,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                 id="anteStartBB"
                 label="Анте начиная с ББ ≥:"
                 value={config.anteStartBB}
-                min={2}
+                min={customBlindValues ? 1 : 2}
                 blindScale
                 customValues={customBlindValues}
                 onChange={(value) => handleChange("anteStartBB", value)}

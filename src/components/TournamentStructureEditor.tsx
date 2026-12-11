@@ -209,7 +209,7 @@ export default function TournamentStructureEditor({
                         </span>
                         <ValidatedNumberInput
                           value={Number(row.bb)}
-                          min={2}
+                          min={customBlindValues ? 1 : 2}
                           blindScale
                           customValues={customBlindValues}
                           onChange={(bb) => updateDraftRow(index, { bb })}
