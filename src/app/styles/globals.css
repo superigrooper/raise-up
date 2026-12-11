@@ -29,6 +29,58 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/*
+ * Цвета текста и акцентов с проверенным контрастом WCAG AA.
+ * Значения переопределяют стандартные токены Tailwind в обеих темах.
+ */
+:root {
+  --color-gray-400: #596579;
+  --color-gray-500: #4b5563;
+  --color-slate-400: #526174;
+  --color-slate-500: #526174;
+  --color-emerald-500: #047857;
+  --color-emerald-600: #047857;
+  --color-red-500: #b4233b;
+  --color-violet-500: #6d28d9;
+}
+
+.navy {
+  --color-gray-400: #b0becf;
+  --color-gray-500: #b0becf;
+  --color-gray-600: #b0becf;
+  --color-slate-400: #b0becf;
+  --color-slate-500: #b0becf;
+  --color-slate-600: #9baac0;
+}
+
+/* Кастомный красный брендовый акцент: тёмный текст и фон для AA-контраста. */
+[class~="bg-[#e94560]"] {
+  background-color: #b4233b;
+}
+
+[class~="text-[#e94560]"] {
+  color: #b4233b;
+}
+
+.navy [class~="text-[#e94560]"] {
+  color: #ff8298;
+}
+
+/* Янтарный текст на светлом фоне перерыва. */
+[class~="text-amber-500/80"] {
+  color: #8a4b08;
+}
+
+.navy [class~="text-amber-500/80"] {
+  color: #fbbf24;
+}
+
+/* Фиолетовые подписи в тёмной теме должны оставаться светлыми. */
+.navy [class~="text-violet-500"] {
+  color: #c4b5fd;
+}
+
+
 /* Единый, хорошо заметный индикатор клавиатурного фокуса. */
 :where(a, button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 3px solid #e94560;

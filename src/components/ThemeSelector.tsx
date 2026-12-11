@@ -37,7 +37,7 @@ export function ThemeSelector() {
         <button
           key={t.id}
           type="button"
-          aria-label={t.id === "navy" ? "Темная тема" : "Светлая тема"}
+          aria-label={t.id === "navy" ? "Темно: темная тема" : "Светло: светлая тема"}
           aria-pressed={theme === t.id}
           onClick={() => setTheme(t.id)}
           className={`flex 
