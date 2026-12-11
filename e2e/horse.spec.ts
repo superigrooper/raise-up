@@ -266,7 +266,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
 
     await page.reload();
     await expect(page.getByTestId("horse-history-count")).toHaveText("1");
-    await expect(page.getByTestId("horse-history-total-hands")).toHaveText("10");
+    await expect(page.getByTestId("horse-history-total-hands")).toHaveText(
+      "10",
+    );
     await expect(page.getByTestId("horse-history-total-runs")).toHaveText("5");
     await expect(page.getByTestId("horse-history-entry").first()).toContainText(
       "Пользовательская структура",
