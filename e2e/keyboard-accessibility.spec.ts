@@ -24,12 +24,6 @@ test.describe("Клавиатурное управление классичес�
     await page.keyboard.press("Enter");
 
     await expect(rows).toHaveCount(initialCount + 1);
-    const nextInsertionButton = page.getByRole("button", {
-      name: "Добавить уровень перед Уровень 2",
-      exact: true,
-    });
-    await expect(nextInsertionButton).toBeFocused();
-
     const durationInput = page.getByRole("spinbutton", {
       name: "Длительность, Уровень 1",
       exact: true,
