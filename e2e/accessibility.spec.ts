@@ -1,4 +1,42 @@
 import { expect, type Page, test } from "@playwright/test";
+import axe from "axe-core";
+
+const axeRoutes = [
+  { path: "/", label: "Главная" },
+  { path: "/timer", label: "Таймер", openSettings: true },
+  { path: "/horse", label: "H.O.R.S.E." },
+  { path: "/handbook", label: "Справочник", openDictionary: true },
+  { path: "/rules/holdem", label: "Правила Холдема" },
+] as const;
+
+const wcagTags = [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa",
+];
+
+type AxeViolation = {
+  id: string;
+  impact: string | null;
+  help: string;
+  nodes: Array<{
+    target: string[];
+    failureSummary: string | null;
+  }>;
+};
+
+type AxeWindow = Window & {
+  axe?: {
+    run: (
+      context: Document,
+      options: { runOnly: { type: "tag"; values: string[] } },
+    ) => Promise<{ violations: AxeViolation[] }>;
+  };
+};
+
+
 
 const headingRoutes = [
   "/",
@@ -173,3 +211,54 @@ test.describe("Доступность интерфейса", () => {
     );
   });
 });
+
+for (const theme of [
+  { id: "light", label: "светлой теме", button: "Светлая тема" },
+  { id: "navy", label: "тёмно-синей теме", button: "Темная тема" },
+]) {
+  for (const route of axeRoutes) {
+    test(`axe-core: ${route.label} в ${theme.label}`, async ({ page }) => {
+      await page.goto(route.path);
+      await page
+        .getByRole("button", { name: theme.button, exact: true })
+        .click();
+
+      if ("openSettings" in route && route.openSettings) {
+        await page.getByRole("button", { name: /Настройки/ }).click();
+      }
+
+      if ("openDictionary" in route && route.openDictionary) {
+        await page.getByRole("button", { name: /Словарь/ }).click();
+      }
+
+      await page.addScriptTag({ content: axe.source });
+
+      const violations = await page.evaluate(async (tags) => {
+        const axeRunner = (window as AxeWindow).axe;
+        if (!axeRunner) {
+          throw new Error("axe-core не удалось загрузить на страницу");
+        }
+
+        const results = await axeRunner.run(document, {
+          runOnly: { type: "tag", values: tags },
+        });
+
+        return results.violations.map((violation) => ({
+          id: violation.id,
+          impact: violation.impact,
+          help: violation.help,
+          nodes: violation.nodes.map((node) => ({
+            target: node.target,
+            failureSummary: node.failureSummary,
+          })),
+        }));
+      }, [...wcagTags]);
+
+      expect(
+        violations,
+        `Нарушения WCAG A/AA на ${route.path} в ${theme.label}:
+${JSON.stringify(violations, null, 2)}`,
+      ).toEqual([]);
+    });
+  }
+}
