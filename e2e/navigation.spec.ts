@@ -1,0 +1,170 @@
+import { expect, test } from "@playwright/test";
+
+const mainRoutes = [
+  {
+    path: "/timer",
+    testId: "timer-level",
+  },
+  {
+    path: "/horse",
+    heading: /H\.O\.R\.S\.E\./,
+  },
+  {
+    path: "/calculator",
+    heading: /Покерный калькулятор/,
+  },
+  {
+    path: "/rules",
+    heading: /Правила покера/,
+  },
+  {
+    path: "/guide",
+    heading: /Справка RAISE-UP/,
+  },
+  {
+    path: "/handbook",
+    heading: /Справочник игрока/,
+  },
+] as const;
+
+const rulePages = [
+  {
+    path: "/rules/holdem",
+    link: "/rules/holdem",
+    heading: /Безлимитный Техасский Холдем/,
+  },
+  {
+    path: "/rules/omaha",
+    link: "/rules/omaha",
+    heading: /Пот-Лимит Омаха/,
+  },
+  {
+    path: "/rules/stud",
+    link: "/rules/stud",
+    heading: /Семикарточный Стад/,
+  },
+  {
+    path: "/rules/horse",
+    link: "/rules/horse",
+    heading: /H\.O\.R\.S\.E\. — смешанная игра/,
+  },
+] as const;
+
+test.describe("Навигация приложения", () => {
+  test("главная страница показывает все шесть основных разделов", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const cards = page.locator("main a[href]");
+    await expect(cards).toHaveCount(6);
+
+    await expect(page.locator('main a[href="/timer"]')).toBeVisible();
+    await expect(page.locator('main a[href="/horse"]')).toBeVisible();
+    await expect(page.locator('main a[href="/calculator"]')).toBeVisible();
+    await expect(page.locator('main a[href="/rules"]')).toBeVisible();
+    await expect(page.locator('main a[href="/guide"]')).toBeVisible();
+    await expect(page.locator('main a[href="/handbook"]')).toBeVisible();
+  });
+
+  for (const route of mainRoutes) {
+    test(`открывает раздел ${route.path} и возвращает на главную`, async ({
+      page,
+    }) => {
+      await page.goto("/");
+
+      await page.locator(`main a[href="${route.path}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${route.path}/?$`));
+
+      if ("testId" in route) {
+        await expect(page.getByTestId(route.testId)).toBeVisible();
+      } else {
+        await expect(
+          page.getByRole("heading", { name: route.heading }),
+        ).toBeVisible();
+      }
+
+      const homeLink = page.locator('a[aria-label="На главную"]');
+      await expect(homeLink).toBeVisible();
+      await homeLink.click();
+
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.locator('main a[href="/timer"]')).toBeVisible();
+    });
+  }
+
+  test("верхняя панель открывает справку и возвращает на главную", async ({
+    page,
+  }) => {
+    await page.goto("/rules");
+
+    const guideLink = page.locator(
+      'a[aria-label="Справка и документация"]',
+    );
+    await expect(guideLink).toBeVisible();
+    await guideLink.click();
+
+    await expect(page).toHaveURL(/\/guide\/?$/);
+    await expect(
+      page.getByRole("heading", { name: /Справка RAISE-UP/ }),
+    ).toBeVisible();
+    await expect(
+      page.locator('a[aria-label="Справка и документация"]'),
+    ).toHaveCount(0);
+
+    await page.locator('a[aria-label="На главную"]').click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("ссылки в оглавлении справки ведут к существующим разделам", async ({
+    page,
+  }) => {
+    const sections = [
+      { label: "Начало работы", id: "start" },
+      { label: "Турнирный таймер", id: "timer" },
+      { label: "Пресеты и структуры", id: "structures" },
+      { label: "H.O.R.S.E.", id: "horse" },
+      { label: "Другие разделы", id: "other" },
+      { label: "Контакты", id: "contacts" },
+    ];
+
+    await page.goto("/guide");
+
+    const navigation = page.getByRole("navigation", {
+      name: "Разделы справки",
+    });
+
+    for (const section of sections) {
+      const link = navigation.getByRole("link", {
+        name: section.label,
+        exact: true,
+      });
+
+      await expect(link).toHaveAttribute("href", `#${section.id}`);
+      await link.click();
+
+      await expect(page).toHaveURL(new RegExp(`#${section.id}$`));
+      await expect(page.locator(`#${section.id}`)).toBeVisible();
+    }
+  });
+
+  for (const route of rulePages) {
+    test(`раздел правил открывает ${route.path} и возвращает к списку`, async ({
+      page,
+    }) => {
+      await page.goto("/rules");
+
+      await page.locator(`main a[href="${route.link}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${route.path}/?$`));
+      await expect(
+        page.getByRole("heading", { name: route.heading }),
+      ).toBeVisible();
+
+      await page.getByRole("link", { name: /К списку/ }).click();
+      await expect(page).toHaveURL(/\/rules\/?$/);
+      await expect(
+        page.getByRole("heading", { name: /Правила покера/ }),
+      ).toBeVisible();
+    });
+  }
+});
