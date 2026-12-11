@@ -313,9 +313,10 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       await completeHands(page, 2);
       await page
         .getByRole("button", {
-          name: index === disciplines.length - 1
-            ? "Начать перерыв"
-            : "Следующая дисциплина",
+          name:
+            index === disciplines.length - 1
+              ? "Начать перерыв"
+              : "Следующая дисциплина",
         })
         .click();
     }
@@ -402,7 +403,6 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       isStarted: true,
     });
   });
-
   test("показывает Bring-in только в Razz и Stud, пересчитывая его по настройке", async ({
     page,
   }) => {
