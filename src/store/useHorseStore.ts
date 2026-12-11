@@ -334,7 +334,8 @@ export const useHorseStore = create<HorseStore>()(
         tournamentHistory: state.tournamentHistory,
         isFinished: state.isFinished,
       }),
-      migrate: (persistedState) => migrateHorseStore(persistedState),\n      onRehydrateStorage: () => (state) => {
+      migrate: (persistedState) => migrateHorseStore(persistedState),
+      onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },
     },
