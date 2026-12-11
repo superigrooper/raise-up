@@ -175,11 +175,26 @@ test.describe("Изоляция состояния игровых режимов
     expect(horseState.tournamentHistory[0].smallBetLevels).toEqual([2]);
     expect(horseState).not.toHaveProperty("grid");
 
-    await expect
-      .poll(() =>
-        page.evaluate(() => window.localStorage.getItem("poker-timer")),
-      )
-      .toBe(pokerStorageBefore);
+    const pokerStorageAfterHorse = await page.evaluate(() =>
+      window.localStorage.getItem("poker-timer"),
+    );
+    expect(pokerStorageAfterHorse).not.toBeNull();
+
+    const pokerStateAfterHorse = JSON.parse(
+      pokerStorageAfterHorse ?? "{}",
+    ).state;
+    expect(pokerStateAfterHorse.config).toEqual(pokerStateBefore.config);
+    expect(pokerStateAfterHorse.activePresetId).toBe(
+      pokerStateBefore.activePresetId,
+    );
+    expect(pokerStateAfterHorse.grid).toEqual(pokerStateBefore.grid);
+    expect(pokerStateAfterHorse.currentIndex).toBe(pokerStateBefore.currentIndex);
+    expect(pokerStateAfterHorse.secondsLeft).toBe(pokerStateBefore.secondsLeft);
+    expect(pokerStateAfterHorse.isPaused).toBe(pokerStateBefore.isPaused);
+    // Root hydration refreshes this timestamp through restoreTimerState().
+    expect(pokerStateAfterHorse.timerUpdatedAt).toBeGreaterThanOrEqual(
+      pokerStateBefore.timerUpdatedAt,
+    );
 
     await page.goto("/timer");
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 2");
