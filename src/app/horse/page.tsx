@@ -525,7 +525,7 @@ export default function HorsePage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <label className="block">
+              <div className="block">
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Игроков за столом
                 </span>
@@ -536,8 +536,8 @@ export default function HorsePage() {
                   max={10}
                   onChange={(value) => setPlayersCount(Number(value))}
                 />
-              </label>
-              <label className="block">
+              </div>
+              <div className="block">
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Bring-in (% Small Bet)
                 </span>
@@ -551,8 +551,8 @@ export default function HorsePage() {
                 <span className="mt-1 block text-[10px] text-gray-400">
                   Для Razz, Stud и Stud Hi-Lo; по умолчанию 50%.
                 </span>
-              </label>
-              <label className="block">
+              </div>
+              <div className="block">
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Кругов на уровень
                 </span>
@@ -563,8 +563,8 @@ export default function HorsePage() {
                   max={10}
                   onChange={(value) => setCyclesPerBlindLevel(Number(value))}
                 />
-              </label>
-              <label className="block">
+              </div>
+              <div className="block">
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Перерыв каждые N уровней
                 </span>
@@ -578,8 +578,8 @@ export default function HorsePage() {
                 <span className="mt-1 block text-[10px] text-gray-400">
                   0 — без автоматических перерывов
                 </span>
-              </label>
-              <label className="block">
+              </div>
+              <div className="block">
                 <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
                   Длительность перерыва (мин)
                 </span>
@@ -593,7 +593,7 @@ export default function HorsePage() {
                 <span className="mt-1 block text-[10px] text-gray-400">
                   Таймер запускается при начале перерыва
                 </span>
-              </label>
+              </div>
             </div>
 
             <HorseStructureEditor

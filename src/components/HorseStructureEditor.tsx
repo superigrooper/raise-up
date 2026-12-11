@@ -195,7 +195,7 @@ export default function HorseStructureEditor({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="block">
+          <div className="block">
             <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
               Стартовый Small Bet
             </span>
@@ -207,9 +207,9 @@ export default function HorseStructureEditor({
               onChange={setStartSmallBet}
               className={inputClassName}
             />
-          </label>
+          </div>
 
-          <label className="block">
+          <div className="block">
             <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
               Количество уровней
             </span>
@@ -221,10 +221,10 @@ export default function HorseStructureEditor({
               onChange={setLevelCount}
               className={inputClassName}
             />
-          </label>
+          </div>
 
           {generationMode === "step" ? (
-            <label className="block">
+            <div className="block">
               <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
                 Шаг Small Bet
               </span>
@@ -236,7 +236,7 @@ export default function HorseStructureEditor({
                 onChange={setStep}
                 className={inputClassName}
               />
-            </label>
+            </div>
           ) : (
             <div className="flex items-end">
               <p className="pb-2 text-xs leading-relaxed text-gray-500 navy:text-slate-400">
