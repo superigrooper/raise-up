@@ -246,10 +246,19 @@ export function TimerDisplay({
         ? "h-full min-h-0 flex-1 justify-between py-4 px-4 sm:px-6"
         : "py-6"}`}
     >
-      <div
-        className="mb-2 text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500"
-      >
-        {structureName}
+      <div className="mb-3 flex flex-col items-center gap-1">
+        <div className="text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500">
+          {structureName}
+        </div>
+        <a
+          href="/handbook"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Открыть справочник игрока в новой вкладке"
+          className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-600 transition-colors hover:border-indigo-500 hover:text-indigo-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-indigo-300"
+        >
+          📚 Открыть справочник в новой вкладке ↗
+        </a>
       </div>
 
       <div
