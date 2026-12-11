@@ -39,8 +39,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run Biome
-        run: pnpm lint
+      - name: Run focused Biome checks
+        run: pnpm lint:ci
 
       - name: Run Vitest unit tests
         run: pnpm test

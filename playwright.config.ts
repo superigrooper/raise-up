@@ -1,5 +1,5 @@
-import { defineConfig, devices } from "@playwright/test";
 import { env } from "node:process";
+import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:3000";
 
