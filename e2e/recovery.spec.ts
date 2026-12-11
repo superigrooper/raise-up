@@ -255,7 +255,7 @@ test.describe("Восстановление после закрытия брау
       tournamentHistory: [],
     });
     expect(persistedValue.state.config.smallBetLevels).toEqual(
-      expect.arrayContaining([2, 4, 8]),
+      expect.arrayContaining([2, 5, 10]),
     );
     expect(pageErrors).toEqual([]);
   });
