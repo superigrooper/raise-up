@@ -290,6 +290,18 @@ export default function TournamentStructureEditor({
       <main className="max-h-[500px] space-y-1 overflow-y-auto rounded-xl border border-gray-100 bg-gray-50/50 p-4 navy:border-slate-900/50 navy:bg-[#0b0b14]/20">
         <InsertionBar index={0} />
         {draftGrid.map((row, index) => {
+          const breakNumber = row.isBreak
+            ? draftGrid
+                .slice(0, index + 1)
+                .filter((draftRow) => draftRow.isBreak).length
+            : null;
+          const durationControlLabel = row.isBreak
+            ? `Длительность, Перерыв ${breakNumber}`
+            : `Длительность, ${row.labelText}`;
+          const removeControlLabel = row.isBreak
+            ? `Удалить перерыв ${breakNumber}`
+            : `Удалить строку ${row.labelText}`;
+
           return (
             <div key={index} data-testid="tournament-structure-row" className="group space-y-1">
               <div
@@ -364,7 +376,7 @@ export default function TournamentStructureEditor({
                       inputRef={(element) => {
                         durationInputRefs.current[index] = element;
                       }}
-                      controlLabel={`Длительность, ${row.labelText}`}
+                      controlLabel={durationControlLabel}
                       value={row.duration}
                       min={1}
                       onChange={(duration) => updateDraftRow(index, { duration })}
@@ -381,7 +393,7 @@ export default function TournamentStructureEditor({
                   onClick={() => removeDraftRow(index)}
                   className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent bg-gray-100 text-xs font-bold text-gray-400 transition-all hover:border-red-500/20 hover:text-[#e94560] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:bg-slate-900"
                   title="Удалить эту строку"
-                  aria-label={`Удалить строку ${row.labelText}`}
+                  aria-label={removeControlLabel}
                 >
                   ✕
                 </button>

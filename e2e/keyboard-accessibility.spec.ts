@@ -43,6 +43,7 @@ test.describe("Клавиатурное управление классичес�
     await page.keyboard.press("Enter");
     await expect(durationInput).toHaveValue(String(originalDuration + 1));
 
+    const initialBreakCount = await rows.filter({ hasText: "Перерыв" }).count();
     const addBreakButton = page.getByRole("button", {
       name: "Добавить перерыв после последнего блока",
     });
@@ -50,8 +51,11 @@ test.describe("Клавиатурное управление классичес�
     await page.keyboard.press("Enter");
     await expect(rows).toHaveCount(initialCount + 2);
 
-    const removeBreakButton = page.getByRole("button", {
-      name: "Удалить строку Перерыв",
+    const insertedBreakNumber = initialBreakCount + 1;
+    const appendedBreakRow = rows.last();
+    const removeBreakButton = appendedBreakRow.getByRole("button", {
+      name: `Удалить перерыв ${insertedBreakNumber}`,
+      exact: true,
     });
     await expect(removeBreakButton).toBeVisible();
     await removeBreakButton.focus();
@@ -101,7 +105,7 @@ test.describe("Клавиатурное управление классичес�
     await expect(rows).toHaveCount(initialCount + 1);
     await expect(
       page.getByRole("spinbutton", {
-        name: "Длительность, Перерыв",
+        name: "Длительность, Перерыв 1",
         exact: true,
       }),
     ).toBeFocused();
