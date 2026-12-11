@@ -116,7 +116,7 @@ export const usePokerStore = create<PokerState>()(
       setCustomBlindValues: (enabled) => set({ customBlindValues: enabled }),
 
       buildTournament: () => {
-        const { config, isCustomGrid, grid } = get();
+        const { config, isCustomGrid, grid, customBlindValues } = get();
 
         if (isCustomGrid) {
           set({
@@ -128,7 +128,7 @@ export const usePokerStore = create<PokerState>()(
           return;
         }
 
-        const { tempGrid } = generateBlindsGrid(config);
+        const { tempGrid } = generateBlindsGrid(config, customBlindValues);
 
         set({
           grid: tempGrid,

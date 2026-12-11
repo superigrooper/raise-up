@@ -116,7 +116,7 @@ export default function TournamentStructureEditor({
   };
 
   const resetDraftGrid = () => {
-    setDraftGrid(generateBlindsGrid(config).tempGrid);
+    setDraftGrid(generateBlindsGrid(config, customBlindValues).tempGrid);
   };
 
   const handleSaveUserPreset = () => {

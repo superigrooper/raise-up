@@ -70,7 +70,10 @@ export function getNearestStandardBigBlind(value: number): number {
 }
 
 
-export default function generateBlindsGrid(config: TournamentConfig): {
+export default function generateBlindsGrid(
+  config: TournamentConfig,
+  customBlindValues = false,
+): {
   tempGrid: TournamentRow[];
   totalMinutes: number;
 } {
@@ -78,13 +81,24 @@ export default function generateBlindsGrid(config: TournamentConfig): {
   let gameLevelCounter = 1;
   const tempGrid: TournamentRow[] = [];
 
-  let blindsPointer = BIG_BLINDS_ARRAY.findIndex((bb) => bb >= config.startBB);
-  if (blindsPointer === -1) blindsPointer = 0;
+  let blindsPointer = 0;
+  while (
+    customBlindValues
+      ? getStandardBigBlindAt(blindsPointer) <= config.startBB
+      : getStandardBigBlindAt(blindsPointer) < config.startBB
+  ) {
+    blindsPointer++;
+  }
+  if (customBlindValues) blindsPointer--;
 
+  let useCustomStartingBB = customBlindValues;
   let blindLevelCounter = 1;
 
   while (blindLevelCounter <= BIG_BLINDS_ARRAY.length - 1) {
-    const currentBB = getStandardBigBlindAt(blindsPointer);
+    const currentBB = useCustomStartingBB
+      ? config.startBB
+      : getStandardBigBlindAt(blindsPointer);
+    useCustomStartingBB = false;
 
     const sb = currentBB === 5 ? 2 : currentBB / 2;
     const bb = currentBB;
