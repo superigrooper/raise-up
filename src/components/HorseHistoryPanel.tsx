@@ -72,7 +72,7 @@ export default function HorseHistoryPanel({
           <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
             Турниров в истории
           </p>
-          <p className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100">
+          <p data-testid="horse-history-count" className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100">
             {history.length}
           </p>
         </div>
@@ -80,7 +80,7 @@ export default function HorseHistoryPanel({
           <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
             Всего раздач
           </p>
-          <p className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100">
+          <p data-testid="horse-history-total-hands" className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100">
             {formatNumber(totalHands)}
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function HorseHistoryPanel({
           <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
             Завершено отрезков
           </p>
-          <p className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100">
+          <p data-testid="horse-history-total-runs" className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100">
             {formatNumber(totalRuns)}
           </p>
         </div>
@@ -153,6 +153,7 @@ export default function HorseHistoryPanel({
             {history.slice(0, 10).map((entry) => (
               <details
                 key={entry.id}
+                data-testid="horse-history-entry"
                 className="group rounded-xl border border-gray-200 navy:border-slate-800"
               >
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-3">
