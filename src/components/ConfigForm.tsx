@@ -263,6 +263,15 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
           </>
         ) : (
           <div>
+            <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-3 text-xs leading-relaxed text-blue-900 navy:border-slate-800 navy:bg-slate-900/50 navy:text-slate-300">
+              <p className="font-bold">Ваша библиотека турнирных структур</p>
+              <p className="mt-1">
+                В редакторе настроек можно сохранить любую настроенную сетку под своим названием. Сохранение добавляет её в библиотеку, но не меняет текущий таймер. Выберите структуру здесь, чтобы просмотреть её и применить: восстановятся все уровни, блайнды, анте и перерывы, а таймер начнётся с первого блока на паузе.
+              </p>
+              <p className="mt-1">
+                Активное название отображается в таймере. Изменения редактора вступают в силу только после сохранения ручной структуры; чтобы сохранить отдельную версию, добавьте её в библиотеку под новым названием.
+              </p>
+            </div>
             {customPresets.length === 0 ? (
               <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-10 text-center navy:border-slate-700 navy:bg-[#0b0b14]">
                 <p className="text-sm font-bold text-gray-700 navy:text-slate-200">Пока нет сохранённых структур</p>
