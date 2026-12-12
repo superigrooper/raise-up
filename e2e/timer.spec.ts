@@ -64,7 +64,9 @@ test.describe("Классический таймер", () => {
     await expect(page.getByTestId("timer-clock")).toHaveText("10:00");
   });
 
-  test("возвращается на предыдущий уровень после случайного перехода вперёд", async ({ page }) => {
+  test("возвращается на предыдущий уровень после случайного перехода вперёд", async ({
+    page,
+  }) => {
     const timerClock = page.getByTestId("timer-clock");
     const previousLevelButton = page.getByRole("button", {
       name: "Предыдущий уровень",
