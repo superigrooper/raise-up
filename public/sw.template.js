@@ -121,7 +121,6 @@ self.addEventListener("install", (event) => {
 
       await Promise.all([
         cacheStaticAsset(cache, "/offline.html", visitedAssets),
-        cacheStaticAsset(cache, "/early-init.js", visitedAssets),
         cacheStaticAsset(cache, "/icons/icon-192.png", visitedAssets),
         cacheStaticAsset(cache, "/icons/icon-512.png", visitedAssets),
         cacheStaticAsset(cache, "/icons/icon-512-maskable.png", visitedAssets),

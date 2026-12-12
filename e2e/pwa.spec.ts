@@ -60,8 +60,12 @@ test.describe("PWA resources", () => {
   test("serves the offline fallback and generated service worker", async ({
     request,
   }) => {
-    const [offlineResponse, serviceWorkerResponse, appleIconResponse, earlyInitResponse] =
-      await Promise.all([
+    const [
+      offlineResponse,
+      serviceWorkerResponse,
+      appleIconResponse,
+      earlyInitResponse,
+    ] = await Promise.all([
         request.get("/offline.html"),
         request.get("/sw.js"),
         request.get("/icons/apple-touch-icon.png"),
@@ -87,7 +91,9 @@ test.describe("PWA resources", () => {
       /const CACHE_NAME = `\$\{CACHE_PREFIX\}\$\{CACHE_SCHEMA_VERSION\}-\$\{APP_VERSION\}`;/,
     );
     expect(worker).toContain("3500");
-    expect(worker).toContain('cacheStaticAsset(cache, "/early-init.js", visitedAssets)');
+    expect(worker).toContain(
+      'cacheStaticAsset(cache, "/early-init.js", visitedAssets)',
+    );
     for (const route of [
       "/timer/constructor",
       "/rules/holdem",

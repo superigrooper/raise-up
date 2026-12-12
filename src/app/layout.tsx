@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import "@/app/styles/globals.css";
 import AppTopBar from "@/components/AppTopBar";
 import { HydrationProvider } from "@/components/HydrationProvider";
@@ -45,14 +45,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      <head>
+      <body className={inter.className}>
         <Script
           id="raise-up-early-init"
           src="/early-init.js"
           strategy="beforeInteractive"
         />
-      </head>
-      <body className={inter.className}>
         <HydrationProvider>
           <a
             href="#main-content"
