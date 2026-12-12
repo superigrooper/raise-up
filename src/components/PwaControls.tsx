@@ -102,13 +102,11 @@ export default function PwaControls() {
   return (
     <div className="flex shrink-0 items-center gap-2">
       <span
-        role="status"
-        aria-label={
+        title={
           isOnline
             ? "Есть подключение к интернету"
             : "Нет подключения к интернету"
         }
-        aria-live="polite"
         className={
           isOnline
             ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 navy:bg-emerald-950/40 navy:text-emerald-300"
