@@ -125,6 +125,11 @@ test.describe("Регистрация турнира и призовой фон�
       page.getByRole("textbox", { name: "Имя игрока 2" }),
     ).toHaveValue("Борис");
 
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Турнир идёт" }),
+    ).toBeVisible();
+
     await page.getByRole("button", { name: "Добавить ребай Анна" }).click();
     await page.getByRole("button", { name: "Добавить аддон Анна" }).click();
     await expect(
