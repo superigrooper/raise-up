@@ -33,7 +33,6 @@ export function ThemeSelector() {
     transition-colors min-w-0"
     >
       <legend className="sr-only">Выбор темы</legend>
-    >
       {themes.map((t) => (
         <button
           key={t.id}

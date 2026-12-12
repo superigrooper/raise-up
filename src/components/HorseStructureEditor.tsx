@@ -310,10 +310,9 @@ export default function HorseStructureEditor({
                   ? formatNumber(parsedValue * 2)
                   : "—";
 
-              // biome-ignore lint/suspicious/noArrayIndexKey: Rows are an ordered ladder with controlled inputs and no row-local state.
               return (
                 <div
-                  key={index}
+                  key={value}
                   className="grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 rounded-lg border border-gray-100 bg-gray-50/70 px-2 py-2 navy:border-slate-800/80 navy:bg-[#0b0b14]/50 sm:gap-3 sm:px-3"
                 >
                   <span className="text-center text-xs font-bold tabular-nums text-gray-400">

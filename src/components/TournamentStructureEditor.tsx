@@ -243,9 +243,7 @@ export default function TournamentStructureEditor({
             aria-label={`Добавить блок ${positionLabel}`}
             className="absolute top-6 z-30 flex gap-4 rounded-xl border border-gray-200 bg-white px-2 py-1.5 shadow-xl navy:border-slate-800 navy:bg-[#121224]"
           >
-            <legend className="sr-only">
-              Добавить блок {positionLabel}
-            </legend>
+            <legend className="sr-only">Добавить блок {positionLabel}</legend>
             <button
               ref={mobileMenuFirstActionRef}
               type="button"
@@ -502,9 +500,7 @@ export default function TournamentStructureEditor({
           таймер не изменяется.
         </p>
         {savedPresetName && (
-          <output
-            className="mt-2 block text-xs font-semibold text-emerald-600 navy:text-emerald-400"
-          >
+          <output className="mt-2 block text-xs font-semibold text-emerald-600 navy:text-emerald-400">
             Структура «{savedPresetName}» сохранена.
           </output>
         )}

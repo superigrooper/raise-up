@@ -525,7 +525,8 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                   className="flex items-center gap-2"
                                 >
                                   <legend className="sr-only">
-                                    Подтверждение удаления структуры «{preset.name}»
+                                    Подтверждение удаления структуры «
+                                    {preset.name}»
                                   </legend>
                                   <span className="text-[10px] font-semibold text-red-600 navy:text-red-400">
                                     Удалить?
