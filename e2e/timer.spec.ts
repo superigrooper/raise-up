@@ -100,6 +100,13 @@ test.describe("Классический таймер", () => {
     ).toHaveAttribute("title", "Открыть обычный полноэкранный режим");
 
     await page.getByRole("button", { name: "Режим для телевизора" }).click();
+    await expect
+      .poll(() =>
+        page.getByTestId("timer-page").evaluate((element) => {
+          return element === document.fullscreenElement;
+        }),
+      )
+      .toBe(true);
 
     const tvCard = page.getByTestId("timer-tv-card");
     const tvClock = page.getByTestId("timer-tv-clock");
@@ -184,6 +191,13 @@ test.describe("Классический таймер", () => {
     await page.reload();
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.getByRole("button", { name: "Режим для телевизора" }).click();
+    await expect
+      .poll(() =>
+        page.getByTestId("timer-page").evaluate((element) => {
+          return element === document.fullscreenElement;
+        }),
+      )
+      .toBe(true);
 
     const clock = page.getByTestId("timer-tv-clock");
     const indicator = page.getByTestId("timer-tv-wake-lock-indicator");
