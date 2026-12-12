@@ -404,6 +404,8 @@ PWA реализована без стороннего плагина сборк
 | public/offline.html | Страница для маршрута, который не найден в офлайн-кеше. |
 | public/icons/icon-192.png | PNG-иконка 192×192 для установки PWA из Web App Manifest. |
 | public/icons/apple-touch-icon.png | PNG-иконка 180×180 для добавления на экран «Домой» в iOS. |
+| public/icons/icon-512.png | Растровая PNG-иконка 512×512 для Web App Manifest и установки на Android. |
+| public/icons/icon-512-maskable.png | Maskable PNG-иконка 512×512 с безопасными полями для адаптивной обрезки Android. |
 | public/icons/icon-512.svg | Векторная иконка 512×512 для Web App Manifest. |
 | e2e/pwa.spec.ts | Проверка доступности манифеста, иконок, Service Worker и offline fallback. |
 
