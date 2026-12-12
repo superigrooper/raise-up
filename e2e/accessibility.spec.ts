@@ -208,7 +208,9 @@ test.describe("Доступность интерфейса", () => {
     ).toBeVisible();
   });
 
-  test("поиск справочника имеет связанное текстовое название", async ({ page }) => {
+  test("поиск справочника имеет связанное текстовое название", async ({
+    page,
+  }) => {
     await page.goto("/handbook");
 
     await expectNamedFormControls(page);
