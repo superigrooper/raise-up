@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { ThemeSelector } from "@/components/ThemeSelector";
 import { useTimer } from "@/hooks/useTimer";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { usePokerStore } from "@/store/usePokerStore";
-import { ThemeSelector } from "@/components/ThemeSelector";
 
 interface TimerDisplayProps {
   isTheaterMode: boolean;
@@ -128,7 +128,9 @@ export function TimerDisplay({
     customPresets,
   } = usePokerStore();
 
-  const { isActive: isWakeLockActive } = useWakeLock(!isPaused && secondsLeft > 0);
+  const { isActive: isWakeLockActive } = useWakeLock(
+    !isPaused && secondsLeft > 0,
+  );
 
   const onTickRef = useRef(setSecondsLeft);
 
@@ -238,10 +240,10 @@ export function TimerDisplay({
 
   const currentData = grid[currentIndex] ?? null;
   const structureName = activePresetId.startsWith("user:")
-    ? customPresets.find((preset) => preset.id === activePresetId.slice(5))?.name ??
-      "Пользовательская структура"
-    : presets.find((preset) => preset.id === activePresetId)?.name.trim() ??
-      "Пользовательская структура";
+    ? (customPresets.find((preset) => preset.id === activePresetId.slice(5))
+        ?.name ?? "Пользовательская структура")
+    : (presets.find((preset) => preset.id === activePresetId)?.name.trim() ??
+      "Пользовательская структура");
 
   if (!currentData) {
     return (
@@ -284,7 +286,7 @@ export function TimerDisplay({
             <ThemeSelector />
             <span
               data-testid="timer-tv-wake-lock-indicator"
-              role={isWakeLockActive ? "status" : undefined}
+              role="status"
               aria-label="Блокировка засыпания экрана активна"
               aria-hidden={!isWakeLockActive}
               className={`hidden min-w-[156px] items-center justify-end gap-1 text-xs font-semibold text-emerald-700 navy:text-emerald-400 lg:text-sm sm:inline-flex ${
@@ -411,9 +413,7 @@ export function TimerDisplay({
       transition-all duration-300
       bg-white bg-[#161625] navy:bg-[#121224]
       border-gray-200 navy:border-slate-800
-      ${theater
-        ? "min-h-0 flex-1 justify-between py-4 px-4 sm:px-6"
-        : "py-6"}`}
+      ${theater ? "min-h-0 flex-1 justify-between py-4 px-4 sm:px-6" : "py-6"}`}
     >
       <div className="mb-3 flex flex-col items-center gap-1">
         <div className="text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500">
@@ -455,7 +455,7 @@ export function TimerDisplay({
         )}
         <span
           data-testid="timer-wake-lock-indicator"
-          role={isWakeLockActive ? "status" : undefined}
+          role="status"
           aria-label="Блокировка засыпания экрана активна"
           aria-hidden={!isWakeLockActive}
           className={`inline-flex min-h-[18px] items-center gap-1 text-[11px] font-semibold text-emerald-700 navy:text-emerald-400 ${
@@ -474,7 +474,9 @@ export function TimerDisplay({
         text-gray-400 navy:text-slate-500
         ${theater ? "text-lg tracking-[0.2em]" : "text-sm"}`}
       >
-        {currentData.isBreak ? "⏱️ СЕЙЧАС ПЕРЕРЫВ" : `🎯 Уровень ${currentData.levelNum}`}
+        {currentData.isBreak
+          ? "⏱️ СЕЙЧАС ПЕРЕРЫВ"
+          : `🎯 Уровень ${currentData.levelNum}`}
       </div>
 
       <div
@@ -533,9 +535,11 @@ export function TimerDisplay({
             flex-1 min-w-0 whitespace-nowrap px-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
             text-xs md:text-sm uppercase tracking-wider shadow-md
             disabled:cursor-not-allowed disabled:opacity-40
-            ${currentIndex === 0
-              ? "bg-gray-100 text-gray-400 navy:bg-[#0b0b14] navy:text-slate-600"
-              : "bg-gray-300 navy:bg-[#521929] text-gray-800 navy:text-slate-200 hover:bg-gray-400 navy:hover:bg-[#6e2137] cursor-pointer"}`}
+            ${
+              currentIndex === 0
+                ? "bg-gray-100 text-gray-400 navy:bg-[#0b0b14] navy:text-slate-600"
+                : "bg-gray-300 navy:bg-[#521929] text-gray-800 navy:text-slate-200 hover:bg-gray-400 navy:hover:bg-[#6e2137] cursor-pointer"
+            }`}
           onClick={previousLevel}
         >
           Пред. Ур.
@@ -569,7 +573,6 @@ export function TimerDisplay({
         >
           След. Ур.
         </button>
-
       </div>
 
       {/* Следующий уровень */}
@@ -587,9 +590,7 @@ export function TimerDisplay({
           bg-gray-50 navy:bg-[#0b0b14]/40
           border-gray-100 navy:border-slate-900/30`}
         >
-          <span className="font-medium tracking-wide">
-            Следующий уровень:
-          </span>
+          <span className="font-medium tracking-wide">Следующий уровень:</span>
           <span
             className={`
             font-extrabold transition-all

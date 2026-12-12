@@ -94,7 +94,9 @@ test.describe("Классический таймер", () => {
     const displayActions = page.getByTestId("timer-display-actions");
     await expect(displayActions.getByRole("button")).toHaveCount(2);
     await expect(
-      displayActions.getByRole("button", { name: "Перейти в полноэкранный режим" }),
+      displayActions.getByRole("button", {
+        name: "Перейти в полноэкранный режим",
+      }),
     ).toHaveAttribute("title", "Открыть обычный полноэкранный режим");
 
     await page.getByRole("button", { name: "Режим для телевизора" }).click();
@@ -102,8 +104,12 @@ test.describe("Классический таймер", () => {
     const tvCard = page.getByTestId("timer-tv-card");
     const tvClock = page.getByTestId("timer-tv-clock");
     await expect(tvCard).toBeVisible();
-    await expect(tvCard.getByRole("group", { name: "Выбор темы" })).toBeVisible();
-    await expect(page.getByTestId("timer-tv-controls").getByRole("button")).toHaveCount(3);
+    await expect(
+      tvCard.getByRole("group", { name: "Выбор темы" }),
+    ).toBeVisible();
+    await expect(
+      page.getByTestId("timer-tv-controls").getByRole("button"),
+    ).toHaveCount(3);
     await expect(tvClock).toHaveText(/^\d{2}:\d{2}$/);
     await expect(page.getByTestId("timer-tv-small-blind")).not.toBeEmpty();
     await expect(page.getByTestId("timer-tv-big-blind")).not.toBeEmpty();
@@ -129,7 +135,9 @@ test.describe("Классический таймер", () => {
     await expect(page.locator("html")).toHaveClass(/light/);
     await expect(tvCard).toBeVisible();
 
-    const controlsBox = await page.getByTestId("timer-tv-controls").boundingBox();
+    const controlsBox = await page
+      .getByTestId("timer-tv-controls")
+      .boundingBox();
     const clockBox = await tvClock.boundingBox();
     expect(controlsBox).not.toBeNull();
     expect(clockBox).not.toBeNull();
