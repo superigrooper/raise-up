@@ -66,10 +66,10 @@ test.describe("Навигация приложения", () => {
       await expect(page.locator('main a[href="/horse"]')).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Темно: темная тема" }),
-      ).toBeDisabled();
+      ).toBeEnabled();
       await expect(
         page.getByRole("button", { name: "Светло: светлая тема" }),
-      ).toBeDisabled();
+      ).toBeEnabled();
       await expect(
         page.locator('a[aria-label="Справка и документация"]').first(),
       ).toBeVisible();

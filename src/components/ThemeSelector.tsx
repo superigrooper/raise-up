@@ -3,7 +3,7 @@ import { usePokerStore } from "@/store/usePokerStore";
 import { Theme } from "@/types/poker";
 
 export function ThemeSelector() {
-  const { theme, setTheme, _hasHydrated } = usePokerStore();
+  const { theme, setTheme } = usePokerStore();
   const themes: { id: Theme; name: string; icon: string }[] = [
     {
       id: "navy",
@@ -21,7 +21,6 @@ export function ThemeSelector() {
     <div
       role="group"
       aria-label="Выбор темы"
-      aria-busy={!_hasHydrated}
       className="
     flex 
     gap-1.5
@@ -40,8 +39,6 @@ export function ThemeSelector() {
           type="button"
           aria-label={t.id === "navy" ? "Темно: темная тема" : "Светло: светлая тема"}
           aria-pressed={theme === t.id}
-          disabled={!_hasHydrated}
-          title={!_hasHydrated ? "Загрузка настроек…" : undefined}
           onClick={() => setTheme(t.id)}
           className={`flex 
             items-center 
@@ -53,7 +50,7 @@ export function ThemeSelector() {
             rounded-lg 
             border 
             transition-all 
-            ${_hasHydrated ? "cursor-pointer" : "cursor-wait opacity-50"}
+            cursor-pointer
             ${
               theme === t.id
                 ? "bg-[#e94560] text-white border-[#e94560] shadow-sm"
