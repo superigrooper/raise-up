@@ -52,7 +52,6 @@ const rulePages = [
 ] as const;
 
 test.describe("Навигация приложения", () => {
-
   test("главная страница показывает разделы без клиентского JavaScript", async ({
     browser,
   }) => {
