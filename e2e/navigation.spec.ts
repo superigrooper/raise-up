@@ -78,6 +78,38 @@ test.describe("Навигация приложения", () => {
     }
   });
 
+  test("переключатель темы работает до завершения гидратации", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ colorScheme: "light" });
+
+    try {
+      const page = await context.newPage();
+      // Leave the server-rendered inline theme handler in place, but prevent
+      // Next.js client bundles from hydrating React before the click.
+      await page.route("**/_next/static/**/*.js*", (route) => route.abort());
+      await page.goto("/");
+
+      const darkThemeButton = page.getByRole("button", {
+        name: "Темно: темная тема",
+      });
+      await expect(darkThemeButton).toBeEnabled();
+      await darkThemeButton.click();
+
+      await expect(page.locator("html")).toHaveClass(/navy/);
+      await expect
+        .poll(() =>
+          darkThemeButton.evaluate((button) => getComputedStyle(button).backgroundColor),
+        )
+        .toBe("rgb(180, 35, 59)");
+      expect(
+        await page.evaluate(() => window.__RAISE_UP_PENDING_THEME),
+      ).toBe("navy");
+    } finally {
+      await context.close();
+    }
+  });
+
   test("переключатель темы работает при первом запуске", async ({
     browser,
   }) => {

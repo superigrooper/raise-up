@@ -4,6 +4,13 @@ import { useEffect } from "react";
 import { usePokerStore } from "@/store/usePokerStore";
 import { Theme } from "@/types/poker";
 
+declare global {
+  interface Window {
+    __RAISE_UP_HYDRATED?: boolean;
+    __RAISE_UP_PENDING_THEME?: Theme;
+  }
+}
+
 function hasStoredThemePreference(): boolean {
   try {
     const serialized = localStorage.getItem("poker-timer");
@@ -49,11 +56,25 @@ export function HydrationProvider({ children }: { children: React.ReactNode }) {
       } catch (error) {
         console.error("[HydrationProvider] Не удалось восстановить настройки.", error);
       } finally {
+        // A click can happen before React attaches the button handlers.
+        // Apply that early choice after persisted state has been merged.
+        const pendingTheme = window.__RAISE_UP_PENDING_THEME;
+        const hasPendingTheme = pendingTheme === "navy" || pendingTheme === "light";
+        if (hasPendingTheme) {
+          usePokerStore.getState().setTheme(pendingTheme);
+          delete window.__RAISE_UP_PENDING_THEME;
+        }
+
         // Keep the theme controls usable even if browser storage fails.
         usePokerStore.getState().setHasHydrated(true);
+        window.__RAISE_UP_HYDRATED = true;
 
         const state = usePokerStore.getState();
-        if (!hasStoredTheme && !state._themeSelectedManually) {
+        if (
+          !hasStoredTheme &&
+          !hasPendingTheme &&
+          !state._themeSelectedManually
+        ) {
           state.setTheme(getSystemTheme());
         }
       }

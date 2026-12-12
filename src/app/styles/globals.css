@@ -148,3 +148,29 @@ body {
 .navy .table-wrapper::-webkit-scrollbar-thumb:hover {
   background-color: #334155; /* slate-700 */
 }
+
+
+/* Theme controls stay visually responsive before React hydration. */
+html.navy .theme-choice[data-theme-choice="navy"],
+html:not(.navy) .theme-choice[data-theme-choice="light"] {
+  background-color: #b4233b;
+  color: #ffffff;
+  border-color: #b4233b;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+html.navy .theme-choice[data-theme-choice="light"],
+html:not(.navy) .theme-choice[data-theme-choice="navy"] {
+  background-color: transparent;
+  color: #4b5563;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html.navy .theme-choice[data-theme-choice="light"] {
+  color: #b0becf;
+}
+
+html.navy .theme-choice[data-theme-choice="light"]:hover {
+  color: #e2e8f0;
+}

@@ -22,24 +22,45 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
+                function applyTheme(theme) {
+                  document.documentElement.classList.remove('dark', 'navy', 'light');
+                  if (theme !== 'light') {
+                    document.documentElement.classList.add(theme);
+                  }
+                }
+
+                // Keep the theme control responsive even before React hydrates.
+                // HydrationProvider applies this pending choice to Zustand afterward.
+                document.addEventListener('click', function(event) {
+                  var target = event.target;
+                  if (!target || typeof target.closest !== 'function') return;
+                  var button = target.closest('[data-theme-choice]');
+                  if (!button) return;
+
+                  var theme = button.getAttribute('data-theme-choice');
+                  if (theme !== 'navy' && theme !== 'light') return;
+
+                  applyTheme(theme);
+                  if (!window.__RAISE_UP_HYDRATED) {
+                    window.__RAISE_UP_PENDING_THEME = theme;
+                  }
+                });
+
                 try {
                   var theme = null;
-
                   var store = localStorage.getItem('poker-timer');
                   if (store) {
                     var parsed = JSON.parse(store);
                     theme = parsed?.state?.theme ?? null;
                   }
 
-                  if (!theme) {
-                    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                    theme = prefersDark ? 'navy' : 'light';
+                  if (theme !== 'navy' && theme !== 'light') {
+                    theme = window.matchMedia('(prefers-color-scheme: dark)').matches
+                      ? 'navy'
+                      : 'light';
                   }
 
-                  document.documentElement.classList.remove('navy');
-                  if (theme === 'navy') {
-                    document.documentElement.classList.add('navy');
-                  }
+                  applyTheme(theme);
                 } catch (e) {}
               })();
             `,
