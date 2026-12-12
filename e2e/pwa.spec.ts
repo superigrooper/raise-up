@@ -120,5 +120,4 @@ test.describe("PWA installation controls", () => {
       ).toBeLessThanOrEqual(1);
     }
   });
-
 });
