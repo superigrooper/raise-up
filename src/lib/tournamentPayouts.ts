@@ -175,7 +175,8 @@ export function calculatePayoutAmounts(
     const amounts = rows.map((row) =>
       Math.floor((pool * Math.max(0, row.percentage)) / 100),
     );
-    const remainder = pool - amounts.reduce((total, amount) => total + amount, 0);
+    const remainder =
+      pool - amounts.reduce((total, amount) => total + amount, 0);
     amounts[0] += remainder;
     return amounts;
   }

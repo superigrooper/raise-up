@@ -6,12 +6,12 @@ import {
   calculatePayoutAmounts,
   calculatePlayerInvestment,
   calculatePrizePool,
+  type EntryPrices,
   getDefaultPaidPlaces,
   getPayoutRows,
-  payoutProfiles,
-  type EntryPrices,
   type PayoutProfileId,
   type PayoutRow,
+  payoutProfiles,
   type TournamentPlayer,
 } from "@/lib/tournamentPayouts";
 import { usePokerStore } from "@/store/usePokerStore";
@@ -70,12 +70,8 @@ function parseSavedRegistration(raw: string): SavedRegistration | null {
     const player = item as Record<string, unknown>;
     return [
       {
-        id:
-          typeof player.id === "string" ? player.id : `player-${index + 1}`,
-        name:
-          typeof player.name === "string"
-            ? player.name
-            : `Игрок ${index + 1}`,
+        id: typeof player.id === "string" ? player.id : `player-${index + 1}`,
+        name: typeof player.name === "string" ? player.name : `Игрок ${index + 1}`,
         rebuys:
           typeof player.rebuys === "number" && Number.isFinite(player.rebuys)
             ? Math.max(0, Math.floor(player.rebuys))
@@ -123,7 +119,10 @@ function parseSavedRegistration(raw: string): SavedRegistration | null {
     payouts:
       payouts.length > 0
         ? payouts
-        : getPayoutRows(players.length, payoutProfile === "custom" ? "home" : payoutProfile),
+        : getPayoutRows(
+            players.length,
+            payoutProfile === "custom" ? "home" : payoutProfile,
+          ),
   };
 }
 
@@ -134,12 +133,9 @@ export default function TournamentRegistrationPage() {
   const [players, setPlayers] = useState<TournamentPlayer[]>([]);
   const [prices, setPrices] = useState<EntryPrices>(DEFAULT_PRICES);
   const [currency, setCurrency] = useState("₽");
-  const [payoutProfile, setPayoutProfile] =
-    useState<PayoutProfileId>("home");
+  const [payoutProfile, setPayoutProfile] = useState<PayoutProfileId>("home");
   const [autoPayouts, setAutoPayouts] = useState(true);
-  const [payouts, setPayouts] = useState<PayoutRow[]>(
-    getPayoutRows(0, "home"),
-  );
+  const [payouts, setPayouts] = useState<PayoutRow[]>(getPayoutRows(0, "home"));
 
   useEffect(() => {
     try {
@@ -184,7 +180,15 @@ export default function TournamentRegistrationPage() {
     } catch {
       // The page remains usable when storage is disabled or full.
     }
-  }, [autoPayouts, currency, hasLoaded, payouts, payoutProfile, players, prices]);
+  }, [
+    autoPayouts,
+    currency,
+    hasLoaded,
+    payouts,
+    payoutProfile,
+    players,
+    prices,
+  ]);
 
   const prizePool = useMemo(
     () => calculatePrizePool(players, prices),
@@ -238,18 +242,14 @@ export default function TournamentRegistrationPage() {
   };
 
   const removePlayer = (playerId: string) => {
-    setPlayers((current) =>
-      current.filter((player) => player.id !== playerId),
-    );
+    setPlayers((current) => current.filter((player) => player.id !== playerId));
   };
 
   const updatePrice = (key: keyof EntryPrices, value: string) => {
     setPrices((current) => ({ ...current, [key]: readAmount(value) }));
   };
 
-  const selectPayoutProfile = (
-    profile: Exclude<PayoutProfileId, "custom">,
-  ) => {
+  const selectPayoutProfile = (profile: Exclude<PayoutProfileId, "custom">) => {
     setPayoutProfile(profile);
     setAutoPayouts(true);
     setPayouts(getPayoutRows(players.length, profile));
@@ -301,8 +301,8 @@ export default function TournamentRegistrationPage() {
             Регистрация турнира
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-500 navy:text-slate-400">
-            Список участников, учёт бай-инов, ребаев и аддонов, расчёт
-            призового фонда и выплат по местам.
+            Список участников, учёт бай-инов, ребаев и аддонов, расчёт призового
+            фонда и выплат по местам.
           </p>
         </header>
 
@@ -460,7 +460,10 @@ export default function TournamentRegistrationPage() {
           ) : (
             <div className="space-y-3">
               {players.map((player, index) => {
-                const playerInvestment = calculatePlayerInvestment(player, prices);
+                const playerInvestment = calculatePlayerInvestment(
+                  player,
+                  prices,
+                );
                 const playerLabel = player.name.trim() || `игрока ${index + 1}`;
 
                 return (
@@ -472,7 +475,10 @@ export default function TournamentRegistrationPage() {
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-black text-gray-500 navy:bg-slate-900 navy:text-slate-300">
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <label className="sr-only" htmlFor={`player-name-${player.id}`}>
+                      <label
+                        className="sr-only"
+                        htmlFor={`player-name-${player.id}`}
+                      >
                         Имя игрока {index + 1}
                       </label>
                       <input
@@ -736,8 +742,8 @@ export default function TournamentRegistrationPage() {
             <p className="mt-3 text-sm text-amber-800 navy:text-amber-200">
               {totalPercentage < 100
                 ? `Не распределено ${Number((100 - totalPercentage).toFixed(1))}% призового фонда.`
-                : `Сумма долей превышает 100% на ${Number((totalPercentage - 100).toFixed(1))}%.`}
-              {" "}Сумма долей должна составлять ровно 100%.
+                : `Сумма долей превышает 100% на ${Number((totalPercentage - 100).toFixed(1))}%.`}{" "}
+              Сумма долей должна составлять ровно 100%.
             </p>
           )}
 

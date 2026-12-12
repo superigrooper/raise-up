@@ -20,15 +20,13 @@ describe("tournament payout helpers", () => {
     expect(getPayoutRows(5, "home").map((row) => row.percentage)).toEqual([
       70, 30,
     ]);
-    expect(
-      getPayoutRows(5, "standard").map((row) => row.percentage),
-    ).toEqual([65, 35]);
+    expect(getPayoutRows(5, "standard").map((row) => row.percentage)).toEqual([
+      65, 35,
+    ]);
   });
 
   it("uses winner-take-all for a home tournament with four players", () => {
-    expect(getPayoutRows(4, "home")).toEqual([
-      { place: 1, percentage: 100 },
-    ]);
+    expect(getPayoutRows(4, "home")).toEqual([{ place: 1, percentage: 100 }]);
   });
 
   it("calculates a player's buy-in, multiple rebuys, and one add-on", () => {
