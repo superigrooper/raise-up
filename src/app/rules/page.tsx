@@ -24,10 +24,10 @@ export default function RulesMenu() {
         </header>
 
         <main className="flex flex-col gap-4">
-          {pokerGames.map((game, index) => (
+          {pokerGames.map((game) => (
             <Link
               href={game.path}
-              key={index}
+              key={game.path}
               className={`p-5 rounded-xl border transition-all duration-300 flex flex-col sm:flex-row sm:items-center sm:justify-between group cursor-pointer bg-gray-50 navy:bg-[#0b0b14]/40 border-gray-100 navy:border-slate-900/20 hover:shadow-md ${game.color}`}
             >
               <div className="max-w-xl">
