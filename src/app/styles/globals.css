@@ -180,3 +180,13 @@ html.navy .theme-choice[data-theme-choice="light"] {
 html.navy .theme-choice[data-theme-choice="light"]:hover {
   color: #e2e8f0;
 }
+
+
+/* The page surface follows the root theme even before React finishes hydration. */
+html.navy #main-content > div {
+  background-color: #090916;
+}
+
+html.light #main-content > div {
+  background-color: #f3f4f6;
+}

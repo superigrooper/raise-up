@@ -99,6 +99,13 @@ test.describe("Навигация приложения", () => {
       await expect(page.locator("html")).toHaveClass(/navy/);
       await expect
         .poll(() =>
+          page
+            .locator("#main-content > div")
+            .evaluate((element) => getComputedStyle(element).backgroundColor),
+        )
+        .toBe("rgb(9, 9, 22)");
+      await expect
+        .poll(() =>
           darkThemeButton.evaluate(
             (button) => getComputedStyle(button).backgroundColor,
           ),
