@@ -9,7 +9,7 @@ export default function reindexGrid(grid: TournamentRow[]): TournamentRow[] {
     const updated: TournamentRow = {
       ...row,
       levelNum: counter,
-      labelText: "Уровень " + counter,
+      labelText: `Уровень ${counter}`,
     };
     counter++;
     return updated;
