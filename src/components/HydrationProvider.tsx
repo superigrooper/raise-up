@@ -39,14 +39,23 @@ export function HydrationProvider({ children }: { children: React.ReactNode }) {
 
     // Persist hydration is intentionally deferred until after the first
     // React render so server and browser start from the same deterministic state.
-    void Promise.resolve(usePokerStore.persist.rehydrate()).then(() => {
-      if (
-        !hasStoredTheme &&
-        !usePokerStore.getState()._themeSelectedManually
-      ) {
-        usePokerStore.getState().setTheme(getSystemTheme());
+    const hydrate = async () => {
+      try {
+        await usePokerStore.persist.rehydrate();
+      } catch (error) {
+        console.error("[HydrationProvider] Не удалось восстановить настройки.", error);
+      } finally {
+        // Keep the theme controls usable even if browser storage fails.
+        usePokerStore.getState().setHasHydrated(true);
+
+        const state = usePokerStore.getState();
+        if (!hasStoredTheme && !state._themeSelectedManually) {
+          state.setTheme(getSystemTheme());
+        }
       }
-    });
+    };
+
+    void hydrate();
   }, []);
 
   // Подписка на изменение системной темы во время сессии
