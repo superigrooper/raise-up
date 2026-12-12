@@ -49,10 +49,10 @@ export default function RootLayout({
           id="raise-up-install-prompt-capture"
           dangerouslySetInnerHTML={{
             __html:
-              "window.addEventListener('beforeinstallprompt', function(event) {\\n" +
-              "  event.preventDefault();\\n" +
-              "  window.__RAISE_UP_INSTALL_PROMPT = event;\\n" +
-              "  window.dispatchEvent(new Event('raiseupinstallprompt'));\\n" +
+              "window.addEventListener('beforeinstallprompt', function(event) {\n" +
+              "  event.preventDefault();\n" +
+              "  window.__RAISE_UP_INSTALL_PROMPT = event;\n" +
+              "  window.dispatchEvent(new Event('raiseupinstallprompt'));\n" +
               "});",
           }}
         />

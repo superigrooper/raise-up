@@ -65,7 +65,6 @@ test.describe("PWA resources", () => {
   });
 });
 
-
 test.describe("PWA installation controls", () => {
   test("captures an install event before React hydration", async ({ page }) => {
     await page.addInitScript(() => {
