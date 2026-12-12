@@ -583,8 +583,7 @@ export const terms: PokerTerm[] = [
     title: "Вывод фишек со стола",
     english: "Cash-out",
     category: "money",
-    descr:
-      "Обмен оставшегося стека на деньги при завершении кэш-сессии.",
+    descr: "Обмен оставшегося стека на деньги при завершении кэш-сессии.",
   },
   {
     section: "cash",
@@ -944,8 +943,7 @@ export const terms: PokerTerm[] = [
     title: "Скачок выплат",
     english: "Pay Jump",
     category: "payouts",
-    descr:
-      "Разница между выплатами за соседние места в призовой структуре.",
+    descr: "Разница между выплатами за соседние места в призовой структуре.",
   },
   {
     section: "tournaments",
@@ -960,8 +958,7 @@ export const terms: PokerTerm[] = [
     title: "Финальный стол",
     english: "Final Table · FT",
     category: "payouts",
-    descr:
-      "Последний стол турнира, за которым остаются финальные участники.",
+    descr: "Последний стол турнира, за которым остаются финальные участники.",
   },
   {
     section: "tournaments",
@@ -985,8 +982,7 @@ export const terms: PokerTerm[] = [
     title: "Чип-лидер",
     english: "Chip Leader",
     category: "structure",
-    descr:
-      "Игрок с самым большим стеком среди оставшихся участников турнира.",
+    descr: "Игрок с самым большим стеком среди оставшихся участников турнира.",
   },
   {
     section: "tournaments",
