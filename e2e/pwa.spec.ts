@@ -14,6 +14,20 @@ test.describe("PWA resources", () => {
     expect(manifest.short_name).toBe("RAISE-UP");
     expect(manifest.start_url).toBe("/");
     expect(manifest.display).toBe("standalone");
+    expect(manifest.icons).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          src: "/icons/icon-192.png",
+          sizes: "192x192",
+          type: "image/png",
+        }),
+        expect.objectContaining({
+          src: "/icons/icon-512.png",
+          sizes: "512x512",
+          type: "image/png",
+        }),
+      ]),
+    );
 
     for (const icon of manifest.icons) {
       const iconResponse = await request.get(icon.src);

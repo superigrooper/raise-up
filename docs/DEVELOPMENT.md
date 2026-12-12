@@ -399,8 +399,9 @@ PWA реализована без стороннего плагина сборк
 | src/components/PwaControls.tsx | Регистрация Service Worker в production, индикация online/offline, поддержка beforeinstallprompt и обработка внутренних ссылок при офлайн-переходах. |
 | public/sw.js | Версионируемый кеш страниц и статических ресурсов, обновление HTML по сети с резервом на кеш и offline fallback. |
 | public/offline.html | Страница для маршрута, который не найден в офлайн-кеше. |
-| public/icons/icon-192.svg, icon-512.svg | Масштабируемые иконки приложения для Web App Manifest. |
+| public/icons/icon-192.png, icon-512.png | PNG-иконки для установки PWA из Web App Manifest. |
 | public/icons/apple-touch-icon.png | PNG-иконка 180×180 для добавления на экран «Домой» в iOS. |
+| public/icons/icon-192.svg, icon-512.svg | Векторные варианты фирменного знака. Не используются браузером как основные install-иконки. |
 | e2e/pwa.spec.ts | Проверка доступности манифеста, иконок, Service Worker и offline fallback. |
 
 Service Worker регистрируется только в production (NODE_ENV=production), чтобы не мешать Next.js dev-серверу, HMR и локальным тестам. При его изменении увеличивайте версию CACHE_NAME в public/sw.js: во время активации новый worker удалит старые кеши с префиксом raise-up-pwa-.
