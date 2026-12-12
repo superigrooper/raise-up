@@ -266,8 +266,31 @@ test.describe("Регистрация турнира и призовой фон�
     ).toBeVisible();
     await expect(page.getByLabel("Бай-ин", { exact: true })).toBeDisabled();
 
-    page.on("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Закончить турнир" }).click();
+    const finishDialog = page.getByRole("alertdialog", {
+      name: "Завершить турнир?",
+    });
+    await expect(finishDialog).toBeVisible();
+    await expect(
+      finishDialog.getByText(
+        /Текущие участники, ребаи, аддоны, суммы и настройки выплат будут очищены/,
+      ),
+    ).toBeVisible();
+
+    await finishDialog.getByRole("button", { name: "Отмена" }).click();
+    await expect(finishDialog).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Турнир идёт" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Добавить ребай Анна" }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Закончить турнир" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Да, закончить турнир" })
+      .click();
 
     await expect(
       page.getByRole("heading", { name: "Регистрация турнира" }),

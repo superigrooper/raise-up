@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import NumberStepper from "@/components/NumberStepper";
 import {
@@ -211,6 +211,7 @@ export default function TournamentRegistrationPage() {
   const hasThemeHydrated = usePokerStore((state) => state._hasHydrated);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [isStarted, setIsStarted] = useState(false);
+  const [isFinishDialogOpen, setIsFinishDialogOpen] = useState(false);
   const [players, setPlayers] = useState<TournamentPlayer[]>([]);
   const [prices, setPrices] = useState<EntryPrices>(DEFAULT_PRICES);
   const [currency, setCurrency] = useState("₽");
@@ -233,6 +234,48 @@ export default function TournamentRegistrationPage() {
     SavedPlayerEntry[]
   >([]);
   const [playerListFeedback, setPlayerListFeedback] = useState("");
+  const finishDialogRef = useRef<HTMLDivElement>(null);
+  const finishDialogCancelRef = useRef<HTMLButtonElement>(null);
+  const finishTournamentButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isFinishDialogOpen) return;
+
+    finishDialogCancelRef.current?.focus();
+
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsFinishDialogOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusableElements =
+        finishDialogRef.current?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+      if (!focusableElements?.length) return;
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleDialogKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleDialogKeyDown);
+      finishTournamentButtonRef.current?.focus();
+    };
+  }, [isFinishDialogOpen]);
 
   useEffect(() => {
     try {
@@ -497,10 +540,6 @@ export default function TournamentRegistrationPage() {
   };
 
   const finishTournament = () => {
-    const confirmed = window.confirm(
-      "Завершить турнир и очистить все его данные? Сохранённые шаблоны списков игроков останутся доступны.",
-    );
-    if (!confirmed) return;
     setIsStarted(false);
     setPlayers([]);
     setPrices(DEFAULT_PRICES);
@@ -515,6 +554,7 @@ export default function TournamentRegistrationPage() {
     setEditingSavedListName("");
     setEditingSavedListPlayers([]);
     setPlayerListFeedback("");
+    setIsFinishDialogOpen(false);
   };
 
   const selectPayoutProfile = (profile: Exclude<PayoutProfileId, "custom">) => {
@@ -1337,8 +1377,9 @@ export default function TournamentRegistrationPage() {
                 </p>
               </div>
               <button
+                ref={finishTournamentButtonRef}
                 type="button"
-                onClick={finishTournament}
+                onClick={() => setIsFinishDialogOpen(true)}
                 className="min-h-11 shrink-0 rounded-xl border border-rose-300 bg-white px-5 py-2.5 text-sm font-bold text-rose-700 transition-colors hover:bg-rose-100 navy:border-rose-800 navy:bg-[#121224] navy:text-rose-200"
               >
                 Закончить турнир
@@ -1350,6 +1391,60 @@ export default function TournamentRegistrationPage() {
       <div className="mx-auto w-full max-w-screen-2xl">
         <Footer />
       </div>
+
+      {isFinishDialogOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setIsFinishDialogOpen(false);
+            }
+          }}
+        >
+          <div
+            ref={finishDialogRef}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="finish-tournament-title"
+            aria-describedby="finish-tournament-description"
+            className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl navy:border-slate-700 navy:bg-[#121224]"
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 text-xl font-black text-rose-700 navy:bg-rose-950/50 navy:text-rose-300">
+              !
+            </div>
+            <h2
+              id="finish-tournament-title"
+              className="mt-4 text-xl font-black text-gray-900 navy:text-white"
+            >
+              Завершить турнир?
+            </h2>
+            <p
+              id="finish-tournament-description"
+              className="mt-2 text-sm leading-relaxed text-gray-600 navy:text-slate-300"
+            >
+              Текущие участники, ребаи, аддоны, суммы и настройки выплат будут
+              очищены. Сохранённые шаблоны списков игроков останутся доступны.
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                ref={finishDialogCancelRef}
+                type="button"
+                onClick={() => setIsFinishDialogOpen(false)}
+                className="min-h-11 rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-100 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:bg-slate-800"
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                onClick={finishTournament}
+                className="min-h-11 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+              >
+                Да, закончить турнир
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
