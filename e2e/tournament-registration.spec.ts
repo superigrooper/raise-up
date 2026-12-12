@@ -28,9 +28,9 @@ test.describe("Регистрация турнира и призовой фон�
 
     await expect(page.getByText("225 ₽", { exact: true })).toBeVisible();
     await expect(page.getByText("625 ₽", { exact: true })).toHaveCount(2);
-    await expect(page.getByLabel("Доля, %")).toHaveCount(2);
-    await expect(page.getByLabel("Доля, %").nth(0)).toHaveValue("70");
-    await expect(page.getByLabel("Доля, %").nth(1)).toHaveValue("30");
+    await expect(page.getByRole("spinbutton", { name: "Доля, %", exact: true })).toHaveCount(2);
+    await expect(page.getByRole("spinbutton", { name: "Доля, %", exact: true }).nth(0)).toHaveValue("70");
+    await expect(page.getByRole("spinbutton", { name: "Доля, %", exact: true }).nth(1)).toHaveValue("30");
     await expect(page.getByText("438 ₽", { exact: true })).toBeVisible();
     await expect(page.getByText("187 ₽", { exact: true })).toBeVisible();
 
@@ -40,7 +40,7 @@ test.describe("Регистрация турнира и призовой фон�
       page.getByRole("textbox", { name: "Имя игрока 1" }),
     ).toHaveValue("Анна");
     await expect(page.getByText("625 ₽", { exact: true })).toHaveCount(2);
-    await expect(page.getByLabel("Доля, %").nth(0)).toHaveValue("70");
+    await expect(page.getByRole("spinbutton", { name: "Доля, %", exact: true }).nth(0)).toHaveValue("70");
   });
 
   test("позволяет вручную менять доли и число призовых мест", async ({
@@ -55,15 +55,15 @@ test.describe("Регистрация турнира и призовой фон�
       await addPlayerButton.click();
     }
 
-    const shares = page.getByLabel("Доля, %");
+    const shares = page.getByRole("spinbutton", { name: "Доля, %", exact: true });
     await shares.nth(0).fill("60");
     await shares.nth(1).fill("40");
 
     await expect(page.getByText("Распределено: 100% из 100%")).toBeVisible();
 
     await page.getByRole("button", { name: "Добавить призовое место" }).click();
-    await expect(page.getByLabel("Доля, %")).toHaveCount(3);
-    await expect(page.getByLabel("Доля, %").nth(2)).toHaveValue("0");
+    await expect(page.getByRole("spinbutton", { name: "Доля, %", exact: true })).toHaveCount(3);
+    await expect(page.getByRole("spinbutton", { name: "Доля, %", exact: true }).nth(2)).toHaveValue("0");
     await expect(page.getByText("Распределено: 100% из 100%")).toBeVisible();
   });
 
@@ -178,7 +178,7 @@ test.describe("Регистрация турнира и призовой фон�
       await addPlayerButton.click();
     }
 
-    const firstShare = page.getByLabel("Доля, %").first();
+    const firstShare = page.getByRole("spinbutton", { name: "Доля, %", exact: true }).first();
     await expect(firstShare).toHaveValue("70");
     await page
       .getByRole("button", {
@@ -208,7 +208,7 @@ test.describe("Регистрация турнира и призовой фон�
       await addPlayerButton.click();
     }
 
-    await expect(page.getByLabel("Доля, %")).toHaveCount(1);
-    await expect(page.getByLabel("Доля, %").first()).toHaveValue("100");
+    await expect(page.getByRole("spinbutton", { name: "Доля, %", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("spinbutton", { name: "Доля, %", exact: true }).first()).toHaveValue("100");
   });
 });
