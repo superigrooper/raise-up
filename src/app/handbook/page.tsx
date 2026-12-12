@@ -148,31 +148,31 @@ export default function HandbookPage() {
 
           {activeSection === "basics" &&
             activeBasicsView === "combinations" && (
-            <section aria-label="Комбинации покера">
-              <ul className="space-y-2 animate-fadeIn">
-                {combinations.map((combination) => (
-                  <li key={combination.path}>
-                    <Link
-                      title="Подробнее..."
-                      href={combination.path}
-                      className="p-3 rounded-xl border border-gray-100 navy:border-slate-900/30 bg-gray-50/50 navy:bg-[#0b0b14]/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
-                    >
-                      <div>
-                        <h3 className="text-lg font-black text-gray-900 navy:text-slate-100">
-                          {combination.name}
-                        </h3>
-                        <p className="text-xs text-gray-500 navy:text-slate-400 mt-0.5">
-                          {combination.desc}
-                        </p>
-                      </div>
-                      <div className="font-mono text-2xl font-bold bg-white navy:bg-[slategray] px-2.5 py-1 rounded-md border border-gray-200 navy:border-slate-800 self-start sm:self-center">
-                        {combination.example}
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
+              <section aria-label="Комбинации покера">
+                <ul className="space-y-2 animate-fadeIn">
+                  {combinations.map((combination) => (
+                    <li key={combination.path}>
+                      <Link
+                        title="Подробнее..."
+                        href={combination.path}
+                        className="p-3 rounded-xl border border-gray-100 navy:border-slate-900/30 bg-gray-50/50 navy:bg-[#0b0b14]/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                      >
+                        <div>
+                          <h3 className="text-lg font-black text-gray-900 navy:text-slate-100">
+                            {combination.name}
+                          </h3>
+                          <p className="text-xs text-gray-500 navy:text-slate-400 mt-0.5">
+                            {combination.desc}
+                          </p>
+                        </div>
+                        <div className="font-mono text-2xl font-bold bg-white navy:bg-[slategray] px-2.5 py-1 rounded-md border border-gray-200 navy:border-slate-800 self-start sm:self-center">
+                          {combination.example}
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
           )}
 
           {activeSection === "basics" && activeBasicsView === "charts" && (
@@ -318,7 +318,9 @@ export default function HandbookPage() {
                               )}
                               {term.example && (
                                 <p className="mt-3 text-sm leading-relaxed text-slate-600 navy:text-slate-300">
-                                  <strong className="text-slate-800 navy:text-slate-100">Пример. </strong>
+                                  <strong className="text-slate-800 navy:text-slate-100">
+                                    Пример.{" "}
+                                  </strong>
                                   {term.example}
                                 </p>
                               )}
