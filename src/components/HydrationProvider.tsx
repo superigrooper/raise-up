@@ -34,7 +34,11 @@ function getSystemTheme(): Theme {
 }
 
 export function HydrationProvider({ children }: { children: React.ReactNode }) {
+  const hasHydrated = usePokerStore((state) => state._hasHydrated);
+
   useEffect(() => {
+    if (hasHydrated) return;
+
     const hasStoredTheme = hasStoredThemePreference();
 
     // Persist hydration is intentionally deferred until after the first
@@ -56,7 +60,7 @@ export function HydrationProvider({ children }: { children: React.ReactNode }) {
     };
 
     void hydrate();
-  }, []);
+  }, [hasHydrated]);
 
   // Подписка на изменение системной темы во время сессии
   useEffect(() => {
