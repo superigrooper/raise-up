@@ -78,13 +78,12 @@ export default function Home() {
   return (
     <div
       ref={timerPageRef}
-      className={`${isTheaterMode ? "h-screen min-h-0 overflow-y-auto p-2 md:p-4" : "min-h-screen px-4 py-5 md:px-8 md:py-7"}
+      className={`${isTheaterMode ? "h-dvh w-full min-h-0 min-w-0 overflow-y-auto p-2 md:p-4 items-stretch" : "min-h-screen w-full px-4 py-5 md:px-8 md:py-7 items-center"}
       flex
-      flex-col
-      items-center transition-colors duration-200 ${getThemeClass(theme)}`}
+      flex-col transition-colors duration-200 ${getThemeClass(theme)}`}
     >
       {isTheaterMode && (
-        <div className="mb-2 flex w-full max-w-7xl items-center justify-between gap-3 border-b border-gray-200 pb-2 navy:border-slate-850">
+        <div className="mb-2 flex w-full min-w-0 max-w-none items-center justify-between gap-3 border-b border-gray-200 pb-2 navy:border-slate-850">
           <Link
             href="/"
             className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-bold text-gray-600 hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:text-slate-300"
@@ -105,12 +104,12 @@ export default function Home() {
       )}
 
       <main
-        className={`w-full
+        className={`w-full min-w-0
         flex
         flex-col
-        ${isTheaterMode ? "min-h-0 flex-1 gap-2" : "gap-6"}
+        ${isTheaterMode ? "min-h-0 flex-1 gap-2 max-w-none" : "gap-6 max-w-screen-2xl"}
         transition-all
-        duration-300 max-w-screen-2xl`}
+        duration-300`}
       >
         <h1 className="sr-only">Турнирный таймер</h1>
         {!isTheaterMode && (
@@ -152,7 +151,7 @@ export default function Home() {
         <div
           className={
             isTheaterMode
-              ? "flex min-h-0 flex-1 flex-col"
+              ? "flex w-full min-w-0 min-h-0 flex-1 flex-col"
               : activePanel
                 ? "hidden"
                 : undefined

@@ -89,6 +89,42 @@ test.describe("Классический таймер", () => {
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
   });
 
+
+  test("растягивает карточку таймера на ТВ-разрешении 1920×1080", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page
+      .getByRole("button", { name: "Перейти в полноэкранный режим" })
+      .click();
+
+    const card = page.getByTestId("timer-card");
+    const clock = page.getByTestId("timer-clock");
+    await expect(card).toBeVisible();
+    await expect(clock).toBeVisible();
+    await expect(page.getByTestId("timer-level")).toBeVisible();
+
+    await expect
+      .poll(async () => (await card.boundingBox())?.width ?? 0)
+      .toBeGreaterThan(1800);
+    await expect
+      .poll(async () => (await card.boundingBox())?.height ?? 0)
+      .toBeGreaterThan(900);
+
+    const cardBox = await card.boundingBox();
+    const clockBox = await clock.boundingBox();
+    expect(cardBox).not.toBeNull();
+    expect(clockBox).not.toBeNull();
+    expect(clockBox!.x).toBeGreaterThanOrEqual(cardBox!.x);
+    expect(clockBox!.x + clockBox!.width).toBeLessThanOrEqual(
+      cardBox!.x + cardBox!.width,
+    );
+    expect(clockBox!.y).toBeGreaterThanOrEqual(cardBox!.y);
+    expect(clockBox!.y + clockBox!.height).toBeLessThanOrEqual(
+      cardBox!.y + cardBox!.height,
+    );
+  });
+
   test("сохраняет ссылку на справочник доступной в полноэкранном режиме", async ({
     page,
   }) => {

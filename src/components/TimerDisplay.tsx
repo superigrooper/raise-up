@@ -251,13 +251,14 @@ export function TimerDisplay({
 
   return (
     <div
+      data-testid="timer-card"
       className={`
-      p-6 rounded-xl flex flex-col items-center shadow-lg border
+      w-full min-w-0 p-6 rounded-xl flex flex-col items-center shadow-lg border
       transition-all duration-300
       bg-white bg-[#161625] navy:bg-[#121224]
       border-gray-200 navy:border-slate-800
-      w-full ${theater
-        ? "h-full min-h-0 flex-1 justify-between py-4 px-4 sm:px-6"
+      ${theater
+        ? "min-h-0 flex-1 justify-between py-4 px-4 sm:px-6"
         : "py-6"}`}
     >
       <div className="mb-3 flex flex-col items-center gap-1">
