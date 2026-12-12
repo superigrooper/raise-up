@@ -298,14 +298,13 @@ export default function HorsePage() {
               H.O.R.S.E.
             </h1>
             {isWakeLockActive && (
-              <span
-                role="status"
+              <output
                 aria-label="Блокировка засыпания экрана активна"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 navy:text-emerald-400"
               >
                 <span aria-hidden="true">☀</span>
                 Экран не засыпает
-              </span>
+              </output>
             )}
             {!isFullscreen && (
               <p className="text-sm text-gray-500 navy:text-slate-400">
@@ -698,17 +697,19 @@ export default function HorsePage() {
         </main>
 
         {pendingAction && confirmationContent && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-            onClick={() => setPendingAction(null)}
-          >
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <button
+              type="button"
+              aria-label="Закрыть окно подтверждения"
+              className="absolute inset-0 h-full w-full cursor-default bg-black/60"
+              onClick={() => setPendingAction(null)}
+            />
             <div
               role="alertdialog"
               aria-modal="true"
               aria-labelledby="horse-confirm-title"
               aria-describedby="horse-confirm-description"
-              onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl navy:border-slate-700 navy:bg-[#121224]"
+              className="relative z-10 w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl navy:border-slate-700 navy:bg-[#121224]"
             >
               <h2
                 id="horse-confirm-title"
@@ -725,7 +726,6 @@ export default function HorsePage() {
               <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <button
                   type="button"
-                  autoFocus
                   onClick={() => setPendingAction(null)}
                   className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-50 navy:border-slate-700 navy:text-slate-200 navy:hover:bg-slate-800"
                 >
