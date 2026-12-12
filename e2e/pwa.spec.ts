@@ -14,6 +14,7 @@ test.describe("PWA resources", () => {
     expect(manifest.short_name).toBe("RAISE-UP");
     expect(manifest.start_url).toBe("/");
     expect(manifest.display).toBe("standalone");
+    expect(manifest.prefer_related_applications).not.toBe(true);
     expect(manifest.icons).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -61,5 +62,41 @@ test.describe("PWA resources", () => {
       "image/png",
     );
     expect(await serviceWorkerResponse.text()).toContain("raise-up-pwa-");
+  });
+});
+
+
+test.describe("PWA installation controls", () => {
+  test("captures an install event before React hydration", async ({ page }) => {
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const event = new Event("beforeinstallprompt", { cancelable: true });
+        Object.defineProperties(event, {
+          prompt: { value: async () => undefined },
+          userChoice: {
+            value: Promise.resolve({ outcome: "dismissed", platform: "web" }),
+          },
+        });
+        window.dispatchEvent(event);
+      });
+    });
+
+    await page.goto("/");
+    await expect(
+      page.getByRole("button", { name: "Установить" }),
+    ).toBeVisible();
+  });
+
+  test("shows manual installation help when no prompt event is available", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const installButton = page.getByRole("button", { name: "Как установить" });
+
+    await expect(installButton).toBeVisible();
+    await installButton.click();
+    await expect(
+      page.getByRole("dialog", { name: "Как установить RAISE-UP" }),
+    ).toBeVisible();
   });
 });

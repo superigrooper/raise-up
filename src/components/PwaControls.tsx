@@ -7,18 +7,60 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
+type InstallPlatform =
+  | "ios"
+  | "android"
+  | "safari-mac"
+  | "chromium-desktop"
+  | "desktop";
+
+declare global {
+  interface Window {
+    __RAISE_UP_INSTALL_PROMPT?: InstallPromptEvent;
+  }
+}
+
 export default function PwaControls() {
   const [isOnline, setIsOnline] = useState(true);
   const [installPrompt, setInstallPrompt] =
     useState<InstallPromptEvent | null>(null);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const [platform, setPlatform] = useState<InstallPlatform>("desktop");
+  const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
     const updateConnection = () => setIsOnline(navigator.onLine);
-    const handleInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      setInstallPrompt(event as InstallPromptEvent);
+    const syncInstallPrompt = () => {
+      if (window.__RAISE_UP_INSTALL_PROMPT) {
+        setInstallPrompt(window.__RAISE_UP_INSTALL_PROMPT);
+        setShowInstallHelp(false);
+      }
     };
-    const handleAppInstalled = () => setInstallPrompt(null);
+    const handleAppInstalled = () => {
+      window.__RAISE_UP_INSTALL_PROMPT = undefined;
+      setInstallPrompt(null);
+      setShowInstallHelp(false);
+      setIsInstalled(true);
+    };
+
+    const userAgent = navigator.userAgent;
+    const isIOS =
+      /iPhone|iPad|iPod/i.test(userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(userAgent);
+    const isSafari =
+      /Safari/i.test(userAgent) && !/Chrome|Chromium|CriOS|Edg/i.test(userAgent);
+    const isChromium = /Chrome|Chromium|CriOS|Edg/i.test(userAgent);
+
+    if (isIOS) setPlatform("ios");
+    else if (isAndroid) setPlatform("android");
+    else if (isSafari) setPlatform("safari-mac");
+    else if (isChromium) setPlatform("chromium-desktop");
+
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    setIsInstalled(isStandalone);
 
     const handleOfflineNavigation = (event: MouseEvent) => {
       if (
@@ -63,9 +105,10 @@ export default function PwaControls() {
     };
 
     updateConnection();
+    syncInstallPrompt();
     window.addEventListener("online", updateConnection);
     window.addEventListener("offline", updateConnection);
-    window.addEventListener("beforeinstallprompt", handleInstallPrompt);
+    window.addEventListener("raiseupinstallprompt", syncInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
     document.addEventListener("click", handleOfflineNavigation, true);
 
@@ -83,24 +126,50 @@ export default function PwaControls() {
     return () => {
       window.removeEventListener("online", updateConnection);
       window.removeEventListener("offline", updateConnection);
-      window.removeEventListener("beforeinstallprompt", handleInstallPrompt);
+      window.removeEventListener("raiseupinstallprompt", syncInstallPrompt);
       window.removeEventListener("appinstalled", handleAppInstalled);
       document.removeEventListener("click", handleOfflineNavigation, true);
     };
   }, []);
 
-  const installApp = async () => {
-    if (!installPrompt) return;
+  const installInstructions =
+    platform === "ios"
+      ? "Открой сайт в Safari, нажми «Поделиться» и выбери «На экран Домой»."
+      : platform === "android"
+        ? "В Chrome открой меню ⋮ и выбери «Установить приложение» или «Добавить на главный экран»."
+        : platform === "safari-mac"
+          ? "В Safari нажми «Поделиться» в панели инструментов и выбери «Добавить в Dock»."
+          : platform === "chromium-desktop"
+            ? "В Chrome открой меню ⋮ → «Трансляция, сохранение и отправка» → «Установить страницу как приложение». Также значок установки может появиться справа в адресной строке."
+            : "Открой меню браузера и найди команду «Установить приложение» или «Добавить на главный экран».";
 
-    await installPrompt.prompt();
-    const result = await installPrompt.userChoice;
-    if (result.outcome === "accepted") {
-      setInstallPrompt(null);
+  const installApp = async () => {
+    if (!installPrompt) {
+      setShowInstallHelp((current) => !current);
+      return;
+    }
+
+    const prompt = installPrompt;
+    window.__RAISE_UP_INSTALL_PROMPT = undefined;
+    setInstallPrompt(null);
+
+    try {
+      await prompt.prompt();
+      const result = await prompt.userChoice;
+      if (result.outcome === "accepted") {
+        setIsInstalled(true);
+        setShowInstallHelp(false);
+      } else {
+        setShowInstallHelp(true);
+      }
+    } catch (error) {
+      console.error("Не удалось открыть установку RAISE-UP:", error);
+      setShowInstallHelp(true);
     }
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="relative flex shrink-0 items-center gap-2">
       <span
         title={
           isOnline
@@ -119,14 +188,37 @@ export default function PwaControls() {
         </span>
       </span>
 
-      {installPrompt && (
+      {!isInstalled && (
         <button
           type="button"
           onClick={installApp}
+          aria-expanded={showInstallHelp}
+          aria-controls="pwa-install-help"
           className="inline-flex min-h-10 items-center rounded-xl border border-gray-200 bg-gray-50 px-3 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-rose-300 sm:text-sm"
         >
-          Установить
+          {installPrompt ? "Установить" : "Как установить"}
         </button>
+      )}
+
+      {showInstallHelp && !isInstalled && (
+        <div
+          id="pwa-install-help"
+          role="dialog"
+          aria-label="Как установить RAISE-UP"
+          className="absolute right-0 top-12 z-[60] w-72 max-w-[88vw] rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-700 shadow-xl navy:border-slate-700 navy:bg-[#121224] navy:text-slate-200"
+        >
+          <p className="font-bold text-gray-900 navy:text-white">
+            Установка RAISE-UP
+          </p>
+          <p className="mt-2 leading-relaxed">{installInstructions}</p>
+          <button
+            type="button"
+            onClick={() => setShowInstallHelp(false)}
+            className="mt-3 rounded-lg px-3 py-2 text-xs font-bold text-[#e94560] hover:bg-rose-50 navy:hover:bg-rose-950/30"
+          >
+            Понятно
+          </button>
+        </div>
       )}
     </div>
   );

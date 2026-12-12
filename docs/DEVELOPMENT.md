@@ -396,7 +396,8 @@ PWA реализована без стороннего плагина сборк
 | Путь | Ответственность |
 |---|---|
 | src/app/manifest.ts | Имя приложения, стартовый маршрут, режим standalone, цветовая схема и иконки. |
-| src/components/PwaControls.tsx | Регистрация Service Worker в production, индикация online/offline, поддержка beforeinstallprompt и обработка внутренних ссылок при офлайн-переходах. |
+| src/components/PwaControls.tsx | Регистрация Service Worker в production, индикация online/offline, управление установкой и обработка внутренних ссылок при офлайн-переходах. |
+| src/app/layout.tsx | Ранний перехват beforeinstallprompt в `<head>`, чтобы не пропустить событие до гидратации React. |
 | public/sw.js | Версионируемый кеш страниц и статических ресурсов, обновление HTML по сети с резервом на кеш и offline fallback. |
 | public/offline.html | Страница для маршрута, который не найден в офлайн-кеше. |
 | public/icons/icon-192.png | PNG-иконка 192×192 для установки PWA из Web App Manifest. |
