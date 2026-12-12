@@ -143,9 +143,7 @@ test.describe("PWA installation controls", () => {
           ),
         ).toBeLessThanOrEqual(1);
         expect(
-          Math.abs(
-            dialogBounds.y - (buttonBounds.y + buttonBounds.height + 8),
-          ),
+          Math.abs(dialogBounds.y - (buttonBounds.y + buttonBounds.height + 8)),
         ).toBeLessThanOrEqual(1);
       }
     }
