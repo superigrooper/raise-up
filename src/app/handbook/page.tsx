@@ -348,7 +348,7 @@ export default function HandbookPage() {
                         href={source.url}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="text-sm text-[#d93652] hover:underline"
+                        className="text-sm text-[#d93652] navy:text-[#ff7188] hover:underline"
                       >
                         {source.label}
                       </a>
