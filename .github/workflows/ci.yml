@@ -1,19 +1,25 @@
 name: CI
 
 on:
-# Keep the full verification suite enabled on the timer reliability branch.
+  # Push filters match the branch receiving commits.
   push:
     branches:
-      - development/custom-presets
-      - development/keyboard-accessibility
-      - development/timer-reliability
-      - feature/tv-timer-display
+      - main
+      - 'feature/**'
+      - 'fix/**'
+      - 'chore/**'
+      - 'development/**'
+
+  # Pull request filters match the target (base) branch.
   pull_request:
     branches:
-      - development/custom-presets
-      - development/keyboard-accessibility
-      - development/timer-reliability
-      - feature/tv-timer-display
+      - main
+      - 'feature/**'
+      - 'fix/**'
+      - 'chore/**'
+      - 'development/**'
+
+  # Keep a manual run option in the Actions tab.
   workflow_dispatch:
 
 permissions:
