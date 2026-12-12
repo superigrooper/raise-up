@@ -329,9 +329,7 @@ export default function TournamentRegistrationPage() {
   const totalEntries = players.length + totalRebuys;
   const maximumPayoutPlaces = Math.min(10, Math.max(1, players.length));
   const formattedCurrency = currency.trim();
-  const canStartTournament =
-    players.length >= 2 &&
-    players.every((player) => player.name.trim());
+  const canStartTournament = players.length >= 2 && players.every((player) => player.name.trim());
 
   const formatMoney = (amount: number) =>
     `${formatNumber(amount)}${formattedCurrency ? ` ${formattedCurrency}` : ""}`;
@@ -491,16 +489,12 @@ export default function TournamentRegistrationPage() {
 
   const startTournament = () => {
     if (!canStartTournament) return;
-    setPlayers((current) =>
-      current.map((player) => ({ ...player, name: player.name.trim() })),
-    );
+    setPlayers((current) => current.map((player) => ({ ...player, name: player.name.trim() })));
     setIsStarted(true);
   };
 
   const finishTournament = () => {
-    const confirmed = window.confirm(
-      "Завершить турнир и очистить все его данные? Сохранённые шаблоны списков игроков останутся доступны.",
-    );
+    const confirmed = window.confirm("Завершить турнир и очистить все его данные? Сохранённые шаблоны списков игроков останутся доступны.");
     if (!confirmed) return;
     setIsStarted(false);
     setPlayers([]);
@@ -576,8 +570,8 @@ export default function TournamentRegistrationPage() {
         </header>
 
         {isStarted && (
-          <section
-            aria-label="Сводка турнира"
+        <section
+          aria-label="Сводка турнира"
             className="grid grid-cols-2 gap-3 lg:grid-cols-4"
           >
             <article className="rounded-xl border border-gray-200 bg-white p-4 navy:border-slate-800 navy:bg-[#121224]">
@@ -717,7 +711,7 @@ export default function TournamentRegistrationPage() {
               </p>
             </div>
             {!isStarted && (
-              <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -739,14 +733,14 @@ export default function TournamentRegistrationPage() {
                     Обновить сохранённый список
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={addPlayer}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e94560] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#d93652]"
-                >
-                  + Добавить игрока
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={addPlayer}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e94560] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#d93652]"
+              >
+                + Добавить игрока
+              </button>
+            </div>
             )}
           </div>
 
@@ -1139,27 +1133,16 @@ export default function TournamentRegistrationPage() {
           {!isStarted && (
             <div className="mt-5 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4 navy:border-rose-900 navy:bg-rose-950/20 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="font-bold text-gray-900 navy:text-white">
-                  Регистрация участников завершена?
-                </h3>
-                <p className="mt-1 text-sm text-gray-600 navy:text-slate-300">
-                  Для старта нужно указать не менее двух игроков и заполнить все имена.
-                </p>
+                <h3 className="font-bold text-gray-900 navy:text-white">Регистрация участников завершена?</h3>
+                <p className="mt-1 text-sm text-gray-600 navy:text-slate-300">Для старта нужно указать не менее двух игроков и заполнить все имена.</p>
               </div>
-              <button
-                type="button"
-                onClick={startTournament}
-                disabled={!canStartTournament}
-                className="min-h-11 shrink-0 rounded-xl bg-[#e94560] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#d93652] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Начать турнир
-              </button>
+              <button type="button" onClick={startTournament} disabled={!canStartTournament} className="min-h-11 shrink-0 rounded-xl bg-[#e94560] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#d93652] disabled:cursor-not-allowed disabled:opacity-40">Начать турнир</button>
             </div>
           )}
         </section>
 
         {isStarted && (
-          <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224] md:p-6">
+        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224] md:p-6">
             <div className="flex flex-col gap-3 border-b border-gray-100 pb-5 navy:border-slate-800 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 className="text-xl font-extrabold text-gray-900 navy:text-white">
@@ -1312,24 +1295,14 @@ export default function TournamentRegistrationPage() {
             призовых мест. В разных клубах правила подсчёта поля могут
             отличаться — согласуй их до начала турнира.
           </p>
-          </section>
-          <section className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/60 p-5 navy:border-rose-900 navy:bg-rose-950/20 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-extrabold text-gray-900 navy:text-white">
-                Завершение турнира
-              </h2>
-              <p className="mt-1 text-sm text-gray-600 navy:text-slate-300">
-                Завершение удалит текущих участников, ребаи, аддоны, суммы и настройки выплат. Сохранённые шаблоны составов останутся.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={finishTournament}
-              className="min-h-11 shrink-0 rounded-xl border border-rose-300 bg-white px-5 py-2.5 text-sm font-bold text-rose-700 transition-colors hover:bg-rose-100 navy:border-rose-800 navy:bg-[#121224] navy:text-rose-200"
-            >
-              Закончить турнир
-            </button>
-          </section>
+        </section>
+        <section className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/60 p-5 navy:border-rose-900 navy:bg-rose-950/20 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-extrabold text-gray-900 navy:text-white">Завершение турнира</h2>
+            <p className="mt-1 text-sm text-gray-600 navy:text-slate-300">Завершение удалит текущих участников, ребаи, аддоны, суммы и настройки выплат. Сохранённые шаблоны составов останутся.</p>
+          </div>
+          <button type="button" onClick={finishTournament} className="min-h-11 shrink-0 rounded-xl border border-rose-300 bg-white px-5 py-2.5 text-sm font-bold text-rose-700 transition-colors hover:bg-rose-100 navy:border-rose-800 navy:bg-[#121224] navy:text-rose-200">Закончить турнир</button>
+        </section>
         )}
       </div>
       <div className="mx-auto w-full max-w-screen-2xl">

@@ -289,6 +289,8 @@ test.describe("Регистрация турнира и призовой фон�
     await expect(page.getByLabel("Бай-ин", { exact: true })).toHaveValue(
       "1000",
     );
-    await expect(page.getByRole("button", { name: /Добавить игрока/ })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Добавить игрока/ }),
+    ).toBeVisible();
   });
 });
