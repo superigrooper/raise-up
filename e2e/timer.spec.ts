@@ -56,7 +56,9 @@ test.describe("Классический таймер", () => {
     await page.clock.setFixedTime(startedAt);
     await page.getByRole("button", { name: "Старт" }).click();
 
-    await page.clock.setFixedTime(new Date(startedAt.getTime() + 20 * 60 * 1000));
+    await page.clock.setFixedTime(
+      new Date(startedAt.getTime() + 20 * 60 * 1000),
+    );
 
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 2");
     await expect(page.getByTestId("timer-clock")).toHaveText("10:00");
