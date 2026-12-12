@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useTimer } from "@/hooks/useTimer";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { usePokerStore } from "@/store/usePokerStore";
+import { ThemeSelector } from "@/components/ThemeSelector";
 
 interface TimerDisplayProps {
   isTheaterMode: boolean;
@@ -279,17 +280,20 @@ export function TimerDisplay({
                 : `УРОВЕНЬ ${currentData.levelNum}`}
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-3">
-            {isWakeLockActive && (
-              <span
-                role="status"
-                aria-label="Блокировка засыпания экрана активна"
-                className="hidden items-center gap-1 text-xs font-semibold text-emerald-700 navy:text-emerald-400 sm:inline-flex lg:text-sm"
-              >
-                <span aria-hidden="true">☀</span>
-                Экран не засыпает
-              </span>
-            )}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <ThemeSelector />
+            <span
+              data-testid="timer-tv-wake-lock-indicator"
+              role={isWakeLockActive ? "status" : undefined}
+              aria-label="Блокировка засыпания экрана активна"
+              aria-hidden={!isWakeLockActive}
+              className={`hidden min-w-[156px] items-center justify-end gap-1 text-xs font-semibold text-emerald-700 navy:text-emerald-400 lg:text-sm sm:inline-flex ${
+                isWakeLockActive ? "visible" : "invisible"
+              }`}
+            >
+              <span aria-hidden="true">☀</span>
+              Экран не засыпает
+            </span>
             <button
               type="button"
               onClick={onExitTvMode}
@@ -361,7 +365,10 @@ export function TimerDisplay({
             </span>
           </div>
 
-          <div className="grid w-full max-w-3xl grid-cols-3 gap-2 sm:gap-4">
+          <div
+            data-testid="timer-tv-controls"
+            className="grid w-full max-w-3xl grid-cols-3 gap-2 sm:gap-4"
+          >
             <button
               type="button"
               aria-label="Предыдущий уровень"
@@ -421,16 +428,43 @@ export function TimerDisplay({
         >
           📚 Открыть справочник в новой вкладке ↗
         </a>
-        {isWakeLockActive && (
-          <span
-            role="status"
-            aria-label="Блокировка засыпания экрана активна"
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 navy:text-emerald-400"
+        {!theater && (
+          <div
+            data-testid="timer-display-actions"
+            className="flex items-center justify-center gap-2 pt-1"
           >
-            <span aria-hidden="true">☀</span>
-            Экран не засыпает
-          </span>
+            <button
+              type="button"
+              aria-label="Режим для телевизора"
+              title="Открыть отдельный режим для телевизора"
+              className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-violet-300"
+              onClick={onToggleTv}
+            >
+              📺 ТВ-режим
+            </button>
+            <button
+              type="button"
+              aria-label="Перейти в полноэкранный режим"
+              title="Открыть обычный полноэкранный режим"
+              className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-violet-300"
+              onClick={onToggleTheater}
+            >
+              ⛶ Полный экран
+            </button>
+          </div>
         )}
+        <span
+          data-testid="timer-wake-lock-indicator"
+          role={isWakeLockActive ? "status" : undefined}
+          aria-label="Блокировка засыпания экрана активна"
+          aria-hidden={!isWakeLockActive}
+          className={`inline-flex min-h-[18px] items-center gap-1 text-[11px] font-semibold text-emerald-700 navy:text-emerald-400 ${
+            isWakeLockActive ? "visible" : "invisible"
+          }`}
+        >
+          <span aria-hidden="true">☀</span>
+          Экран не засыпает
+        </span>
       </div>
 
       <div
@@ -487,6 +521,7 @@ export function TimerDisplay({
 
       {/* Кнопки управления */}
       <div
+        data-testid="timer-control-buttons"
         className={`flex gap-2 sm:gap-4 w-full ${theater ? "max-w-2xl" : "max-w-xl"}`}
       >
         <button
@@ -535,39 +570,6 @@ export function TimerDisplay({
           След. Ур.
         </button>
 
-        {!theater && (
-          <>
-            <button
-              type="button"
-              aria-label="Режим для телевизора"
-              title="Открыть отдельный режим для телевизора"
-              className="
-                px-4 py-4 font-bold rounded-xl transition-colors
-                text-sm cursor-pointer
-                bg-gray-100 navy:bg-[#0b0b14]
-                text-gray-600 navy:text-slate-400
-                border border-gray-300 navy:border-slate-800
-                hover:text-gray-950"
-              onClick={onToggleTv}
-            >
-              ТВ
-            </button>
-            <button
-              type="button"
-              aria-label="Перейти в полноэкранный режим"
-              className="
-                px-5 py-4 font-bold rounded-xl transition-colors
-                text-base cursor-pointer
-                bg-gray-100 navy:bg-[#0b0b14]
-                text-gray-600 navy:text-slate-400
-                border border-gray-300 navy:border-slate-800
-                hover:text-gray-950"
-              onClick={onToggleTheater}
-            >
-              ⛶
-            </button>
-          </>
-        )}
       </div>
 
       {/* Следующий уровень */}
