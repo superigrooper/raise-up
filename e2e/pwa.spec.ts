@@ -1,9 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("PWA resources", () => {
-  test("serves a valid app manifest and install icons", async ({
-    request,
-  }) => {
+  test("serves a valid app manifest and install icons", async ({ request }) => {
     const manifestResponse = await request.get("/manifest.webmanifest");
 
     expect(manifestResponse.ok()).toBeTruthy();
