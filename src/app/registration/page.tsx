@@ -35,18 +35,26 @@ interface SavedRegistration {
   payouts: PayoutRow[];
 }
 
+interface SavedPlayerEntry {
+  id: string;
+  name: string;
+}
+
 interface SavedPlayerList {
   id: string;
   name: string;
-  playerNames: string[];
+  players: SavedPlayerEntry[];
   updatedAt: number;
 }
 
 function createLocalId(prefix: string): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return prefix + "-" + crypto.randomUUID();
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return `${prefix}-${crypto.randomUUID()}`;
   }
-  return prefix + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 function parseSavedPlayerLists(raw: string): SavedPlayerList[] {
@@ -56,18 +64,34 @@ function parseSavedPlayerLists(raw: string): SavedPlayerList[] {
   return parsed.flatMap((item): SavedPlayerList[] => {
     if (!item || typeof item !== "object") return [];
     const list = item as Record<string, unknown>;
-    const playerNames = Array.isArray(list.playerNames)
-      ? list.playerNames
-          .filter((name): name is string => typeof name === "string")
-          .map((name) => name.trim())
-          .filter(Boolean)
-      : [];
+    const rawPlayers = Array.isArray(list.players)
+      ? list.players
+      : Array.isArray(list.playerNames)
+        ? list.playerNames
+        : [];
+    const players = rawPlayers.flatMap((entry): SavedPlayerEntry[] => {
+      if (typeof entry === "string" && entry.trim()) {
+        return [{ id: createLocalId("saved-player"), name: entry.trim() }];
+      }
+      if (!entry || typeof entry !== "object") return [];
+      const player = entry as Record<string, unknown>;
+      if (typeof player.name !== "string" || !player.name.trim()) return [];
+      return [
+        {
+          id:
+            typeof player.id === "string"
+              ? player.id
+              : createLocalId("saved-player"),
+          name: player.name.trim(),
+        },
+      ];
+    });
 
     if (
       typeof list.id !== "string" ||
       typeof list.name !== "string" ||
       !list.name.trim() ||
-      playerNames.length === 0
+      players.length === 0
     ) {
       return [];
     }
@@ -76,7 +100,7 @@ function parseSavedPlayerLists(raw: string): SavedPlayerList[] {
       {
         id: list.id,
         name: list.name.trim(),
-        playerNames,
+        players,
         updatedAt:
           typeof list.updatedAt === "number" && Number.isFinite(list.updatedAt)
             ? list.updatedAt
@@ -196,7 +220,9 @@ export default function TournamentRegistrationPage() {
   const [newPlayerListName, setNewPlayerListName] = useState("");
   const [editingSavedListId, setEditingSavedListId] = useState<string | null>(null);
   const [editingSavedListName, setEditingSavedListName] = useState("");
-  const [editingSavedListPlayers, setEditingSavedListPlayers] = useState<string[]>([]);
+  const [editingSavedListPlayers, setEditingSavedListPlayers] = useState<
+    SavedPlayerEntry[]
+  >([]);
   const [playerListFeedback, setPlayerListFeedback] = useState("");
 
   useEffect(() => {
@@ -331,10 +357,14 @@ export default function TournamentRegistrationPage() {
 
   const saveCurrentPlayerList = () => {
     const name = newPlayerListName.trim();
-    const playerNames = players
+    const playerEntries = players
       .map((player) => player.name.trim())
-      .filter(Boolean);
-    if (!name || playerNames.length === 0) return;
+      .filter(Boolean)
+      .map((playerName) => ({
+        id: createLocalId("saved-player"),
+        name: playerName,
+      }));
+    if (!name || playerEntries.length === 0) return;
 
     const existing = savedPlayerLists.find(
       (list) => list.name.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"),
@@ -344,20 +374,20 @@ export default function TournamentRegistrationPage() {
       setSavedPlayerLists((current) =>
         current.map((list) =>
           list.id === existing.id
-            ? { ...list, name, playerNames, updatedAt: Date.now() }
+            ? { ...list, name, players: playerEntries, updatedAt: Date.now() }
             : list,
         ),
       );
       setActiveSavedListId(existing.id);
-      setPlayerListFeedback("Список «" + name + "» обновлён.");
+      setPlayerListFeedback(`Список «${name}» обновлён.`);
     } else {
       const id = createLocalId("player-list");
       setSavedPlayerLists((current) => [
         ...current,
-        { id, name, playerNames, updatedAt: Date.now() },
+        { id, name, players: playerEntries, updatedAt: Date.now() },
       ]);
       setActiveSavedListId(id);
-      setPlayerListFeedback("Список «" + name + "» сохранён.");
+      setPlayerListFeedback(`Список «${name}» сохранён.`);
     }
 
     setIsSavingPlayerList(false);
@@ -366,15 +396,19 @@ export default function TournamentRegistrationPage() {
 
   const updateActivePlayerList = () => {
     if (!activeSavedListId) return;
-    const playerNames = players
+    const playerEntries = players
       .map((player) => player.name.trim())
-      .filter(Boolean);
-    if (playerNames.length === 0) return;
+      .filter(Boolean)
+      .map((playerName) => ({
+        id: createLocalId("saved-player"),
+        name: playerName,
+      }));
+    if (playerEntries.length === 0) return;
 
     setSavedPlayerLists((current) =>
       current.map((list) =>
         list.id === activeSavedListId
-          ? { ...list, playerNames, updatedAt: Date.now() }
+          ? { ...list, players: playerEntries, updatedAt: Date.now() }
           : list,
       ),
     );
@@ -383,50 +417,50 @@ export default function TournamentRegistrationPage() {
     );
     setPlayerListFeedback(
       activeList
-        ? "Список «" + activeList.name + "» обновлён текущим составом."
+        ? `Список «${activeList.name}» обновлён текущим составом.`
         : "Список игроков обновлён.",
     );
   };
 
   const loadSavedPlayerList = (list: SavedPlayerList) => {
     setPlayers(
-      list.playerNames.map((name) => ({
+      list.players.map((player) => ({
         id: createLocalId("player"),
-        name,
+        name: player.name,
         rebuys: 0,
         hasAddon: false,
       })),
     );
     setActiveSavedListId(list.id);
     setPlayerListFeedback(
-      "Загружен список «" +
-        list.name +
-        "». Ребаи и аддоны очищены для нового турнира.",
+      `Загружен список «${list.name}». Ребаи и аддоны очищены для нового турнира.`,
     );
   };
 
   const startEditingSavedPlayerList = (list: SavedPlayerList) => {
     setEditingSavedListId(list.id);
     setEditingSavedListName(list.name);
-    setEditingSavedListPlayers([...list.playerNames]);
+    setEditingSavedListPlayers(
+      list.players.map((player) => ({ ...player })),
+    );
   };
 
   const saveEditedPlayerList = () => {
     if (!editingSavedListId) return;
     const name = editingSavedListName.trim();
-    const playerNames = editingSavedListPlayers
-      .map((playerName) => playerName.trim())
-      .filter(Boolean);
-    if (!name || playerNames.length === 0) return;
+    const playerEntries = editingSavedListPlayers
+      .map((player) => ({ ...player, name: player.name.trim() }))
+      .filter((player) => player.name);
+    if (!name || playerEntries.length === 0) return;
 
     setSavedPlayerLists((current) =>
       current.map((list) =>
         list.id === editingSavedListId
-          ? { ...list, name, playerNames, updatedAt: Date.now() }
+          ? { ...list, name, players: playerEntries, updatedAt: Date.now() }
           : list,
       ),
     );
-    setPlayerListFeedback("Сохранённый список «" + name + "» изменён.");
+    setPlayerListFeedback(`Сохранённый список «${name}» изменён.`);
     setEditingSavedListId(null);
     setEditingSavedListName("");
     setEditingSavedListPlayers([]);
@@ -438,7 +472,7 @@ export default function TournamentRegistrationPage() {
     );
     if (activeSavedListId === list.id) setActiveSavedListId(null);
     if (editingSavedListId === list.id) setEditingSavedListId(null);
-    setPlayerListFeedback("Список «" + list.name + "» удалён.");
+    setPlayerListFeedback(`Список «${list.name}» удалён.`);
   };
 
   const selectPayoutProfile = (profile: Exclude<PayoutProfileId, "custom">) => {
@@ -700,7 +734,8 @@ export default function TournamentRegistrationPage() {
                 </button>
               </div>
               <p className="mt-2 text-xs text-gray-500 navy:text-slate-400">
-                Сохраняются только имена. При загрузке нового списка счётчики ребаев и аддонов будут сброшены.
+                Сохраняются только имена. При загрузке нового списка счётчики
+                ребаев и аддонов будут сброшены.
               </p>
             </div>
           )}
@@ -855,12 +890,9 @@ export default function TournamentRegistrationPage() {
           )}
 
           {playerListFeedback && (
-            <p
-              className="mt-4 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 navy:bg-[#0b0b14] navy:text-slate-300"
-              role="status"
-            >
+            <output className="mt-4 block rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 navy:bg-[#0b0b14] navy:text-slate-300">
               {playerListFeedback}
-            </p>
+            </output>
           )}
 
           {savedPlayerLists.length > 0 && (
@@ -883,13 +915,13 @@ export default function TournamentRegistrationPage() {
                       <div className="space-y-3">
                         <div>
                           <label
-                            htmlFor={"edit-player-list-title-" + list.id}
+                            htmlFor={`edit-player-list-title-${list.id}`}
                             className="mb-1 block text-xs font-bold text-gray-600 navy:text-slate-300"
                           >
                             Название списка
                           </label>
                           <input
-                            id={"edit-player-list-title-" + list.id}
+                            id={`edit-player-list-title-${list.id}`}
                             type="text"
                             value={editingSavedListName}
                             onChange={(event) =>
@@ -899,27 +931,27 @@ export default function TournamentRegistrationPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          {editingSavedListPlayers.map((playerName, index) => (
+                          {editingSavedListPlayers.map((player, index) => (
                             <div
-                              key={list.id + "-player-" + index}
+                              key={player.id}
                               className="flex min-w-0 items-center gap-2"
                             >
                               <label
                                 className="sr-only"
-                                htmlFor={"edit-player-" + list.id + "-" + index}
+                                htmlFor={`edit-player-${player.id}`}
                               >
                                 Игрок {index + 1} в списке {list.name}
                               </label>
                               <input
-                                id={"edit-player-" + list.id + "-" + index}
+                                id={`edit-player-${player.id}`}
                                 type="text"
-                                value={playerName}
+                                value={player.name}
                                 onChange={(event) =>
                                   setEditingSavedListPlayers((current) =>
-                                    current.map((name, playerIndex) =>
-                                      playerIndex === index
-                                        ? event.target.value
-                                        : name,
+                                    current.map((item) =>
+                                      item.id === player.id
+                                        ? { ...item, name: event.target.value }
+                                        : item,
                                     ),
                                   )
                                 }
@@ -929,18 +961,11 @@ export default function TournamentRegistrationPage() {
                                 type="button"
                                 onClick={() =>
                                   setEditingSavedListPlayers((current) =>
-                                    current.filter(
-                                      (_, playerIndex) => playerIndex !== index,
-                                    ),
+                                    current.filter((item) => item.id !== player.id),
                                   )
                                 }
                                 disabled={editingSavedListPlayers.length <= 1}
-                                aria-label={
-                                  "Удалить игрока " +
-                                  (index + 1) +
-                                  " из списка " +
-                                  list.name
-                                }
+                                aria-label={`Удалить игрока ${index + 1} из списка ${list.name}`}
                                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:border-rose-300 hover:text-rose-600 disabled:opacity-30 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-300"
                               >
                                 ×
@@ -954,7 +979,7 @@ export default function TournamentRegistrationPage() {
                             onClick={() =>
                               setEditingSavedListPlayers((current) => [
                                 ...current,
-                                "",
+                                { id: createLocalId("saved-player"), name: "" },
                               ])
                             }
                             className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 hover:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
@@ -967,7 +992,7 @@ export default function TournamentRegistrationPage() {
                             disabled={
                               !editingSavedListName.trim() ||
                               editingSavedListPlayers.every(
-                                (name) => !name.trim(),
+                                (player) => !player.name.trim(),
                               )
                             }
                             className="min-h-9 rounded-lg bg-[#e94560] px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
@@ -998,15 +1023,17 @@ export default function TournamentRegistrationPage() {
                               )}
                             </div>
                             <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-                              {list.playerNames.length} игроков · обновлён{" "}
-                              {new Date(list.updatedAt).toLocaleDateString("ru-RU")}
+                              {list.players.length} игроков · обновлён{" "}
+                              {new Date(list.updatedAt).toLocaleDateString(
+                                "ru-RU",
+                              )}
                             </p>
                           </div>
                           <div className="flex flex-wrap gap-2">
                             <button
                               type="button"
                               onClick={() => loadSavedPlayerList(list)}
-                              aria-label={"Загрузить список " + list.name}
+                              aria-label={`Загрузить список ${list.name}`}
                               className="min-h-9 rounded-lg bg-[#e94560] px-3 text-xs font-bold text-white"
                             >
                               Загрузить
@@ -1014,7 +1041,7 @@ export default function TournamentRegistrationPage() {
                             <button
                               type="button"
                               onClick={() => startEditingSavedPlayerList(list)}
-                              aria-label={"Редактировать список " + list.name}
+                              aria-label={`Редактировать список ${list.name}`}
                               className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 hover:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
                             >
                               Изменить
@@ -1022,7 +1049,7 @@ export default function TournamentRegistrationPage() {
                             <button
                               type="button"
                               onClick={() => deleteSavedPlayerList(list)}
-                              aria-label={"Удалить список " + list.name}
+                              aria-label={`Удалить список ${list.name}`}
                               className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:border-rose-300 hover:text-rose-600 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-300"
                             >
                               ×
@@ -1030,12 +1057,12 @@ export default function TournamentRegistrationPage() {
                           </div>
                         </div>
                         <ul className="mt-3 flex flex-wrap gap-1.5">
-                          {list.playerNames.map((playerName, index) => (
+                          {list.players.map((player) => (
                             <li
-                              key={list.id + "-name-" + index}
+                              key={player.id}
                               className="rounded-md bg-white px-2 py-1 text-xs text-gray-600 navy:bg-slate-900 navy:text-slate-300"
                             >
-                              {playerName}
+                              {player.name}
                             </li>
                           ))}
                         </ul>
