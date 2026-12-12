@@ -74,8 +74,9 @@ async function cacheStaticAsset(cache, rawUrl, visited) {
 }
 
 async function cachePage(cache, route, visitedAssets) {
+  const routeUrl = new URL(route, self.location.origin);
   try {
-    const response = await fetch(route, {
+    const response = await fetch(routeUrl.href, {
       cache: "reload",
       headers: { Accept: "text/html" },
     });
@@ -85,7 +86,7 @@ async function cachePage(cache, route, visitedAssets) {
     if (!contentType.includes("text/html")) return;
 
     const html = await response.text();
-    await cache.put(route, makeCacheableHtml(html, response));
+    await cache.put(routeUrl.href, makeCacheableHtml(html, response));
 
     const references = html.matchAll(/(?:src|href)=["']([^"']+)["']/g);
     const assets = new Set();
@@ -139,6 +140,7 @@ self.addEventListener("activate", (event) => {
 
 async function handleNavigation(request) {
   const url = new URL(request.url);
+  const pageKey = new URL(url.pathname, self.location.origin).href;
   const cache = await caches.open(CACHE_NAME);
 
   try {
@@ -146,17 +148,19 @@ async function handleNavigation(request) {
     const contentType = response.headers.get("content-type") || "";
     if (response.ok && contentType.includes("text/html")) {
       const html = await response.clone().text();
-      await cache.put(url.pathname, makeCacheableHtml(html, response));
+      await cache.put(pageKey, makeCacheableHtml(html, response));
     }
     return response;
   } catch {
-    const cachedPage = await cache.match(url.pathname, {
+    const cachedPage = await cache.match(pageKey, {
       ignoreSearch: true,
       ignoreVary: true,
     });
     if (cachedPage) return cachedPage;
 
-    const offlinePage = await cache.match("/offline.html");
+    const offlinePage = await cache.match(
+      new URL("/offline.html", self.location.origin).href,
+    );
     if (offlinePage) return offlinePage;
 
     return new Response("Нет подключения к интернету.", {

@@ -99,13 +99,15 @@ export default function PwaControls() {
     <div className="flex shrink-0 items-center gap-2">
       <span
         role="status"
+        aria-label={isOnline ? "Есть подключение к интернету" : "Нет подключения к интернету"}
         aria-live="polite"
         className={isOnline
-          ? "hidden rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 navy:bg-emerald-950/40 navy:text-emerald-300 sm:inline-flex"
-          : "hidden rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 navy:bg-amber-950/50 navy:text-amber-300 sm:inline-flex"
+          ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 navy:bg-emerald-950/40 navy:text-emerald-300"
+          : "inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800 navy:bg-amber-950/50 navy:text-amber-300"
         }
       >
-        {isOnline ? "Онлайн" : "Офлайн"}
+        <span aria-hidden="true">●</span>
+        <span className="hidden sm:inline">{isOnline ? "Онлайн" : "Офлайн"}</span>
       </span>
 
       {installPrompt && (
