@@ -98,4 +98,27 @@ test.describe("PWA installation controls", () => {
       page.getByRole("dialog", { name: "Как установить RAISE-UP" }),
     ).toBeVisible();
   });
+  test("centers manual installation help in the viewport", async ({ page }) => {
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await page.getByRole("button", { name: "Как установить" }).click();
+
+      const dialog = page.getByRole("dialog", {
+        name: "Как установить RAISE-UP",
+      });
+      await expect(dialog).toBeVisible();
+
+      const bounds = await dialog.boundingBox();
+      expect(bounds).not.toBeNull();
+      if (!bounds) throw new Error("Окно подсказки должно иметь размеры");
+
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+      expect(
+        Math.abs(bounds.x + bounds.width / 2 - width / 2),
+      ).toBeLessThanOrEqual(1);
+    }
+  });
+
 });

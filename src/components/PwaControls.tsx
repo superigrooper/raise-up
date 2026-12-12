@@ -214,7 +214,7 @@ export default function PwaControls() {
           id="pwa-install-help"
           role="dialog"
           aria-label="Как установить RAISE-UP"
-          className="absolute right-0 top-12 z-[60] w-72 max-w-[88vw] rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-700 shadow-xl navy:border-slate-700 navy:bg-[#121224] navy:text-slate-200"
+          className="fixed left-1/2 top-20 z-[60] w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-700 shadow-xl navy:border-slate-700 navy:bg-[#121224] navy:text-slate-200"
         >
           <p className="font-bold text-gray-900 navy:text-white">
             Установка RAISE-UP
