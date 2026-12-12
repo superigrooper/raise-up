@@ -21,23 +21,35 @@ test.describe("PWA resources", () => {
           src: "/icons/icon-192.png",
           sizes: "192x192",
           type: "image/png",
+          purpose: "any",
         }),
         expect.objectContaining({
-          src: "/icons/icon-512.svg",
+          src: "/icons/icon-512.png",
           sizes: "512x512",
-          type: "image/svg+xml",
+          type: "image/png",
+          purpose: "any",
+        }),
+        expect.objectContaining({
+          src: "/icons/icon-512-maskable.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "maskable",
         }),
       ]),
     );
 
-    const pngIcon = await request.get("/icons/icon-192.png");
-    const pngIconBytes = await pngIcon.body();
-    expect(pngIcon.ok()).toBeTruthy();
-    expect(pngIconBytes.subarray(0, 8).toString("hex")).toBe(
-      "89504e470d0a1a0a",
-    );
-    expect(pngIconBytes.readUInt32BE(16)).toBe(192);
-    expect(pngIconBytes.readUInt32BE(20)).toBe(192);
+    for (const icon of [
+      { path: "/icons/icon-192.png", size: 192 },
+      { path: "/icons/icon-512.png", size: 512 },
+      { path: "/icons/icon-512-maskable.png", size: 512 },
+    ]) {
+      const response = await request.get(icon.path);
+      const bytes = await response.body();
+      expect(response.ok()).toBeTruthy();
+      expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      expect(bytes.readUInt32BE(16)).toBe(icon.size);
+      expect(bytes.readUInt32BE(20)).toBe(icon.size);
+    }
 
     for (const icon of manifest.icons) {
       const iconResponse = await request.get(icon.src);
@@ -45,7 +57,7 @@ test.describe("PWA resources", () => {
     }
   });
 
-  test("serves the offline fallback and service worker", async ({
+  test("serves the offline fallback and generated service worker", async ({
     request,
   }) => {
     const [offlineResponse, serviceWorkerResponse, appleIconResponse] =
@@ -61,7 +73,58 @@ test.describe("PWA resources", () => {
     expect(appleIconResponse.headers()["content-type"] ?? "").toContain(
       "image/png",
     );
-    expect(await serviceWorkerResponse.text()).toContain("raise-up-pwa-");
+
+    const worker = await serviceWorkerResponse.text();
+    expect(worker).toContain("raise-up-pwa-");
+    expect(worker).toContain("v5-2.4.0");
+    expect(worker).toContain("3500");
+    for (const route of [
+      "/timer/constructor",
+      "/rules/holdem",
+      "/rules/omaha",
+      "/rules/stud",
+      "/rules/horse",
+      "/handbook/royal-flush",
+      "/handbook/straight-flush",
+      "/handbook/four-of-a-kind",
+      "/handbook/full-house",
+      "/handbook/flush",
+      "/handbook/straight",
+      "/handbook/three-of-a-kind",
+      "/handbook/two-pair",
+      "/handbook/one-pair",
+      "/handbook/high-card",
+    ]) {
+      expect(worker).toContain(`"${route}"`);
+    }
+  });
+
+  test("pre-caches an unvisited nested route for offline navigation", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+      )
+      .toBe(true);
+
+    // /rules/omaha has not been opened online in this test. It must come
+    // from the installation pre-cache, not from a previous page visit.
+    await context.setOffline(true);
+    await page.goto("/rules/omaha", { waitUntil: "domcontentloaded" });
+
+    await expect(
+      page.getByRole("heading", {
+        name: "Правила Пот-Лимитной Омахи (PLO)",
+      }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/rules\/omaha$/);
   });
 });
 

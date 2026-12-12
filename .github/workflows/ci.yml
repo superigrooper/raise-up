@@ -63,6 +63,7 @@ jobs:
         run: pnpm build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+          NEXT_DIST_DIR: .next-playwright
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium

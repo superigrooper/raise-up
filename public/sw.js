@@ -1,16 +1,34 @@
-/* RAISE-UP offline support. Bump CACHE_NAME when cache behavior changes. */
+/* Generated from public/sw.template.js by scripts/generate-service-worker.mjs. */
 const CACHE_PREFIX = "raise-up-pwa-";
-const CACHE_NAME = CACHE_PREFIX + "v4";
+const CACHE_SCHEMA_VERSION = "v5";
+const APP_VERSION = "2.4.0";
+const CACHE_NAME = `${CACHE_PREFIX}${CACHE_SCHEMA_VERSION}-${APP_VERSION}`;
 const APP_ROUTES = [
   "/",
-  "/timer",
-  "/horse",
-  "/handbook",
-  "/rules",
-  "/guide",
   "/calculator",
+  "/guide",
+  "/handbook",
+  "/handbook/flush",
+  "/handbook/four-of-a-kind",
+  "/handbook/full-house",
+  "/handbook/high-card",
+  "/handbook/one-pair",
+  "/handbook/royal-flush",
+  "/handbook/straight",
+  "/handbook/straight-flush",
+  "/handbook/three-of-a-kind",
+  "/handbook/two-pair",
+  "/horse",
+  "/rules",
+  "/rules/holdem",
+  "/rules/horse",
+  "/rules/omaha",
+  "/rules/stud",
+  "/timer",
+  "/timer/constructor"
 ];
 const STATIC_PREFIX = "/_next/static/";
+const REQUEST_TIMEOUT_MS = 3500;
 
 function makeCacheableHtml(html, response) {
   const headers = new Headers(response.headers);
@@ -25,6 +43,23 @@ function makeCacheableHtml(html, response) {
     statusText: response.statusText,
     headers,
   });
+}
+
+async function fetchWithTimeout(resource, options = {}) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    REQUEST_TIMEOUT_MS,
+  );
+
+  try {
+    return await fetch(resource, {
+      ...options,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 function getLocalStaticPath(rawUrl, baseUrl) {
@@ -45,7 +80,7 @@ async function cacheStaticAsset(cache, rawUrl, visited) {
   visited.add(cacheKey);
 
   try {
-    const response = await fetch(url.href, { cache: "reload" });
+    const response = await fetchWithTimeout(url.href, { cache: "reload" });
     if (!response.ok) return;
 
     if (url.pathname.endsWith(".css")) {
@@ -69,14 +104,14 @@ async function cacheStaticAsset(cache, rawUrl, visited) {
       await cache.put(url.href, response.clone());
     }
   } catch {
-    // A single missing asset must not prevent the rest of the app from caching.
+    // A single missing or slow asset must not prevent the rest of the app from caching.
   }
 }
 
 async function cachePage(cache, route, visitedAssets) {
   const routeUrl = new URL(route, self.location.origin);
   try {
-    const response = await fetch(routeUrl.href, {
+    const response = await fetchWithTimeout(routeUrl.href, {
       cache: "reload",
       headers: { Accept: "text/html" },
     });
@@ -101,7 +136,7 @@ async function cachePage(cache, route, visitedAssets) {
       ),
     );
   } catch {
-    // Keep installation successful even if a particular route is unavailable.
+    // Keep installation successful even if a route is unavailable or slow.
   }
 }
 
@@ -111,14 +146,18 @@ self.addEventListener("install", (event) => {
       const cache = await caches.open(CACHE_NAME);
       const visitedAssets = new Set();
 
-      await cacheStaticAsset(cache, "/offline.html", visitedAssets);
-      await cacheStaticAsset(cache, "/icons/icon-192.png", visitedAssets);
-      await cacheStaticAsset(cache, "/icons/icon-512.svg", visitedAssets);
-      await cacheStaticAsset(cache, "/icons/apple-touch-icon.png", visitedAssets);
+      await Promise.all([
+        cacheStaticAsset(cache, "/offline.html", visitedAssets),
+        cacheStaticAsset(cache, "/icons/icon-192.png", visitedAssets),
+        cacheStaticAsset(cache, "/icons/icon-512.png", visitedAssets),
+        cacheStaticAsset(cache, "/icons/icon-512-maskable.png", visitedAssets),
+        cacheStaticAsset(cache, "/icons/icon-512.svg", visitedAssets),
+        cacheStaticAsset(cache, "/icons/apple-touch-icon.png", visitedAssets),
+      ]);
 
-      for (const route of APP_ROUTES) {
-        await cachePage(cache, route, visitedAssets);
-      }
+      await Promise.all(
+        APP_ROUTES.map((route) => cachePage(cache, route, visitedAssets)),
+      );
 
       await self.skipWaiting();
     })(),
@@ -139,13 +178,31 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+async function getOfflineResponse(cache, pageKey) {
+  const cachedPage = await cache.match(pageKey, {
+    ignoreSearch: true,
+    ignoreVary: true,
+  });
+  if (cachedPage) return cachedPage;
+
+  const offlinePage = await cache.match(
+    new URL("/offline.html", self.location.origin).href,
+  );
+  if (offlinePage) return offlinePage;
+
+  return new Response("Нет подключения к интернету.", {
+    status: 503,
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
+
 async function handleNavigation(request) {
   const url = new URL(request.url);
   const pageKey = new URL(url.pathname, self.location.origin).href;
   const cache = await caches.open(CACHE_NAME);
 
   try {
-    const response = await fetch(request);
+    const response = await fetchWithTimeout(request);
     const contentType = response.headers.get("content-type") || "";
     if (response.ok && contentType.includes("text/html")) {
       const html = await response.clone().text();
@@ -153,21 +210,7 @@ async function handleNavigation(request) {
     }
     return response;
   } catch {
-    const cachedPage = await cache.match(pageKey, {
-      ignoreSearch: true,
-      ignoreVary: true,
-    });
-    if (cachedPage) return cachedPage;
-
-    const offlinePage = await cache.match(
-      new URL("/offline.html", self.location.origin).href,
-    );
-    if (offlinePage) return offlinePage;
-
-    return new Response("Нет подключения к интернету.", {
-      status: 503,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
-    });
+    return getOfflineResponse(cache, pageKey);
   }
 }
 
@@ -177,7 +220,7 @@ async function handleStaticRequest(request) {
   if (cached) return cached;
 
   try {
-    const response = await fetch(request);
+    const response = await fetchWithTimeout(request);
     if (response.ok) {
       await cache.put(request, response.clone());
     }
