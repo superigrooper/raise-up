@@ -56,9 +56,8 @@ jobs:
       - name: Run focused Biome checks
         run: pnpm lint:ci
 
-      - name: Audit full-repository Biome diagnostics
+      - name: Check full repository with Biome
         run: pnpm exec biome check --max-diagnostics=200
-        continue-on-error: true
 
       - name: Run Vitest unit tests with coverage
         run: pnpm test:coverage
