@@ -6,7 +6,7 @@ import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
 
 export const StructureTable: React.FC = () => {
-  const { grid, currentIndex, config } = usePokerStore();
+  const { grid, currentIndex } = usePokerStore();
   const activeRowRef = useRef<HTMLTableRowElement | null>(null);
 
   useEffect(() => {
