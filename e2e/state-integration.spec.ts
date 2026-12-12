@@ -80,7 +80,7 @@ test.describe("Интеграция интерфейса и сохранённо
       page.getByRole("heading", { name: disciplines[0], exact: true }),
     ).toBeVisible();
 
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await page.getByRole("button", { name: "Начать турнир" }).click();
     await page.getByRole("button", { name: /Раздача завершена/ }).click();
 

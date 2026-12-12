@@ -120,7 +120,7 @@ test.describe("Клавиатурное управление классичес�
   }) => {
     await page.goto("/horse");
 
-    const playersInput = page.getByLabel("Игроков за столом");
+    const playersInput = page.getByRole("spinbutton", { name: "Игроков за столом" });
     await playersInput.fill("5");
 
     const increasePlayers = page.getByRole("button", {

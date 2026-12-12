@@ -121,7 +121,7 @@ test.describe("Адаптивность интерфейса", () => {
       await expect(startTournamentButton).toBeVisible();
       await expectInsideViewport(startTournamentButton, viewport.width);
 
-      const playerCount = page.getByLabel("Игроков за столом");
+      const playerCount = page.getByRole("spinbutton", { name: "Игроков за столом" });
       await expect(playerCount).toBeVisible();
       await expectInsideViewport(playerCount, viewport.width);
 

@@ -49,7 +49,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       page.getByRole("heading", { name: disciplines[0], exact: true }),
     ).toBeVisible();
 
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await page.getByLabel("Перерыв каждые N уровней").fill("1");
     await page.getByRole("button", { name: "Начать турнир" }).click();
 
@@ -146,7 +146,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     page,
   }) => {
     await page.goto("/horse");
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await page.getByRole("button", { name: "Фиксированный шаг" }).click();
 
     await page.getByLabel("Стартовый Small Bet").fill("4");
@@ -196,7 +196,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     page,
   }) => {
     await page.goto("/horse");
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await page.getByRole("button", { name: "Начать турнир" }).click();
     await page.getByRole("button", { name: /Раздача завершена/ }).click();
 
@@ -235,7 +235,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     page,
   }) => {
     await page.goto("/horse");
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await applySingleLevelStructure(page);
 
     await expect(page.getByText("2 / 4", { exact: true })).toBeVisible();
@@ -300,7 +300,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       time: new Date("2026-01-01T12:00:00.000Z"),
     });
     await page.goto("/horse");
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await page.getByLabel("Перерыв каждые N уровней").fill("1");
     await page.getByLabel("Длительность перерыва (мин)").fill("1");
     await applyCustomStructure(page, 2, 2, 1);
@@ -368,7 +368,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     page,
   }) => {
     await page.goto("/horse");
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await page.getByRole("button", { name: "Начать турнир" }).click();
 
     const progress = page.getByRole("progressbar", {
@@ -378,7 +378,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await expect(progress).toHaveAttribute("aria-valuenow", "1");
     await expect(progress).toHaveAttribute("aria-valuemax", "2");
 
-    await page.getByLabel("Игроков за столом").fill("3");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("3");
     await expect(progress).toHaveAttribute("aria-valuenow", "1");
     await expect(progress).toHaveAttribute("aria-valuemax", "2");
     await completeHands(page, 1);
@@ -408,7 +408,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     page,
   }) => {
     await page.goto("/horse");
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await page.getByLabel("Bring-in (% Small Bet)").fill("40");
     await applyCustomStructure(page, 10, 1, 1);
     await page.getByRole("button", { name: "Начать турнир" }).click();
@@ -451,7 +451,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     page,
   }) => {
     await page.goto("/horse");
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await page.getByLabel("Bring-in (% Small Bet)").fill("40");
     await applyCustomStructure(page, 10, 1, 1);
     await page.getByRole("button", { name: "Начать турнир" }).click();

@@ -53,7 +53,7 @@ test.describe("Изоляция состояния игровых режимов
       page.getByRole("heading", { name: disciplines[0], exact: true }),
     ).toBeVisible();
 
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await page.getByLabel("Bring-in (% Small Bet)").fill("35");
     await page.getByRole("button", { name: "Начать турнир" }).click();
     await page.getByRole("button", { name: /Раздача завершена/ }).click();
@@ -107,7 +107,7 @@ test.describe("Изоляция состояния игровых режимов
     await expect(
       page.getByRole("heading", { name: disciplines[0], exact: true }),
     ).toBeVisible();
-    await expect(page.getByLabel("Игроков за столом")).toHaveValue("2");
+    await expect(page.getByRole("spinbutton", { name: "Игроков за столом" })).toHaveValue("2");
     await expect(page.getByLabel("Bring-in (% Small Bet)")).toHaveValue("35");
     await expect(
       page.getByRole("progressbar", {
@@ -154,7 +154,7 @@ test.describe("Изоляция состояния игровых режимов
     await expect(
       page.getByRole("heading", { name: disciplines[0], exact: true }),
     ).toBeVisible();
-    await page.getByLabel("Игроков за столом").fill("2");
+    await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await applySingleLevelStructure(page);
 
     await expect(page.getByText("2 / 4", { exact: true })).toBeVisible();
