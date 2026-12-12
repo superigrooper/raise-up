@@ -45,12 +45,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      <body className={inter.className}>
+      <head>
         <Script
           id="raise-up-early-init"
           src="/early-init.js"
           strategy="beforeInteractive"
         />
+      </head>
+      <body className={inter.className}>
         <HydrationProvider>
           <a
             href="#main-content"
