@@ -51,7 +51,9 @@ test.describe("Справочник игрока", () => {
     ).toBeVisible();
   });
 
-  test("фильтрует основные понятия по выбранной категории", async ({ page }) => {
+  test("фильтрует основные понятия по выбранной категории", async ({
+    page,
+  }) => {
     const positionsCategory = page.getByRole("button", {
       name: "Позиции за столом",
     });
