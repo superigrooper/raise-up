@@ -138,21 +138,31 @@ test.describe("Адаптивность интерфейса", () => {
       await expectInsideViewport(playerCount, viewport.width);
 
       await page.goto("/handbook");
-      const tabs = [
-        page.getByRole("button", { name: /Комбинации/ }),
-        page.getByRole("button", { name: /Чарты рук/ }),
-        page.getByRole("button", { name: /Словарь/ }),
+      const sectionTabs = [
+        page.getByRole("button", { name: "Основы покера", exact: true }),
+        page.getByRole("button", { name: "Кэш-игра", exact: true }),
+        page.getByRole("button", { name: "Турниры", exact: true }),
       ];
 
-      for (const tab of tabs) {
+      for (const tab of sectionTabs) {
         await expect(tab).toBeVisible();
         await expectInsideViewport(tab, viewport.width);
       }
 
-      await tabs[2].click();
-      const dictionarySearch = page.getByLabel(
-        "Поиск по термину или определению",
-      );
+      const basicsTabs = [
+        page.getByRole("button", { name: "Понятия и математика", exact: true }),
+        page.getByRole("button", { name: "Комбинации", exact: true }),
+        page.getByRole("button", { name: "Чарты стартовых рук", exact: true }),
+      ];
+
+      for (const tab of basicsTabs) {
+        await expect(tab).toBeVisible();
+        await expectInsideViewport(tab, viewport.width);
+      }
+
+      const dictionarySearch = page.getByRole("searchbox", {
+        name: "Поиск по термину или определению",
+      });
       await expect(dictionarySearch).toBeVisible();
       await expectInsideViewport(dictionarySearch, viewport.width);
     });

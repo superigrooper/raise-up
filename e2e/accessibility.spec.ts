@@ -208,9 +208,8 @@ test.describe("Доступность интерфейса", () => {
     ).toBeVisible();
   });
 
-  test("поиск словаря имеет связанное текстовое название", async ({ page }) => {
+  test("поиск справочника имеет связанное текстовое название", async ({ page }) => {
     await page.goto("/handbook");
-    await page.getByRole("button", { name: /Словарь/ }).click();
 
     await expectNamedFormControls(page);
     await expect(
@@ -310,9 +309,11 @@ for (const theme of [
       }
 
       if ("openDictionary" in route && route.openDictionary) {
-        const dictionaryButton = page.getByRole("button", { name: /Словарь/ });
-        await expect(dictionaryButton).toBeVisible({ timeout: 15_000 });
-        await dictionaryButton.click();
+        await expect(
+          page.getByRole("searchbox", {
+            name: "Поиск по термину или определению",
+          }),
+        ).toBeVisible({ timeout: 15_000 });
       }
 
       await page.addScriptTag({ content: axe.source });

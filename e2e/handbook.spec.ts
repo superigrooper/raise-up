@@ -74,7 +74,11 @@ test.describe("Справочник игрока", () => {
     await page.getByRole("button", { name: "Кэш-игра", exact: true }).click();
 
     await expect(
-      page.getByRole("heading", { name: "Кэш-игра", exact: true }),
+      page.getByRole("heading", {
+        name: "Кэш-игра",
+        exact: true,
+        level: 2,
+      }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Бай-ин в кэш-игре", exact: true }),
