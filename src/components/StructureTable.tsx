@@ -35,7 +35,7 @@ export const StructureTable: React.FC = () => {
             const isActive = index === currentIndex;
             return (
               <tr
-                key={index}
+                key={row.isBreak ? `break-${grid.slice(0, index + 1).filter((item) => item.isBreak).length}` : `level-${row.levelNum}`}
                 ref={isActive ? activeRowRef : null}
                 className={`transition-colors ${
                   row.isBreak
