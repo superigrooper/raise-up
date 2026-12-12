@@ -63,8 +63,7 @@ async function cacheStaticAsset(cache, rawUrl, visited) {
 
       const dependencies = [];
       const expression = /url\((?:["']?)([^"')]+)(?:["']?)\)/g;
-      let match;
-      while ((match = expression.exec(css)) !== null) {
+      for (const match of css.matchAll(expression)) {
         const dependency = getLocalStaticPath(match[1], url.href);
         if (dependency) dependencies.push(dependency);
       }
