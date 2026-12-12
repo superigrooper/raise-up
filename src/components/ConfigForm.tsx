@@ -343,7 +343,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                       <tbody>
                         {scheduleRows.map((row, index) => (
                           <tr
-                            key={index}
+                            key={row.isBreak ? `break-${scheduleRows.slice(0, index + 1).filter((item) => item.isBreak).length}` : `level-${row.levelNum}`}
                             className={
                               row.isBreak
                                 ? "bg-amber-50 text-amber-800 navy:bg-amber-500/10 navy:text-amber-300"
@@ -677,7 +677,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                           <tbody>
                             {customPreviewRows.map((row, index) => (
                               <tr
-                                key={index}
+                                key={row.isBreak ? `break-${customPreviewRows.slice(0, index + 1).filter((item) => item.isBreak).length}` : `level-${row.levelNum}`}
                                 className={
                                   row.isBreak
                                     ? "bg-amber-50 text-amber-800 navy:bg-amber-500/10 navy:text-amber-300"
