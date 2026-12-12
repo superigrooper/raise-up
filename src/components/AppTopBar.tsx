@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeSelector } from "@/components/ThemeSelector";
+import PwaControls from "@/components/PwaControls";
 
 export default function AppTopBar() {
   const pathname = usePathname();
@@ -28,6 +29,7 @@ export default function AppTopBar() {
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <PwaControls />
           {!isGuidePage && (
             <Link
               href="/guide"
