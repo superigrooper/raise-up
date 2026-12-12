@@ -131,8 +131,8 @@ export default function Home() {
         flex
         flex-col
         ${isTvMode ? "h-full min-h-0 flex-1 gap-0 max-w-none" : isTheaterMode ? "min-h-0 flex-1 gap-2 max-w-none" : "gap-6 max-w-screen-2xl"}
-        transition-all
-        duration-300`}
+        transition-colors
+        duration-200`}
       >
         <h1 className="sr-only">Турнирный таймер</h1>
         {!isTheaterMode && !isTvMode && (
