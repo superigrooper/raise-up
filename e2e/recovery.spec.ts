@@ -7,8 +7,6 @@ function getHorseNumberInput(
   return page.getByRole("spinbutton", { name, exact: true });
 }
 
-const BASE_URL = "http://127.0.0.1:3000";
-
 const disciplines = [
   "Fixed Limit Hold’em",
   "Fixed Limit Omaha Hi-Lo",
@@ -27,7 +25,7 @@ function parseClock(value: string): number {
 }
 
 async function startHorseBreak(page: import("@playwright/test").Page) {
-  await page.goto(`${BASE_URL}/horse`);
+  await page.goto("/horse");
   await expect(
     page.getByRole("heading", { name: disciplines[0], exact: true }),
   ).toBeVisible();
@@ -72,7 +70,7 @@ test.describe("Восстановление после закрытия брау
       window.localStorage.setItem("poker-timer", "{ this is not valid JSON");
     });
 
-    await page.goto(`${BASE_URL}/timer`);
+    await page.goto("/timer");
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
     await expect(page.getByTestId("timer-clock")).toHaveText("15:00");
 
@@ -133,7 +131,7 @@ test.describe("Восстановление после закрытия брау
       window.localStorage.setItem("poker-timer", JSON.stringify(storageValue));
     }, partialStorage);
 
-    await page.goto(`${BASE_URL}/timer`);
+    await page.goto("/timer");
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
     await expect(page.getByTestId("timer-clock")).toHaveText("15:00");
 
@@ -171,7 +169,7 @@ test.describe("Восстановление после закрытия брау
       window.localStorage.setItem("horse-mode", "{ malformed JSON");
     });
 
-    await page.goto(`${BASE_URL}/horse`);
+    await page.goto("/horse");
     await expect(
       page.getByRole("heading", { name: disciplines[0], exact: true }),
     ).toBeVisible();
@@ -228,7 +226,7 @@ test.describe("Восстановление после закрытия брау
       window.localStorage.setItem("horse-mode", JSON.stringify(storageValue));
     }, partialStorage);
 
-    await page.goto(`${BASE_URL}/horse`);
+    await page.goto("/horse");
     await expect(
       page.getByRole("heading", { name: disciplines[0], exact: true }),
     ).toBeVisible();
@@ -328,7 +326,7 @@ test.describe("Восстановление после закрытия брау
       window.localStorage.setItem("poker-timer", JSON.stringify(storageValue));
     }, legacyStorage);
 
-    await page.goto(`${BASE_URL}/timer`);
+    await page.goto("/timer");
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 2");
     await expect(page.getByTestId("timer-clock")).toHaveText("05:21");
 
@@ -358,7 +356,7 @@ test.describe("Восстановление после закрытия брау
     const firstContext = await browser.newContext();
     const firstPage = await firstContext.newPage();
 
-    await firstPage.goto(`${BASE_URL}/timer`);
+    await firstPage.goto("/timer");
     await expect(firstPage.getByTestId("timer-level")).toContainText(
       "Уровень 1",
     );
@@ -393,7 +391,7 @@ test.describe("Восстановление после закрытия брау
     const reopenedPage = await reopenedContext.newPage();
 
     try {
-      await reopenedPage.goto(`${BASE_URL}/timer`);
+      await reopenedPage.goto("/timer");
       await expect(reopenedPage.getByTestId("timer-level")).toContainText(
         "Уровень 1",
       );
@@ -483,7 +481,7 @@ test.describe("Восстановление после закрытия брау
       window.localStorage.setItem("horse-mode", JSON.stringify(storageValue));
     }, legacyStorage);
 
-    await page.goto(`${BASE_URL}/horse`);
+    await page.goto("/horse");
     await expect(
       page.getByRole("heading", { name: "Razz", exact: true }),
     ).toBeVisible();
@@ -563,7 +561,7 @@ test.describe("Восстановление после закрытия брау
     const reopenedPage = await reopenedContext.newPage();
 
     try {
-      await reopenedPage.goto(`${BASE_URL}/horse`);
+      await reopenedPage.goto("/horse");
       await expect(
         reopenedPage.getByRole("heading", {
           name: "Перерыв после уровня 1",
