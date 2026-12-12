@@ -322,7 +322,7 @@ export default function TournamentStructureEditor({
 
           return (
             <div
-              key={index}
+              key={row.isBreak ? `break-${draftGrid.slice(0, index + 1).filter((item) => item.isBreak).length}` : `level-${row.levelNum}`}
               data-testid="tournament-structure-row"
               data-row-kind={row.isBreak ? "break" : "level"}
               className="group space-y-1"
