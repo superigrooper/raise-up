@@ -1,23 +1,21 @@
-window.addEventListener("beforeinstallprompt", function (event) {
+window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   window.__RAISE_UP_INSTALL_PROMPT = event;
   window.dispatchEvent(new Event("raiseupinstallprompt"));
 });
 
-(function () {
-  function applyTheme(theme) {
+(() => {
+  const applyTheme = (theme) => {
     document.documentElement.classList.remove("dark", "navy", "light");
     document.documentElement.classList.add(theme);
-  }
+  };
 
-  document.addEventListener("click", function (event) {
-    var target = event.target;
-    if (!target || typeof target.closest !== "function") return;
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
 
-    var button = target.closest("[data-theme-choice]");
-    if (!button) return;
-
-    var theme = button.getAttribute("data-theme-choice");
+    const button = target.closest("[data-theme-choice]");
+    const theme = button?.getAttribute("data-theme-choice");
     if (theme !== "navy" && theme !== "light") return;
 
     applyTheme(theme);
@@ -26,11 +24,11 @@ window.addEventListener("beforeinstallprompt", function (event) {
     }
   });
 
+  let theme = null;
   try {
-    var theme = null;
-    var store = localStorage.getItem("poker-timer");
+    const store = localStorage.getItem("poker-timer");
     if (store) {
-      var parsed = JSON.parse(store);
+      const parsed = JSON.parse(store);
       theme = parsed?.state?.theme ?? null;
     }
 
@@ -41,7 +39,7 @@ window.addEventListener("beforeinstallprompt", function (event) {
     }
 
     applyTheme(theme);
-  } catch (error) {
+  } catch {
     // Theme initialization must never prevent the application from loading.
   }
 })();
