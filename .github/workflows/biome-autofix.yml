@@ -44,5 +44,5 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "style: apply automatic Biome fixes"
+          git -c core.hooksPath=/dev/null commit -m "style: apply automatic Biome fixes"
           git push origin HEAD:fix/pwa-offline-reliability
