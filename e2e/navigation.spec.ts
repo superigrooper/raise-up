@@ -71,7 +71,7 @@ test.describe("Навигация приложения", () => {
         page.getByRole("button", { name: "Светло: светлая тема" }),
       ).toBeDisabled();
       await expect(
-        page.getByRole("link", { name: "Справка и документация" }),
+        page.locator('a[aria-label="Справка и документация"]').first(),
       ).toBeVisible();
     } finally {
       await context.close();
