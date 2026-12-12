@@ -21,6 +21,7 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Browser tests include timer recovery and 1920x1080 theater layout checks.
 jobs:
   verify:
     name: Lint, unit, coverage, build and browser tests
