@@ -114,6 +114,37 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await expect(page.getByText("5 / 10", { exact: true })).toBeVisible();
   });
 
+  test("удерживает экран включённым во время активного турнира", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "wakeLock", {
+        configurable: true,
+        value: {
+          request: async () => {
+            let released = false;
+            const events = new EventTarget();
+            return {
+              get released() {
+                return released;
+              },
+              addEventListener: events.addEventListener.bind(events),
+              removeEventListener: events.removeEventListener.bind(events),
+              release: async () => {
+                released = true;
+                events.dispatchEvent(new Event("release"));
+              },
+            };
+          },
+        },
+      });
+    });
+    await page.goto("/horse");
+    await page.getByRole("button", { name: "Начать турнир", exact: true }).click();
+
+    await expect(page.getByText("Экран не засыпает")).toBeVisible();
+  });
+
   test("смена пресета после начала турнира требует подтверждения и сбрасывает прогресс", async ({
     page,
   }) => {

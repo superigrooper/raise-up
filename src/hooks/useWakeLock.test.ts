@@ -52,7 +52,8 @@ describe("useWakeLock", () => {
 
     await waitFor(() => expect(result.current.isActive).toBe(true));
     expect(result.current.isSupported).toBe(true);
-    expect(request).toHaveBeenCalledExactlyOnceWith("screen");
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledWith("screen");
   });
 
   it("releases the wake lock when disabled and on unmount", async () => {
@@ -65,7 +66,7 @@ describe("useWakeLock", () => {
     await waitFor(() => expect(result.current.isActive).toBe(true));
     rerender({ enabled: false });
 
-    expect(sentininelReleaseCount(sentinalsOrEmpty(sentinals))).toBe(1);
+    expect(sentinals[0].release).toHaveBeenCalledOnce();
     expect(result.current.isActive).toBe(false);
 
     rerender({ enabled: true });
@@ -119,10 +120,3 @@ describe("useWakeLock", () => {
   });
 });
 
-function sentinalsOrEmpty(sentinels: MockWakeLockSentinel[]) {
-  return sentinels;
-}
-
-function sentininelReleaseCount(sentinels: MockWakeLockSentinel[]) {
-  return sentinels[0]?.release.mock.calls.length ?? 0;
-}
