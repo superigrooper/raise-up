@@ -89,7 +89,6 @@ test.describe("Классический таймер", () => {
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
   });
 
-
   test("растягивает карточку таймера на ТВ-разрешении 1920×1080", async ({
     page,
   }) => {
