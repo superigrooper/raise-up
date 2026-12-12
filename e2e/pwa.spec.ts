@@ -66,11 +66,11 @@ test.describe("PWA resources", () => {
       appleIconResponse,
       earlyInitResponse,
     ] = await Promise.all([
-        request.get("/offline.html"),
-        request.get("/sw.js"),
-        request.get("/icons/apple-touch-icon.png"),
-        request.get("/early-init.js"),
-      ]);
+      request.get("/offline.html"),
+      request.get("/sw.js"),
+      request.get("/icons/apple-touch-icon.png"),
+      request.get("/early-init.js"),
+    ]);
 
     expect(offlineResponse.ok()).toBeTruthy();
     expect(serviceWorkerResponse.ok()).toBeTruthy();
