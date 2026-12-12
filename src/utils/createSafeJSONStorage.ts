@@ -12,7 +12,9 @@ function isValidEnvelope(value: unknown): boolean {
   );
 }
 
-export default function createSafeJSONStorage<State>() {
+export default function createSafeJSONStorage<State>(
+  shouldPersist: () => boolean = () => true,
+) {
   return createJSONStorage<State>(() => ({
     getItem(name) {
       let rawValue: string | null;
@@ -43,6 +45,8 @@ export default function createSafeJSONStorage<State>() {
       return rawValue;
     },
     setItem(name, value) {
+      if (!shouldPersist()) return;
+
       try {
         localStorage.setItem(name, value);
       } catch {

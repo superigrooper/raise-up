@@ -69,7 +69,9 @@ test.describe("Навигация приложения", () => {
     }
   });
 
-  test("переключатель темы работает при первом запуске", async ({ browser }) => {
+  test("переключатель темы работает при первом запуске", async ({
+    browser,
+  }) => {
     const context = await browser.newContext({ colorScheme: "light" });
 
     try {

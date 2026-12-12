@@ -360,7 +360,9 @@ export const usePokerStore = create<PokerState>()(
     {
       name: STORE_NAME,
       version: STORE_VERSION,
-      storage: createSafeJSONStorage<ReturnType<typeof migratePokerStore>>(),
+      storage: createSafeJSONStorage<ReturnType<typeof migratePokerStore>>(
+        () => usePokerStore.getState()._hasHydrated,
+      ),
       // Keep the first client render identical to SSR; hydrate in HydrationProvider.
       skipHydration: true,
 
