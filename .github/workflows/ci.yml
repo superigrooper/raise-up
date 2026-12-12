@@ -7,11 +7,13 @@ on:
       - development/custom-presets
       - development/keyboard-accessibility
       - development/timer-reliability
+      - feature/tv-timer-display
   pull_request:
     branches:
       - development/custom-presets
       - development/keyboard-accessibility
       - development/timer-reliability
+      - feature/tv-timer-display
   workflow_dispatch:
 
 permissions:

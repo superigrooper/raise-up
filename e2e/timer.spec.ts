@@ -111,7 +111,9 @@ test.describe("Классический таймер", () => {
     expect(clockFontSize).toBeGreaterThanOrEqual(250);
 
     await page.getByRole("button", { name: "Старт", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Пауза", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Пауза", exact: true }),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Выйти из ТВ-режима" }).click();
     await expect(page.getByTestId("timer-card")).toBeVisible();
