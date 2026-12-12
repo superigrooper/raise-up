@@ -638,6 +638,8 @@ describe("usePokerStore — restoration, theme and persistence", () => {
   });
 
   it("persists only the intended timer state and custom presets", () => {
+    usePokerStore.getState().setHasHydrated(true);
+    persistStorageMock.setItem.mockClear();
     usePokerStore.getState().setConfigValue("startBB", 25);
 
     expect(persistStorageMock.setItem).toHaveBeenLastCalledWith(
