@@ -16,7 +16,7 @@ export const StructureTable: React.FC = () => {
         behavior: "smooth",
       });
     }
-  }, [currentIndex]);
+  }, [currentIndex, grid]);
 
   return (
     <div className="max-h-[380px] overflow-y-auto border rounded-xl transition-colors duration-200 border-gray-200 navy:border-slate-800 bg-gray-50 navy:bg-[#0b0b14]">
