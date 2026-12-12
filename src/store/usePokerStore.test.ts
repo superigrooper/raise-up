@@ -8,7 +8,9 @@ import type {
 import { usePokerStore } from "./usePokerStore";
 
 const persistStorageMock = vi.hoisted(() => ({
-  getItem: vi.fn<() => string | null>(() => null),
+  getItem: vi.fn<
+    () => { state: Record<string, unknown>; version: number } | null
+  >(() => null),
   setItem: vi.fn(),
   removeItem: vi.fn(),
 }));
@@ -16,7 +18,7 @@ const persistStorageMock = vi.hoisted(() => ({
 vi.mock("@/utils/createSafeJSONStorage", () => ({
   default: (shouldPersist: () => boolean) => ({
     ...persistStorageMock,
-    setItem: (name: string, value: string) => {
+    setItem: (name: string, value: unknown) => {
       if (shouldPersist()) persistStorageMock.setItem(name, value);
     },
   }),
@@ -615,12 +617,10 @@ describe("usePokerStore — restoration, theme and persistence", () => {
     vi.stubGlobal("document", {
       documentElement: { classList: { remove, add } },
     });
-    persistStorageMock.getItem.mockReturnValueOnce(
-      JSON.stringify({
-        state: { theme: "light" },
-        version: 13,
-      }),
-    );
+    persistStorageMock.getItem.mockReturnValueOnce({
+      state: { theme: "light" },
+      version: 13,
+    });
 
     usePokerStore.getState().setTheme("navy");
     expect(persistStorageMock.setItem).not.toHaveBeenCalled();
@@ -631,8 +631,10 @@ describe("usePokerStore — restoration, theme and persistence", () => {
     expect(usePokerStore.getState()._themeSelectedManually).toBe(true);
     expect(usePokerStore.getState()._hasHydrated).toBe(true);
     expect(persistStorageMock.setItem).toHaveBeenCalled();
-    const saved = persistStorageMock.setItem.mock.calls.at(-1)?.[1] as string;
-    expect(JSON.parse(saved).state.theme).toBe("navy");
+    const saved = persistStorageMock.setItem.mock.calls.at(-1)?.[1] as {
+      state: Record<string, unknown>;
+    };
+    expect(saved.state.theme).toBe("navy");
   });
 
   it("persists only the intended timer state and custom presets", () => {
