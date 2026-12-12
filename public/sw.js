@@ -19,6 +19,7 @@ const APP_ROUTES = [
   "/handbook/three-of-a-kind",
   "/handbook/two-pair",
   "/horse",
+  "/registration",
   "/rules",
   "/rules/holdem",
   "/rules/horse",

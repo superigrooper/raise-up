@@ -96,6 +96,7 @@ test.describe("PWA resources", () => {
     );
     for (const route of [
       "/timer/constructor",
+      "/registration",
       "/rules/holdem",
       "/rules/omaha",
       "/rules/stud",
@@ -141,6 +142,13 @@ test.describe("PWA resources", () => {
       }),
     ).toBeVisible();
     await expect(page).toHaveURL(/\/rules\/omaha$/);
+
+    // The registration tool must also be available without a previous online visit.
+    await page.goto("/registration", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { name: "Регистрация турнира" }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/registration$/);
   });
 });
 

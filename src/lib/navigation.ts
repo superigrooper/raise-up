@@ -8,6 +8,12 @@ export const navigation: Navigation[] = [
     color: "hover:border-[#e94560]",
   },
   {
+    title: "🧾 Регистрация турнира",
+    desc: "Список игроков, учёт бай-инов, ребаев и аддонов, расчёт призового фонда и выплат.",
+    path: "/registration",
+    color: "hover:border-emerald-500",
+  },
+  {
     title: "🐎 H.O.R.S.E.",
     desc: "Самостоятельный режим: пять дисциплин, раздачи и отдельная структура лимитов.",
     path: "/horse",

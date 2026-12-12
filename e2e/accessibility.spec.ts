@@ -4,6 +4,11 @@ import axe from "axe-core";
 const axeRoutes = [
   { path: "/", label: "Главная" },
   { path: "/timer", label: "Таймер", openSettings: true },
+  {
+    path: "/registration",
+    label: "Регистрация турнира",
+    openRegistration: true,
+  },
   { path: "/horse", label: "H.O.R.S.E." },
   { path: "/handbook", label: "Справочник", openDictionary: true },
   { path: "/rules/holdem", label: "Правила Холдема" },
@@ -49,6 +54,7 @@ type AxeWindow = Window & {
 const headingRoutes = [
   "/",
   "/timer",
+  "/registration",
   "/horse",
   "/handbook",
   "/guide",
@@ -227,6 +233,7 @@ test.describe("Доступность интерфейса", () => {
     for (const route of [
       "/",
       "/timer",
+      "/registration",
       "/horse",
       "/handbook",
       "/guide",
@@ -278,7 +285,8 @@ for (const theme of [
       // Wait for the page heading before interacting with route-specific controls.
       const needsHydration =
         ("openSettings" in route && route.openSettings) ||
-        ("openDictionary" in route && route.openDictionary);
+        ("openDictionary" in route && route.openDictionary) ||
+        ("openRegistration" in route && route.openRegistration);
 
       if (needsHydration) {
         await expect(page.locator("h1")).toHaveCount(1, {

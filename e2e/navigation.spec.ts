@@ -6,6 +6,10 @@ const mainRoutes = [
     testId: "timer-level",
   },
   {
+    path: "/registration",
+    heading: /Регистрация турнира/,
+  },
+  {
     path: "/horse",
     heading: "H.O.R.S.E.",
     exactHeading: true,
@@ -61,7 +65,7 @@ test.describe("Навигация приложения", () => {
       const page = await context.newPage();
       await page.goto("/");
 
-      await expect(page.locator("main a[href]")).toHaveCount(6);
+      await expect(page.locator("main a[href]")).toHaveCount(7);
       await expect(page.locator('main a[href="/timer"]')).toBeVisible();
       await expect(page.locator('main a[href="/horse"]')).toBeVisible();
       await expect(
@@ -182,15 +186,16 @@ test.describe("Навигация приложения", () => {
     }
   });
 
-  test("главная страница показывает все шесть основных разделов", async ({
+  test("главная страница показывает все семь основных разделов", async ({
     page,
   }) => {
     await page.goto("/");
 
     const cards = page.locator("main a[href]");
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(7);
 
     await expect(page.locator('main a[href="/timer"]')).toBeVisible();
+    await expect(page.locator('main a[href="/registration"]')).toBeVisible();
     await expect(page.locator('main a[href="/horse"]')).toBeVisible();
     await expect(page.locator('main a[href="/calculator"]')).toBeVisible();
     await expect(page.locator('main a[href="/rules"]')).toBeVisible();
