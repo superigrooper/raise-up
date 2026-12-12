@@ -1,4 +1,4 @@
-import { Theme } from "@/types/poker";
+import type { Theme } from "@/types/poker";
 
 export default function getThemeClass(theme: Theme): string {
   const dark: string = "navy bg-[#090916] text-white";

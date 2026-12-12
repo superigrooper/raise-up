@@ -1,13 +1,13 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { defaultHorsePresets, getHorsePreset } from "@/db/horsePresets";
 import { HORSE_DISCIPLINES } from "@/db/horseMode";
+import { defaultHorsePresets, getHorsePreset } from "@/db/horsePresets";
+import migrateHorseStore from "@/store/migrateHorseStore";
 import type {
   HorseDisciplineStats,
   HorseStore,
   HorseTournamentHistoryEntry,
 } from "@/types/horse";
-import migrateHorseStore from "@/store/migrateHorseStore";
 import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
 
 const STORE_NAME = "horse-mode";
@@ -209,14 +209,16 @@ export const useHorseStore = create<HorseStore>()(
           return;
         }
 
-        const completedDiscipline = HORSE_DISCIPLINES[state.currentDisciplineIndex]?.id;
+        const completedDiscipline =
+          HORSE_DISCIPLINES[state.currentDisciplineIndex]?.id;
         if (!completedDiscipline) return;
 
         const updatedDisciplineStats: HorseDisciplineStats = {
           ...state.disciplineStats,
           [completedDiscipline]: {
             ...state.disciplineStats[completedDiscipline],
-            completedRuns: state.disciplineStats[completedDiscipline].completedRuns + 1,
+            completedRuns:
+              state.disciplineStats[completedDiscipline].completedRuns + 1,
           },
         };
         const nextDisciplineIndex = state.currentDisciplineIndex + 1;
@@ -300,7 +302,8 @@ export const useHorseStore = create<HorseStore>()(
             handsTarget: state.config.playersCount,
             isStarted: false,
             isOnBreak: true,
-            breakEndsAt: Date.now() + state.config.breakDurationMinutes * 60_000,
+            breakEndsAt:
+              Date.now() + state.config.breakDurationMinutes * 60_000,
             isAwaitingNextDiscipline: false,
           });
           return;

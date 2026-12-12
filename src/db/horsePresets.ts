@@ -1,5 +1,5 @@
-import type { HorsePreset } from "@/types/horse";
 import { HORSE_SMALL_BET_LEVELS } from "@/db/horseMode";
+import type { HorsePreset } from "@/types/horse";
 
 function levelsFrom(start: number): number[] {
   return HORSE_SMALL_BET_LEVELS.filter((level) => level >= start);

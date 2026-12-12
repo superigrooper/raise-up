@@ -10,7 +10,9 @@ import generateBlindsGrid, {
   isStandardBigBlind,
 } from "./generateBlindsGrid";
 
-function createConfig(overrides: Partial<TournamentConfig> = {}): TournamentConfig {
+function createConfig(
+  overrides: Partial<TournamentConfig> = {},
+): TournamentConfig {
   return {
     startBB: 2,
     levelDuration: 15,
@@ -86,10 +88,7 @@ describe("generateBlindsGrid", () => {
   });
 
   it("keeps a custom starting big blind exactly and continues with the standard ladder", () => {
-    const { tempGrid } = generateBlindsGrid(
-      createConfig({ startBB: 3 }),
-      true,
-    );
+    const { tempGrid } = generateBlindsGrid(createConfig({ startBB: 3 }), true);
     const levels = getGameLevels(tempGrid);
 
     expect(levels.slice(0, 3).map((row) => row.bb)).toEqual([3, 5, 10]);
@@ -97,10 +96,7 @@ describe("generateBlindsGrid", () => {
   });
 
   it("does not duplicate the custom starting value when it is already standard", () => {
-    const { tempGrid } = generateBlindsGrid(
-      createConfig({ startBB: 5 }),
-      true,
-    );
+    const { tempGrid } = generateBlindsGrid(createConfig({ startBB: 5 }), true);
     const levels = getGameLevels(tempGrid);
 
     expect(levels.slice(0, 3).map((row) => row.bb)).toEqual([5, 10, 20]);
@@ -108,10 +104,7 @@ describe("generateBlindsGrid", () => {
   });
 
   it("continues at the next standard value when the custom start is between ladder values", () => {
-    const { tempGrid } = generateBlindsGrid(
-      createConfig({ startBB: 6 }),
-      true,
-    );
+    const { tempGrid } = generateBlindsGrid(createConfig({ startBB: 6 }), true);
     const levels = getGameLevels(tempGrid);
 
     expect(levels.slice(0, 2).map((row) => row.bb)).toEqual([6, 10]);

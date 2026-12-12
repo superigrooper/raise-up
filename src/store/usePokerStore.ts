@@ -1,11 +1,16 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { defaultPresets } from "@/db/presets";
-import type { PokerState, SavedTournamentPreset, Theme, TournamentRow } from "@/types/poker";
-import calcSbFromBb from "@/utils/calcSbFromBb";
-import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import migratePokerStore from "@/store/migratePokerStore";
+import type {
+  PokerState,
+  SavedTournamentPreset,
+  Theme,
+  TournamentRow,
+} from "@/types/poker";
+import calcSbFromBb from "@/utils/calcSbFromBb";
 import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
+import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
@@ -82,7 +87,9 @@ export const usePokerStore = create<PokerState>()(
         const preset = get().customPresets.find((item) => item.id === presetId);
         if (!preset) return;
 
-        const restoredGrid = reindexGrid(preset.grid.map((row) => ({ ...row })));
+        const restoredGrid = reindexGrid(
+          preset.grid.map((row) => ({ ...row })),
+        );
         set({
           config: { ...preset.config },
           customBlindValues: preset.customBlindValues,
@@ -91,7 +98,8 @@ export const usePokerStore = create<PokerState>()(
           isCustomGrid: true,
           currentIndex: 0,
           isPaused: true,
-          secondsLeft: restoredGrid.length > 0 ? restoredGrid[0].duration * 60 : 0,
+          secondsLeft:
+            restoredGrid.length > 0 ? restoredGrid[0].duration * 60 : 0,
           timerUpdatedAt: Date.now(),
         });
       },
@@ -109,10 +117,13 @@ export const usePokerStore = create<PokerState>()(
 
       deleteUserPreset: (presetId) => {
         set((state) => ({
-          customPresets: state.customPresets.filter((preset) => preset.id !== presetId),
-          activePresetId: state.activePresetId === `user:${presetId}`
-            ? CUSTOM_PRESET_ID
-            : state.activePresetId,
+          customPresets: state.customPresets.filter(
+            (preset) => preset.id !== presetId,
+          ),
+          activePresetId:
+            state.activePresetId === `user:${presetId}`
+              ? CUSTOM_PRESET_ID
+              : state.activePresetId,
         }));
       },
 
@@ -147,9 +158,10 @@ export const usePokerStore = create<PokerState>()(
           if (paused === state.isPaused) return state;
           const now = Date.now();
           if (paused) {
-            const elapsed = state.timerUpdatedAt > 0
-              ? Math.floor((now - state.timerUpdatedAt) / 1000)
-              : 0;
+            const elapsed =
+              state.timerUpdatedAt > 0
+                ? Math.floor((now - state.timerUpdatedAt) / 1000)
+                : 0;
             return {
               isPaused: true,
               secondsLeft: Math.max(0, state.secondsLeft - elapsed),
@@ -169,15 +181,17 @@ export const usePokerStore = create<PokerState>()(
         })),
 
       nextLevel: (auto = false) => {
-        const { currentIndex, grid, secondsLeft, timerUpdatedAt, isPaused } = get();
+        const { currentIndex, grid, secondsLeft, timerUpdatedAt, isPaused } =
+          get();
         const now = Date.now();
 
         if (auto && !isPaused) {
           // The current row is known to have reached its deadline. Calculate
           // any additional elapsed time and carry it through following rows.
-          const elapsed = timerUpdatedAt > 0
-            ? Math.max(0, Math.floor((now - timerUpdatedAt) / 1000))
-            : 0;
+          const elapsed =
+            timerUpdatedAt > 0
+              ? Math.max(0, Math.floor((now - timerUpdatedAt) / 1000))
+              : 0;
           let overdue = Math.max(0, elapsed - secondsLeft);
           let targetIndex = currentIndex + 1;
 
@@ -343,9 +357,10 @@ export const usePokerStore = create<PokerState>()(
           return;
         }
         let { currentIndex, secondsLeft } = state;
-        let elapsed = state.timerUpdatedAt > 0
-          ? Math.max(0, Math.floor((now - state.timerUpdatedAt) / 1000))
-          : 0;
+        let elapsed =
+          state.timerUpdatedAt > 0
+            ? Math.max(0, Math.floor((now - state.timerUpdatedAt) / 1000))
+            : 0;
         while (elapsed >= secondsLeft && currentIndex < state.grid.length - 1) {
           elapsed -= Math.max(0, secondsLeft);
           currentIndex += 1;

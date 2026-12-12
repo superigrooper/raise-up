@@ -1,4 +1,4 @@
-import { Theme } from "@/types/poker";
+import type { Theme } from "@/types/poker";
 
 export default function getSystemTheme(): Theme {
   if (typeof window === "undefined") return "light";

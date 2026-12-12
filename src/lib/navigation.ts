@@ -1,4 +1,4 @@
-import { Navigation } from "@/types/poker";
+import type { Navigation } from "@/types/poker";
 
 export const navigation: Navigation[] = [
   {

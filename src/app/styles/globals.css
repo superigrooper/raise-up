@@ -100,9 +100,17 @@ body {
   color: #c4b5fd;
 }
 
-
 /* Единый, хорошо заметный индикатор клавиатурного фокуса. */
-:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+:where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
   outline: 3px solid #e94560;
   outline-offset: 3px;
 }
@@ -114,7 +122,16 @@ body {
 }
 
 @media (forced-colors: active) {
-  :where(a, button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  :where(
+      a,
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      [role="button"],
+      [tabindex]:not([tabindex="-1"])
+    ):focus-visible {
     outline-color: Highlight;
   }
 }
@@ -155,7 +172,6 @@ body {
   background-color: #334155; /* slate-700 */
 }
 
-
 /* Theme controls stay visually responsive before React hydration. */
 html.navy .theme-choice[data-theme-choice="navy"],
 html:not(.navy) .theme-choice[data-theme-choice="light"] {
@@ -180,7 +196,6 @@ html.navy .theme-choice[data-theme-choice="light"] {
 html.navy .theme-choice[data-theme-choice="light"]:hover {
   color: #e2e8f0;
 }
-
 
 /* The page surface follows the root theme even before React finishes hydration. */
 html.navy #main-content > div {

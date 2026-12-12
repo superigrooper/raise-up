@@ -64,7 +64,10 @@ export default function HorseNumberInput({
       />
       <button
         type="button"
-        disabled={disabled || (hasValidValue && max !== undefined && numericValue >= max)}
+        disabled={
+          disabled ||
+          (hasValidValue && max !== undefined && numericValue >= max)
+        }
         onClick={() => updateByStep(1)}
         aria-label={`Увеличить значение поля ${label}`}
         className={`${buttonBaseClassName} rounded-r-lg border-l-0`}

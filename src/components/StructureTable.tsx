@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import type React from "react";
+import { useEffect, useRef } from "react";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
 

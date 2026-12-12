@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePokerStore } from "@/store/usePokerStore";
-import getThemeClass from "@/utils/getThemeClass";
-import { Theme } from "@/types/poker";
+import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
-import { Tab } from "@/types/poker";
 import { combinations } from "@/db/combinations";
 import { positionCharts } from "@/db/positionCharts";
-import { terms, termCategories } from "@/db/terms";
+import { termCategories, terms } from "@/db/terms";
+import { usePokerStore } from "@/store/usePokerStore";
+import type { Tab, Theme } from "@/types/poker";
+import getThemeClass from "@/utils/getThemeClass";
 
 export default function HandbookPage() {
   const theme: Theme = usePokerStore((state) => state.theme);
@@ -17,9 +16,8 @@ export default function HandbookPage() {
   const [isMounted, setIsMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("combinations");
   const [dictionaryQuery, setDictionaryQuery] = useState("");
-  const [dictionaryCategory, setDictionaryCategory] = useState<
-    (typeof termCategories)[number]["id"]
-  >("all");
+  const [dictionaryCategory, setDictionaryCategory] =
+    useState<(typeof termCategories)[number]["id"]>("all");
 
   useEffect(() => {
     setIsMounted(true);
@@ -148,12 +146,16 @@ export default function HandbookPage() {
                   Покерный словарь
                 </h2>
                 <p className="text-sm text-slate-600 navy:text-slate-400">
-                  Основные термины, сокращения и выражения, которые встречаются за покерным столом.
+                  Основные термины, сокращения и выражения, которые встречаются
+                  за покерным столом.
                 </p>
               </header>
 
               <div className="space-y-3">
-                <label htmlFor="poker-glossary-search" className="block text-xs font-bold text-slate-600 navy:text-slate-300">
+                <label
+                  htmlFor="poker-glossary-search"
+                  className="block text-xs font-bold text-slate-600 navy:text-slate-300"
+                >
                   Поиск по термину или определению
                 </label>
                 <input
@@ -164,7 +166,10 @@ export default function HandbookPage() {
                   placeholder="Например: рейз, эквити, button..."
                   className="w-full rounded-xl border border-slate-200 navy:border-slate-700 bg-white navy:bg-[#0b0b14] px-4 py-3 text-sm text-slate-900 navy:text-white outline-none focus:border-[#e94560] focus:ring-2 focus:ring-[#e94560]/20"
                 />
-                <div className="flex flex-wrap gap-2" aria-label="Категории словаря">
+                <div
+                  className="flex flex-wrap gap-2"
+                  aria-label="Категории словаря"
+                >
                   {termCategories.map((category) => (
                     <button
                       key={category.id}
@@ -241,7 +246,9 @@ export default function HandbookPage() {
 
               <footer className="p-4 rounded-xl bg-slate-50 navy:bg-[#0b0b14] border border-slate-200 navy:border-slate-800">
                 <p className="text-xs leading-relaxed text-slate-500 navy:text-slate-400">
-                  Значение термина может зависеть от формата игры и контекста раздачи. Словарь объясняет общепринятое употребление, а не заменяет регламент конкретного турнира.
+                  Значение термина может зависеть от формата игры и контекста
+                  раздачи. Словарь объясняет общепринятое употребление, а не
+                  заменяет регламент конкретного турнира.
                 </p>
               </footer>
             </div>

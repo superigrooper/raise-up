@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  HORSE_DISCIPLINES,
-  HORSE_MAX_GENERATED_LEVELS,
   calculateBringInAmount,
   generateHorseSmallBetLevels,
   getStandardHorseSmallBetLevels,
+  HORSE_DISCIPLINES,
+  HORSE_MAX_GENERATED_LEVELS,
   isBringInDiscipline,
 } from "./horseMode";
 
@@ -48,12 +48,15 @@ describe("getStandardHorseSmallBetLevels", () => {
     expect(getStandardHorseSmallBetLevels(1_000_001)).toEqual([1_000_001]);
   });
 
-  it.each([0, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER])(
-    "rejects an unsafe or non-positive starting value (%s)",
-    (startSmallBet) => {
-      expect(getStandardHorseSmallBetLevels(startSmallBet)).toEqual([]);
-    },
-  );
+  it.each([
+    0,
+    -1,
+    1.5,
+    Number.NaN,
+    Number.MAX_SAFE_INTEGER,
+  ])("rejects an unsafe or non-positive starting value (%s)", (startSmallBet) => {
+    expect(getStandardHorseSmallBetLevels(startSmallBet)).toEqual([]);
+  });
 });
 
 describe("generateHorseSmallBetLevels", () => {
@@ -68,9 +71,7 @@ describe("generateHorseSmallBetLevels", () => {
   });
 
   it("generates a fixed-step progression", () => {
-    expect(generateHorseSmallBetLevels(4, 4, "step", 2)).toEqual([
-      4, 6, 8, 10,
-    ]);
+    expect(generateHorseSmallBetLevels(4, 4, "step", 2)).toEqual([4, 6, 8, 10]);
   });
 
   it("uses a step of one by default", () => {
@@ -86,19 +87,9 @@ describe("generateHorseSmallBetLevels", () => {
     [1, 1.5, "step", 1],
     [1, 2, "step", 0],
     [1, 2, "step", 1.5],
-  ] as const)(
-    "rejects invalid generation parameters (%s, %s, %s, %s)",
-    (start, count, mode, step) => {
-      expect(
-        generateHorseSmallBetLevels(
-          start,
-          count,
-          mode,
-          step,
-        ),
-      ).toBeNull();
-    },
-  );
+  ] as const)("rejects invalid generation parameters (%s, %s, %s, %s)", (start, count, mode, step) => {
+    expect(generateHorseSmallBetLevels(start, count, mode, step)).toBeNull();
+  });
 
   it("rejects a progression whose generated value or Big Bet is unsafe", () => {
     expect(

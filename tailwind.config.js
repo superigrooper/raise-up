@@ -11,7 +11,7 @@ module.exports = {
   },
   plugins: [
     // Добавляем кастомный вариант navy, привязанный к селектору .navy
-    plugin(function ({ addVariant }) {
+    plugin(({ addVariant }) => {
       addVariant("navy", ".navy &");
     }),
   ],

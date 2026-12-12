@@ -24,10 +24,7 @@ function makeCacheableHtml(html, response) {
 
 async function fetchWithTimeout(resource, options = {}) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(
-    () => controller.abort(),
-    REQUEST_TIMEOUT_MS,
-  );
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
     return await fetch(resource, {

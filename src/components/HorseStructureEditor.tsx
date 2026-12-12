@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import HorseNumberInput from "@/components/HorseNumberInput";
+import type { HorseStructureGenerationMode } from "@/db/horseMode";
 import {
   generateHorseSmallBetLevels,
   getStandardHorseSmallBetLevels,
   HORSE_MAX_GENERATED_LEVELS,
 } from "@/db/horseMode";
-import type { HorseStructureGenerationMode } from "@/db/horseMode";
-import HorseNumberInput from "@/components/HorseNumberInput";
 
 interface HorseStructureEditorProps {
   levels: number[];
@@ -138,8 +138,7 @@ export default function HorseStructureEditor({
 
     const last = parsedDraftLevels[parsedDraftLevels.length - 1];
     const previous = parsedDraftLevels[parsedDraftLevels.length - 2];
-    const increment =
-      previous === undefined ? 1 : Math.max(1, last - previous);
+    const increment = previous === undefined ? 1 : Math.max(1, last - previous);
     const next = last + increment;
 
     if (!Number.isSafeInteger(next) || !Number.isSafeInteger(next * 2)) return;
@@ -157,8 +156,8 @@ export default function HorseStructureEditor({
           Структура Small Bet
         </h3>
         <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-          Сначала сформируй сетку или отредактируй значения вручную.
-          Big Bet автоматически равен двум Small Bet.
+          Сначала сформируй сетку или отредактируй значения вручную. Big Bet
+          автоматически равен двум Small Bet.
         </p>
       </div>
 
@@ -283,9 +282,9 @@ export default function HorseStructureEditor({
           type="button"
           onClick={restoreSavedLevels}
           disabled={
-          draftValues.length === levels.length &&
-          draftValues.every((value, index) => value === String(levels[index]))
-        }
+            draftValues.length === levels.length &&
+            draftValues.every((value, index) => value === String(levels[index]))
+          }
           className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-500 transition-colors hover:border-violet-500 hover:text-violet-600 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:text-slate-300"
         >
           Отменить правки

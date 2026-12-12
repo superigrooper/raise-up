@@ -22,13 +22,17 @@ export default function TournamentStructureEditor({
 }: TournamentStructureEditorProps) {
   const { grid, config, saveCustomGrid, saveUserPreset } = usePokerStore();
   const [draftGrid, setDraftGrid] = useState<TournamentRow[]>(grid);
-  const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<number | null>(null);
+  const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<
+    number | null
+  >(null);
   const [presetName, setPresetName] = useState("");
   const [savedPresetName, setSavedPresetName] = useState("");
   const mobileMenuFirstActionRef = useRef<HTMLButtonElement | null>(null);
   const bigBlindInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
   const durationInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
-  const rowRemoveButtonRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+  const rowRemoveButtonRefs = useRef<Record<number, HTMLButtonElement | null>>(
+    {},
+  );
   const addLevelAtEndButtonRef = useRef<HTMLButtonElement | null>(null);
   const pendingEditorFocusRef = useRef<
     | { kind: "bigBlind"; index: number }
@@ -75,18 +79,24 @@ export default function TournamentStructureEditor({
 
   useEffect(() => {
     if (!customBlindValues) {
-      setDraftGrid((current) => current.map((row) => {
-        if (row.isBreak || typeof row.bb !== "number") return row;
-        const bb = getNearestStandardBigBlind(row.bb);
-        return { ...row, bb, sb: calcSbFromBb(bb) };
-      }));
+      setDraftGrid((current) =>
+        current.map((row) => {
+          if (row.isBreak || typeof row.bb !== "number") return row;
+          const bb = getNearestStandardBigBlind(row.bb);
+          return { ...row, bb, sb: calcSbFromBb(bb) };
+        }),
+      );
     }
   }, [customBlindValues]);
 
   const recalculateFollowingBlinds = (index: number) => {
     setDraftGrid((current) => {
       const selectedRow = current[index];
-      if (!selectedRow || selectedRow.isBreak || typeof selectedRow.bb !== "number") {
+      if (
+        !selectedRow ||
+        selectedRow.isBreak ||
+        typeof selectedRow.bb !== "number"
+      ) {
         return current;
       }
 
@@ -157,9 +167,10 @@ export default function TournamentStructureEditor({
   };
 
   const removeDraftRow = (index: number) => {
-    pendingEditorFocusRef.current = draftGrid.length > 1
-      ? { kind: "row", index: Math.min(index, draftGrid.length - 2) }
-      : { kind: "end" };
+    pendingEditorFocusRef.current =
+      draftGrid.length > 1
+        ? { kind: "row", index: Math.min(index, draftGrid.length - 2) }
+        : { kind: "end" };
     setDraftGrid((current) =>
       reindexGrid(current.filter((_, rowIndex) => rowIndex !== index)),
     );
@@ -178,8 +189,6 @@ export default function TournamentStructureEditor({
     setSavedPresetName(trimmedName);
     setPresetName("");
   };
-
-
 
   const InsertionBar = ({ index }: { index: number }) => {
     const isOpen = activeMobileMenuIndex === index;
@@ -227,7 +236,12 @@ export default function TournamentStructureEditor({
           </button>
         </div>
         {isOpen && (
-          <div id={menuId} role="group" aria-label={`Добавить блок ${positionLabel}`} className="absolute top-6 z-30 flex gap-4 rounded-xl border border-gray-200 bg-white px-2 py-1.5 shadow-xl navy:border-slate-800 navy:bg-[#121224]">
+          <div
+            id={menuId}
+            role="group"
+            aria-label={`Добавить блок ${positionLabel}`}
+            className="absolute top-6 z-30 flex gap-4 rounded-xl border border-gray-200 bg-white px-2 py-1.5 shadow-xl navy:border-slate-800 navy:bg-[#121224]"
+          >
             <button
               ref={mobileMenuFirstActionRef}
               type="button"
@@ -266,7 +280,9 @@ export default function TournamentStructureEditor({
             Ручная настройка структуры
           </h4>
           <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-            Настрой длительность отдельных уровней, лимиты и перерывы. Кнопка «Пересчитать ниже» обновляет последующие ББ по стандартной сетке, а в кастомном режиме — с шагом 1.
+            Настрой длительность отдельных уровней, лимиты и перерывы. Кнопка
+            «Пересчитать ниже» обновляет последующие ББ по стандартной сетке, а
+            в кастомном режиме — с шагом 1.
           </p>
         </div>
         <button
@@ -282,7 +298,9 @@ export default function TournamentStructureEditor({
       <div className="mb-3 flex justify-between rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-500 navy:border-slate-900/50 navy:bg-[#0b0b14]/40">
         <span>
           Всего блоков:{" "}
-          <strong className="text-gray-900 navy:text-slate-100">{draftGrid.length}</strong>
+          <strong className="text-gray-900 navy:text-slate-100">
+            {draftGrid.length}
+          </strong>
         </span>
         <span>Обычная структура</span>
       </div>
@@ -343,9 +361,17 @@ export default function TournamentStructureEditor({
                         />
                         <button
                           type="button"
-                          disabled={!draftGrid.slice(index + 1).some((nextRow) => !nextRow.isBreak)}
+                          disabled={
+                            !draftGrid
+                              .slice(index + 1)
+                              .some((nextRow) => !nextRow.isBreak)
+                          }
                           onClick={() => recalculateFollowingBlinds(index)}
-                          title={customBlindValues ? "Пересчитать последующие ББ с шагом 1" : "Пересчитать последующие ББ по стандартной сетке"}
+                          title={
+                            customBlindValues
+                              ? "Пересчитать последующие ББ с шагом 1"
+                              : "Пересчитать последующие ББ по стандартной сетке"
+                          }
                           className="whitespace-nowrap rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-[10px] font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-400"
                         >
                           Пересчитать ниже
@@ -376,7 +402,9 @@ export default function TournamentStructureEditor({
                   )}
 
                   <div className="flex shrink-0 items-center gap-1.5">
-                    <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">Мин:</span>
+                    <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
+                      Мин:
+                    </span>
                     <ValidatedNumberInput
                       inputRef={(element) => {
                         durationInputRefs.current[index] = element;
@@ -384,7 +412,9 @@ export default function TournamentStructureEditor({
                       controlLabel={durationControlLabel}
                       value={row.duration}
                       min={1}
-                      onChange={(duration) => updateDraftRow(index, { duration })}
+                      onChange={(duration) =>
+                        updateDraftRow(index, { duration })
+                      }
                       className="w-14 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
                     />
                   </div>
@@ -428,7 +458,10 @@ export default function TournamentStructureEditor({
       </div>
 
       <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-3 navy:border-slate-800 navy:bg-[#0b0b14]">
-        <label htmlFor="userPresetName" className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500 navy:text-slate-400">
+        <label
+          htmlFor="userPresetName"
+          className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500 navy:text-slate-400"
+        >
           Сохранить структуру в «Мои структуры»
         </label>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -457,10 +490,14 @@ export default function TournamentStructureEditor({
           </button>
         </div>
         <p className="mt-2 text-[11px] text-gray-500 navy:text-slate-500">
-          Сохраняется копия всей структуры вместе с параметрами турнира. Текущий таймер не изменяется.
+          Сохраняется копия всей структуры вместе с параметрами турнира. Текущий
+          таймер не изменяется.
         </p>
         {savedPresetName && (
-          <p role="status" className="mt-2 text-xs font-semibold text-emerald-600 navy:text-emerald-400">
+          <p
+            role="status"
+            className="mt-2 text-xs font-semibold text-emerald-600 navy:text-emerald-400"
+          >
             Структура «{savedPresetName}» сохранена.
           </p>
         )}

@@ -1,4 +1,4 @@
-import { Preset } from "@/types/poker";
+import type { Preset } from "@/types/poker";
 
 const standardPresets: Preset[] = [
   {

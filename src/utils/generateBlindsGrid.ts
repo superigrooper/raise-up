@@ -1,17 +1,17 @@
 import type { TournamentConfig, TournamentRow } from "@/types/poker";
 
 export const BIG_BLINDS_ARRAY: number[] = [
-  2, 5, 10, 20, 40, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800,
-  1000, 1200, 1400, 1600, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000,
-  12000, 15000, 20000, 25000, 30000, 40000, 50000, 60000, 80000, 100000, 120000,
-  150000, 200000, 300000, 400000, 500000, 600000, 800000, 1000000,
+  2, 5, 10, 20, 40, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200,
+  1400, 1600, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 12000, 15000,
+  20000, 25000, 30000, 40000, 50000, 60000, 80000, 100000, 120000, 150000,
+  200000, 300000, 400000, 500000, 600000, 800000, 1000000,
 ];
- 
+
 export function getStandardBigBlindAt(index: number): number {
   if (index < BIG_BLINDS_ARRAY.length) return BIG_BLINDS_ARRAY[index];
   const lastBB = BIG_BLINDS_ARRAY[BIG_BLINDS_ARRAY.length - 1];
   const stepsOut = index - (BIG_BLINDS_ARRAY.length - 1);
-  return Math.round((lastBB * Math.pow(1.5, stepsOut)) / 100000) * 100000;
+  return Math.round((lastBB * 1.5 ** stepsOut) / 100000) * 100000;
 }
 
 function findStandardBigBlindIndex(value: number): number {
@@ -40,7 +40,8 @@ export function getNextStandardBigBlind(value: number): number {
 
 export function getPreviousStandardBigBlind(value: number): number {
   const exactIndex = findStandardBigBlindIndex(value);
-  if (exactIndex !== -1) return getStandardBigBlindAt(Math.max(0, exactIndex - 1));
+  if (exactIndex !== -1)
+    return getStandardBigBlindAt(Math.max(0, exactIndex - 1));
 
   let previous = getStandardBigBlindAt(0);
   for (let index = 1; index < BIG_BLINDS_ARRAY.length + 100; index++) {
@@ -68,7 +69,6 @@ export function getNearestStandardBigBlind(value: number): number {
 
   return nearest;
 }
-
 
 export default function generateBlindsGrid(
   config: TournamentConfig,

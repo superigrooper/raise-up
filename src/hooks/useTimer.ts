@@ -58,8 +58,8 @@ export function useTimer({
       endTimeRef.current = isPausedRef.current
         ? null
         : timerUpdatedAtRef.current > 0
-        ? timerUpdatedAtRef.current + secondsLeft * 1000
-        : Date.now() + secondsLeft * 1000;
+          ? timerUpdatedAtRef.current + secondsLeft * 1000
+          : Date.now() + secondsLeft * 1000;
       return;
     }
 
@@ -68,9 +68,10 @@ export function useTimer({
     // Если активный таймер ещё не имеет дедлайна, создаём его.
     if (!isPausedRef.current && endTimeRef.current === null) {
       completedRef.current = false;
-      endTimeRef.current = timerUpdatedAtRef.current > 0
-        ? timerUpdatedAtRef.current + secondsLeft * 1000
-        : Date.now() + secondsLeft * 1000;
+      endTimeRef.current =
+        timerUpdatedAtRef.current > 0
+          ? timerUpdatedAtRef.current + secondsLeft * 1000
+          : Date.now() + secondsLeft * 1000;
     }
   }, [secondsLeft, timerKey]);
 
@@ -82,9 +83,10 @@ export function useTimer({
     }
 
     if (endTimeRef.current === null) {
-      endTimeRef.current = timerUpdatedAtRef.current > 0
-        ? timerUpdatedAtRef.current + secondsRef.current * 1000
-        : Date.now() + secondsRef.current * 1000;
+      endTimeRef.current =
+        timerUpdatedAtRef.current > 0
+          ? timerUpdatedAtRef.current + secondsRef.current * 1000
+          : Date.now() + secondsRef.current * 1000;
     }
     completedRef.current = false;
 

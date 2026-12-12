@@ -119,4 +119,3 @@ describe("useWakeLock", () => {
     expect(result.current.isActive).toBe(false);
   });
 });
-

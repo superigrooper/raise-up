@@ -1,6 +1,6 @@
 "use client";
 import { usePokerStore } from "@/store/usePokerStore";
-import { Theme } from "@/types/poker";
+import type { Theme } from "@/types/poker";
 
 export function ThemeSelector() {
   const { theme, setTheme } = usePokerStore();
@@ -37,7 +37,9 @@ export function ThemeSelector() {
         <button
           key={t.id}
           type="button"
-          aria-label={t.id === "navy" ? "Темно: темная тема" : "Светло: светлая тема"}
+          aria-label={
+            t.id === "navy" ? "Темно: темная тема" : "Светло: светлая тема"
+          }
           aria-pressed={theme === t.id}
           data-theme-choice={t.id}
           onClick={() => setTheme(t.id)}

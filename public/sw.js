@@ -25,7 +25,7 @@ const APP_ROUTES = [
   "/rules/omaha",
   "/rules/stud",
   "/timer",
-  "/timer/constructor"
+  "/timer/constructor",
 ];
 const STATIC_PREFIX = "/_next/static/";
 const REQUEST_TIMEOUT_MS = 3500;
@@ -47,10 +47,7 @@ function makeCacheableHtml(html, response) {
 
 async function fetchWithTimeout(resource, options = {}) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(
-    () => controller.abort(),
-    REQUEST_TIMEOUT_MS,
-  );
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
     return await fetch(resource, {

@@ -1,9 +1,9 @@
 "use client";
 
-import { usePokerStore } from "@/store/usePokerStore";
-import getThemeClass from "@/utils/getThemeClass";
-import { Theme } from "@/types/poker";
 import Footer from "@/components/Footer";
+import { usePokerStore } from "@/store/usePokerStore";
+import type { Theme } from "@/types/poker";
+import getThemeClass from "@/utils/getThemeClass";
 
 export default function CalculatorPage() {
   const theme: Theme = usePokerStore((state) => state.theme);
@@ -30,7 +30,7 @@ export default function CalculatorPage() {
           </p>
         </div>
       </div>
-      <Footer/>
+      <Footer />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { NumberFieldProps } from "@/types/poker";
+import type { NumberFieldProps } from "@/types/poker";
 import ValidatedNumberInput from "./ValidatedNumberInput";
 
 const INPUT_CLASS = `

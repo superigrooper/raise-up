@@ -22,8 +22,9 @@ declare global {
 
 export default function PwaControls() {
   const [isOnline, setIsOnline] = useState(true);
-  const [installPrompt, setInstallPrompt] =
-    useState<InstallPromptEvent | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(
+    null,
+  );
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [platform, setPlatform] = useState<InstallPlatform>("desktop");
   const [isInstalled, setIsInstalled] = useState(false);
@@ -49,7 +50,8 @@ export default function PwaControls() {
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const isAndroid = /Android/i.test(userAgent);
     const isSafari =
-      /Safari/i.test(userAgent) && !/Chrome|Chromium|CriOS|Edg/i.test(userAgent);
+      /Safari/i.test(userAgent) &&
+      !/Chrome|Chromium|CriOS|Edg/i.test(userAgent);
     const isChromium = /Chrome|Chromium|CriOS|Edg/i.test(userAgent);
 
     if (isIOS) setPlatform("ios");
@@ -195,7 +197,11 @@ export default function PwaControls() {
           aria-label={
             installPrompt ? "Установить RAISE-UP" : "Как установить RAISE-UP"
           }
-          title={installPrompt ? "Установить приложение" : "Как установить приложение"}
+          title={
+            installPrompt
+              ? "Установить приложение"
+              : "Как установить приложение"
+          }
           aria-expanded={showInstallHelp}
           aria-controls="pwa-install-help"
           className="inline-flex min-h-10 min-w-9 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 px-2 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-rose-300 sm:px-3 sm:text-sm"

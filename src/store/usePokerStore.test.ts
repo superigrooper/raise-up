@@ -58,7 +58,9 @@ function createGrid(): TournamentRow[] {
   ];
 }
 
-function createConfig(overrides: Partial<TournamentConfig> = {}): TournamentConfig {
+function createConfig(
+  overrides: Partial<TournamentConfig> = {},
+): TournamentConfig {
   return {
     ...defaultPresets[0].config,
     ...overrides,
@@ -148,7 +150,9 @@ describe("usePokerStore — configuration and presets", () => {
 
     const state = usePokerStore.getState();
     expect(state.activePresetId).toBe("turbo");
-    expect(state.config).toEqual(defaultPresets.find((preset) => preset.id === "turbo")?.config);
+    expect(state.config).toEqual(
+      defaultPresets.find((preset) => preset.id === "turbo")?.config,
+    );
     expect(state.customBlindValues).toBe(false);
     expect(state.isCustomGrid).toBe(false);
     expect(state.grid[0]).toMatchObject({
@@ -277,15 +281,20 @@ describe("usePokerStore — configuration and presets", () => {
 
     usePokerStore.getState().deleteUserPreset("user-test");
 
-    expect(usePokerStore.getState().customPresets.map((preset) => preset.id)).toEqual([
-      "user-second",
-    ]);
+    expect(
+      usePokerStore.getState().customPresets.map((preset) => preset.id),
+    ).toEqual(["user-second"]);
     expect(usePokerStore.getState().activePresetId).toBe("regular");
   });
 
   it("toggles custom blind values without changing other timer state", () => {
     const grid = createGrid();
-    usePokerStore.setState({ grid, currentIndex: 2, secondsLeft: 42, isPaused: false });
+    usePokerStore.setState({
+      grid,
+      currentIndex: 2,
+      secondsLeft: 42,
+      isPaused: false,
+    });
 
     usePokerStore.getState().setCustomBlindValues(true);
 
@@ -404,7 +413,6 @@ describe("usePokerStore — timer state", () => {
     expect(usePokerStore.getState().isPaused).toBe(true);
     expect(usePokerStore.getState().timerUpdatedAt).toBe(NOW.getTime());
   });
-
 
   it("returns to the previous row, including a break, while preserving timer state", () => {
     usePokerStore.setState({

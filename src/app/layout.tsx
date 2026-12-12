@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "@/app/styles/globals.css";
-import { HydrationProvider } from "@/components/HydrationProvider";
 import AppTopBar from "@/components/AppTopBar";
+import { HydrationProvider } from "@/components/HydrationProvider";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"] });
 
@@ -58,7 +58,8 @@ export default function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: "(function() {\n" +
+            __html:
+              "(function() {\n" +
               "  function applyTheme(theme) {\n" +
               "    document.documentElement.classList.remove('dark', 'navy', 'light');\n" +
               "    document.documentElement.classList.add(theme);\n" +

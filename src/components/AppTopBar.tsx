@@ -23,7 +23,9 @@ export default function AppTopBar() {
               aria-label="На главную"
               className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm font-bold text-gray-700 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-violet-300"
             >
-              <span aria-hidden="true" className="text-base">⌂</span>
+              <span aria-hidden="true" className="text-base">
+                ⌂
+              </span>
               <span className="hidden sm:inline">На главную</span>
             </Link>
           )}
@@ -36,7 +38,9 @@ export default function AppTopBar() {
               aria-label="Справка и документация"
               className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm font-bold text-gray-700 transition-colors hover:border-cyan-500 hover:text-cyan-700 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-cyan-300"
             >
-              <span aria-hidden="true" className="text-base">?</span>
+              <span aria-hidden="true" className="text-base">
+                ?
+              </span>
               <span className="hidden sm:inline">Справка</span>
             </Link>
           )}

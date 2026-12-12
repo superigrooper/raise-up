@@ -1,4 +1,4 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,18 +10,19 @@ const packageJson = JSON.parse(
   await readFile(join(projectRoot, "package.json"), "utf8"),
 );
 
-async function collectStaticRoutes(directory, segments = [], routes = new Set()) {
+async function collectStaticRoutes(
+  directory,
+  segments = [],
+  routes = new Set(),
+) {
   const entries = await readdir(directory, { withFileTypes: true });
   const hasPage = entries.some(
-    (entry) =>
-      entry.isFile() && /^page\.(?:js|jsx|ts|tsx)$/.test(entry.name),
+    (entry) => entry.isFile() && /^page\.(?:js|jsx|ts|tsx)$/.test(entry.name),
   );
 
   if (
     hasPage &&
-    !segments.some(
-      (segment) => segment.startsWith("[") || segment === "api",
-    )
+    !segments.some((segment) => segment.startsWith("[") || segment === "api")
   ) {
     const visibleSegments = segments.filter(
       (segment) => !segment.startsWith("(") && !segment.startsWith("@"),

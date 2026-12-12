@@ -9,7 +9,13 @@ import type {
 
 const DEFAULT_PRESET = defaultHorsePresets[0];
 const MAX_HISTORY_ENTRIES = 20;
-const DISCIPLINE_IDS = ["holdem", "omahaHiLo", "razz", "stud", "studHiLo"] as const;
+const DISCIPLINE_IDS = [
+  "holdem",
+  "omahaHiLo",
+  "razz",
+  "stud",
+  "studHiLo",
+] as const;
 
 type MigratedHorseState = Pick<
   HorseStore,
@@ -40,9 +46,7 @@ function isFiniteNumber(value: unknown): value is number {
 }
 
 function nonNegativeInteger(value: unknown, fallback = 0): number {
-  return typeof value === "number" &&
-    Number.isSafeInteger(value) &&
-    value >= 0
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0
     ? value
     : fallback;
 }
@@ -177,7 +181,9 @@ function normalizeHistoryEntry(
   };
 }
 
-function normalizeTournamentHistory(value: unknown): HorseTournamentHistoryEntry[] {
+function normalizeTournamentHistory(
+  value: unknown,
+): HorseTournamentHistoryEntry[] {
   if (!Array.isArray(value)) return [];
 
   return value
@@ -193,15 +199,12 @@ export default function migrateHorseStore(
   const persisted = isRecord(persistedState) ? persistedState : {};
   const config = normalizeHorseConfig(persisted.config);
 
-  const isStarted = typeof persisted.isStarted === "boolean"
-    ? persisted.isStarted
-    : false;
-  const isOnBreak = typeof persisted.isOnBreak === "boolean"
-    ? persisted.isOnBreak
-    : false;
-  const isFinished = typeof persisted.isFinished === "boolean"
-    ? persisted.isFinished
-    : false;
+  const isStarted =
+    typeof persisted.isStarted === "boolean" ? persisted.isStarted : false;
+  const isOnBreak =
+    typeof persisted.isOnBreak === "boolean" ? persisted.isOnBreak : false;
+  const isFinished =
+    typeof persisted.isFinished === "boolean" ? persisted.isFinished : false;
 
   const handsTarget = boundedInteger(
     persisted.handsTarget,
@@ -225,8 +228,7 @@ export default function migrateHorseStore(
     config.smallBetLevels.length - 1,
     0,
   );
-  const hasTournamentProgress =
-    isStarted || isOnBreak || handsCompleted > 0;
+  const hasTournamentProgress = isStarted || isOnBreak || handsCompleted > 0;
 
   return {
     config,
@@ -258,12 +260,13 @@ export default function migrateHorseStore(
       : hasTournamentProgress
         ? now
         : null,
-    tournamentPlayersCount: boundedInteger(
-      persisted.tournamentPlayersCount,
-      2,
-      10,
-      hasTournamentProgress ? config.playersCount : 0,
-    ) || null,
+    tournamentPlayersCount:
+      boundedInteger(
+        persisted.tournamentPlayersCount,
+        2,
+        10,
+        hasTournamentProgress ? config.playersCount : 0,
+      ) || null,
     disciplineStats: normalizeDisciplineStats(persisted.disciplineStats),
     tournamentHistory: normalizeTournamentHistory(persisted.tournamentHistory),
     isFinished,

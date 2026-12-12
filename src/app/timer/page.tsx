@@ -1,21 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePokerStore } from "@/store/usePokerStore";
+import { useEffect, useRef, useState } from "react";
 import ConfigForm from "@/components/ConfigForm";
-import { TimerDisplay } from "@/components/TimerDisplay";
-import { ThemeSelector } from "@/components/ThemeSelector";
 import Footer from "@/components/Footer";
+import { ThemeSelector } from "@/components/ThemeSelector";
+import { TimerDisplay } from "@/components/TimerDisplay";
+import { usePokerStore } from "@/store/usePokerStore";
+import type { Theme } from "@/types/poker";
 import getThemeClass from "@/utils/getThemeClass";
-import { Theme } from "@/types/poker";
 
 export default function Home() {
   const theme: Theme = usePokerStore((state) => state.theme);
   const hasHydrated = usePokerStore((state) => state._hasHydrated);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isTvMode, setIsTvMode] = useState(false);
-  const [activePanel, setActivePanel] = useState<"presets" | "settings" | null>(null);
+  const [activePanel, setActivePanel] = useState<"presets" | "settings" | null>(
+    null,
+  );
   const buildTournament = usePokerStore((state) => state.buildTournament);
   const timerPageRef = useRef<HTMLDivElement>(null);
   const presetsButtonRef = useRef<HTMLButtonElement>(null);
@@ -33,7 +35,9 @@ export default function Home() {
     const previousPanel = previousActivePanelRef.current;
     if (previousPanel !== null && activePanel === null) {
       const trigger =
-        previousPanel === "presets" ? presetsButtonRef.current : settingsButtonRef.current;
+        previousPanel === "presets"
+          ? presetsButtonRef.current
+          : settingsButtonRef.current;
       trigger?.focus();
     }
     previousActivePanelRef.current = activePanel;
@@ -57,11 +61,7 @@ export default function Home() {
     setIsTheaterMode(true);
 
     const element = timerPageRef.current;
-    if (
-      element &&
-      document.fullscreenEnabled &&
-      !document.fullscreenElement
-    ) {
+    if (element && document.fullscreenEnabled && !document.fullscreenElement) {
       // If native fullscreen is unavailable or rejected, keep the
       // existing theater layout as a graceful fallback.
       void element.requestFullscreen().catch(() => {});
@@ -80,11 +80,7 @@ export default function Home() {
     setIsTvMode(true);
 
     const element = timerPageRef.current;
-    if (
-      element &&
-      document.fullscreenEnabled &&
-      !document.fullscreenElement
-    ) {
+    if (element && document.fullscreenEnabled && !document.fullscreenElement) {
       void element.requestFullscreen().catch(() => {});
     }
   };
@@ -143,7 +139,9 @@ export default function Home() {
                 ref={presetsButtonRef}
                 type="button"
                 onClick={() =>
-                  setActivePanel((current) => current === "presets" ? null : "presets")
+                  setActivePanel((current) =>
+                    current === "presets" ? null : "presets",
+                  )
                 }
                 aria-pressed={activePanel === "presets"}
                 className={`rounded-xl border px-4 py-3 text-sm font-bold transition-all ${activePanel === "presets" ? "border-[#e94560] bg-[#e94560] text-white shadow-md" : "border-gray-200 bg-white text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-800 navy:bg-[#121224] navy:text-slate-200"}`}
@@ -154,7 +152,9 @@ export default function Home() {
                 ref={settingsButtonRef}
                 type="button"
                 onClick={() =>
-                  setActivePanel((current) => current === "settings" ? null : "settings")
+                  setActivePanel((current) =>
+                    current === "settings" ? null : "settings",
+                  )
                 }
                 aria-pressed={activePanel === "settings"}
                 className={`rounded-xl border px-4 py-3 text-sm font-bold transition-all ${activePanel === "settings" ? "border-violet-500 bg-violet-500 text-white shadow-md" : "border-gray-200 bg-white text-gray-700 hover:border-violet-500 hover:text-violet-600 navy:border-slate-800 navy:bg-[#121224] navy:text-slate-200"}`}

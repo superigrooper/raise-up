@@ -154,9 +154,7 @@ describe("migratePokerStore", () => {
   });
 
   it("handles a null persisted record without throwing", () => {
-    expect(
-      migratePokerStore(null, 12, DEFAULT_THEME, 888),
-    ).toMatchObject({
+    expect(migratePokerStore(null, 12, DEFAULT_THEME, 888)).toMatchObject({
       config: { ...defaultPresets[0].config },
       activePresetId: defaultPresets[0].id,
       customPresets: [],

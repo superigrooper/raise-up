@@ -49,8 +49,14 @@ export default function HorseHistoryPanel({
       { hands: 0, completedRuns: 0 },
     ),
   );
-  const totalHands = history.reduce((total, entry) => total + entry.totalHands, 0);
-  const totalRuns = totals.reduce((total, stat) => total + stat.completedRuns, 0);
+  const totalHands = history.reduce(
+    (total, entry) => total + entry.totalHands,
+    0,
+  );
+  const totalRuns = totals.reduce(
+    (total, stat) => total + stat.completedRuns,
+    0,
+  );
   const currentTotalHands = HORSE_DISCIPLINES.reduce(
     (total, discipline) => total + currentStats[discipline.id].hands,
     0,
@@ -63,7 +69,8 @@ export default function HorseHistoryPanel({
           История и статистика H.O.R.S.E.
         </h2>
         <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-          В сводке и истории отображаются последние 20 полностью завершённых турниров, сохранённых в этом браузере.
+          В сводке и истории отображаются последние 20 полностью завершённых
+          турниров, сохранённых в этом браузере.
         </p>
       </div>
 
@@ -72,7 +79,10 @@ export default function HorseHistoryPanel({
           <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
             Турниров в истории
           </p>
-          <p data-testid="horse-history-count" className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100">
+          <p
+            data-testid="horse-history-count"
+            className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100"
+          >
             {history.length}
           </p>
         </div>
@@ -80,7 +90,10 @@ export default function HorseHistoryPanel({
           <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
             Всего раздач
           </p>
-          <p data-testid="horse-history-total-hands" className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100">
+          <p
+            data-testid="horse-history-total-hands"
+            className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100"
+          >
             {formatNumber(totalHands)}
           </p>
         </div>
@@ -88,7 +101,10 @@ export default function HorseHistoryPanel({
           <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
             Завершено отрезков
           </p>
-          <p data-testid="horse-history-total-runs" className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100">
+          <p
+            data-testid="horse-history-total-runs"
+            className="mt-1 text-2xl font-black tabular-nums text-gray-900 navy:text-slate-100"
+          >
             {formatNumber(totalRuns)}
           </p>
         </div>
@@ -135,7 +151,8 @@ export default function HorseHistoryPanel({
             Текущий незавершённый турнир
           </p>
           <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-            Уже отмечено раздач: {formatNumber(currentTotalHands)}. Они попадут в историю только после полного завершения турнира.
+            Уже отмечено раздач: {formatNumber(currentTotalHands)}. Они попадут
+            в историю только после полного завершения турнира.
           </p>
         </div>
       )}
@@ -146,7 +163,8 @@ export default function HorseHistoryPanel({
         </h3>
         {history.length === 0 ? (
           <p className="rounded-xl bg-gray-50 px-4 py-6 text-center text-sm text-gray-500 navy:bg-slate-900 navy:text-slate-400">
-            Пока нет завершённых турниров. Первый результат появится здесь после прохождения всей структуры.
+            Пока нет завершённых турниров. Первый результат появится здесь после
+            прохождения всей структуры.
           </p>
         ) : (
           <div className="space-y-2">
@@ -162,7 +180,9 @@ export default function HorseHistoryPanel({
                       {entry.presetName}
                     </p>
                     <p className="mt-1 text-[11px] text-gray-500 navy:text-slate-400">
-                      {formatDate(entry.completedAt)} · {entry.playersCountAtStart} игроков · {formatDuration(entry.durationMs)}
+                      {formatDate(entry.completedAt)} ·{" "}
+                      {entry.playersCountAtStart} игроков ·{" "}
+                      {formatDuration(entry.durationMs)}
                     </p>
                   </div>
                   <div className="text-right">
@@ -197,7 +217,8 @@ export default function HorseHistoryPanel({
                     })}
                   </div>
                   <p className="mt-3 text-[10px] text-gray-400 navy:text-slate-500">
-                    Начало: {formatDate(entry.startedAt)} · Полных кругов на уровень: {entry.cyclesPerBlindLevel}
+                    Начало: {formatDate(entry.startedAt)} · Полных кругов на
+                    уровень: {entry.cyclesPerBlindLevel}
                   </p>
                 </div>
               </details>

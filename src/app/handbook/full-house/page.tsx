@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePokerStore } from "@/store/usePokerStore";
-import getThemeClass from "@/utils/getThemeClass";
-import { Theme } from "@/types/poker";
+import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
+import { usePokerStore } from "@/store/usePokerStore";
+import type { Theme } from "@/types/poker";
+import getThemeClass from "@/utils/getThemeClass";
 
 export default function StudRules() {
   const theme: Theme = usePokerStore((state) => state.theme);

@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import Footer from "@/components/Footer";
-import { usePokerStore } from "@/store/usePokerStore";
-import getThemeClass from "@/utils/getThemeClass";
-import { Theme } from "@/types/poker";
 import { pokerGames } from "@/db/games";
+import { usePokerStore } from "@/store/usePokerStore";
+import type { Theme } from "@/types/poker";
+import getThemeClass from "@/utils/getThemeClass";
 
 export default function RulesMenu() {
   const theme: Theme = usePokerStore((state) => state.theme);
