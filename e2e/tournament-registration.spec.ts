@@ -4,9 +4,6 @@ test.describe("Регистрация турнира и призовой фон�
   test("учитывает бай-ин, несколько ребаев и аддон, сохраняет регистрацию", async ({
     page,
   }) => {
-    await page.addInitScript(() => {
-      localStorage.removeItem("raise-up-tournament-registration-v1");
-    });
     await page.goto("/registration");
 
     await expect(
@@ -30,7 +27,7 @@ test.describe("Регистрация турнира и призовой фон�
     await page.getByRole("button", { name: "Добавить аддон Анна" }).click();
 
     await expect(page.getByText("225 ₽", { exact: true })).toBeVisible();
-    await expect(page.getByText("625 ₽", { exact: true })).toBeVisible();
+    await expect(page.getByText("625 ₽", { exact: true })).toHaveCount(2);
     await expect(page.getByLabel("Доля, %")).toHaveCount(2);
     await expect(page.getByLabel("Доля, %").nth(0)).toHaveValue("70");
     await expect(page.getByLabel("Доля, %").nth(1)).toHaveValue("30");
@@ -42,16 +39,13 @@ test.describe("Регистрация турнира и призовой фон�
     await expect(
       page.getByRole("textbox", { name: "Имя игрока 1" }),
     ).toHaveValue("Анна");
-    await expect(page.getByText("625 ₽", { exact: true })).toBeVisible();
+    await expect(page.getByText("625 ₽", { exact: true })).toHaveCount(2);
     await expect(page.getByLabel("Доля, %").nth(0)).toHaveValue("70");
   });
 
   test("позволяет вручную менять доли и число призовых мест", async ({
     page,
   }) => {
-    await page.addInitScript(() => {
-      localStorage.removeItem("raise-up-tournament-registration-v1");
-    });
     await page.goto("/registration");
 
     const addPlayerButton = page.getByRole("button", {
@@ -70,15 +64,12 @@ test.describe("Регистрация турнира и призовой фон�
     await page.getByRole("button", { name: "Добавить призовое место" }).click();
     await expect(page.getByLabel("Доля, %")).toHaveCount(3);
     await expect(page.getByLabel("Доля, %").nth(2)).toHaveValue("0");
-    await expect(page.getByText("Сейчас не распределено 0% призового фонда.")).toHaveCount(0);
+    await expect(page.getByText("Распределено: 100% из 100%")).toBeVisible();
   });
 
   test("автоматическая сетка оставляет одно призовое место при четырёх игроках", async ({
     page,
   }) => {
-    await page.addInitScript(() => {
-      localStorage.removeItem("raise-up-tournament-registration-v1");
-    });
     await page.goto("/registration");
 
     const addPlayerButton = page.getByRole("button", {
