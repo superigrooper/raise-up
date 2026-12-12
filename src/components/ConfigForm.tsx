@@ -50,6 +50,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     Record<string, HTMLButtonElement | null>
   >({});
   const myStructuresTabRef = useRef<HTMLButtonElement | null>(null);
+  const editingCustomPresetInputRef = useRef<HTMLInputElement | null>(null);
 
   const previewPreset = presets.find((preset) => preset.id === previewPresetId);
   const previewSchedule = previewPreset
@@ -109,6 +110,10 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     setEditingCustomPresetId(null);
     requestAnimationFrame(() => renameButtonRefs.current[presetId]?.focus());
   };
+
+  useEffect(() => {
+    if (editingCustomPresetId) editingCustomPresetInputRef.current?.focus();
+  }, [editingCustomPresetId]);
 
   useEffect(() => {
     if (confirmDeleteCustomPresetId) {
@@ -343,7 +348,11 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                       <tbody>
                         {scheduleRows.map((row, index) => (
                           <tr
-                            key={row.isBreak ? `break-${scheduleRows.slice(0, index + 1).filter((item) => item.isBreak).length}` : `level-${row.levelNum}`}
+                            key={
+                              row.isBreak
+                                ? `break-${scheduleRows.slice(0, index + 1).filter((item) => item.isBreak).length}`
+                                : `level-${row.levelNum}`
+                            }
                             className={
                               row.isBreak
                                 ? "bg-amber-50 text-amber-800 navy:bg-amber-500/10 navy:text-amber-300"
@@ -425,11 +434,11 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                           {isEditing ? (
                             <div className="flex min-w-0 flex-1 flex-wrap gap-2">
                               <input
+                                ref={editingCustomPresetInputRef}
                                 type="text"
                                 aria-label={`Название структуры «${preset.name}»`}
                                 value={editingCustomPresetName}
                                 maxLength={50}
-                                autoFocus
                                 onChange={(event) =>
                                   setEditingCustomPresetName(event.target.value)
                                 }
@@ -505,8 +514,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                 Переименовать
                               </button>
                               {isConfirmingDelete ? (
-                                <div
-                                  role="group"
+                                <fieldset
                                   aria-label={`Подтверждение удаления структуры «${preset.name}»`}
                                   onKeyDown={(event) => {
                                     if (event.key === "Escape") {
@@ -516,6 +524,9 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                   }}
                                   className="flex items-center gap-2"
                                 >
+                                  <legend className="sr-only">
+                                    Подтверждение удаления структуры «{preset.name}»
+                                  </legend>
                                   <span className="text-[10px] font-semibold text-red-600 navy:text-red-400">
                                     Удалить?
                                   </span>
@@ -542,7 +553,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                   >
                                     Нет
                                   </button>
-                                </div>
+                                </fieldset>
                               ) : (
                                 <button
                                   ref={(element) => {
@@ -677,7 +688,11 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                           <tbody>
                             {customPreviewRows.map((row, index) => (
                               <tr
-                                key={row.isBreak ? `break-${customPreviewRows.slice(0, index + 1).filter((item) => item.isBreak).length}` : `level-${row.levelNum}`}
+                                key={
+                                  row.isBreak
+                                    ? `break-${customPreviewRows.slice(0, index + 1).filter((item) => item.isBreak).length}`
+                                    : `level-${row.levelNum}`
+                                }
                                 className={
                                   row.isBreak
                                     ? "bg-amber-50 text-amber-800 navy:bg-amber-500/10 navy:text-amber-300"

@@ -18,8 +18,7 @@ export function ThemeSelector() {
   ];
 
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label="Выбор темы"
       className="
     flex 
@@ -64,6 +63,6 @@ export function ThemeSelector() {
           <span className="hidden sm:inline">{t.name}</span>
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }

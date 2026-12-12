@@ -56,6 +56,8 @@ export default function TournamentStructureEditor({
     return () => window.cancelAnimationFrame(frameId);
   }, [activeMobileMenuIndex]);
 
+  // draftGrid changes are the signal that inserted/removed rows are ready for focus restoration.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: draftGrid must retrigger focus restoration after row edits.
   useEffect(() => {
     const pendingFocus = pendingEditorFocusRef.current;
     if (!pendingFocus) return;
@@ -236,12 +238,14 @@ export default function TournamentStructureEditor({
           </button>
         </div>
         {isOpen && (
-          <div
+          <fieldset
             id={menuId}
-            role="group"
             aria-label={`Добавить блок ${positionLabel}`}
             className="absolute top-6 z-30 flex gap-4 rounded-xl border border-gray-200 bg-white px-2 py-1.5 shadow-xl navy:border-slate-800 navy:bg-[#121224]"
           >
+            <legend className="sr-only">
+              Добавить блок {positionLabel}
+            </legend>
             <button
               ref={mobileMenuFirstActionRef}
               type="button"
@@ -266,7 +270,7 @@ export default function TournamentStructureEditor({
             >
               🟡 + Перерыв
             </button>
-          </div>
+          </fieldset>
         )}
       </div>
     );
@@ -322,7 +326,11 @@ export default function TournamentStructureEditor({
 
           return (
             <div
-              key={row.isBreak ? `break-${draftGrid.slice(0, index + 1).filter((item) => item.isBreak).length}` : `level-${row.levelNum}`}
+              key={
+                row.isBreak
+                  ? `break-${draftGrid.slice(0, index + 1).filter((item) => item.isBreak).length}`
+                  : `level-${row.levelNum}`
+              }
               data-testid="tournament-structure-row"
               data-row-kind={row.isBreak ? "break" : "level"}
               className="group space-y-1"
@@ -494,12 +502,11 @@ export default function TournamentStructureEditor({
           таймер не изменяется.
         </p>
         {savedPresetName && (
-          <p
-            role="status"
-            className="mt-2 text-xs font-semibold text-emerald-600 navy:text-emerald-400"
+          <output
+            className="mt-2 block text-xs font-semibold text-emerald-600 navy:text-emerald-400"
           >
             Структура «{savedPresetName}» сохранена.
-          </p>
+          </output>
         )}
       </div>
 

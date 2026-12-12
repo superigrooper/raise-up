@@ -310,6 +310,7 @@ export default function HorseStructureEditor({
                   ? formatNumber(parsedValue * 2)
                   : "—";
 
+              // biome-ignore lint/suspicious/noArrayIndexKey: Rows are an ordered ladder with controlled inputs and no row-local state.
               return (
                 <div
                   key={index}

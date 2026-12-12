@@ -9,6 +9,8 @@ export const StructureTable: React.FC = () => {
   const { grid, currentIndex } = usePokerStore();
   const activeRowRef = useRef<HTMLTableRowElement | null>(null);
 
+  // The grid is a change signal: the active row can move when the structure is edited.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: grid changes must retrigger scrolling after structure edits.
   useEffect(() => {
     if (activeRowRef.current) {
       activeRowRef.current.scrollIntoView({
@@ -35,7 +37,11 @@ export const StructureTable: React.FC = () => {
             const isActive = index === currentIndex;
             return (
               <tr
-                key={row.isBreak ? `break-${grid.slice(0, index + 1).filter((item) => item.isBreak).length}` : `level-${row.levelNum}`}
+                key={
+                row.isBreak
+                  ? `break-${grid.slice(0, index + 1).filter((item) => item.isBreak).length}`
+                  : `level-${row.levelNum}`
+              }
                 ref={isActive ? activeRowRef : null}
                 className={`transition-colors ${
                   row.isBreak
