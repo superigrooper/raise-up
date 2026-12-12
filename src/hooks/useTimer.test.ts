@@ -106,7 +106,7 @@ describe("useTimer", () => {
     advanceTime(1_000);
     expect(onComplete).not.toHaveBeenCalled();
 
-    rerender({ ...initialProps, timerKey: 1, secondsLeft: 2 });
+    rerender({ ...initialProps, timerKey: 1, secondsLeft: 2, timerUpdatedAt: Date.now() });
     advanceTime(1_500);
     expect(onComplete).not.toHaveBeenCalled();
 
