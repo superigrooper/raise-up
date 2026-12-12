@@ -5,10 +5,12 @@ on:
     branches:
       - development/custom-presets
       - development/keyboard-accessibility
+      - development/timer-reliability
   pull_request:
     branches:
       - development/custom-presets
       - development/keyboard-accessibility
+      - development/timer-reliability
   workflow_dispatch:
 
 permissions:

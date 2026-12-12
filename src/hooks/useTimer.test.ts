@@ -76,15 +76,29 @@ describe("useTimer", () => {
     expect(onTick).not.toHaveBeenCalled();
     expect(onComplete).not.toHaveBeenCalled();
 
-    rerender({ ...initialProps, isPaused: false, timerUpdatedAt: Date.now() });
+    rerender({
+      ...initialProps,
+      isPaused: false,
+      timerUpdatedAt: Date.now(),
+    });
     advanceTime(1_000);
     expect(onTick).toHaveBeenLastCalledWith(2);
 
-    rerender({ ...initialProps, secondsLeft: 2, isPaused: true, timerUpdatedAt: Date.now() });
+    rerender({
+      ...initialProps,
+      secondsLeft: 2,
+      isPaused: true,
+      timerUpdatedAt: Date.now(),
+    });
     advanceTime(5_000);
     expect(onComplete).not.toHaveBeenCalled();
 
-    rerender({ ...initialProps, secondsLeft: 2, isPaused: false, timerUpdatedAt: Date.now() });
+    rerender({
+      ...initialProps,
+      secondsLeft: 2,
+      isPaused: false,
+      timerUpdatedAt: Date.now(),
+    });
     advanceTime(2_000);
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
@@ -106,7 +120,12 @@ describe("useTimer", () => {
     advanceTime(1_000);
     expect(onComplete).not.toHaveBeenCalled();
 
-    rerender({ ...initialProps, timerKey: 1, secondsLeft: 2, timerUpdatedAt: Date.now() });
+    rerender({
+      ...initialProps,
+      timerKey: 1,
+      secondsLeft: 2,
+      timerUpdatedAt: Date.now(),
+    });
     advanceTime(1_500);
     expect(onComplete).not.toHaveBeenCalled();
 
@@ -170,7 +189,6 @@ describe("useTimer", () => {
     expect(latestTick).toHaveBeenCalledWith(0);
     expect(latestComplete).toHaveBeenCalledTimes(1);
   });
-
 
   it("restores the persisted absolute deadline after the timer component remounts", () => {
     vi.useFakeTimers();

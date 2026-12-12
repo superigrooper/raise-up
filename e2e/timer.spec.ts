@@ -30,7 +30,6 @@ test.describe("Классический таймер", () => {
     await expect(timerClock).toHaveText(pausedTime);
   });
 
-
   test("сохраняет ход времени после ухода на главную и возвращения", async ({
     page,
   }) => {
@@ -41,7 +40,9 @@ test.describe("Классический таймер", () => {
     await page.locator('a[aria-label="На главную"]').click();
     await expect(page).toHaveURL(/\/$/);
 
-    await page.clock.setFixedTime(new Date(startedAt.getTime() + 5 * 60 * 1000));
+    await page.clock.setFixedTime(
+      new Date(startedAt.getTime() + 5 * 60 * 1000),
+    );
     await page.locator('main a[href="/timer"]').click();
 
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
