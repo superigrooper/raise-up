@@ -22,6 +22,7 @@ test.describe("Регистрация турнира и призовой фон�
     }
 
     await page.getByRole("textbox", { name: "Имя игрока 1" }).fill("Анна");
+    await page.getByRole("button", { name: "Начать турнир" }).click();
     await page.getByRole("button", { name: "Добавить ребай Анна" }).click();
     await page.getByRole("button", { name: "Добавить ребай Анна" }).click();
     await page.getByRole("button", { name: "Добавить аддон Анна" }).click();
@@ -40,9 +41,8 @@ test.describe("Регистрация турнира и призовой фон�
 
     await page.reload();
 
-    await expect(
-      page.getByRole("textbox", { name: "Имя игрока 1" }),
-    ).toHaveValue("Анна");
+    await expect(page.getByText("Анна", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Добавить ребай Анна" })).toBeVisible();
     await expect(page.getByText("625 ₽", { exact: true })).toHaveCount(2);
     await expect(payoutInputs.nth(0)).toHaveValue("70");
   });
@@ -58,6 +58,7 @@ test.describe("Регистрация турнира и призовой фон�
     for (let index = 0; index < 5; index += 1) {
       await addPlayerButton.click();
     }
+    await page.getByRole("button", { name: "Начать турнир" }).click();
 
     const shares = page.getByRole("spinbutton", {
       name: "Доля, %",
@@ -184,6 +185,7 @@ test.describe("Регистрация турнира и призовой фон�
     for (let index = 0; index < 5; index += 1) {
       await addPlayerButton.click();
     }
+    await page.getByRole("button", { name: "Начать турнир" }).click();
 
     const firstShare = page
       .getByRole("spinbutton", { name: "Доля, %", exact: true })
@@ -216,6 +218,7 @@ test.describe("Регистрация турнира и призовой фон�
     for (let index = 0; index < 4; index += 1) {
       await addPlayerButton.click();
     }
+    await page.getByRole("button", { name: "Начать турнир" }).click();
 
     const payoutInputs = page.getByRole("spinbutton", {
       name: "Доля, %",
@@ -223,5 +226,41 @@ test.describe("Регистрация турнира и призовой фон�
     });
     await expect(payoutInputs).toHaveCount(1);
     await expect(payoutInputs.first()).toHaveValue("100");
+  });
+
+  test("разделяет регистрацию, активный турнир и завершение с полным сбросом", async ({
+    page,
+  }) => {
+    await page.goto("/registration");
+
+    await expect(page.getByRole("heading", { name: "Регистрация турнира" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Распределение призового фонда" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Добавить ребай/ })).toHaveCount(0);
+
+    await page.getByLabel("Бай-ин", { exact: true }).fill("500");
+    const addPlayerButton = page.getByRole("button", { name: /Добавить игрока/ });
+    await addPlayerButton.click();
+    await addPlayerButton.click();
+    await page.getByRole("textbox", { name: "Имя игрока 1" }).fill("Анна");
+    await page.getByRole("textbox", { name: "Имя игрока 2" }).fill("Борис");
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+
+    await expect(page.getByRole("heading", { name: "Турнир идёт" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Распределение призового фонда" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Добавить ребай Анна" })).toBeVisible();
+    await expect(page.getByLabel("Бай-ин", { exact: true })).toBeDisabled();
+
+    page.on("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Закончить турнир" }).click();
+
+    await expect(page.getByRole("heading", { name: "Регистрация турнира" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Распределение призового фонда" })).toHaveCount(0);
+    await expect(page.getByLabel("Бай-ин", { exact: true })).toHaveValue("1000");
+    await expect(page.getByRole("textbox", { name: "Имя игрока 1" })).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Регистрация турнира" })).toBeVisible();
+    await expect(page.getByLabel("Бай-ин", { exact: true })).toHaveValue("1000");
+    await expect(page.getByRole("button", { name: /Добавить игрока/ })).toBeVisible();
   });
 });
