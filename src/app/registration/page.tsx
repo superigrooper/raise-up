@@ -71,7 +71,8 @@ function parseSavedRegistration(raw: string): SavedRegistration | null {
     return [
       {
         id: typeof player.id === "string" ? player.id : `player-${index + 1}`,
-        name: typeof player.name === "string" ? player.name : `Игрок ${index + 1}`,
+        name:
+          typeof player.name === "string" ? player.name : `Игрок ${index + 1}`,
         rebuys:
           typeof player.rebuys === "number" && Number.isFinite(player.rebuys)
             ? Math.max(0, Math.floor(player.rebuys))
