@@ -14,6 +14,7 @@ export default function Home() {
   const theme: Theme = usePokerStore((state) => state.theme);
   const hasHydrated = usePokerStore((state) => state._hasHydrated);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
+  const [isTvMode, setIsTvMode] = useState(false);
   const [activePanel, setActivePanel] = useState<"presets" | "settings" | null>(null);
   const buildTournament = usePokerStore((state) => state.buildTournament);
   const timerPageRef = useRef<HTMLDivElement>(null);
@@ -42,6 +43,7 @@ export default function Home() {
     const handleFullscreenChange = () => {
       if (!document.fullscreenElement) {
         setIsTheaterMode(false);
+        setIsTvMode(false);
       }
     };
 
@@ -73,12 +75,33 @@ export default function Home() {
     }
   };
 
+  const enterTvMode = () => {
+    setIsTheaterMode(false);
+    setIsTvMode(true);
+
+    const element = timerPageRef.current;
+    if (
+      element &&
+      document.fullscreenEnabled &&
+      !document.fullscreenElement
+    ) {
+      void element.requestFullscreen().catch(() => {});
+    }
+  };
+
+  const exitTvMode = () => {
+    setIsTvMode(false);
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  };
+
   if (!hasHydrated) return null;
 
   return (
     <div
       ref={timerPageRef}
-      className={`${isTheaterMode ? "h-dvh w-full min-h-0 min-w-0 overflow-y-auto p-2 md:p-4 items-stretch" : "min-h-screen w-full px-4 py-5 md:px-8 md:py-7 items-center"}
+      className={`${isTvMode ? "h-dvh w-full min-h-0 min-w-0 overflow-hidden p-2 md:p-3 items-stretch" : isTheaterMode ? "h-dvh w-full min-h-0 min-w-0 overflow-y-auto p-2 md:p-4 items-stretch" : "min-h-screen w-full px-4 py-5 md:px-8 md:py-7 items-center"}
       flex
       flex-col transition-colors duration-200 ${getThemeClass(theme)}`}
     >
@@ -107,12 +130,12 @@ export default function Home() {
         className={`w-full min-w-0
         flex
         flex-col
-        ${isTheaterMode ? "min-h-0 flex-1 gap-2 max-w-none" : "gap-6 max-w-screen-2xl"}
+        ${isTvMode ? "h-full min-h-0 flex-1 gap-0 max-w-none" : isTheaterMode ? "min-h-0 flex-1 gap-2 max-w-none" : "gap-6 max-w-screen-2xl"}
         transition-all
         duration-300`}
       >
         <h1 className="sr-only">Турнирный таймер</h1>
-        {!isTheaterMode && (
+        {!isTheaterMode && !isTvMode && (
           <>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -150,8 +173,8 @@ export default function Home() {
 
         <div
           className={
-            isTheaterMode
-              ? "flex w-full min-w-0 min-h-0 flex-1 flex-col"
+            isTheaterMode || isTvMode
+              ? "flex h-full w-full min-w-0 min-h-0 flex-1 flex-col"
               : activePanel
                 ? "hidden"
                 : undefined
@@ -160,11 +183,14 @@ export default function Home() {
           <TimerDisplay
             isTheaterMode={isTheaterMode}
             onToggleTheater={enterTheaterMode}
+            isTvMode={isTvMode}
+            onToggleTv={enterTvMode}
+            onExitTvMode={exitTvMode}
           />
         </div>
       </main>
 
-      {!isTheaterMode && activePanel === null && <Footer />}
+      {!isTheaterMode && !isTvMode && activePanel === null && <Footer />}
     </div>
   );
 }

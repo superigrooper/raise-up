@@ -8,11 +8,17 @@ import { usePokerStore } from "@/store/usePokerStore";
 interface TimerDisplayProps {
   isTheaterMode: boolean;
   onToggleTheater: () => void;
+  isTvMode: boolean;
+  onToggleTv: () => void;
+  onExitTvMode: () => void;
 }
 
 export function TimerDisplay({
   isTheaterMode,
   onToggleTheater,
+  isTvMode,
+  onToggleTv,
+  onExitTvMode,
 }: TimerDisplayProps) {
   // Единый AudioContext на компонент — браузеры лимитируют количество
   // контекстов, а создание нового на каждый сигнал ненадёжно и течёт.
@@ -253,6 +259,143 @@ export function TimerDisplay({
   const immediateNextData = grid[currentIndex + 1] ?? null;
   const theater = isTheaterMode;
 
+  if (isTvMode) {
+    return (
+      <section
+        data-testid="timer-tv-card"
+        className="flex h-full min-h-0 w-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 shadow-xl navy:border-slate-800 navy:bg-[#121224] sm:gap-5 sm:p-6 lg:p-8"
+      >
+        <header className="flex shrink-0 items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500 sm:text-sm lg:text-base">
+              {structureName}
+            </div>
+            <div
+              data-testid="timer-level"
+              className="mt-1 text-sm font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 sm:text-lg lg:text-xl"
+            >
+              {currentData.isBreak
+                ? "СЕЙЧАС ПЕРЕРЫВ"
+                : `УРОВЕНЬ ${currentData.levelNum}`}
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            {isWakeLockActive && (
+              <span
+                role="status"
+                aria-label="Блокировка засыпания экрана активна"
+                className="hidden items-center gap-1 text-xs font-semibold text-emerald-700 navy:text-emerald-400 sm:inline-flex lg:text-sm"
+              >
+                <span aria-hidden="true">☀</span>
+                Экран не засыпает
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={onExitTvMode}
+              className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300 sm:px-4 sm:text-sm"
+            >
+              Выйти из ТВ-режима
+            </button>
+          </div>
+        </header>
+
+        <div className="grid min-h-0 flex-1 grid-cols-1 items-center gap-3 py-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)_minmax(0,1fr)] sm:gap-5 lg:gap-8">
+          <div className="flex min-w-0 flex-col items-center justify-center">
+            <span className="text-[clamp(0.7rem,1.5vw,1.4rem)] font-bold tracking-[0.16em] text-gray-500 navy:text-slate-400">
+              МАЛЫЙ БЛАЙНД
+            </span>
+            <span
+              data-testid="timer-tv-small-blind"
+              className="mt-1 text-[clamp(3rem,8vw,9rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
+            >
+              {currentData.isBreak ? "—" : currentData.sb}
+            </span>
+          </div>
+
+          <div className="flex min-w-0 flex-col items-center justify-center text-center">
+            <div
+              data-testid="timer-tv-clock"
+              className="select-none whitespace-nowrap font-mono text-[clamp(5rem,15vw,17rem)] font-black leading-none tracking-[-0.06em] text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.35)]"
+            >
+              {formatTime(secondsLeft)}
+            </div>
+            <div className="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 sm:text-sm lg:text-base">
+              {currentData.isBreak
+                ? `ПЕРЕРЫВ · ${currentData.duration} МИН`
+                : typeof currentData.ante === "number" && currentData.ante > 0
+                  ? config.anteMode === "bb"
+                    ? `BB ANTE: ${currentData.ante}`
+                    : `АНТЕ: ${currentData.ante}`
+                  : "БЕЗ АНТЕ"}
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-col items-center justify-center">
+            <span className="text-[clamp(0.7rem,1.5vw,1.4rem)] font-bold tracking-[0.16em] text-gray-500 navy:text-slate-400">
+              БОЛЬШОЙ БЛАЙНД
+            </span>
+            <span
+              data-testid="timer-tv-big-blind"
+              className="mt-1 text-[clamp(3rem,8vw,9rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
+            >
+              {currentData.isBreak ? "—" : currentData.bb}
+            </span>
+          </div>
+        </div>
+
+        <footer className="flex shrink-0 flex-col items-center gap-4 sm:gap-5">
+          <div
+            data-testid="timer-tv-next"
+            className="flex w-full max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-gray-200 pt-3 text-center navy:border-slate-800 sm:pt-4"
+          >
+            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 navy:text-slate-400 sm:text-sm lg:text-base">
+              Следующий уровень
+            </span>
+            <span className="text-xl font-extrabold text-gray-900 navy:text-slate-100 sm:text-2xl lg:text-4xl">
+              {immediateNextData?.isBreak
+                ? "ПЕРЕРЫВ"
+                : immediateNextData
+                  ? `${immediateNextData.sb} / ${immediateNextData.bb}`
+                  : "Финальный раунд"}
+            </span>
+          </div>
+
+          <div className="grid w-full max-w-3xl grid-cols-3 gap-2 sm:gap-4">
+            <button
+              type="button"
+              aria-label="Предыдущий уровень"
+              disabled={currentIndex === 0}
+              onClick={previousLevel}
+              className="min-w-0 rounded-xl bg-gray-200 px-2 py-3 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-[#521929] navy:text-slate-200 navy:hover:bg-[#6e2137] sm:py-4 sm:text-base lg:text-lg"
+            >
+              Пред. уровень
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPaused(!isPaused)}
+              className={`min-w-0 rounded-xl px-2 py-3 text-base font-bold text-white transition-colors sm:py-4 sm:text-lg lg:text-xl ${
+                isPaused
+                  ? "bg-emerald-600 hover:bg-emerald-500"
+                  : "bg-amber-600 hover:bg-amber-500"
+              }`}
+            >
+              {isPaused ? "Старт" : "Пауза"}
+            </button>
+            <button
+              type="button"
+              aria-label="Следующий уровень"
+              onClick={() => nextLevel(false)}
+              className="min-w-0 rounded-xl bg-gray-200 px-2 py-3 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-300 navy:bg-[#521929] navy:text-slate-200 navy:hover:bg-[#6e2137] sm:py-4 sm:text-base lg:text-lg"
+            >
+              След. уровень
+            </button>
+          </div>
+        </footer>
+      </section>
+    );
+  }
+
   return (
     <div
       data-testid="timer-card"
@@ -393,20 +536,37 @@ export function TimerDisplay({
         </button>
 
         {!theater && (
-          <button
-            type="button"
-            aria-label="Перейти в полноэкранный режим"
-            className="
-              px-5 py-4 font-bold rounded-xl transition-colors
-              text-base cursor-pointer
-              bg-gray-100 navy:bg-[#0b0b14]
-              text-gray-600 navy:text-slate-400
-              border border-gray-300 navy:border-slate-800
-              hover:text-gray-950"
-            onClick={onToggleTheater}
-          >
-            📺
-          </button>
+          <>
+            <button
+              type="button"
+              aria-label="Режим для телевизора"
+              title="Открыть отдельный режим для телевизора"
+              className="
+                px-4 py-4 font-bold rounded-xl transition-colors
+                text-sm cursor-pointer
+                bg-gray-100 navy:bg-[#0b0b14]
+                text-gray-600 navy:text-slate-400
+                border border-gray-300 navy:border-slate-800
+                hover:text-gray-950"
+              onClick={onToggleTv}
+            >
+              ТВ
+            </button>
+            <button
+              type="button"
+              aria-label="Перейти в полноэкранный режим"
+              className="
+                px-5 py-4 font-bold rounded-xl transition-colors
+                text-base cursor-pointer
+                bg-gray-100 navy:bg-[#0b0b14]
+                text-gray-600 navy:text-slate-400
+                border border-gray-300 navy:border-slate-800
+                hover:text-gray-950"
+              onClick={onToggleTheater}
+            >
+              ⛶
+            </button>
+          </>
         )}
       </div>
 

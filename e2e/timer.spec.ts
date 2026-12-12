@@ -84,6 +84,40 @@ test.describe("Классический таймер", () => {
     await expect(timerClock).toHaveText(initialTime);
   });
 
+  test("открывает отдельный режим для телевизора с крупными часами и блайндами", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.getByRole("button", { name: "Режим для телевизора" }).click();
+
+    const tvCard = page.getByTestId("timer-tv-card");
+    const tvClock = page.getByTestId("timer-tv-clock");
+    await expect(tvCard).toBeVisible();
+    await expect(tvClock).toHaveText(/^\d{2}:\d{2}$/);
+    await expect(page.getByTestId("timer-tv-small-blind")).not.toBeEmpty();
+    await expect(page.getByTestId("timer-tv-big-blind")).not.toBeEmpty();
+    await expect(
+      page.getByRole("button", { name: "Выйти из ТВ-режима" }),
+    ).toBeVisible();
+
+    const cardBox = await tvCard.boundingBox();
+    expect(cardBox).not.toBeNull();
+    expect(cardBox!.width).toBeGreaterThan(1800);
+    expect(cardBox!.height).toBeGreaterThan(950);
+
+    const clockFontSize = await tvClock.evaluate((element) =>
+      Number.parseFloat(window.getComputedStyle(element).fontSize),
+    );
+    expect(clockFontSize).toBeGreaterThanOrEqual(250);
+
+    await page.getByRole("button", { name: "Старт", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Пауза", exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Выйти из ТВ-режима" }).click();
+    await expect(page.getByTestId("timer-card")).toBeVisible();
+    await expect(page.getByTestId("timer-tv-card")).toHaveCount(0);
+  });
+
   test("открывает справочник в новой вкладке, не покидая таймер", async ({
     page,
   }) => {
