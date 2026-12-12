@@ -8,32 +8,31 @@ test.describe("Справочник игрока", () => {
     ).toBeVisible();
   });
 
-  test("показывает комбинации по умолчанию и переключается на чарты рук", async ({
+  test("раздел Основы сохраняет комбинации и чарты стартовых рук", async ({
     page,
   }) => {
+    await expect(
+      page.getByRole("heading", { name: "Основы покера", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Пот-оддсы", exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Комбинации" }).click();
     await expect(
       page.getByRole("heading", { name: /Роял-Флэш/ }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: /Старшая карта/ }),
-    ).toBeVisible();
 
-    await page.getByRole("button", { name: /Чарты рук/ }).click();
-
+    await page.getByRole("button", { name: "Чарты стартовых рук" }).click();
     await expect(
       page.getByRole("heading", { name: /Ранняя позиция/ }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: /Поздняя позиция/ }),
-    ).toBeVisible();
-    await expect(page.getByText(/Что играть: AA, KK, QQ/)).toBeVisible();
+    await expect(page.getByText(/Пример диапазона: AA, KK, QQ/)).toBeVisible();
   });
 
-  test("ищет словарь по русскому названию, английскому термину и описанию", async ({
+  test("ищет в основных понятиях по русскому названию, английскому термину и описанию", async ({
     page,
   }) => {
-    await page.getByRole("button", { name: /Словарь/ }).click();
-
     const search = page.getByLabel("Поиск по термину или определению");
 
     await search.fill("рейз");
@@ -52,9 +51,7 @@ test.describe("Справочник игрока", () => {
     ).toBeVisible();
   });
 
-  test("фильтрует термины по выбранной категории", async ({ page }) => {
-    await page.getByRole("button", { name: /Словарь/ }).click();
-
+  test("фильтрует основные понятия по выбранной категории", async ({ page }) => {
     const positionsCategory = page.getByRole("button", {
       name: "Позиции за столом",
     });
@@ -69,11 +66,58 @@ test.describe("Справочник игрока", () => {
     ).toHaveCount(0);
   });
 
-  test("показывает пустую выдачу и сбрасывает поиск и категорию", async ({
+  test("раздел Кэш-игра объясняет денежную механику и рейк", async ({
     page,
   }) => {
-    await page.getByRole("button", { name: /Словарь/ }).click();
+    await page.getByRole("button", { name: "Кэш-игра", exact: true }).click();
 
+    await expect(
+      page.getByRole("heading", { name: "Кэш-игра", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Бай-ин в кэш-игре", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Рейк", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Стреддл", exact: true }),
+    ).toBeVisible();
+  });
+
+  test("раздел Турниры подробно раскрывает входы, M и ICM", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Турниры", exact: true }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "Турниры", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Бай-ин турнира", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Ребай", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Ре-энтри", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Аддон", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Число M", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "ICM", exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByText(/не учитывает разницу в навыках игроков/),
+    ).toBeVisible();
+  });
+
+  test("сбрасывает пустой поиск и выбранную категорию", async ({ page }) => {
     const search = page.getByLabel("Поиск по термину или определению");
     const positionsCategory = page.getByRole("button", {
       name: "Позиции за столом",
@@ -87,7 +131,7 @@ test.describe("Справочник игрока", () => {
 
     await expect(search).toHaveValue("");
     await expect(
-      page.getByRole("button", { name: "Все термины" }),
+      page.getByRole("button", { name: "Все темы" }),
     ).toHaveAttribute("aria-pressed", "true");
     await expect(
       page.getByRole("heading", { name: "Фолд", exact: true }),
