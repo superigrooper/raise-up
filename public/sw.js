@@ -114,6 +114,7 @@ self.addEventListener("install", (event) => {
       await cacheStaticAsset(cache, "/offline.html", visitedAssets);
       await cacheStaticAsset(cache, "/icons/icon-192.svg", visitedAssets);
       await cacheStaticAsset(cache, "/icons/icon-512.svg", visitedAssets);
+      await cacheStaticAsset(cache, "/icons/apple-touch-icon.png", visitedAssets);
 
       for (const route of APP_ROUTES) {
         await cachePage(cache, route, visitedAssets);

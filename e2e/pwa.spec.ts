@@ -24,13 +24,17 @@ test.describe("PWA resources", () => {
   test("serves the offline fallback and service worker", async ({
     request,
   }) => {
-    const [offlineResponse, serviceWorkerResponse] = await Promise.all([
-      request.get("/offline.html"),
-      request.get("/sw.js"),
-    ]);
+    const [offlineResponse, serviceWorkerResponse, appleIconResponse] =
+      await Promise.all([
+        request.get("/offline.html"),
+        request.get("/sw.js"),
+        request.get("/icons/apple-touch-icon.png"),
+      ]);
 
     expect(offlineResponse.ok()).toBeTruthy();
     expect(serviceWorkerResponse.ok()).toBeTruthy();
+    expect(appleIconResponse.ok()).toBeTruthy();
+    expect(appleIconResponse.headers()["content-type"] ?? "").toContain("image/png");
     expect(await serviceWorkerResponse.text()).toContain("raise-up-pwa-");
   });
 });

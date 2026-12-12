@@ -61,4 +61,5 @@ RAISE-UP поддерживает установку как Progressive Web App 
 - src/components/PwaControls.tsx — индикатор сети, запрос установки и регистрация worker.
 - public/sw.js — кеширование и стратегии загрузки.
 - public/offline.html — offline fallback.
-- public/icons/ — иконки приложения.
+- public/icons/icon-192.svg и icon-512.svg — масштабируемые иконки для манифеста PWA.
+- public/icons/apple-touch-icon.png — PNG 180×180 для добавления приложения на экран «Домой» в iOS.
