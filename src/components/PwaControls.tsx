@@ -9,7 +9,8 @@ interface InstallPromptEvent extends Event {
 
 export default function PwaControls() {
   const [isOnline, setIsOnline] = useState(true);
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [installPrompt, setInstallPrompt] =
+    useState<InstallPromptEvent | null>(null);
 
   useEffect(() => {
     const updateConnection = () => setIsOnline(navigator.onLine);
@@ -72,7 +73,10 @@ export default function PwaControls() {
       navigator.serviceWorker
         .register("/sw.js", { scope: "/" })
         .catch((error: unknown) => {
-          console.error("Не удалось зарегистрировать Service Worker RAISE-UP:", error);
+          console.error(
+            "Не удалось зарегистрировать Service Worker RAISE-UP:",
+            error,
+          );
         });
     }
 
@@ -99,15 +103,22 @@ export default function PwaControls() {
     <div className="flex shrink-0 items-center gap-2">
       <span
         role="status"
-        aria-label={isOnline ? "Есть подключение к интернету" : "Нет подключения к интернету"}
+        aria-label={
+          isOnline
+            ? "Есть подключение к интернету"
+            : "Нет подключения к интернету"
+        }
         aria-live="polite"
-        className={isOnline
-          ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 navy:bg-emerald-950/40 navy:text-emerald-300"
-          : "inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800 navy:bg-amber-950/50 navy:text-amber-300"
+        className={
+          isOnline
+            ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 navy:bg-emerald-950/40 navy:text-emerald-300"
+            : "inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800 navy:bg-amber-950/50 navy:text-amber-300"
         }
       >
         <span aria-hidden="true">●</span>
-        <span className="hidden sm:inline">{isOnline ? "Онлайн" : "Офлайн"}</span>
+        <span className="hidden sm:inline">
+          {isOnline ? "Онлайн" : "Офлайн"}
+        </span>
       </span>
 
       {installPrompt && (

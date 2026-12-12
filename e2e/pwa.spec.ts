@@ -1,11 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("PWA resources", () => {
-  test("serves a valid app manifest and install icons", async ({ request }) => {
+  test("serves a valid app manifest and install icons", async ({
+    request,
+  }) => {
     const manifestResponse = await request.get("/manifest.webmanifest");
 
     expect(manifestResponse.ok()).toBeTruthy();
-    expect(manifestResponse.headers()["content-type"]).toContain("application/manifest+json");
+    expect(manifestResponse.headers()["content-type"] ?? "").toContain(
+      "application/manifest+json",
+    );
 
     const manifest = await manifestResponse.json();
     expect(manifest.name).toContain("RAISE-UP");
@@ -15,11 +19,13 @@ test.describe("PWA resources", () => {
 
     for (const icon of manifest.icons) {
       const iconResponse = await request.get(icon.src);
-      expect(iconResponse.ok(), "Expected " + icon.src + " to load").toBeTruthy();
+      expect(iconResponse.ok()).toBeTruthy();
     }
   });
 
-  test("serves the offline fallback and service worker", async ({ request }) => {
+  test("serves the offline fallback and service worker", async ({
+    request,
+  }) => {
     const [offlineResponse, serviceWorkerResponse] = await Promise.all([
       request.get("/offline.html"),
       request.get("/sw.js"),

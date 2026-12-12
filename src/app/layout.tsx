@@ -8,7 +8,8 @@ const inter = Inter({ subsets: ["latin", "cyrillic"] });
 
 export const metadata: Metadata = {
   title: "RAISE-UP",
-  description: "Турнирный покерный таймер, самостоятельный режим H.O.R.S.E. и справочник игрока.",
+  description:
+    "Турнирный покерный таймер, самостоятельный режим H.O.R.S.E. и справочник игрока.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -17,10 +18,25 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icons/icon-192.svg", sizes: "192x192", type: "image/svg+xml" },
-      { url: "/icons/icon-512.svg", sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" },
+      {
+        url: "/icons/icon-192.svg",
+        sizes: "192x192",
+        type: "image/svg+xml",
+      },
+      {
+        url: "/icons/icon-512.svg",
+        sizes: "512x512",
+        type: "image/svg+xml",
+        purpose: "any maskable",
+      },
     ],
-    apple: [{ url: "/icons/icon-192.svg", sizes: "192x192", type: "image/svg+xml" }],
+    apple: [
+      {
+        url: "/icons/icon-192.svg",
+        sizes: "192x192",
+        type: "image/svg+xml",
+      },
+    ],
   },
 };
 
