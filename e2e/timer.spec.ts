@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+function assertDefined<T>(value: T | null): asserts value is T {
+  if (value === null) throw new Error("Ожидалось ненулевое значение");
+}
+
 test.describe("Классический таймер", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/timer");
@@ -128,9 +132,9 @@ test.describe("Классический таймер", () => {
       .poll(async () => (await tvCard.boundingBox())?.height ?? 0)
       .toBeGreaterThan(950);
     const cardBox = await tvCard.boundingBox();
-    expect(cardBox).not.toBeNull();
-    expect(cardBox!.width).toBeGreaterThan(1800);
-    expect(cardBox!.height).toBeGreaterThan(950);
+    assertDefined(cardBox);
+    expect(cardBox.width).toBeGreaterThan(1800);
+    expect(cardBox.height).toBeGreaterThan(950);
 
     const clockFontSize = await tvClock.evaluate((element) =>
       Number.parseFloat(window.getComputedStyle(element).fontSize),
@@ -149,9 +153,9 @@ test.describe("Классический таймер", () => {
       .getByTestId("timer-tv-controls")
       .boundingBox();
     const clockBox = await tvClock.boundingBox();
-    expect(controlsBox).not.toBeNull();
-    expect(clockBox).not.toBeNull();
-    expect(clockBox!.y + clockBox!.height).toBeLessThan(controlsBox!.y);
+    assertDefined(controlsBox);
+    assertDefined(clockBox);
+    expect(clockBox.y + clockBox.height).toBeLessThan(controlsBox.y);
 
     await page.getByRole("button", { name: "Старт", exact: true }).click();
     await expect(
@@ -209,19 +213,19 @@ test.describe("Классический таймер", () => {
       )
       .toBeGreaterThan(950);
     const initialBox = await clock.boundingBox();
-    expect(initialBox).not.toBeNull();
+    assertDefined(initialBox);
 
     await page.getByRole("button", { name: "Старт", exact: true }).click();
     await expect(indicator).toBeVisible();
     const activeBox = await clock.boundingBox();
-    expect(activeBox).not.toBeNull();
-    expect(Math.abs(activeBox!.y - initialBox!.y)).toBeLessThanOrEqual(1);
+    assertDefined(activeBox);
+    expect(Math.abs(activeBox.y - initialBox.y)).toBeLessThanOrEqual(1);
 
     await page.getByRole("button", { name: "Пауза", exact: true }).click();
     await expect(indicator).toHaveCSS("visibility", "hidden");
     const pausedBox = await clock.boundingBox();
-    expect(pausedBox).not.toBeNull();
-    expect(Math.abs(pausedBox!.y - initialBox!.y)).toBeLessThanOrEqual(1);
+    assertDefined(pausedBox);
+    expect(Math.abs(pausedBox.y - initialBox.y)).toBeLessThanOrEqual(1);
   });
 
   test("открывает справочник в новой вкладке, не покидая таймер", async ({
@@ -303,15 +307,15 @@ test.describe("Классический таймер", () => {
 
     const cardBox = await card.boundingBox();
     const clockBox = await clock.boundingBox();
-    expect(cardBox).not.toBeNull();
-    expect(clockBox).not.toBeNull();
-    expect(clockBox!.x).toBeGreaterThanOrEqual(cardBox!.x);
-    expect(clockBox!.x + clockBox!.width).toBeLessThanOrEqual(
-      cardBox!.x + cardBox!.width,
+    assertDefined(cardBox);
+    assertDefined(clockBox);
+    expect(clockBox.x).toBeGreaterThanOrEqual(cardBox.x);
+    expect(clockBox.x + clockBox.width).toBeLessThanOrEqual(
+      cardBox.x + cardBox.width,
     );
-    expect(clockBox!.y).toBeGreaterThanOrEqual(cardBox!.y);
-    expect(clockBox!.y + clockBox!.height).toBeLessThanOrEqual(
-      cardBox!.y + cardBox!.height,
+    expect(clockBox.y).toBeGreaterThanOrEqual(cardBox.y);
+    expect(clockBox.y + clockBox.height).toBeLessThanOrEqual(
+      cardBox.y + cardBox.height,
     );
   });
 
