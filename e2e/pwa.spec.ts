@@ -76,7 +76,11 @@ test.describe("PWA resources", () => {
 
     const worker = await serviceWorkerResponse.text();
     expect(worker).toContain("raise-up-pwa-");
-    expect(worker).toContain("v5-2.4.0");
+    expect(worker).toContain('const CACHE_SCHEMA_VERSION = "v5";');
+    expect(worker).toMatch(/const APP_VERSION = "\\d+\\.\\d+\\.\\d+";/);
+    expect(worker).toContain(
+      "const CACHE_NAME = `\\${CACHE_PREFIX}\\${CACHE_SCHEMA_VERSION}-\\${APP_VERSION}`;",
+    );
     expect(worker).toContain("3500");
     for (const route of [
       "/timer/constructor",
