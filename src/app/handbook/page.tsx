@@ -169,7 +169,7 @@ export default function HandbookPage() {
                   placeholder="Например: рейз, эквити, button..."
                   className="w-full rounded-xl border border-slate-200 navy:border-slate-700 bg-white navy:bg-[#0b0b14] px-4 py-3 text-sm text-slate-900 navy:text-white outline-none focus:border-[#e94560] focus:ring-2 focus:ring-[#e94560]/20"
                 />
-                <div
+                <nav
                   className="flex flex-wrap gap-2"
                   aria-label="Категории словаря"
                 >
@@ -188,7 +188,7 @@ export default function HandbookPage() {
                       {category.label}
                     </button>
                   ))}
-                </div>
+                </nav>
                 <p className="text-xs text-slate-400 navy:text-slate-500">
                   Найдено терминов: {filteredTerms.length} из {terms.length}
                 </p>
