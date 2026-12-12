@@ -4,9 +4,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
 import { combinations } from "@/db/combinations";
-import { handbookSources, handbookSections, termCategories, terms } from "@/db/terms";
 import { positionCharts } from "@/db/positionCharts";
 import type { HandbookSectionId } from "@/db/terms";
+import {
+  handbookSections,
+  handbookSources,
+  termCategories,
+  terms,
+} from "@/db/terms";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
 import getThemeClass from "@/utils/getThemeClass";
@@ -16,19 +21,16 @@ type BasicsView = "concepts" | "combinations" | "charts";
 export default function HandbookPage() {
   const theme: Theme = usePokerStore((state) => state.theme);
   const [isMounted, setIsMounted] = useState(false);
-  const [activeSection, setActiveSection] = useState<HandbookSectionId>("basics");
-  const [activeBasicsView, setActiveBasicsView] = useState<BasicsView>("concepts");
+  const [activeSection, setActiveSection] =
+    useState<HandbookSectionId>("basics");
+  const [activeBasicsView, setActiveBasicsView] =
+    useState<BasicsView>("concepts");
   const [dictionaryQuery, setDictionaryQuery] = useState("");
   const [dictionaryCategory, setDictionaryCategory] = useState("all");
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
-
-  useEffect(() => {
-    setDictionaryQuery("");
-    setDictionaryCategory("all");
-  }, [activeSection]);
 
   if (!isMounted) return null;
 
@@ -88,7 +90,11 @@ export default function HandbookPage() {
             <button
               key={section.id}
               type="button"
-              onClick={() => setActiveSection(section.id)}
+              onClick={() => {
+                setActiveSection(section.id);
+                setDictionaryQuery("");
+                setDictionaryCategory("all");
+              }}
               aria-pressed={activeSection === section.id}
               className={[
                 "py-3 px-2 text-center text-sm font-bold rounded-lg transition-all cursor-pointer",
@@ -140,7 +146,8 @@ export default function HandbookPage() {
             </nav>
           )}
 
-          {activeSection === "basics" && activeBasicsView === "combinations" && (
+          {activeSection === "basics" &&
+            activeBasicsView === "combinations" && (
             <section aria-label="Комбинации покера">
               <ul className="space-y-2 animate-fadeIn">
                 {combinations.map((combination) => (
@@ -169,9 +176,14 @@ export default function HandbookPage() {
           )}
 
           {activeSection === "basics" && activeBasicsView === "charts" && (
-            <section className="space-y-4 animate-fadeIn" aria-label="Чарты стартовых рук">
+            <section
+              className="space-y-4 animate-fadeIn"
+              aria-label="Чарты стартовых рук"
+            >
               <p className="text-sm text-slate-600 navy:text-slate-400">
-                Это учебные ориентиры для знакомства с позиционной игрой, а не универсальные чарты для любого стола. Диапазон зависит от формата, числа игроков, размеров стеков и действий соперников.
+                Это учебные ориентиры для знакомства с позиционной игрой, а не
+                универсальные чарты для любого стола. Диапазон зависит от
+                формата, числа игроков, размеров стеков и действий соперников.
               </p>
               {positionCharts.map((item) => (
                 <article
@@ -228,14 +240,20 @@ export default function HandbookPage() {
                     </button>
                   ))}
                 </nav>
-                <p className="text-xs text-slate-400 navy:text-slate-500" aria-live="polite">
-                  Найдено тем: {filteredTerms.length} из {currentSectionTerms.length}
+                <p
+                  className="text-xs text-slate-400 navy:text-slate-500"
+                  aria-live="polite"
+                >
+                  Найдено тем: {filteredTerms.length} из{" "}
+                  {currentSectionTerms.length}
                 </p>
               </div>
 
               {filteredTerms.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-slate-300 navy:border-slate-700 p-8 text-center">
-                  <p className="font-bold text-slate-700 navy:text-slate-200">Ничего не найдено</p>
+                  <p className="font-bold text-slate-700 navy:text-slate-200">
+                    Ничего не найдено
+                  </p>
                   <p className="text-sm text-slate-500 navy:text-slate-400 mt-1">
                     Попробуйте изменить запрос или выбрать другую категорию.
                   </p>
@@ -266,8 +284,12 @@ export default function HandbookPage() {
                               className="p-4 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541]"
                             >
                               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-2">
-                                <h4 className="font-bold text-slate-900 navy:text-white">{term.title}</h4>
-                                <span className="text-xs font-mono text-slate-400">{term.english}</span>
+                                <h4 className="font-bold text-slate-900 navy:text-white">
+                                  {term.title}
+                                </h4>
+                                <span className="text-xs font-mono text-slate-400">
+                                  {term.english}
+                                </span>
                               </div>
                               <p className="text-sm leading-relaxed text-slate-600 navy:text-slate-300">
                                 {term.descr}
@@ -335,7 +357,10 @@ export default function HandbookPage() {
 
               <footer className="p-4 rounded-xl bg-slate-50 navy:bg-[#0b0b14] border border-slate-200 navy:border-slate-800">
                 <p className="text-xs leading-relaxed text-slate-500 navy:text-slate-400">
-                  Термины помогают понять общую логику игры, но не заменяют правила конкретного стола или регламент турнира. Уточняйте условия бай-ина, комиссий, повторного входа, выплат и специальных форматов у организатора.
+                  Термины помогают понять общую логику игры, но не заменяют
+                  правила конкретного стола или регламент турнира. Уточняйте
+                  условия бай-ина, комиссий, повторного входа, выплат и
+                  специальных форматов у организатора.
                 </p>
               </footer>
             </section>
