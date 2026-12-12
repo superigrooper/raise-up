@@ -4,9 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 const port = env.CI ? 3000 : 3001;
 const nextDistDir = ".next-playwright";
 const baseURL = `http://127.0.0.1:${port}`;
-const serverCommand = env.CI
-  ? "pnpm start"
-  : "pnpm build && pnpm start";
+const serverCommand = env.CI ? "pnpm start" : "pnpm build && pnpm start";
 
 export default defineConfig({
   testDir: "./e2e",
