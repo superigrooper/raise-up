@@ -67,6 +67,114 @@ test.describe("Регистрация турнира и призовой фон�
     await expect(page.getByText("Распределено: 100% из 100%")).toBeVisible();
   });
 
+
+  test("сохраняет списки игроков, позволяет редактировать и загружать их", async ({
+    page,
+  }) => {
+    await page.goto("/registration");
+
+    const addPlayerButton = page.getByRole("button", {
+      name: /Добавить игрока/,
+    });
+    await addPlayerButton.click();
+    await addPlayerButton.click();
+
+    await page.getByRole("textbox", { name: "Имя игрока 1" }).fill("Анна");
+    await page.getByRole("textbox", { name: "Имя игрока 2" }).fill("Борис");
+
+    await page.getByRole("button", {
+      name: "Сохранить список игроков",
+    }).click();
+    await page.getByLabel("Название списка игроков").fill("Пятничная игра");
+    await page.getByRole("button", {
+      name: "Сохранить список",
+      exact: true,
+    }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "Пятничная игра", exact: true }),
+    ).toBeVisible();
+
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Пятничная игра", exact: true }),
+    ).toBeVisible();
+
+    const loadListButton = page.getByRole("button", {
+      name: "Загрузить список Пятничная игра",
+    });
+    await loadListButton.click();
+
+    await expect(
+      page.getByRole("textbox", { name: "Имя игрока 1" }),
+    ).toHaveValue("Анна");
+    await expect(
+      page.getByRole("textbox", { name: "Имя игрока 2" }),
+    ).toHaveValue("Борис");
+
+    await page.getByRole("button", { name: "Добавить ребай Анна" }).click();
+    await page.getByRole("button", { name: "Добавить аддон Анна" }).click();
+    await expect(page.getByRole("button", { name: "Убрать аддон Анна" })).toBeVisible();
+
+    await loadListButton.click();
+    await expect(
+      page.getByRole("button", { name: "Уменьшить число ребаев Анна" }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Добавить аддон Анна" }),
+    ).toBeVisible();
+
+    await page.getByRole("button", {
+      name: "Редактировать список Пятничная игра",
+    }).click();
+    await page.getByRole("textbox", {
+      name: "Игрок 1 в списке Пятничная игра",
+    }).fill("Анна Смирнова");
+    await page.getByRole("button", {
+      name: "Сохранить изменения",
+    }).click();
+
+    await loadListButton.click();
+    await expect(
+      page.getByRole("textbox", { name: "Имя игрока 1" }),
+    ).toHaveValue("Анна Смирнова");
+  });
+
+  test("у числовых полей есть кнопки увеличения и уменьшения", async ({
+    page,
+  }) => {
+    await page.goto("/registration");
+
+    const buyIn = page.getByLabel("Бай-ин", { exact: true });
+    await expect(buyIn).toHaveValue("1000");
+    await page.getByRole("button", {
+      name: "Увеличить значение поля Бай-ин",
+    }).click();
+    await expect(buyIn).toHaveValue("1001");
+    await page.getByRole("button", {
+      name: "Уменьшить значение поля Бай-ин",
+    }).click();
+    await expect(buyIn).toHaveValue("1000");
+
+    const addPlayerButton = page.getByRole("button", {
+      name: /Добавить игрока/,
+    });
+    for (let index = 0; index < 5; index += 1) {
+      await addPlayerButton.click();
+    }
+
+    const firstShare = page.getByLabel("Доля, %").first();
+    await expect(firstShare).toHaveValue("70");
+    await page.getByRole("button", {
+      name: "Увеличить значение поля Доля, %",
+    }).first().click();
+    await expect(firstShare).toHaveValue("70.1");
+    await page.getByRole("button", {
+      name: "Уменьшить значение поля Доля, %",
+    }).first().click();
+    await expect(firstShare).toHaveValue("70");
+  });
+
   test("автоматическая сетка оставляет одно призовое место при четырёх игроках", async ({
     page,
   }) => {
