@@ -4,9 +4,6 @@ test.describe("Регистрация турнира и призовой фон�
   test("учитывает бай-ин, несколько ребаев и аддон, сохраняет регистрацию", async ({
     page,
   }) => {
-    await page.addInitScript(() => {
-      localStorage.removeItem("raise-up-tournament-registration-v1");
-    });
     await page.goto("/registration");
 
     await expect(
@@ -49,9 +46,6 @@ test.describe("Регистрация турнира и призовой фон�
   test("позволяет вручную менять доли и число призовых мест", async ({
     page,
   }) => {
-    await page.addInitScript(() => {
-      localStorage.removeItem("raise-up-tournament-registration-v1");
-    });
     await page.goto("/registration");
 
     const addPlayerButton = page.getByRole("button", {
@@ -80,9 +74,6 @@ test.describe("Регистрация турнира и призовой фон�
   test("автоматическая сетка оставляет одно призовое место при четырёх игроках", async ({
     page,
   }) => {
-    await page.addInitScript(() => {
-      localStorage.removeItem("raise-up-tournament-registration-v1");
-    });
     await page.goto("/registration");
 
     const addPlayerButton = page.getByRole("button", {
