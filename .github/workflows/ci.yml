@@ -1,6 +1,7 @@
 name: CI
 
 on:
+# Keep the full verification suite enabled on the timer reliability branch.
   push:
     branches:
       - development/custom-presets
