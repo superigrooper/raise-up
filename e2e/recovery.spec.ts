@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+function getHorseNumberInput(
+  page: import("@playwright/test").Page,
+  name: string,
+) {
+  return page.getByRole("spinbutton", { name });
+}
+
 const BASE_URL = "http://127.0.0.1:3000";
 
 const disciplines = [
@@ -26,8 +33,8 @@ async function startHorseBreak(page: import("@playwright/test").Page) {
   ).toBeVisible();
 
   await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
-  await page.getByLabel("Перерыв каждые N уровней").fill("1");
-  await page.getByLabel("Длительность перерыва (мин)").fill("1");
+  await getHorseNumberInput(page, "Перерыв каждые N уровней").fill("1");
+  await getHorseNumberInput(page, "Длительность перерыва (мин)").fill("1");
   await page.getByRole("button", { name: "Начать турнир" }).click();
 
   for (const [index, discipline] of disciplines.entries()) {

@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+function getHorseNumberInput(
+  page: import("@playwright/test").Page,
+  name: string,
+) {
+  return page.getByRole("spinbutton", { name });
+}
+
 test.describe("Клавиатурное управление классическим таймером", () => {
   test("добавляет уровень, редактирует длительность и удаляет строку с клавиатуры", async ({
     page,
@@ -140,7 +147,7 @@ test.describe("Клавиатурное управление классичес�
     await expect(playersInput).toHaveValue("5");
 
     await page.getByRole("button", { name: "Фиксированный шаг" }).click();
-    const stepInput = page.getByLabel("Шаг Small Bet");
+    const stepInput = getHorseNumberInput(page, "Шаг Small Bet");
     const increaseStep = page.getByRole("button", {
       name: "Увеличить значение поля Шаг Small Bet",
     });
@@ -149,7 +156,7 @@ test.describe("Клавиатурное управление классичес�
     await expect(stepInput).toHaveValue("6");
 
     await page.getByRole("button", { name: "Сформировать черновик" }).click();
-    const firstLevel = page.getByLabel("Small Bet, уровень 1");
+    const firstLevel = getHorseNumberInput(page, "Small Bet, уровень 1");
     const originalSmallBet = Number(await firstLevel.inputValue());
     const increaseSmallBet = page.getByRole("button", {
       name: "Увеличить значение поля Small Bet, уровень 1",

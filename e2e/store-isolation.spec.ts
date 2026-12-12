@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+function getHorseNumberInput(
+  page: import("@playwright/test").Page,
+  name: string,
+) {
+  return page.getByRole("spinbutton", { name });
+}
+
 const disciplines = [
   "Fixed Limit Hold’em",
   "Fixed Limit Omaha Hi-Lo",
@@ -12,9 +19,9 @@ async function applySingleLevelStructure(
   page: import("@playwright/test").Page,
 ) {
   await page.getByRole("button", { name: "Фиксированный шаг" }).click();
-  await page.getByLabel("Стартовый Small Bet").fill("2");
-  await page.getByLabel("Количество уровней").fill("1");
-  await page.getByLabel("Шаг Small Bet").fill("1");
+  await getHorseNumberInput(page, "Стартовый Small Bet").fill("2");
+  await getHorseNumberInput(page, "Количество уровней").fill("1");
+  await getHorseNumberInput(page, "Шаг Small Bet").fill("1");
   await page.getByRole("button", { name: "Сформировать черновик" }).click();
   await page
     .getByRole("button", { name: "Применить структуру и начать заново" })
@@ -54,7 +61,7 @@ test.describe("Изоляция состояния игровых режимов
     ).toBeVisible();
 
     await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
-    await page.getByLabel("Bring-in (% Small Bet)").fill("35");
+    await getHorseNumberInput(page, "Bring-in (% Small Bet)").fill("35");
     await page.getByRole("button", { name: "Начать турнир" }).click();
     await page.getByRole("button", { name: /Раздача завершена/ }).click();
 
@@ -110,7 +117,7 @@ test.describe("Изоляция состояния игровых режимов
     await expect(
       page.getByRole("spinbutton", { name: "Игроков за столом" }),
     ).toHaveValue("2");
-    await expect(page.getByLabel("Bring-in (% Small Bet)")).toHaveValue("35");
+    await expect(getHorseNumberInput(page, "Bring-in (% Small Bet)")).toHaveValue("35");
     await expect(
       page.getByRole("progressbar", {
         name: "Прогресс раздач текущей дисциплины",
