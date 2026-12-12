@@ -327,7 +327,7 @@ export const usePokerStore = create<PokerState>()(
       setTheme: (theme: Theme) => {
         const root = document.documentElement;
         root.classList.remove("dark", "navy", "light");
-        if (theme !== "light") root.classList.add(theme);
+        root.classList.add(theme);
         set((state) => ({
           theme,
           _themeSelectedManually:

@@ -44,6 +44,24 @@ export function HydrationProvider({ children }: { children: React.ReactNode }) {
   const hasHydrated = usePokerStore((state) => state._hasHydrated);
 
   useEffect(() => {
+    const handleThemeChoice = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const button = target.closest<HTMLButtonElement>("[data-theme-choice]");
+      const theme = button?.dataset.themeChoice;
+      if (theme === "navy" || theme === "light") {
+        usePokerStore.getState().setTheme(theme);
+      }
+    };
+
+    // Delegate theme clicks at the application shell so they still work
+    // while a child route or control is waiting for selective hydration.
+    document.addEventListener("click", handleThemeChoice, true);
+    return () => document.removeEventListener("click", handleThemeChoice, true);
+  }, []);
+
+  useEffect(() => {
     if (hasHydrated) return;
 
     const hasStoredTheme = hasStoredThemePreference();

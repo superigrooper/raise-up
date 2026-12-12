@@ -135,13 +135,37 @@ test.describe("Навигация приложения", () => {
       await darkThemeButton.click();
       await expect(page.locator("html")).toHaveClass(/navy/);
       await expect(darkThemeButton).toHaveAttribute("aria-pressed", "true");
+      await expect
+        .poll(() =>
+          page.locator("#main-content > div").evaluate(
+            (element) => getComputedStyle(element).backgroundColor,
+          ),
+        )
+        .toBe("rgb(9, 9, 22)");
+      await expect
+        .poll(() => page.locator("body").evaluate(
+          (element) => getComputedStyle(element).backgroundColor,
+        ))
+        .toBe("rgb(9, 9, 22)");
 
       const lightThemeButton = page.getByRole("button", {
         name: "Светло: светлая тема",
       });
       await lightThemeButton.click();
-      await expect(page.locator("html")).not.toHaveClass(/navy/);
+      await expect(page.locator("html")).toHaveClass(/light/);
       await expect(lightThemeButton).toHaveAttribute("aria-pressed", "true");
+      await expect
+        .poll(() =>
+          page.locator("#main-content > div").evaluate(
+            (element) => getComputedStyle(element).backgroundColor,
+          ),
+        )
+        .toBe("rgb(243, 244, 246)");
+      await expect
+        .poll(() => page.locator("body").evaluate(
+          (element) => getComputedStyle(element).backgroundColor,
+        ))
+        .toBe("rgb(255, 255, 255)");
     } finally {
       await context.close();
     }

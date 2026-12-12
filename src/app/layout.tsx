@@ -24,9 +24,7 @@ export default function RootLayout({
               (function() {
                 function applyTheme(theme) {
                   document.documentElement.classList.remove('dark', 'navy', 'light');
-                  if (theme !== 'light') {
-                    document.documentElement.classList.add(theme);
-                  }
+                  document.documentElement.classList.add(theme);
                 }
 
                 // Keep the theme control responsive even before React hydrates.
