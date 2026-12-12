@@ -214,11 +214,17 @@ export default function TournamentRegistrationPage() {
   const [payoutProfile, setPayoutProfile] = useState<PayoutProfileId>("home");
   const [autoPayouts, setAutoPayouts] = useState(true);
   const [payouts, setPayouts] = useState<PayoutRow[]>(getPayoutRows(0, "home"));
-  const [savedPlayerLists, setSavedPlayerLists] = useState<SavedPlayerList[]>([]);
-  const [activeSavedListId, setActiveSavedListId] = useState<string | null>(null);
+  const [savedPlayerLists, setSavedPlayerLists] = useState<SavedPlayerList[]>(
+    [],
+  );
+  const [activeSavedListId, setActiveSavedListId] = useState<string | null>(
+    null,
+  );
   const [isSavingPlayerList, setIsSavingPlayerList] = useState(false);
   const [newPlayerListName, setNewPlayerListName] = useState("");
-  const [editingSavedListId, setEditingSavedListId] = useState<string | null>(null);
+  const [editingSavedListId, setEditingSavedListId] = useState<string | null>(
+    null,
+  );
   const [editingSavedListName, setEditingSavedListName] = useState("");
   const [editingSavedListPlayers, setEditingSavedListPlayers] = useState<
     SavedPlayerEntry[]
@@ -367,7 +373,8 @@ export default function TournamentRegistrationPage() {
     if (!name || playerEntries.length === 0) return;
 
     const existing = savedPlayerLists.find(
-      (list) => list.name.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"),
+      (list) =>
+        list.name.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"),
     );
 
     if (existing) {
@@ -440,9 +447,7 @@ export default function TournamentRegistrationPage() {
   const startEditingSavedPlayerList = (list: SavedPlayerList) => {
     setEditingSavedListId(list.id);
     setEditingSavedListName(list.name);
-    setEditingSavedListPlayers(
-      list.players.map((player) => ({ ...player })),
-    );
+    setEditingSavedListPlayers(list.players.map((player) => ({ ...player })));
   };
 
   const saveEditedPlayerList = () => {
@@ -961,7 +966,9 @@ export default function TournamentRegistrationPage() {
                                 type="button"
                                 onClick={() =>
                                   setEditingSavedListPlayers((current) =>
-                                    current.filter((item) => item.id !== player.id),
+                                    current.filter(
+                                      (item) => item.id !== player.id,
+                                    ),
                                   )
                                 }
                                 disabled={editingSavedListPlayers.length <= 1}
