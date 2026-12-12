@@ -63,6 +63,8 @@ export interface PokerState {
   timerUpdatedAt: number;
   theme: Theme;
   _hasHydrated: boolean;
+  /** User selected a theme before persisted state finished hydrating. */
+  _themeSelectedManually: boolean;
 
   setConfigValue: <K extends keyof TournamentConfig>(
     key: K,

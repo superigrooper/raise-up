@@ -40,7 +40,10 @@ export function HydrationProvider({ children }: { children: React.ReactNode }) {
     // Persist hydration is intentionally deferred until after the first
     // React render so server and browser start from the same deterministic state.
     void Promise.resolve(usePokerStore.persist.rehydrate()).then(() => {
-      if (!hasStoredTheme) {
+      if (
+        !hasStoredTheme &&
+        !usePokerStore.getState()._themeSelectedManually
+      ) {
         usePokerStore.getState().setTheme(getSystemTheme());
       }
     });

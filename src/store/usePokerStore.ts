@@ -30,6 +30,7 @@ export const usePokerStore = create<PokerState>()(
       timerUpdatedAt: 0,
       theme: DEFAULT_THEME,
       _hasHydrated: false,
+      _themeSelectedManually: false,
 
       setConfigValue: (key, value) => {
         // Меняем только конфигурацию — сетку перестраивает явный вызов
@@ -314,7 +315,11 @@ export const usePokerStore = create<PokerState>()(
         const root = document.documentElement;
         root.classList.remove("dark", "navy", "light");
         if (theme !== "light") root.classList.add(theme);
-        set({ theme });
+        set((state) => ({
+          theme,
+          _themeSelectedManually:
+            state._themeSelectedManually || !state._hasHydrated,
+        }));
       },
 
       restoreTimerState: () => {
@@ -376,10 +381,22 @@ export const usePokerStore = create<PokerState>()(
 
       migrate: (persistedState, version) =>
         migratePokerStore(persistedState, version, DEFAULT_THEME),
-      merge: (persistedState, currentState) => ({
-        ...currentState,
-        ...migratePokerStore(persistedState, 12, DEFAULT_THEME),
-      }),
+      merge: (persistedState, currentState) => {
+        const restoredState = migratePokerStore(
+          persistedState,
+          12,
+          DEFAULT_THEME,
+        );
+
+        return {
+          ...currentState,
+          ...restoredState,
+          // A click made during hydration takes precedence over stale storage.
+          ...(currentState._themeSelectedManually
+            ? { theme: currentState.theme }
+            : {}),
+        };
+      },
 
       onRehydrateStorage: () => (state) => {
         state?.restoreTimerState();

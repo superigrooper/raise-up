@@ -69,6 +69,34 @@ test.describe("Навигация приложения", () => {
     }
   });
 
+  test("переключатель темы работает при первом запуске", async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: "light" });
+
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(() => {
+        localStorage.removeItem("poker-timer");
+      });
+      await page.goto("/");
+
+      const darkThemeButton = page.getByRole("button", {
+        name: "Темно: темная тема",
+      });
+      await darkThemeButton.click();
+      await expect(page.locator("html")).toHaveClass(/navy/);
+      await expect(darkThemeButton).toHaveAttribute("aria-pressed", "true");
+
+      const lightThemeButton = page.getByRole("button", {
+        name: "Светло: светлая тема",
+      });
+      await lightThemeButton.click();
+      await expect(page.locator("html")).not.toHaveClass(/navy/);
+      await expect(lightThemeButton).toHaveAttribute("aria-pressed", "true");
+    } finally {
+      await context.close();
+    }
+  });
+
   test("главная страница показывает все шесть основных разделов", async ({
     page,
   }) => {

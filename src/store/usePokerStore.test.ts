@@ -8,7 +8,7 @@ import type {
 import { usePokerStore } from "./usePokerStore";
 
 const persistStorageMock = vi.hoisted(() => ({
-  getItem: vi.fn(() => null),
+  getItem: vi.fn<() => string | null>(() => null),
   setItem: vi.fn(),
   removeItem: vi.fn(),
 }));
@@ -90,6 +90,7 @@ function resetStore() {
       timerUpdatedAt: 0,
       theme: "light",
       _hasHydrated: false,
+      _themeSelectedManually: false,
     },
     true,
   );
@@ -600,6 +601,27 @@ describe("usePokerStore — restoration, theme and persistence", () => {
     expect(remove).toHaveBeenCalledWith("dark", "navy", "light");
     expect(add).toHaveBeenCalledWith("navy");
     expect(usePokerStore.getState().theme).toBe("navy");
+  });
+
+  it("keeps a theme selected while persisted state is still hydrating", async () => {
+    const remove = vi.fn();
+    const add = vi.fn();
+    vi.stubGlobal("document", {
+      documentElement: { classList: { remove, add } },
+    });
+    persistStorageMock.getItem.mockReturnValueOnce(
+      JSON.stringify({
+        state: { theme: "light" },
+        version: 13,
+      }),
+    );
+
+    usePokerStore.getState().setTheme("navy");
+    await usePokerStore.persist.rehydrate();
+
+    expect(usePokerStore.getState().theme).toBe("navy");
+    expect(usePokerStore.getState()._themeSelectedManually).toBe(true);
+    expect(usePokerStore.getState()._hasHydrated).toBe(true);
   });
 
   it("persists only the intended timer state and custom presets", () => {
