@@ -137,11 +137,11 @@ test.describe("Классический таймер", () => {
     );
     expect(clockFontSize).toBeGreaterThanOrEqual(250);
 
-    await page.getByRole("button", { name: "Темно: темная тема" }).click();
+    await tvCard.getByRole("button", { name: "Темно: темная тема" }).click();
     await expect(page.locator("html")).toHaveClass(/navy/);
     await expect(tvCard).toBeVisible();
 
-    await page.getByRole("button", { name: "Светло: светлая тема" }).click();
+    await tvCard.getByRole("button", { name: "Светло: светлая тема" }).click();
     await expect(page.locator("html")).toHaveClass(/light/);
     await expect(tvCard).toBeVisible();
 
