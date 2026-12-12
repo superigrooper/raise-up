@@ -117,6 +117,9 @@ test.describe("Классический таймер", () => {
       page.getByRole("button", { name: "Выйти из ТВ-режима" }),
     ).toBeVisible();
 
+    await expect
+      .poll(async () => (await tvCard.boundingBox())?.height ?? 0)
+      .toBeGreaterThan(950);
     const cardBox = await tvCard.boundingBox();
     expect(cardBox).not.toBeNull();
     expect(cardBox!.width).toBeGreaterThan(1800);
@@ -185,6 +188,12 @@ test.describe("Классический таймер", () => {
     const clock = page.getByTestId("timer-tv-clock");
     const indicator = page.getByTestId("timer-tv-wake-lock-indicator");
     await expect(indicator).toHaveCSS("visibility", "hidden");
+    await expect
+      .poll(
+        async () =>
+          (await page.getByTestId("timer-tv-card").boundingBox())?.height ?? 0,
+      )
+      .toBeGreaterThan(950);
     const initialBox = await clock.boundingBox();
     expect(initialBox).not.toBeNull();
 
