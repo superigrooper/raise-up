@@ -60,16 +60,21 @@ test.describe("PWA resources", () => {
   test("serves the offline fallback and generated service worker", async ({
     request,
   }) => {
-    const [offlineResponse, serviceWorkerResponse, appleIconResponse] =
+    const [offlineResponse, serviceWorkerResponse, appleIconResponse, earlyInitResponse] =
       await Promise.all([
         request.get("/offline.html"),
         request.get("/sw.js"),
         request.get("/icons/apple-touch-icon.png"),
+        request.get("/early-init.js"),
       ]);
 
     expect(offlineResponse.ok()).toBeTruthy();
     expect(serviceWorkerResponse.ok()).toBeTruthy();
     expect(appleIconResponse.ok()).toBeTruthy();
+    expect(earlyInitResponse.ok()).toBeTruthy();
+    const earlyInitScript = await earlyInitResponse.text();
+    expect(earlyInitScript).toContain("beforeinstallprompt");
+    expect(earlyInitScript).toContain("[data-theme-choice]");
     expect(appleIconResponse.headers()["content-type"] ?? "").toContain(
       "image/png",
     );
@@ -82,6 +87,7 @@ test.describe("PWA resources", () => {
       /const CACHE_NAME = `\$\{CACHE_PREFIX\}\$\{CACHE_SCHEMA_VERSION\}-\$\{APP_VERSION\}`;/,
     );
     expect(worker).toContain("3500");
+    expect(worker).toContain('cacheStaticAsset(cache, "/early-init.js", visitedAssets)');
     for (const route of [
       "/timer/constructor",
       "/rules/holdem",

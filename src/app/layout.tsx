@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Inter } from "next/font/google";
 import "@/app/styles/globals.css";
 import AppTopBar from "@/components/AppTopBar";
@@ -45,46 +46,10 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning>
       <head>
-        <script
-          id="raise-up-install-prompt-capture"
-          dangerouslySetInnerHTML={{
-            __html:
-              "window.addEventListener('beforeinstallprompt', function(event) {\n" +
-              "  event.preventDefault();\n" +
-              "  window.__RAISE_UP_INSTALL_PROMPT = event;\n" +
-              "  window.dispatchEvent(new Event('raiseupinstallprompt'));\n" +
-              "});",
-          }}
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function() {\n" +
-              "  function applyTheme(theme) {\n" +
-              "    document.documentElement.classList.remove('dark', 'navy', 'light');\n" +
-              "    document.documentElement.classList.add(theme);\n" +
-              "  }\n" +
-              "  document.addEventListener('click', function(event) {\n" +
-              "    var target = event.target;\n" +
-              "    if (!target || typeof target.closest !== 'function') return;\n" +
-              "    var button = target.closest('[data-theme-choice]');\n" +
-              "    if (!button) return;\n" +
-              "    var theme = button.getAttribute('data-theme-choice');\n" +
-              "    if (theme !== 'navy' && theme !== 'light') return;\n" +
-              "    applyTheme(theme);\n" +
-              "    if (!window.__RAISE_UP_HYDRATED) window.__RAISE_UP_PENDING_THEME = theme;\n" +
-              "  });\n" +
-              "  try {\n" +
-              "    var theme = null;\n" +
-              "    var store = localStorage.getItem('poker-timer');\n" +
-              "    if (store) { var parsed = JSON.parse(store); theme = parsed?.state?.theme ?? null; }\n" +
-              "    if (theme !== 'navy' && theme !== 'light') {\n" +
-              "      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';\n" +
-              "    }\n" +
-              "    applyTheme(theme);\n" +
-              "  } catch (e) {}\n" +
-              "})();",
-          }}
+        <Script
+          id="raise-up-early-init"
+          src="/early-init.js"
+          strategy="beforeInteractive"
         />
       </head>
       <body className={inter.className}>
