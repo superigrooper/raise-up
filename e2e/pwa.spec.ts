@@ -34,7 +34,9 @@ test.describe("PWA resources", () => {
     expect(offlineResponse.ok()).toBeTruthy();
     expect(serviceWorkerResponse.ok()).toBeTruthy();
     expect(appleIconResponse.ok()).toBeTruthy();
-    expect(appleIconResponse.headers()["content-type"] ?? "").toContain("image/png");
+    expect(appleIconResponse.headers()["content-type"] ?? "").toContain(
+      "image/png",
+    );
     expect(await serviceWorkerResponse.text()).toContain("raise-up-pwa-");
   });
 });
