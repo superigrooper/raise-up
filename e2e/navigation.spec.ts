@@ -137,15 +137,17 @@ test.describe("Навигация приложения", () => {
       await expect(darkThemeButton).toHaveAttribute("aria-pressed", "true");
       await expect
         .poll(() =>
-          page.locator("#main-content > div").evaluate(
-            (element) => getComputedStyle(element).backgroundColor,
-          ),
+          page
+            .locator("#main-content > div")
+            .evaluate((element) => getComputedStyle(element).backgroundColor),
         )
         .toBe("rgb(9, 9, 22)");
       await expect
-        .poll(() => page.locator("body").evaluate(
-          (element) => getComputedStyle(element).backgroundColor,
-        ))
+        .poll(() =>
+          page
+            .locator("body")
+            .evaluate((element) => getComputedStyle(element).backgroundColor),
+        )
         .toBe("rgb(9, 9, 22)");
 
       const lightThemeButton = page.getByRole("button", {
