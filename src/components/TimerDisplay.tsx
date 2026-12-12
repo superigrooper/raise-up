@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { useTimer } from "@/hooks/useTimer";
+import { useWakeLock } from "@/hooks/useWakeLock";
 import { usePokerStore } from "@/store/usePokerStore";
 
 interface TimerDisplayProps {
@@ -119,6 +120,8 @@ export function TimerDisplay({
     presets,
     customPresets,
   } = usePokerStore();
+
+  const { isActive: isWakeLockActive } = useWakeLock(!isPaused && secondsLeft > 0);
 
   const onTickRef = useRef(setSecondsLeft);
 
@@ -275,6 +278,16 @@ export function TimerDisplay({
         >
           📚 Открыть справочник в новой вкладке ↗
         </a>
+        {isWakeLockActive && (
+          <span
+            role="status"
+            aria-label="Блокировка засыпания экрана активна"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 navy:text-emerald-400"
+          >
+            <span aria-hidden="true">☀</span>
+            Экран не засыпает
+          </span>
+        )}
       </div>
 
       <div

@@ -103,6 +103,40 @@ test.describe("Классический таймер", () => {
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
   });
 
+  test("удерживает экран включённым при работе таймера и отпускает блокировку на паузе", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "wakeLock", {
+        configurable: true,
+        value: {
+          request: async () => {
+            let released = false;
+            const events = new EventTarget();
+            return {
+              get released() {
+                return released;
+              },
+              addEventListener: events.addEventListener.bind(events),
+              removeEventListener: events.removeEventListener.bind(events),
+              release: async () => {
+                released = true;
+                events.dispatchEvent(new Event("release"));
+              },
+            };
+          },
+        },
+      });
+    });
+    await page.reload();
+
+    await page.getByRole("button", { name: "Старт", exact: true }).click();
+    await expect(page.getByText("Экран не засыпает")).toBeVisible();
+
+    await page.getByRole("button", { name: "Пауза", exact: true }).click();
+    await expect(page.getByText("Экран не засыпает")).toHaveCount(0);
+  });
+
   test("растягивает карточку таймера на ТВ-разрешении 1920×1080", async ({
     page,
   }) => {

@@ -9,6 +9,7 @@ import HorseHistoryPanel from "@/components/HorseHistoryPanel";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useHorseStore } from "@/store/useHorseStore";
+import { useWakeLock } from "@/hooks/useWakeLock";
 import { defaultHorsePresets } from "@/db/horsePresets";
 import { calculateBringInAmount, HORSE_DISCIPLINES, isBringInDiscipline } from "@/db/horseMode";
 import getThemeClass from "@/utils/getThemeClass";
@@ -37,6 +38,7 @@ export default function HorsePage() {
   const isOnBreak = useHorseStore((state) => state.isOnBreak);
   const breakEndsAt = useHorseStore((state) => state.breakEndsAt);
   const isFinished = useHorseStore((state) => state.isFinished);
+  const { isActive: isWakeLockActive } = useWakeLock(isStarted && !isFinished);
   const hasHorseHydrated = useHorseStore((state) => state._hasHydrated);
   const isAwaitingNextDiscipline = useHorseStore((state) => state.isAwaitingNextDiscipline);
   const disciplineStats = useHorseStore((state) => state.disciplineStats);
@@ -262,6 +264,16 @@ export default function HorsePage() {
             <h1 className={`${isFullscreen ? "text-2xl md:text-3xl" : "text-3xl"} font-black tracking-tight text-gray-900 navy:text-slate-100`}>
               H.O.R.S.E.
             </h1>
+            {isWakeLockActive && (
+              <span
+                role="status"
+                aria-label="Блокировка засыпания экрана активна"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 navy:text-emerald-400"
+              >
+                <span aria-hidden="true">☀</span>
+                Экран не засыпает
+              </span>
+            )}
             {!isFullscreen && (
               <p className="text-sm text-gray-500 navy:text-slate-400">
                 Турнирный режим с переходами по количеству раздач
