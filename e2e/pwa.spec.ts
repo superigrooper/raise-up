@@ -22,12 +22,21 @@ test.describe("PWA resources", () => {
           type: "image/png",
         }),
         expect.objectContaining({
-          src: "/icons/icon-512.png",
+          src: "/icons/icon-512.svg",
           sizes: "512x512",
-          type: "image/png",
+          type: "image/svg+xml",
         }),
       ]),
     );
+
+    const pngIcon = await request.get("/icons/icon-192.png");
+    const pngIconBytes = await pngIcon.body();
+    expect(pngIcon.ok()).toBeTruthy();
+    expect(pngIconBytes.subarray(0, 8).toString("hex")).toBe(
+      "89504e470d0a1a0a",
+    );
+    expect(pngIconBytes.readUInt32BE(16)).toBe(192);
+    expect(pngIconBytes.readUInt32BE(20)).toBe(192);
 
     for (const icon of manifest.icons) {
       const iconResponse = await request.get(icon.src);

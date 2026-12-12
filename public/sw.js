@@ -1,6 +1,6 @@
 /* RAISE-UP offline support. Bump CACHE_NAME when cache behavior changes. */
 const CACHE_PREFIX = "raise-up-pwa-";
-const CACHE_NAME = CACHE_PREFIX + "v2";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const APP_ROUTES = [
   "/",
   "/timer",
@@ -113,7 +113,7 @@ self.addEventListener("install", (event) => {
 
       await cacheStaticAsset(cache, "/offline.html", visitedAssets);
       await cacheStaticAsset(cache, "/icons/icon-192.png", visitedAssets);
-      await cacheStaticAsset(cache, "/icons/icon-512.png", visitedAssets);
+      await cacheStaticAsset(cache, "/icons/icon-512.svg", visitedAssets);
       await cacheStaticAsset(cache, "/icons/apple-touch-icon.png", visitedAssets);
 
       for (const route of APP_ROUTES) {

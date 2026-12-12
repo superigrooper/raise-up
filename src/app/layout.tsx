@@ -24,9 +24,9 @@ export const metadata: Metadata = {
         type: "image/png",
       },
       {
-        url: "/icons/icon-512.png",
+        url: "/icons/icon-512.svg",
         sizes: "512x512",
-        type: "image/png",
+        type: "image/svg+xml",
       },
     ],
     apple: "/icons/apple-touch-icon.png",
