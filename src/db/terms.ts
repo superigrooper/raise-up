@@ -889,14 +889,16 @@ export const terms: PokerTerm[] = [
       "При обычном анте игрок платит анте в каждой раздаче, поэтому за полный круг на девятиместном столе в расчёте учитываются девять анте. При big blind ante конкретный игрок обычно платит один BBA за свой круг — в тот момент, когда находится на большом блайнде.",
       "Классические ориентиры Харрингтона: зелёная зона — M от 20; жёлтая — от 10 до 20; оранжевая — от 5 до 10; красная — от 1 до 5; мёртвая зона — меньше 1. Границы приблизительные и не заменяют оценку стеков соперников, позиции и структуры выплат.",
     ],
-    formula: "M = стек / (SB + BB + сумма анте, которую игрок платит за полный круг).",
+    formula:
+      "M = стек / (SB + BB + сумма анте, которую игрок платит за полный круг).",
   },
   {
     section: "tournaments",
     title: "Эффективное M",
     english: "Effective M",
     category: "strategy",
-    example: "При шести игроках и обычном M = 10 эффективное M по этой системе равно 6.",
+    example:
+      "При шести игроках и обычном M = 10 эффективное M по этой системе равно 6.",
   },
   {
     section: "tournaments",
@@ -1057,7 +1059,8 @@ export const terms: PokerTerm[] = [
     title: "Минимальная частота защиты",
     english: "Minimum Defence Frequency · MDF",
     category: "math",
-    formula: "MDF = размер банка до ставки / (размер банка до ставки + ставка соперника).",
+    formula:
+      "MDF = размер банка до ставки / (размер банка до ставки + ставка соперника).",
   },
   {
     section: "basics",
@@ -1119,7 +1122,8 @@ export const terms: PokerTerm[] = [
     title: "Процент попадания в призы",
     english: "In The Money Percentage · ITM%",
     category: "strategy",
-    formula: "ITM% = число турниров с выплатой / общее число сыгранных турниров × 100%.",
+    formula:
+      "ITM% = число турниров с выплатой / общее число сыгранных турниров × 100%.",
   },
 ];
 
@@ -1133,7 +1137,8 @@ export const handbookSources: Record<
       url: "https://www.pokerstars.com/poker/learn/lesson/pot-odds/",
     },
     {
-      label: "Как считать ауты и применять правило двух и четырёх — PokerStars Learn",
+      label:
+        "Как считать ауты и применять правило двух и четырёх — PokerStars Learn",
       url: "https://www.pokerstars.com/poker/learn/lesson/calculating-outs/",
     },
     {

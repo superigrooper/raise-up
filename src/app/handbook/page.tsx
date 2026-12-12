@@ -173,7 +173,7 @@ export default function HandbookPage() {
                   ))}
                 </ul>
               </section>
-          )}
+            )}
 
           {activeSection === "basics" && activeBasicsView === "charts" && (
             <section
