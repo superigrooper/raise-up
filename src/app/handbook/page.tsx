@@ -70,7 +70,7 @@ export default function HandbookPage() {
 
   return (
     <div
-      className={"min-h-screen transition-colors duration-200 p-4 md:p-8 flex flex-col items-center font-sans " + getThemeClass(theme)}
+      className={`min-h-screen transition-colors duration-200 p-4 md:p-8 flex flex-col items-center font-sans ${getThemeClass(theme)}`}
     >
       <div className="w-full max-w-screen-2xl bg-white navy:bg-[#121224] p-5 md:p-6 rounded-2xl shadow-lg border border-gray-200 navy:border-slate-800">
         <header className="mb-6 border-b border-gray-100 navy:border-slate-900/60 pb-5">
@@ -209,7 +209,7 @@ export default function HandbookPage() {
                 />
                 <nav
                   className="flex flex-wrap gap-2"
-                  aria-label={"Категории: " + activeSectionInfo.label}
+                  aria-label={`Категории: ${activeSectionInfo.label}`}
                 >
                   {categories.map((category) => (
                     <button
