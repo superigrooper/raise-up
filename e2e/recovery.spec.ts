@@ -4,7 +4,7 @@ function getHorseNumberInput(
   page: import("@playwright/test").Page,
   name: string,
 ) {
-  return page.getByRole("spinbutton", { name });
+  return page.getByRole("spinbutton", { name, exact: true });
 }
 
 const BASE_URL = "http://127.0.0.1:3000";

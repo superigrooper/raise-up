@@ -4,7 +4,7 @@ function getHorseNumberInput(
   page: import("@playwright/test").Page,
   name: string,
 ) {
-  return page.getByRole("spinbutton", { name });
+  return page.getByRole("spinbutton", { name, exact: true });
 }
 
 test.describe("Клавиатурное управление классическим таймером", () => {

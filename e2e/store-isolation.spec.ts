@@ -4,7 +4,7 @@ function getHorseNumberInput(
   page: import("@playwright/test").Page,
   name: string,
 ) {
-  return page.getByRole("spinbutton", { name });
+  return page.getByRole("spinbutton", { name, exact: true });
 }
 
 const disciplines = [
@@ -117,7 +117,9 @@ test.describe("Изоляция состояния игровых режимов
     await expect(
       page.getByRole("spinbutton", { name: "Игроков за столом" }),
     ).toHaveValue("2");
-    await expect(getHorseNumberInput(page, "Bring-in (% Small Bet)")).toHaveValue("35");
+    await expect(
+      getHorseNumberInput(page, "Bring-in (% Small Bet)"),
+    ).toHaveValue("35");
     await expect(
       page.getByRole("progressbar", {
         name: "Прогресс раздач текущей дисциплины",

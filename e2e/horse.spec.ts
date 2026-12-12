@@ -4,7 +4,7 @@ function getHorseNumberInput(
   page: import("@playwright/test").Page,
   name: string,
 ) {
-  return page.getByRole("spinbutton", { name });
+  return page.getByRole("spinbutton", { name, exact: true });
 }
 
 const disciplines = [
@@ -22,8 +22,12 @@ async function applyCustomStructure(
   step: number,
 ) {
   await page.getByRole("button", { name: "Фиксированный шаг" }).click();
-  await getHorseNumberInput(page, "Стартовый Small Bet").fill(String(startSmallBet));
-  await getHorseNumberInput(page, "Количество уровней").fill(String(levelCount));
+  await getHorseNumberInput(page, "Стартовый Small Bet").fill(
+    String(startSmallBet),
+  );
+  await getHorseNumberInput(page, "Количество уровней").fill(
+    String(levelCount),
+  );
   await getHorseNumberInput(page, "Шаг Small Bet").fill(String(step));
   await page.getByRole("button", { name: "Сформировать черновик" }).click();
   await page
@@ -180,23 +184,37 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
 
     await secondLevel.fill("9");
     await page.getByRole("button", { name: "Удалить уровень 3" }).click();
-    await expect(getHorseNumberInput(page, "Small Bet, уровень 3")).toHaveCount(0);
+    await expect(getHorseNumberInput(page, "Small Bet, уровень 3")).toHaveCount(
+      0,
+    );
 
     await page.getByRole("button", { name: "+ Добавить уровень" }).click();
-    await expect(getHorseNumberInput(page, "Small Bet, уровень 3")).toHaveValue("14");
+    await expect(getHorseNumberInput(page, "Small Bet, уровень 3")).toHaveValue(
+      "14",
+    );
 
     await page
       .getByRole("button", { name: "Применить структуру и начать заново" })
       .click();
     await expect(page.getByText("4 / 8", { exact: true })).toBeVisible();
-    await expect(getHorseNumberInput(page, "Small Bet, уровень 2")).toHaveValue("9");
-    await expect(getHorseNumberInput(page, "Small Bet, уровень 3")).toHaveValue("14");
+    await expect(getHorseNumberInput(page, "Small Bet, уровень 2")).toHaveValue(
+      "9",
+    );
+    await expect(getHorseNumberInput(page, "Small Bet, уровень 3")).toHaveValue(
+      "14",
+    );
 
     await page.reload();
     await expect(page.getByText("4 / 8", { exact: true })).toBeVisible();
-    await expect(getHorseNumberInput(page, "Small Bet, уровень 1")).toHaveValue("4");
-    await expect(getHorseNumberInput(page, "Small Bet, уровень 2")).toHaveValue("9");
-    await expect(getHorseNumberInput(page, "Small Bet, уровень 3")).toHaveValue("14");
+    await expect(getHorseNumberInput(page, "Small Bet, уровень 1")).toHaveValue(
+      "4",
+    );
+    await expect(getHorseNumberInput(page, "Small Bet, уровень 2")).toHaveValue(
+      "9",
+    );
+    await expect(getHorseNumberInput(page, "Small Bet, уровень 3")).toHaveValue(
+      "14",
+    );
   });
 
   test("сброс незавершённого турнира требует подтверждения и не добавляет запись в историю", async ({
@@ -493,7 +511,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await expect(
       page.getByRole("heading", { name: "Настройки H.O.R.S.E." }),
     ).toBeVisible();
-    await expect(getHorseNumberInput(page, "Bring-in (% Small Bet)")).toHaveValue("40");
+    await expect(
+      getHorseNumberInput(page, "Bring-in (% Small Bet)"),
+    ).toHaveValue("40");
 
     await getHorseNumberInput(page, "Bring-in (% Small Bet)").fill("30");
     await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
