@@ -396,6 +396,45 @@ describe("usePokerStore — timer state", () => {
     expect(usePokerStore.getState().timerUpdatedAt).toBe(NOW.getTime());
   });
 
+
+  it("catches up multiple expired rows after an automatic deadline", () => {
+    usePokerStore.setState({
+      grid: createGrid(),
+      currentIndex: 0,
+      secondsLeft: 30,
+      isPaused: false,
+      timerUpdatedAt: NOW.getTime() - 390_000,
+    });
+
+    usePokerStore.getState().nextLevel(true);
+
+    expect(usePokerStore.getState()).toMatchObject({
+      currentIndex: 2,
+      secondsLeft: 60,
+      isPaused: false,
+      timerUpdatedAt: NOW.getTime(),
+    });
+  });
+
+  it("stops at zero when automatic catch-up passes the final row", () => {
+    usePokerStore.setState({
+      grid: createGrid(),
+      currentIndex: 0,
+      secondsLeft: 30,
+      isPaused: false,
+      timerUpdatedAt: NOW.getTime() - 900_000,
+    });
+
+    usePokerStore.getState().nextLevel(true);
+
+    expect(usePokerStore.getState()).toMatchObject({
+      currentIndex: 2,
+      secondsLeft: 0,
+      isPaused: true,
+      timerUpdatedAt: NOW.getTime(),
+    });
+  });
+
   it("sets a new custom grid, reindexes it and pauses at the first row", () => {
     const inputGrid = createGrid();
     usePokerStore.setState({

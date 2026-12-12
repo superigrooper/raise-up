@@ -166,22 +166,60 @@ export const usePokerStore = create<PokerState>()(
           timerUpdatedAt: Date.now(),
         })),
 
-      nextLevel: () => {
-        const { currentIndex, grid } = get();
-        const nextIndex = currentIndex + 1;
+      nextLevel: (auto = false) => {
+        const { currentIndex, grid, secondsLeft, timerUpdatedAt, isPaused } = get();
+        const now = Date.now();
 
+        if (auto && !isPaused) {
+          // The current row is known to have reached its deadline. Calculate
+          // any additional elapsed time and carry it through following rows.
+          const elapsed = timerUpdatedAt > 0
+            ? Math.max(0, Math.floor((now - timerUpdatedAt) / 1000))
+            : 0;
+          let overdue = Math.max(0, elapsed - secondsLeft);
+          let targetIndex = currentIndex + 1;
+
+          if (targetIndex >= grid.length) {
+            set({ isPaused: true, secondsLeft: 0, timerUpdatedAt: now });
+            return;
+          }
+
+          let targetSeconds = grid[targetIndex].duration * 60;
+          while (targetIndex < grid.length - 1 && overdue >= targetSeconds) {
+            overdue -= targetSeconds;
+            targetIndex += 1;
+            targetSeconds = grid[targetIndex].duration * 60;
+          }
+
+          if (overdue >= targetSeconds) {
+            set({
+              currentIndex: grid.length - 1,
+              isPaused: true,
+              secondsLeft: 0,
+              timerUpdatedAt: now,
+            });
+            return;
+          }
+
+          set({
+            currentIndex: targetIndex,
+            secondsLeft: targetSeconds - overdue,
+            isPaused: false,
+            timerUpdatedAt: now,
+          });
+          return;
+        }
+
+        const nextIndex = currentIndex + 1;
         if (nextIndex < grid.length) {
           set({
             currentIndex: nextIndex,
             secondsLeft: grid[nextIndex].duration * 60,
-            timerUpdatedAt: Date.now(),
+            timerUpdatedAt: now,
           });
         } else {
-          // Последний уровень завершён: останавливаем таймер ЯВНО,
-          // иначе secondsLeft остаётся 0, effect [secondsLeft] не
-          // перерендеривается и хук может ещё несколько тиков
-          // держать «просроченный» дедлайн.
-          set({ isPaused: true, secondsLeft: 0, timerUpdatedAt: Date.now() });
+          // Последний уровень завершён: таймер останавливается на нуле.
+          set({ isPaused: true, secondsLeft: 0, timerUpdatedAt: now });
         }
       },
 

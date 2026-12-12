@@ -109,6 +109,7 @@ export function TimerDisplay({
     currentIndex,
     secondsLeft,
     isPaused,
+    timerUpdatedAt,
     setIsPaused,
     setSecondsLeft,
     nextLevel,
@@ -187,7 +188,10 @@ export function TimerDisplay({
     secondsLeft,
     isPaused,
     timerKey: currentIndex,
-    onTick: (s) => onTickRef.current(s),
+    timerUpdatedAt,
+    onTick: (s) => {
+      if (s > 0) onTickRef.current(s);
+    },
     onComplete: () => onCompleteRef.current(),
   });
 

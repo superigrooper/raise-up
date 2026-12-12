@@ -43,6 +43,8 @@ export interface UseTimerOptions {
   isPaused: boolean;
   /** Changes whenever the active tournament row changes. */
   timerKey: number;
+  /** Timestamp of the latest persisted secondsLeft update. */
+  timerUpdatedAt: number;
   onTick: (seconds: number) => void;
   onComplete: () => void;
 }

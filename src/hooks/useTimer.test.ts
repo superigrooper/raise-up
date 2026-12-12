@@ -14,6 +14,7 @@ function createOptions(
     secondsLeft: 3,
     isPaused: false,
     timerKey: 0,
+    timerUpdatedAt: FIXED_NOW.getTime(),
     onTick: vi.fn(),
     onComplete: vi.fn(),
     ...overrides,
@@ -75,15 +76,15 @@ describe("useTimer", () => {
     expect(onTick).not.toHaveBeenCalled();
     expect(onComplete).not.toHaveBeenCalled();
 
-    rerender({ ...initialProps, isPaused: false });
+    rerender({ ...initialProps, isPaused: false, timerUpdatedAt: Date.now() });
     advanceTime(1_000);
     expect(onTick).toHaveBeenLastCalledWith(2);
 
-    rerender({ ...initialProps, secondsLeft: 2, isPaused: true });
+    rerender({ ...initialProps, secondsLeft: 2, isPaused: true, timerUpdatedAt: Date.now() });
     advanceTime(5_000);
     expect(onComplete).not.toHaveBeenCalled();
 
-    rerender({ ...initialProps, secondsLeft: 2, isPaused: false });
+    rerender({ ...initialProps, secondsLeft: 2, isPaused: false, timerUpdatedAt: Date.now() });
     advanceTime(2_000);
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
@@ -168,6 +169,27 @@ describe("useTimer", () => {
     expect(latestTick).toHaveBeenCalledWith(1);
     expect(latestTick).toHaveBeenCalledWith(0);
     expect(latestComplete).toHaveBeenCalledTimes(1);
+  });
+
+
+  it("restores the persisted absolute deadline after the timer component remounts", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(FIXED_NOW);
+
+    const onTick = vi.fn();
+    renderHook(() =>
+      useTimer(
+        createOptions({
+          secondsLeft: 15 * 60,
+          timerUpdatedAt: FIXED_NOW.getTime() - 5 * 60 * 1000,
+          onTick,
+        }),
+      ),
+    );
+
+    advanceTime(100);
+
+    expect(onTick).toHaveBeenLastCalledWith(10 * 60);
   });
 
   it("clears the interval when the hook unmounts", () => {

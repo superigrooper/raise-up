@@ -30,6 +30,37 @@ test.describe("Классический таймер", () => {
     await expect(timerClock).toHaveText(pausedTime);
   });
 
+
+  test("сохраняет ход времени после ухода на главную и возвращения", async ({
+    page,
+  }) => {
+    const startedAt = new Date("2026-01-01T12:00:00.000");
+    await page.clock.setFixedTime(startedAt);
+    await page.getByRole("button", { name: "Старт" }).click();
+
+    await page.locator('a[aria-label="На главную"]').click();
+    await expect(page).toHaveURL(/\\/$/);
+
+    await page.clock.setFixedTime(new Date(startedAt.getTime() + 5 * 60 * 1000));
+    await page.locator('main a[href="/timer"]').click();
+
+    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
+    await expect(page.getByTestId("timer-clock")).toHaveText("10:00");
+  });
+
+  test("пропускает уровни, полностью прошедшие во время сна устройства", async ({
+    page,
+  }) => {
+    const startedAt = new Date("2026-01-01T12:00:00.000");
+    await page.clock.setFixedTime(startedAt);
+    await page.getByRole("button", { name: "Старт" }).click();
+
+    await page.clock.setFixedTime(new Date(startedAt.getTime() + 20 * 60 * 1000));
+
+    await expect(page.getByTestId("timer-level")).toContainText("Уровень 2");
+    await expect(page.getByTestId("timer-clock")).toHaveText("10:00");
+  });
+
   test("переходит к следующему уровню", async ({ page }) => {
     await page.getByRole("button", { name: "След. Ур." }).click();
 
