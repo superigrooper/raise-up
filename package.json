@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:ui": "playwright test --ui",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "lint:ci:fix": "biome check --write --max-diagnostics=100 e2e src/components/TimerDisplay.tsx playwright.config.ts vitest.config.mts"
   },
   "dependencies": {
     "next": "16.3.0",
