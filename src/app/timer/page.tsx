@@ -100,6 +100,7 @@ export default function Home() {
 
   return (
     <div
+      data-testid="timer-page"
       ref={timerPageRef}
       className={`${isTvMode ? "h-dvh w-full min-h-0 min-w-0 overflow-hidden p-2 md:p-3 items-stretch" : isTheaterMode ? "h-dvh w-full min-h-0 min-w-0 overflow-y-auto p-2 md:p-4 items-stretch" : "min-h-screen w-full px-4 py-5 md:px-8 md:py-7 items-center"}
       flex
