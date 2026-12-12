@@ -3,6 +3,7 @@
   "version": "2.3.0",
   "private": true,
   "scripts": {
+    "prepare": "node scripts/install-git-hooks.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -14,7 +15,9 @@
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:ui": "playwright test --ui",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "lint:ci:fix": "biome check --write --max-diagnostics=100 e2e src/components/TimerDisplay.tsx playwright.config.ts vitest.config.mts",
+    "lint:staged": "biome check --write --staged --files-ignore-unknown=true --no-errors-on-unmatched"
   },
   "dependencies": {
     "next": "16.3.0",
