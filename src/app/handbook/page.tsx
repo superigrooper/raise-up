@@ -8,7 +8,6 @@ import { positionCharts } from "@/db/positionCharts";
 import type { HandbookSectionId } from "@/db/terms";
 import {
   handbookSections,
-  handbookSources,
   termCategories,
   terms,
 } from "@/db/terms";
@@ -336,26 +335,6 @@ export default function HandbookPage() {
                   ))}
                 </div>
               )}
-
-              <section className="rounded-xl border border-slate-200 navy:border-slate-800 p-4">
-                <h3 className="font-bold text-slate-800 navy:text-slate-100 mb-2">
-                  Источники и дополнительное чтение
-                </h3>
-                <ul className="space-y-2">
-                  {handbookSources[activeSection].map((source) => (
-                    <li key={source.url}>
-                      <a
-                        href={source.url}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="text-sm text-[#d93652] navy:text-[#ff7188] hover:underline"
-                      >
-                        {source.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
 
               <footer className="p-4 rounded-xl bg-slate-50 navy:bg-[#0b0b14] border border-slate-200 navy:border-slate-800">
                 <p className="text-xs leading-relaxed text-slate-500 navy:text-slate-400">
