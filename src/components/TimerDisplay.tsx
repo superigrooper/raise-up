@@ -284,9 +284,8 @@ export function TimerDisplay({
           </div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <ThemeSelector />
-            <span
+            <output
               data-testid="timer-tv-wake-lock-indicator"
-              role="status"
               aria-label="Блокировка засыпания экрана активна"
               aria-hidden={!isWakeLockActive}
               className={`hidden min-w-[156px] items-center justify-end gap-1 text-xs font-semibold text-emerald-700 navy:text-emerald-400 lg:text-sm sm:inline-flex ${
@@ -295,7 +294,7 @@ export function TimerDisplay({
             >
               <span aria-hidden="true">☀</span>
               Экран не засыпает
-            </span>
+            </output>
             <button
               type="button"
               onClick={onExitTvMode}
@@ -453,9 +452,8 @@ export function TimerDisplay({
             </button>
           </div>
         )}
-        <span
+        <output
           data-testid="timer-wake-lock-indicator"
-          role="status"
           aria-label="Блокировка засыпания экрана активна"
           aria-hidden={!isWakeLockActive}
           className={`inline-flex min-h-[18px] items-center gap-1 text-[11px] font-semibold text-emerald-700 navy:text-emerald-400 ${
@@ -464,7 +462,7 @@ export function TimerDisplay({
         >
           <span aria-hidden="true">☀</span>
           Экран не засыпает
-        </span>
+        </output>
       </div>
 
       <div
