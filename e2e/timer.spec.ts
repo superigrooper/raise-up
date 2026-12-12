@@ -64,10 +64,22 @@ test.describe("Классический таймер", () => {
     await expect(page.getByTestId("timer-clock")).toHaveText("10:00");
   });
 
-  test("переходит к следующему уровню", async ({ page }) => {
-    await page.getByRole("button", { name: "След. Ур." }).click();
+  test("возвращается на предыдущий уровень после случайного перехода вперёд", async ({ page }) => {
+    const timerClock = page.getByTestId("timer-clock");
+    const previousLevelButton = page.getByRole("button", {
+      name: "Предыдущий уровень",
+    });
+    const initialTime = (await timerClock.innerText()).trim();
 
+    await expect(previousLevelButton).toBeDisabled();
+    await page.getByRole("button", { name: "След. Ур." }).click();
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 2");
+    await expect(previousLevelButton).toBeEnabled();
+
+    await previousLevelButton.click();
+
+    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
+    await expect(timerClock).toHaveText(initialTime);
   });
 
   test("открывает справочник в новой вкладке, не покидая таймер", async ({

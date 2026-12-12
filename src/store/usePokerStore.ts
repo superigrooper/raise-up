@@ -225,6 +225,18 @@ export const usePokerStore = create<PokerState>()(
         }
       },
 
+      previousLevel: () => {
+        const { currentIndex, grid } = get();
+        const previousIndex = currentIndex - 1;
+        if (previousIndex < 0 || !grid[previousIndex]) return;
+
+        set({
+          currentIndex: previousIndex,
+          secondsLeft: grid[previousIndex].duration * 60,
+          timerUpdatedAt: Date.now(),
+        });
+      },
+
       // Применяем ручную структуру к основному состоянию.
       saveCustomGrid: (grid) => {
         const savedGrid = reindexGrid(grid);

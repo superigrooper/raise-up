@@ -113,6 +113,7 @@ export function TimerDisplay({
     setIsPaused,
     setSecondsLeft,
     nextLevel,
+    previousLevel,
     config,
     activePresetId,
     presets,
@@ -330,8 +331,25 @@ export function TimerDisplay({
 
       {/* Кнопки управления */}
       <div
-        className={`flex gap-4 w-full ${theater ? "max-w-2xl" : "max-w-xl"}`}
+        className={`flex gap-2 sm:gap-4 w-full ${theater ? "max-w-2xl" : "max-w-xl"}`}
       >
+        <button
+          type="button"
+          aria-label="Предыдущий уровень"
+          aria-description="Возвращает к предыдущей строке структуры, включая перерыв"
+          disabled={currentIndex === 0}
+          className={`
+            flex-1 min-w-0 whitespace-nowrap px-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
+            text-xs md:text-sm uppercase tracking-wider shadow-md
+            disabled:cursor-not-allowed disabled:opacity-40
+            ${currentIndex === 0
+              ? "bg-gray-100 text-gray-400 navy:bg-[#0b0b14] navy:text-slate-600"
+              : "bg-gray-300 navy:bg-[#521929] text-gray-800 navy:text-slate-200 hover:bg-gray-400 navy:hover:bg-[#6e2137] cursor-pointer"}`}
+          onClick={previousLevel}
+        >
+          Пред. Ур.
+        </button>
+
         <button
           type="button"
           className={`

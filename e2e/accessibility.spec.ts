@@ -238,10 +238,20 @@ test.describe("Доступность интерфейса", () => {
     }
   });
 
-  test("кнопка следующего уровня имеет полное доступное название", async ({
+  test("кнопки перехода между уровнями имеют доступные названия и описания", async ({
     page,
   }) => {
     await page.goto("/timer");
+
+    const previousLevelButton = page.getByRole("button", {
+      name: "Предыдущий уровень",
+    });
+    await expect(previousLevelButton).toBeVisible();
+    await expect(previousLevelButton).toBeDisabled();
+    await expect(previousLevelButton).toHaveAttribute(
+      "aria-description",
+      "Возвращает к предыдущей строке структуры, включая перерыв",
+    );
 
     const nextLevelButton = page.getByRole("button", {
       name: "След. Ур.",

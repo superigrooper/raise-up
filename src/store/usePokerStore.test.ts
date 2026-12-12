@@ -406,6 +406,48 @@ describe("usePokerStore — timer state", () => {
   });
 
 
+  it("returns to the previous row, including a break, while preserving timer state", () => {
+    usePokerStore.setState({
+      grid: createGrid(),
+      currentIndex: 2,
+      secondsLeft: 75,
+      isPaused: false,
+      timerUpdatedAt: NOW.getTime() - 10_000,
+    });
+
+    usePokerStore.getState().previousLevel();
+
+    expect(usePokerStore.getState()).toMatchObject({
+      currentIndex: 1,
+      secondsLeft: 300,
+      isPaused: false,
+      timerUpdatedAt: NOW.getTime(),
+    });
+
+    usePokerStore.getState().previousLevel();
+
+    expect(usePokerStore.getState()).toMatchObject({
+      currentIndex: 0,
+      secondsLeft: 60,
+      isPaused: false,
+      timerUpdatedAt: NOW.getTime(),
+    });
+  });
+
+  it("does not move before the first row", () => {
+    usePokerStore.setState({
+      grid: createGrid(),
+      currentIndex: 0,
+      secondsLeft: 45,
+      isPaused: true,
+    });
+    const before = usePokerStore.getState();
+
+    usePokerStore.getState().previousLevel();
+
+    expect(usePokerStore.getState()).toBe(before);
+  });
+
   it("catches up multiple expired rows after an automatic deadline", () => {
     usePokerStore.setState({
       grid: createGrid(),

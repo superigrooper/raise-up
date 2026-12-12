@@ -89,6 +89,9 @@ test.describe("Адаптивность интерфейса", () => {
         name: "Старт",
         exact: true,
       });
+      const previousLevelButton = page.getByRole("button", {
+        name: "Предыдущий уровень",
+      });
       const nextLevelButton = page.getByRole("button", {
         name: "След. Ур.",
         exact: true,
@@ -98,9 +101,11 @@ test.describe("Адаптивность интерфейса", () => {
       });
 
       await expect(startButton).toBeVisible();
+      await expect(previousLevelButton).toBeVisible();
       await expect(nextLevelButton).toBeVisible();
       await expect(fullscreenButton).toBeVisible();
       await expectInsideViewport(startButton, viewport.width);
+      await expectInsideViewport(previousLevelButton, viewport.width);
       await expectInsideViewport(nextLevelButton, viewport.width);
       await expectInsideViewport(fullscreenButton, viewport.width);
 
