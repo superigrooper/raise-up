@@ -158,15 +158,17 @@ test.describe("Навигация приложения", () => {
       await expect(lightThemeButton).toHaveAttribute("aria-pressed", "true");
       await expect
         .poll(() =>
-          page.locator("#main-content > div").evaluate(
-            (element) => getComputedStyle(element).backgroundColor,
-          ),
+          page
+            .locator("#main-content > div")
+            .evaluate((element) => getComputedStyle(element).backgroundColor),
         )
         .toBe("rgb(243, 244, 246)");
       await expect
-        .poll(() => page.locator("body").evaluate(
-          (element) => getComputedStyle(element).backgroundColor,
-        ))
+        .poll(() =>
+          page
+            .locator("body")
+            .evaluate((element) => getComputedStyle(element).backgroundColor),
+        )
         .toBe("rgb(255, 255, 255)");
     } finally {
       await context.close();
