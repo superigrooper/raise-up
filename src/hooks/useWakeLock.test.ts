@@ -66,14 +66,14 @@ describe("useWakeLock", () => {
     await waitFor(() => expect(result.current.isActive).toBe(true));
     rerender({ enabled: false });
 
-    expect(sentinals[0].release).toHaveBeenCalledOnce();
+    expect(sentinels[0].release).toHaveBeenCalledOnce();
     expect(result.current.isActive).toBe(false);
 
     rerender({ enabled: true });
     await waitFor(() => expect(result.current.isActive).toBe(true));
     unmount();
 
-    expect(sentinals[1].release).toHaveBeenCalledOnce();
+    expect(sentinels[1].release).toHaveBeenCalledOnce();
   });
 
   it("reacquires the lock after the document becomes visible again", async () => {
