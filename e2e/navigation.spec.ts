@@ -64,6 +64,15 @@ test.describe("Навигация приложения", () => {
       await expect(page.locator("main a[href]")).toHaveCount(6);
       await expect(page.locator('main a[href="/timer"]')).toBeVisible();
       await expect(page.locator('main a[href="/horse"]')).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Темно: темная тема" }),
+      ).toBeDisabled();
+      await expect(
+        page.getByRole("button", { name: "Светло: светлая тема" }),
+      ).toBeDisabled();
+      await expect(
+        page.getByRole("link", { name: "Справка и документация" }),
+      ).toBeVisible();
     } finally {
       await context.close();
     }
@@ -84,6 +93,7 @@ test.describe("Навигация приложения", () => {
       const darkThemeButton = page.getByRole("button", {
         name: "Темно: темная тема",
       });
+      await expect(darkThemeButton).toBeEnabled();
       await darkThemeButton.click();
       await expect(page.locator("html")).toHaveClass(/navy/);
       await expect(darkThemeButton).toHaveAttribute("aria-pressed", "true");
