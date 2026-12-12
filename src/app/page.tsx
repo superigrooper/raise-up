@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePokerStore } from "@/store/usePokerStore";
 import Footer from "@/components/Footer";
@@ -10,13 +9,6 @@ import { Theme } from "@/types/poker";
 
 export default function MainMenu() {
   const theme: Theme = usePokerStore((state) => state.theme);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  if (!isMounted) return null;
 
   return (
     <div

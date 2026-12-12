@@ -52,6 +52,24 @@ const rulePages = [
 ] as const;
 
 test.describe("Навигация приложения", () => {
+
+  test("главная страница показывает разделы без клиентского JavaScript", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+
+    try {
+      const page = await context.newPage();
+      await page.goto("/");
+
+      await expect(page.locator("main a[href]")).toHaveCount(6);
+      await expect(page.locator('main a[href="/timer"]')).toBeVisible();
+      await expect(page.locator('main a[href="/horse"]')).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
+
   test("главная страница показывает все шесть основных разделов", async ({
     page,
   }) => {
