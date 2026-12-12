@@ -140,7 +140,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       });
     });
     await page.goto("/horse");
-    await page.getByRole("button", { name: "Начать турнир", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Начать турнир", exact: true })
+      .click();
 
     await expect(page.getByText("Экран не засыпает")).toBeVisible();
   });
