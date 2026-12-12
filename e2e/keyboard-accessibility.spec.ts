@@ -160,6 +160,7 @@ test.describe("Клавиатурное управление классичес�
     const originalSmallBet = Number(await firstLevel.inputValue());
     const increaseSmallBet = page.getByRole("button", {
       name: "Увеличить значение поля Small Bet, уровень 1",
+      exact: true,
     });
     await increaseSmallBet.focus();
     await page.keyboard.press("Enter");
