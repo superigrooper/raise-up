@@ -192,11 +192,20 @@ export default function PwaControls() {
         <button
           type="button"
           onClick={installApp}
+          aria-label={
+            installPrompt ? "Установить RAISE-UP" : "Как установить RAISE-UP"
+          }
+          title={installPrompt ? "Установить приложение" : "Как установить приложение"}
           aria-expanded={showInstallHelp}
           aria-controls="pwa-install-help"
-          className="inline-flex min-h-10 items-center rounded-xl border border-gray-200 bg-gray-50 px-3 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-rose-300 sm:text-sm"
+          className="inline-flex min-h-10 min-w-9 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 px-2 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-rose-300 sm:px-3 sm:text-sm"
         >
-          {installPrompt ? "Установить" : "Как установить"}
+          <span className="hidden sm:inline">
+            {installPrompt ? "Установить" : "Как установить"}
+          </span>
+          <span aria-hidden="true" className="sm:hidden text-base">
+            ↓
+          </span>
         </button>
       )}
 

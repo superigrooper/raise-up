@@ -12,7 +12,7 @@ export default function AppTopBar() {
 
   return (
     <div className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white/90 shadow-sm backdrop-blur-xl navy:border-slate-800 navy:bg-[#090916]/90">
-      <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3 sm:gap-5">
           <span className="shrink-0 text-lg font-black tracking-tight text-gray-900 navy:text-slate-100">
             RAISE-UP

@@ -71,7 +71,12 @@ test.describe("Адаптивность интерфейса", () => {
       await page.goto("/handbook");
       const homeLink = page.locator('a[aria-label="На главную"]');
       const guideLink = page.locator('a[aria-label="Справка и документация"]');
+      const installButton = page.getByRole("button", {
+        name: /Как установить RAISE-UP|Установить RAISE-UP/,
+      });
 
+      await expect(installButton).toBeVisible();
+      await expectInsideViewport(installButton, viewport.width);
       await expect(homeLink).toBeVisible();
       await expect(guideLink).toBeVisible();
       await expectInsideViewport(homeLink, viewport.width);
