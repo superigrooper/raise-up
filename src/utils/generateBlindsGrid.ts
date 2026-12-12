@@ -112,7 +112,7 @@ export default function generateBlindsGrid(
     tempGrid.push({
       isBreak: false,
       levelNum: gameLevelCounter,
-      labelText: "Уровень " + gameLevelCounter,
+      labelText: `Уровень ${gameLevelCounter}`,
       sb,
       bb,
       ante,
