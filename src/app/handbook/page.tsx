@@ -6,11 +6,7 @@ import Footer from "@/components/Footer";
 import { combinations } from "@/db/combinations";
 import { positionCharts } from "@/db/positionCharts";
 import type { HandbookSectionId } from "@/db/terms";
-import {
-  handbookSections,
-  termCategories,
-  terms,
-} from "@/db/terms";
+import { handbookSections, termCategories, terms } from "@/db/terms";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
 import getThemeClass from "@/utils/getThemeClass";
