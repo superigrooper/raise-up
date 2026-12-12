@@ -17,10 +17,10 @@ export default function MainMenu() {
       <div className="w-full max-w-screen-2xl">
         <main className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <h1 className="sr-only">Главное меню RAISE-UP</h1>
-          {navigation.map((item, index) => (
+          {navigation.map((item) => (
             <Link
               href={item.path}
-              key={index}
+              key={item.path}
               className={`p-6 rounded-2xl border transition-all duration-300 flex flex-col justify-between group cursor-pointer bg-white navy:bg-[#121224] border-gray-200 navy:border-slate-800 hover:shadow-xl ${item.color} hover:-translate-y-1`}
             >
               <div>
