@@ -107,7 +107,9 @@ test.describe("Изоляция состояния игровых режимов
     await expect(
       page.getByRole("heading", { name: disciplines[0], exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole("spinbutton", { name: "Игроков за столом" })).toHaveValue("2");
+    await expect(
+      page.getByRole("spinbutton", { name: "Игроков за столом" }),
+    ).toHaveValue("2");
     await expect(page.getByLabel("Bring-in (% Small Bet)")).toHaveValue("35");
     await expect(
       page.getByRole("progressbar", {
