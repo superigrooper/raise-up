@@ -58,6 +58,7 @@ export default function HandbookPage() {
         {/* Меню переключения вкладок (Табы) */}
         <div className="grid grid-cols-3 gap-2 bg-gray-100 navy:bg-[#0b0b14] p-1.5 rounded-xl mb-6 border border-gray-200/50 navy:border-slate-900/30">
           <button
+            type="button"
             onClick={() => setActiveTab("combinations")}
             className={`py-2 px-1 text-center text-xs font-bold rounded-lg transition-all cursor-pointer ${
               activeTab === "combinations"
@@ -68,6 +69,7 @@ export default function HandbookPage() {
             🙌 Комбинации
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab("charts")}
             className={`py-2 px-1 text-center text-xs font-bold rounded-lg transition-all cursor-pointer ${
               activeTab === "charts"
@@ -78,6 +80,7 @@ export default function HandbookPage() {
             📈 Чарты рук
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab("dictionary")}
             className={`py-2 px-1 text-center text-xs font-bold rounded-lg transition-all cursor-pointer ${
               activeTab === "dictionary"
@@ -121,9 +124,9 @@ export default function HandbookPage() {
           {/* ВКЛАДКА 2: ЧАРТЫ РУК */}
           {activeTab === "charts" && (
             <div className="space-y-5 animate-fadeIn">
-              {positionCharts.map((item, index) => (
+              {positionCharts.map((item) => (
                 <div
-                  key={index}
+                  key={item.pos}
                   className="p-4 rounded-xl border border-gray-100  navy:border-slate-900/40 bg-gray-50/50 navy:bg-[#0b0b14]/30"
                 >
                   <h3 className="text-sm font-black mb-1.5">{item.pos}</h3>
