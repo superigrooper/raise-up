@@ -12,6 +12,7 @@ const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
 const STORE_VERSION = 13;
 const DEFAULT_THEME: Theme = "light";
+let persistenceReady = false;
 
 export const usePokerStore = create<PokerState>()(
   persist(
@@ -354,14 +355,17 @@ export const usePokerStore = create<PokerState>()(
         });
       },
 
-      setHasHydrated: (state) => set({ _hasHydrated: state }),
+      setHasHydrated: (state) => {
+        persistenceReady = state;
+        set({ _hasHydrated: state });
+      },
     }),
 
     {
       name: STORE_NAME,
       version: STORE_VERSION,
       storage: createSafeJSONStorage<ReturnType<typeof migratePokerStore>>(
-        () => usePokerStore.getState()._hasHydrated,
+        () => persistenceReady,
       ),
       // Keep the first client render identical to SSR; hydrate in HydrationProvider.
       skipHydration: true,

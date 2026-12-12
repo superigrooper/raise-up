@@ -14,7 +14,12 @@ const persistStorageMock = vi.hoisted(() => ({
 }));
 
 vi.mock("@/utils/createSafeJSONStorage", () => ({
-  default: () => persistStorageMock,
+  default: (shouldPersist: () => boolean) => ({
+    ...persistStorageMock,
+    setItem: (name: string, value: string) => {
+      if (shouldPersist()) persistStorageMock.setItem(name, value);
+    },
+  }),
 }));
 
 const NOW = new Date("2026-12-11T10:00:00.000Z");
@@ -94,6 +99,7 @@ function resetStore() {
     },
     true,
   );
+  usePokerStore.getState().setHasHydrated(false);
   persistStorageMock.setItem.mockClear();
   persistStorageMock.removeItem.mockClear();
 }
@@ -617,11 +623,16 @@ describe("usePokerStore — restoration, theme and persistence", () => {
     );
 
     usePokerStore.getState().setTheme("navy");
+    expect(persistStorageMock.setItem).not.toHaveBeenCalled();
+
     await usePokerStore.persist.rehydrate();
 
     expect(usePokerStore.getState().theme).toBe("navy");
     expect(usePokerStore.getState()._themeSelectedManually).toBe(true);
     expect(usePokerStore.getState()._hasHydrated).toBe(true);
+    expect(persistStorageMock.setItem).toHaveBeenCalled();
+    const saved = persistStorageMock.setItem.mock.calls.at(-1)?.[1] as string;
+    expect(JSON.parse(saved).state.theme).toBe("navy");
   });
 
   it("persists only the intended timer state and custom presets", () => {
