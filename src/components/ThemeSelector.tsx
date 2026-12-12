@@ -30,7 +30,9 @@ export function ThemeSelector() {
     border 
     border-gray-300 
     navy:border-slate-800 
-    transition-colors"
+    transition-colors min-w-0"
+    >
+      <legend className="sr-only">Выбор темы</legend>
     >
       {themes.map((t) => (
         <button
