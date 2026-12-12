@@ -1115,7 +1115,7 @@ export default function TournamentRegistrationPage() {
             {payouts.map((payout, index) => (
               <div
                 key={payout.place}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-gray-200 p-3 navy:border-slate-800 sm:grid-cols-[minmax(8rem,1fr)_minmax(7rem,0.7fr)_minmax(9rem,1fr)_2.5rem]"
+                className="grid grid-cols-[minmax(0,1fr)_minmax(7rem,auto)] items-center gap-3 rounded-xl border border-gray-200 p-3 navy:border-slate-800 sm:grid-cols-[minmax(8rem,1fr)_minmax(7rem,0.7fr)_minmax(9rem,1fr)_2.5rem]"
               >
                 <div>
                   <p className="text-xs text-gray-500 navy:text-slate-400">
