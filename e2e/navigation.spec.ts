@@ -99,11 +99,17 @@ test.describe("Навигация приложения", () => {
       await expect(page.locator("html")).toHaveClass(/navy/);
       await expect
         .poll(() =>
-          darkThemeButton.evaluate((button) => getComputedStyle(button).backgroundColor),
+          darkThemeButton.evaluate(
+            (button) => getComputedStyle(button).backgroundColor,
+          ),
         )
         .toBe("rgb(180, 35, 59)");
       expect(
-        await page.evaluate(() => (window as Window & { __RAISE_UP_PENDING_THEME?: string }).__RAISE_UP_PENDING_THEME),
+        await page.evaluate(
+          () =>
+            (window as Window & { __RAISE_UP_PENDING_THEME?: string })
+              .__RAISE_UP_PENDING_THEME,
+        ),
       ).toBe("navy");
     } finally {
       await context.close();
