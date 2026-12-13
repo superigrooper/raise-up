@@ -609,8 +609,9 @@ export default function TournamentRegistrationPage() {
             {isStarted ? "Турнир идёт" : "Регистрация турнира"}
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-500 navy:text-slate-400">
-            Список участников, учёт бай-инов, ребаев и аддонов, расчёт призового
-            фонда и выплат по местам.
+            {isStarted
+              ? "Текущий состав, взносы участников и распределение призового фонда."
+              : "Состав участников, стоимость входов и сохранённые списки игроков."}
           </p>
         </header>
 
@@ -657,6 +658,8 @@ export default function TournamentRegistrationPage() {
           </section>
         )}
 
+        {!isStarted && (
+          <>
         <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224] md:p-6">
           <div className="mb-4">
             <h2 className="text-xl font-extrabold text-gray-900 navy:text-white">
@@ -1206,31 +1209,149 @@ export default function TournamentRegistrationPage() {
             </div>
           )}
         </section>
+          </>
+        )}
+
+        {isStarted && (
+          <section
+            aria-labelledby="active-players-title"
+            className="rounded-2xl border border-gray-200 bg-white p-4 shadow-lg navy:border-slate-800 navy:bg-[#121224] md:p-5"
+          >
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2
+                  id="active-players-title"
+                  className="text-lg font-extrabold text-gray-900 navy:text-white"
+                >
+                  Участники турнира
+                </h2>
+                <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                  Взносы обновляются автоматически при изменении ребаев и аддонов.
+                </p>
+              </div>
+              <p className="text-xs font-semibold text-gray-500 navy:text-slate-400">
+                {players.length} участников
+              </p>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table
+                aria-label="Участники турнира"
+                className="w-full min-w-[680px] border-collapse text-sm"
+              >
+                <thead>
+                  <tr className="border-b border-gray-200 text-left text-xs font-bold uppercase tracking-wide text-gray-500 navy:border-slate-800 navy:text-slate-400">
+                    <th scope="col" className="px-3 py-2">Участник</th>
+                    <th scope="col" className="px-3 py-2 text-right">Бай-ин</th>
+                    <th scope="col" className="px-3 py-2 text-center">Ребаи</th>
+                    <th scope="col" className="px-3 py-2 text-center">Аддон</th>
+                    <th scope="col" className="px-3 py-2 text-right">Всего вложено</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {players.map((player) => {
+                    const playerInvestment = calculatePlayerInvestment(player, prices);
+                    const playerLabel = player.name.trim() || "игрока";
+
+                    return (
+                      <tr
+                        key={player.id}
+                        className="border-b border-gray-100 last:border-0 navy:border-slate-800"
+                      >
+                        <th
+                          scope="row"
+                          className="max-w-[220px] truncate px-3 py-2.5 text-left font-bold text-gray-900 navy:text-white"
+                        >
+                          {player.name}
+                        </th>
+                        <td className="px-3 py-2.5 text-right tabular-nums text-gray-600 navy:text-slate-300">
+                          {formatMoney(prices.buyIn)}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updatePlayer(player.id, {
+                                  rebuys: Math.max(0, player.rebuys - 1),
+                                })
+                              }
+                              disabled={player.rebuys === 0}
+                              aria-label={`Уменьшить число ребаев ${playerLabel}`}
+                              className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 text-sm font-bold text-gray-700 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:text-slate-200"
+                            >
+                              −
+                            </button>
+                            <span
+                              aria-label={`Количество ребаев ${player.name}`}
+                              className="min-w-5 text-center font-bold tabular-nums text-gray-900 navy:text-white"
+                            >
+                              {player.rebuys}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updatePlayer(player.id, {
+                                  rebuys: player.rebuys + 1,
+                                })
+                              }
+                              aria-label={`Добавить ребай ${playerLabel}`}
+                              className="flex h-7 w-7 items-center justify-center rounded-md bg-rose-50 text-sm font-bold text-rose-700 hover:bg-rose-100 navy:bg-rose-950/40 navy:text-rose-200"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5 text-center">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updatePlayer(player.id, {
+                                hasAddon: !player.hasAddon,
+                              })
+                            }
+                            aria-pressed={player.hasAddon}
+                            aria-label={
+                              player.hasAddon
+                                ? `Убрать аддон ${playerLabel}`
+                                : `Добавить аддон ${playerLabel}`
+                            }
+                            className={[
+                              "min-w-20 rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors",
+                              player.hasAddon
+                                ? "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-200"
+                                : "bg-gray-100 text-gray-600 hover:bg-emerald-50 navy:bg-slate-900 navy:text-slate-300",
+                            ].join(" ")}
+                          >
+                            {player.hasAddon ? "Да ✓" : "Нет"}
+                          </button>
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-extrabold tabular-nums text-gray-900 navy:text-white">
+                          {formatMoney(playerInvestment)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
 
         {isStarted && (
           <>
             <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224] md:p-6">
-              <div className="flex flex-col gap-3 border-b border-gray-100 pb-5 navy:border-slate-800 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <h2 className="text-xl font-extrabold text-gray-900 navy:text-white">
-                    Распределение призового фонда
-                  </h2>
-                  <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
-                    Выбери готовую сетку или настрой каждое призовое место
-                    вручную.
-                  </p>
-                </div>
-                <div className="sm:text-right">
-                  <p className="text-xs font-bold uppercase tracking-wide text-gray-500 navy:text-slate-400">
-                    Общий призовой фонд
-                  </p>
-                  <p className="text-3xl font-black tabular-nums text-emerald-700 navy:text-emerald-300">
-                    {formatMoney(prizePool)}
-                  </p>
-                </div>
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3 navy:border-slate-800">
+                <h2 className="text-lg font-extrabold text-gray-900 navy:text-white">
+                  Распределение призового фонда
+                </h2>
+                <span className="text-xs font-semibold text-gray-500 navy:text-slate-400">
+                  {payouts.length} призовых мест
+                </span>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-2 lg:grid-cols-4">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {payoutProfiles.map((profile) => (
                   <button
                     key={profile.id}
@@ -1238,18 +1359,13 @@ export default function TournamentRegistrationPage() {
                     onClick={() => selectPayoutProfile(profile.id)}
                     aria-pressed={autoPayouts && payoutProfile === profile.id}
                     className={[
-                      "rounded-xl border p-3 text-left transition-colors",
+                      "rounded-lg border px-3 py-2 text-xs font-bold transition-colors",
                       autoPayouts && payoutProfile === profile.id
-                        ? "border-[#e94560] bg-rose-50 navy:bg-rose-950/30"
-                        : "border-gray-200 bg-gray-50 hover:border-gray-400 navy:border-slate-700 navy:bg-[#0b0b14]",
+                        ? "border-[#e94560] bg-rose-50 text-rose-700 navy:bg-rose-950/30 navy:text-rose-200"
+                        : "border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-400 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300",
                     ].join(" ")}
                   >
-                    <span className="block text-sm font-bold text-gray-900 navy:text-white">
-                      {profile.label}
-                    </span>
-                    <span className="mt-1 block text-xs leading-relaxed text-gray-500 navy:text-slate-400">
-                      {profile.description}
-                    </span>
+                    {profile.label}
                   </button>
                 ))}
               </div>
@@ -1277,13 +1393,10 @@ export default function TournamentRegistrationPage() {
                 {payouts.map((payout, index) => (
                   <div
                     key={payout.place}
-                    className="grid grid-cols-[minmax(0,1fr)_minmax(7rem,auto)] items-center gap-3 rounded-xl border border-gray-200 p-3 navy:border-slate-800 sm:grid-cols-[minmax(8rem,1fr)_minmax(7rem,0.7fr)_minmax(9rem,1fr)_2.5rem]"
+                    className="grid grid-cols-[minmax(0,1fr)_minmax(6rem,0.7fr)_minmax(6.5rem,auto)_2rem] items-center gap-2 rounded-lg border border-gray-200 px-2 py-2 navy:border-slate-800"
                   >
                     <div>
-                      <p className="text-xs text-gray-500 navy:text-slate-400">
-                        Призовое место
-                      </p>
-                      <p className="font-bold text-gray-900 navy:text-white">
+                      <p className="text-sm font-bold text-gray-900 navy:text-white">
                         {payout.place}-е место
                       </p>
                     </div>
@@ -1311,7 +1424,7 @@ export default function TournamentRegistrationPage() {
                       <p className="text-xs text-gray-500 navy:text-slate-400">
                         Выплата
                       </p>
-                      <p className="text-lg font-black tabular-nums text-gray-900 navy:text-white">
+                      <p className="text-sm font-extrabold tabular-nums text-gray-900 navy:text-white">
                         {formatMoney(payoutAmounts[index] ?? 0)}
                       </p>
                     </div>
@@ -1359,12 +1472,7 @@ export default function TournamentRegistrationPage() {
                 </p>
               )}
 
-              <p className="mt-4 text-xs leading-relaxed text-gray-500 navy:text-slate-400">
-                Автоматическая домашняя сетка учитывает число уникальных
-                игроков: ребаи и аддоны увеличивают призовой фонд, но не меняют
-                количество призовых мест. В разных клубах правила подсчёта поля
-                могут отличаться — согласуй их до начала турнира.
-              </p>
+              
             </section>
             <section className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/60 p-5 navy:border-rose-900 navy:bg-rose-950/20 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -1372,8 +1480,7 @@ export default function TournamentRegistrationPage() {
                   Завершение турнира
                 </h2>
                 <p className="mt-1 text-sm text-gray-600 navy:text-slate-300">
-                  Завершение удалит текущих участников, ребаи, аддоны, суммы и
-                  настройки выплат. Сохранённые шаблоны составов останутся.
+                  Текущий турнир будет очищен. Сохранённые списки игроков останутся.
                 </p>
               </div>
               <button

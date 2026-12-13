@@ -291,7 +291,21 @@ test.describe("Регистрация турнира и призовой фон�
     await expect(
       page.getByRole("button", { name: "Добавить ребай Анна" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Бай-ин", { exact: true })).toBeDisabled();
+    await expect(page.getByLabel("Бай-ин", { exact: true })).toHaveCount(0);
+    const activePlayersTable = page.getByRole("table", {
+      name: "Участники турнира",
+    });
+    await expect(activePlayersTable).toBeVisible();
+    await expect(activePlayersTable.getByRole("row").nth(1)).toContainText([
+      "Анна",
+      "500 ₽",
+      "0",
+      "Нет",
+      "500 ₽",
+    ]);
+    await expect(
+      page.getByText("1 000 ₽", { exact: true }),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Закончить турнир" }).click();
     const finishDialog = page.getByRole("alertdialog", {
