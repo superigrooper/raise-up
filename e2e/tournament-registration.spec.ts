@@ -125,25 +125,6 @@ test.describe("Регистрация турнира и призовой фон�
       page.getByRole("textbox", { name: "Имя игрока 2" }),
     ).toHaveValue("Борис");
 
-    await page.getByRole("button", { name: "Начать турнир" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Турнир идёт" }),
-    ).toBeVisible();
-
-    await page.getByRole("button", { name: "Добавить ребай Анна" }).click();
-    await page.getByRole("button", { name: "Добавить аддон Анна" }).click();
-    await expect(
-      page.getByRole("button", { name: "Убрать аддон Анна" }),
-    ).toBeVisible();
-
-    await loadListButton.click();
-    await expect(
-      page.getByRole("button", { name: "Уменьшить число ребаев Анна" }),
-    ).toBeDisabled();
-    await expect(
-      page.getByRole("button", { name: "Добавить аддон Анна" }),
-    ).toBeVisible();
-
     await page
       .getByRole("button", {
         name: "Редактировать список Пятничная игра",
@@ -164,6 +145,47 @@ test.describe("Регистрация турнира и призовой фон�
     await expect(
       page.getByRole("textbox", { name: "Имя игрока 1" }),
     ).toHaveValue("Анна Смирнова");
+
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Турнир идёт" }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("button", { name: "Добавить ребай Анна Смирнова" })
+      .click();
+    await page
+      .getByRole("button", { name: "Добавить аддон Анна Смирнова" })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Убрать аддон Анна Смирнова" }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Закончить турнир" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Да, закончить турнир" })
+      .click();
+
+    await expect(
+      page.getByRole("heading", { name: "Регистрация турнира" }),
+    ).toBeVisible();
+    await loadListButton.click();
+    await expect(
+      page.getByRole("textbox", { name: "Имя игрока 1" }),
+    ).toHaveValue("Анна Смирнова");
+
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+    await expect(
+      page.getByRole("button", {
+        name: "Уменьшить число ребаев Анна Смирнова",
+      }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("button", {
+        name: "Добавить аддон Анна Смирнова",
+      }),
+    ).toBeVisible();
   });
 
   test("у числовых полей есть кнопки увеличения и уменьшения", async ({
