@@ -7,14 +7,14 @@ import {
   calculatePayoutAmounts,
   calculatePlayerInvestment,
   calculatePrizePool,
-  normalizePayoutRows,
-  rebalancePayoutRows,
   type EntryPrices,
   getDefaultPaidPlaces,
   getPayoutRows,
+  normalizePayoutRows,
   type PayoutProfileId,
   type PayoutRow,
   payoutProfiles,
+  rebalancePayoutRows,
   type TournamentPlayer,
 } from "@/lib/tournamentPayouts";
 import { usePokerStore } from "@/store/usePokerStore";

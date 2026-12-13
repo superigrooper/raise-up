@@ -138,7 +138,6 @@ export function getPayoutRows(
   }));
 }
 
-
 function distributePercentages(total: number, weights: number[]): number[] {
   if (weights.length === 0) return [];
 
