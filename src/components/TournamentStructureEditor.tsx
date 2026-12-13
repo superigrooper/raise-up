@@ -451,7 +451,7 @@ export default function TournamentStructureEditor({
                             .some((nextRow) => !nextRow.isBreak)
                         }
                         onClick={() => recalculateFollowingBlinds(index)}
-                        aria-label={`Пересчитать последующие ББ, начиная с ${row.labelText}`}
+                        aria-label={`Пересчитать ниже: последующие ББ, начиная с ${row.labelText}`}
                         title={
                           customBlindValues
                             ? "Пересчитать последующие ББ с шагом 1"

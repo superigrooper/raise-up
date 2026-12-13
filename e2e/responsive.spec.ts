@@ -231,9 +231,13 @@ test.describe("Адаптивность интерфейса", () => {
       const structureInputs = [
         page.getByRole("spinbutton", {
           name: "Большой блайнд, Уровень 1",
+          exact: true,
         }),
-        page.getByRole("spinbutton", { name: "Анте, Уровень 1" }),
-        page.getByRole("spinbutton", { name: "Длительность, Уровень 1" }),
+        page.getByRole("spinbutton", { name: "Анте, Уровень 1", exact: true }),
+        page.getByRole("spinbutton", {
+          name: "Длительность, Уровень 1",
+          exact: true,
+        }),
       ];
       for (const input of structureInputs) {
         await expect(input).toBeVisible();
