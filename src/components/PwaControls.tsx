@@ -171,7 +171,7 @@ export default function PwaControls() {
   };
 
   return (
-    <div className="relative flex shrink-0 items-center gap-2">
+    <div className="relative flex shrink-0 items-center gap-1 lg:gap-2">
       <span
         title={
           isOnline
@@ -180,12 +180,12 @@ export default function PwaControls() {
         }
         className={
           isOnline
-            ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 navy:bg-emerald-950/40 navy:text-emerald-300"
-            : "inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800 navy:bg-amber-950/50 navy:text-amber-300"
+            ? "inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-1 text-xs font-bold text-emerald-700 navy:bg-emerald-950/40 navy:text-emerald-300 sm:px-2"
+            : "inline-flex items-center gap-1 rounded-full bg-amber-100 px-1.5 py-1 text-xs font-bold text-amber-800 navy:bg-amber-950/50 navy:text-amber-300 sm:px-2"
         }
       >
         <span aria-hidden="true">●</span>
-        <span className="hidden sm:inline">
+        <span className="hidden lg:inline">
           {isOnline ? "Онлайн" : "Офлайн"}
         </span>
       </span>
@@ -204,12 +204,12 @@ export default function PwaControls() {
           }
           aria-expanded={showInstallHelp}
           aria-controls="pwa-install-help"
-          className="inline-flex min-h-10 min-w-9 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 px-2 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-rose-300 sm:px-3 sm:text-sm"
+          className="inline-flex min-h-9 min-w-8 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 px-1.5 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-rose-300 lg:min-h-10 lg:min-w-9 lg:px-3 lg:text-sm"
         >
-          <span className="hidden sm:inline">
+          <span className="hidden lg:inline">
             {installPrompt ? "Установить" : "Как установить"}
           </span>
-          <span aria-hidden="true" className="sm:hidden text-base">
+          <span aria-hidden="true" className="text-base lg:hidden">
             ↓
           </span>
         </button>

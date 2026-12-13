@@ -166,6 +166,89 @@ test.describe("Адаптивность интерфейса", () => {
       });
       await expect(dictionarySearch).toBeVisible();
       await expectInsideViewport(dictionarySearch, viewport.width);
+      const topBar = page.getByTestId("app-top-bar");
+      const topBarPrimary = page.getByTestId("app-top-bar-primary");
+      const topBarActions = page.getByTestId("app-top-bar-actions");
+      await expect(topBar).toBeVisible();
+
+      const topBarDimensions = await topBar.evaluate((element) => ({
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+      }));
+      expect(topBarDimensions.scrollWidth).toBeLessThanOrEqual(
+        topBarDimensions.clientWidth + 1,
+      );
+
+      const [primaryBounds, actionsBounds] = await Promise.all([
+        topBarPrimary.boundingBox(),
+        topBarActions.boundingBox(),
+      ]);
+      if (!primaryBounds || !actionsBounds) {
+        throw new Error("Элементы верхней панели должны иметь размеры");
+      }
+      if (viewport.width < 1024) {
+        expect(actionsBounds.y).toBeGreaterThanOrEqual(
+          primaryBounds.y + primaryBounds.height - 1,
+        );
+      } else {
+        expect(actionsBounds.x).toBeGreaterThanOrEqual(
+          primaryBounds.x + primaryBounds.width - 1,
+        );
+      }
+
+      await page.goto("/timer");
+      await page.getByRole("button", { name: /Настройки/ }).click();
+      await expect(
+        page.getByRole("heading", { name: "Ручная настройка структуры" }),
+      ).toBeVisible();
+
+      const structureList = page.getByTestId("tournament-structure-list");
+      const structureRows = structureList.getByTestId(
+        "tournament-structure-row",
+      );
+      await expect(structureRows.first()).toBeVisible();
+
+      const structureDimensions = await structureList.evaluate((element) => ({
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        rows: Array.from(
+          element.querySelectorAll<HTMLElement>(
+            '[data-testid="tournament-structure-row"]',
+          ),
+        ).map((row) => ({
+          clientWidth: row.clientWidth,
+          scrollWidth: row.scrollWidth,
+        })),
+      }));
+      expect(structureDimensions.scrollWidth).toBeLessThanOrEqual(
+        structureDimensions.clientWidth + 1,
+      );
+      for (const row of structureDimensions.rows) {
+        expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth + 1);
+      }
+
+      const firstStructureRow = structureRows.first();
+      const structureInputs = [
+        page.getByRole("spinbutton", {
+          name: "Большой блайнд, Уровень 1",
+        }),
+        page.getByRole("spinbutton", { name: "Анте, Уровень 1" }),
+        page.getByRole("spinbutton", { name: "Длительность, Уровень 1" }),
+      ];
+      for (const input of structureInputs) {
+        await expect(input).toBeVisible();
+        const [rowBounds, inputBounds] = await Promise.all([
+          firstStructureRow.boundingBox(),
+          input.boundingBox(),
+        ]);
+        if (!rowBounds || !inputBounds) {
+          throw new Error("Поля уровня должны иметь видимую область");
+        }
+        expect(inputBounds.x).toBeGreaterThanOrEqual(rowBounds.x);
+        expect(inputBounds.x + inputBounds.width).toBeLessThanOrEqual(
+          rowBounds.x + rowBounds.width + 1,
+        );
+      }
     });
   }
 });

@@ -276,7 +276,7 @@ export default function TournamentStructureEditor({
 
   return (
     <section className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-900/50">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div>
           <h4 className="text-sm font-bold text-gray-800 navy:text-slate-100">
             Ручная настройка структуры
@@ -290,14 +290,14 @@ export default function TournamentStructureEditor({
         <button
           type="button"
           onClick={resetDraftGrid}
-          className="cursor-pointer rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700"
+          className="w-full cursor-pointer rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 sm:w-auto"
           title="Сформировать таблицу заново по параметрам выше"
         >
           ↻ Сбросить к расчётной структуре
         </button>
       </div>
 
-      <div className="mb-3 flex justify-between rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-500 navy:border-slate-900/50 navy:bg-[#0b0b14]/40">
+      <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-500 navy:border-slate-900/50 navy:bg-[#0b0b14]/40">
         <span>
           Всего блоков:{" "}
           <strong className="text-gray-900 navy:text-slate-100">
@@ -307,7 +307,10 @@ export default function TournamentStructureEditor({
         <span>Обычная структура</span>
       </div>
 
-      <main className="max-h-[500px] space-y-1 overflow-y-auto rounded-xl border border-gray-100 bg-gray-50/50 p-4 navy:border-slate-900/50 navy:bg-[#0b0b14]/20">
+      <main
+        data-testid="tournament-structure-list"
+        className="max-h-[500px] min-w-0 space-y-1 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-gray-100 bg-gray-50/50 p-2 navy:border-slate-900/50 navy:bg-[#0b0b14]/20 sm:p-3 lg:p-4"
+      >
         <InsertionBar index={0} />
         {draftGrid.map((row, index) => {
           const breakNumber = row.isBreak
@@ -334,96 +337,12 @@ export default function TournamentStructureEditor({
               className="group space-y-1"
             >
               <div
-                className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition-colors lg:flex-nowrap ${row.isBreak ? "border-amber-500/20 bg-amber-500/5 text-amber-500" : "border-gray-200 bg-white navy:border-slate-850 navy:bg-[#0b0b14]"}`}
+                className={`grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 rounded-xl border p-3 transition-colors ${row.isBreak ? "border-amber-500/20 bg-amber-500/5 text-amber-500" : "border-gray-200 bg-white navy:border-slate-850 navy:bg-[#0b0b14]"}`}
               >
-                <div className="flex min-w-[100px] items-center gap-2">
-                  <span className="truncate rounded-md bg-gray-100 px-2 py-1 text-xs font-black uppercase text-gray-700 navy:bg-slate-900 navy:text-slate-300">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="max-w-full truncate rounded-md bg-gray-100 px-2 py-1 text-xs font-black uppercase text-gray-700 navy:bg-slate-900 navy:text-slate-300">
                     {row.labelText}
                   </span>
-                </div>
-
-                <div className="flex min-w-0 flex-1 flex-wrap items-center justify-start gap-2 lg:flex-nowrap lg:justify-end xl:gap-3">
-                  {row.isBreak ? (
-                    <div className="flex-1 text-xs font-bold uppercase tracking-wider text-amber-500/80">
-                      ☕ Перерыв
-                    </div>
-                  ) : (
-                    <>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
-                          ББ:
-                        </span>
-                        <ValidatedNumberInput
-                          inputRef={(element) => {
-                            bigBlindInputRefs.current[index] = element;
-                          }}
-                          controlLabel={`Большой блайнд, ${row.labelText}`}
-                          value={Number(row.bb)}
-                          min={customBlindValues ? 1 : 2}
-                          blindScale
-                          customValues={customBlindValues}
-                          onChange={(bb) => updateDraftRow(index, { bb })}
-                          className="w-20 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs font-extrabold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
-                        />
-                        <button
-                          type="button"
-                          disabled={
-                            !draftGrid
-                              .slice(index + 1)
-                              .some((nextRow) => !nextRow.isBreak)
-                          }
-                          onClick={() => recalculateFollowingBlinds(index)}
-                          title={
-                            customBlindValues
-                              ? "Пересчитать последующие ББ с шагом 1"
-                              : "Пересчитать последующие ББ по стандартной сетке"
-                          }
-                          className="whitespace-nowrap rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-[10px] font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-400"
-                        >
-                          Пересчитать ниже
-                        </button>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
-                          МБ:
-                        </span>
-                        <span className="w-14 text-center font-mono text-xs font-bold text-gray-400">
-                          ({row.sb})
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
-                          {config.anteMode === "bb" ? "BB Ante:" : "Анте:"}
-                        </span>
-                        <ValidatedNumberInput
-                          controlLabel={`Анте, ${row.labelText}`}
-                          value={Number(row.ante)}
-                          min={0}
-                          disabled={!config.useAnte}
-                          onChange={(ante) => updateDraftRow(index, { ante })}
-                          className="w-16 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-amber-500 disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
-                        />
-                      </div>
-                    </>
-                  )}
-
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <span className="whitespace-nowrap text-[11px] font-bold uppercase text-gray-400">
-                      Мин:
-                    </span>
-                    <ValidatedNumberInput
-                      inputRef={(element) => {
-                        durationInputRefs.current[index] = element;
-                      }}
-                      controlLabel={durationControlLabel}
-                      value={row.duration}
-                      min={1}
-                      onChange={(duration) =>
-                        updateDraftRow(index, { duration })
-                      }
-                      className="w-14 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
-                    />
-                  </div>
                 </div>
 
                 <button
@@ -432,12 +351,119 @@ export default function TournamentStructureEditor({
                   }}
                   type="button"
                   onClick={() => removeDraftRow(index)}
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent bg-gray-100 text-xs font-bold text-gray-400 transition-all hover:border-red-500/20 hover:text-[#e94560] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:bg-slate-900"
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-gray-100 text-xs font-bold text-gray-400 transition-all hover:border-red-500/20 hover:text-[#e94560] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:bg-slate-900"
                   title="Удалить эту строку"
                   aria-label={removeControlLabel}
                 >
                   ✕
                 </button>
+
+                {row.isBreak ? (
+                  <div className="col-span-2 grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2">
+                    <div className="flex min-h-9 min-w-0 items-center rounded-md bg-amber-500/10 px-3 text-xs font-bold uppercase tracking-wider text-amber-500/80">
+                      ☕ Перерыв
+                    </div>
+                    <div className="min-w-0">
+                      <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
+                        Мин:
+                      </span>
+                      <ValidatedNumberInput
+                        inputRef={(element) => {
+                          durationInputRefs.current[index] = element;
+                        }}
+                        controlLabel={durationControlLabel}
+                        value={row.duration}
+                        min={1}
+                        onChange={(duration) =>
+                          updateDraftRow(index, { duration })
+                        }
+                        className="w-14 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="col-span-2 grid min-w-0 grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="min-w-0">
+                      <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
+                        ББ:
+                      </span>
+                      <ValidatedNumberInput
+                        inputRef={(element) => {
+                          bigBlindInputRefs.current[index] = element;
+                        }}
+                        controlLabel={`Большой блайнд, ${row.labelText}`}
+                        value={Number(row.bb)}
+                        min={customBlindValues ? 1 : 2}
+                        blindScale
+                        customValues={customBlindValues}
+                        onChange={(bb) => updateDraftRow(index, { bb })}
+                        className="w-16 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs font-extrabold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
+                        МБ:
+                      </span>
+                      <span className="flex min-h-9 w-16 items-center justify-center rounded-md bg-gray-50 px-2 text-center font-mono text-xs font-bold text-gray-400 navy:bg-slate-900">
+                        ({row.sb})
+                      </span>
+                    </div>
+
+                    <div className="min-w-0">
+                      <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
+                        {config.anteMode === "bb" ? "BB Ante:" : "Анте:"}
+                      </span>
+                      <ValidatedNumberInput
+                        controlLabel={`Анте, ${row.labelText}`}
+                        value={Number(row.ante)}
+                        min={0}
+                        disabled={!config.useAnte}
+                        onChange={(ante) => updateDraftRow(index, { ante })}
+                        className="w-14 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-amber-500 disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
+                        Мин:
+                      </span>
+                      <ValidatedNumberInput
+                        inputRef={(element) => {
+                          durationInputRefs.current[index] = element;
+                        }}
+                        controlLabel={durationControlLabel}
+                        value={row.duration}
+                        min={1}
+                        onChange={(duration) =>
+                          updateDraftRow(index, { duration })
+                        }
+                        className="w-14 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
+                      />
+                    </div>
+
+                    <div className="col-span-1 flex justify-start sm:col-span-2 lg:col-span-4 lg:justify-end">
+                      <button
+                        type="button"
+                        disabled={
+                          !draftGrid
+                            .slice(index + 1)
+                            .some((nextRow) => !nextRow.isBreak)
+                        }
+                        onClick={() => recalculateFollowingBlinds(index)}
+                        aria-label={`Пересчитать последующие ББ, начиная с ${row.labelText}`}
+                        title={
+                          customBlindValues
+                            ? "Пересчитать последующие ББ с шагом 1"
+                            : "Пересчитать последующие ББ по стандартной сетке"
+                        }
+                        className="min-h-8 w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-1 text-[10px] font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-400 sm:w-auto"
+                      >
+                        Пересчитать ниже
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
               <InsertionBar index={index + 1} />
             </div>

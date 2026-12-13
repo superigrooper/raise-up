@@ -1,4 +1,5 @@
 "use client";
+
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
 
@@ -20,17 +21,7 @@ export function ThemeSelector() {
   return (
     <fieldset
       aria-label="Выбор темы"
-      className="
-    flex 
-    gap-1.5
-    bg-gray-200/50 
-    navy:bg-[#0b0b14] 
-    p-1 
-    rounded-xl 
-    border 
-    border-gray-300 
-    navy:border-slate-800 
-    transition-colors min-w-0"
+      className="flex shrink-0 items-center gap-1 rounded-xl border border-gray-300 bg-gray-200/50 p-0.5 transition-colors navy:border-slate-800 navy:bg-[#0b0b14] sm:gap-1.5 sm:p-1"
     >
       <legend className="sr-only">Выбор темы</legend>
       {themes.map((t) => (
@@ -43,25 +34,10 @@ export function ThemeSelector() {
           aria-pressed={theme === t.id}
           data-theme-choice={t.id}
           onClick={() => setTheme(t.id)}
-          className={`theme-choice flex 
-            items-center 
-            gap-1.5 
-            px-3 
-            py-1 
-            text-xs 
-            font-bold 
-            rounded-lg 
-            border 
-            transition-all 
-            cursor-pointer
-            ${
-              theme === t.id
-                ? "bg-[#e94560] text-white border-[#e94560] shadow-sm"
-                : "bg-transparent text-gray-600 navy:text-slate-400 border-transparent hover:text-gray-900 navy:hover:text-slate-200"
-            }`}
+          className={`theme-choice flex min-h-8 items-center justify-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold transition-all ${theme === t.id ? "border-[#e94560] bg-[#e94560] text-white shadow-sm" : "border-transparent bg-transparent text-gray-600 hover:text-gray-900 navy:text-slate-400 navy:hover:text-slate-200"} lg:gap-1.5 lg:px-3`}
         >
-          <span>{t.icon}</span>
-          <span className="hidden sm:inline">{t.name}</span>
+          <span aria-hidden="true">{t.icon}</span>
+          <span className="hidden lg:inline">{t.name}</span>
         </button>
       ))}
     </fieldset>
