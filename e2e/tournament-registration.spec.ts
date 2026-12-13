@@ -49,9 +49,10 @@ test.describe("Регистрация турнира и призовой фон�
     await expect(payoutInputs.nth(0)).toHaveValue("70");
   });
 
-  test("позволяет вручную менять доли и число призовых мест", async ({
+  test("позволяет вручную менять доли и число призовых мест без скачка интерфейса", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/registration");
 
     const addPlayerButton = page.getByRole("button", {
@@ -66,7 +67,25 @@ test.describe("Регистрация турнира и призовой фон�
       name: "Доля, %",
       exact: true,
     });
+    const payoutModeActions = page.getByTestId("payout-mode-actions");
+    const restoreAutomaticButton = page.getByTestId(
+      "restore-automatic-payouts",
+    );
+
+    await expect(restoreAutomaticButton).toHaveCSS("visibility", "hidden");
+    await expect(restoreAutomaticButton).toBeDisabled();
+    const automaticModeHeight = await payoutModeActions.evaluate(
+      (element) => element.getBoundingClientRect().height,
+    );
+
     await shares.nth(0).fill("75");
+    await expect(restoreAutomaticButton).toHaveCSS("visibility", "visible");
+    await expect(restoreAutomaticButton).toBeEnabled();
+    const manualModeHeight = await payoutModeActions.evaluate(
+      (element) => element.getBoundingClientRect().height,
+    );
+    expect(manualModeHeight).toBe(automaticModeHeight);
+
     await expect(shares.nth(0)).toHaveValue("75");
     await expect(shares.nth(1)).toHaveValue("25");
 

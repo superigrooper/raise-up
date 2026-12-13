@@ -1393,23 +1393,28 @@ export default function TournamentRegistrationPage() {
                 ))}
               </div>
 
-              <div className="mt-4 flex flex-col gap-3 rounded-xl bg-gray-50 p-3 navy:bg-[#0b0b14] sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-gray-600 navy:text-slate-300">
+              <div
+                data-testid="payout-mode-actions"
+                className="mt-4 flex flex-col gap-3 rounded-xl bg-gray-50 p-3 navy:bg-[#0b0b14] sm:flex-row sm:items-center sm:justify-between"
+              >
+                <p className="flex min-h-12 items-center text-sm text-gray-600 navy:text-slate-300">
                   {autoPayouts
                     ? players.length > 0
                       ? `Автоподбор: ${players.length} игроков — ${getDefaultPaidPlaces(players.length)} призовых мест.`
                       : "Добавь игроков — количество призовых мест подберётся автоматически."
                     : "Ручная настройка: изменения сохраняются при добавлении игроков."}
                 </p>
-                {!autoPayouts && (
-                  <button
-                    type="button"
-                    onClick={restoreAutomaticPayouts}
-                    className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 hover:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
-                  >
-                    Вернуть автоматическую сетку
-                  </button>
-                )}
+                <button
+                  data-testid="restore-automatic-payouts"
+                  type="button"
+                  disabled={autoPayouts}
+                  aria-hidden={autoPayouts}
+                  tabIndex={autoPayouts ? -1 : 0}
+                  onClick={restoreAutomaticPayouts}
+                  className={`min-h-9 shrink-0 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 hover:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 ${autoPayouts ? "invisible" : "visible"}`}
+                >
+                  Вернуть автоматическую сетку
+                </button>
               </div>
 
               <div className="mt-4 space-y-2">
