@@ -302,7 +302,9 @@ test.describe("Регистрация турнира и призовой фон�
     const annaCells = annaRow.getByRole("cell");
     await expect(annaCells).toHaveCount(4);
     await expect(annaCells.nth(0)).toHaveText("500 ₽");
-    await expect(annaCells.nth(1).getByText("0", { exact: true })).toBeVisible();
+    await expect(
+      annaCells.nth(1).getByText("0", { exact: true }),
+    ).toBeVisible();
     await expect(annaCells.nth(2)).toHaveText("Нет");
     await expect(annaCells.nth(3)).toHaveText("500 ₽");
     await expect(page.getByText(/1\s+000 ₽/)).toBeVisible();
