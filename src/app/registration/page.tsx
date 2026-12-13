@@ -660,555 +660,555 @@ export default function TournamentRegistrationPage() {
 
         {!isStarted && (
           <>
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224] md:p-6">
-          <div className="mb-4">
-            <h2 className="text-xl font-extrabold text-gray-900 navy:text-white">
-              Стоимость входов
-            </h2>
-            <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
-              Укажи суммы один раз — они автоматически применяются ко всем
-              зарегистрированным игрокам.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div>
-              <label
-                htmlFor="registration-buy-in"
-                className="mb-1.5 block text-xs font-bold text-gray-600 navy:text-slate-300"
-              >
-                Бай-ин
-              </label>
-              <NumberStepper
-                id="registration-buy-in"
-                disabled={isStarted}
-                label="Бай-ин"
-                min={0}
-                step={1}
-                value={prices.buyIn}
-                onChange={(value) => updatePrice("buyIn", value)}
-                className="bg-gray-50 navy:bg-[#0b0b14]"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="registration-rebuy"
-                className="mb-1.5 block text-xs font-bold text-gray-600 navy:text-slate-300"
-              >
-                Ребай
-              </label>
-              <NumberStepper
-                id="registration-rebuy"
-                disabled={isStarted}
-                label="Ребай"
-                min={0}
-                step={1}
-                value={prices.rebuy}
-                onChange={(value) => updatePrice("rebuy", value)}
-                className="bg-gray-50 navy:bg-[#0b0b14]"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="registration-addon"
-                className="mb-1.5 block text-xs font-bold text-gray-600 navy:text-slate-300"
-              >
-                Аддон
-              </label>
-              <NumberStepper
-                id="registration-addon"
-                disabled={isStarted}
-                label="Аддон"
-                min={0}
-                step={1}
-                value={prices.addon}
-                onChange={(value) => updatePrice("addon", value)}
-                className="bg-gray-50 navy:bg-[#0b0b14]"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="registration-currency"
-                className="mb-1.5 block text-xs font-bold text-gray-600 navy:text-slate-300"
-              >
-                Валюта
-              </label>
-              <input
-                id="registration-currency"
-                type="text"
-                disabled={isStarted}
-                maxLength={6}
-                value={currency}
-                onChange={(event) => setCurrency(event.target.value)}
-                placeholder="₽"
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-bold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#0b0b14] navy:text-white"
-              />
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224] md:p-6">
-          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-xl font-extrabold text-gray-900 navy:text-white">
-                Участники турнира
-              </h2>
-              <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
-                {isStarted
-                  ? "Турнир начался. Здесь ведётся учёт ребаев, аддонов и вложений каждого участника."
-                  : "Добавь участников и задай стоимость входов. После старта появятся учёт ребаев, аддонов и распределение призовых мест."}
-              </p>
-            </div>
-            {!isStarted && (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSavingPlayerList((current) => !current);
-                    setPlayerListFeedback("");
-                  }}
-                  disabled={players.length === 0}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:border-[#e94560] disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
-                >
-                  Сохранить список игроков
-                </button>
-                {activeSavedListId && (
-                  <button
-                    type="button"
-                    onClick={updateActivePlayerList}
-                    disabled={players.every((player) => !player.name.trim())}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-200"
-                  >
-                    Обновить сохранённый список
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={addPlayer}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e94560] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#d93652]"
-                >
-                  + Добавить игрока
-                </button>
-              </div>
-            )}
-          </div>
-
-          {!isStarted && isSavingPlayerList && (
-            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50/60 p-4 navy:border-rose-900 navy:bg-rose-950/20">
-              <label
-                htmlFor="saved-player-list-name"
-                className="mb-1.5 block text-xs font-bold text-gray-700 navy:text-slate-200"
-              >
-                Название списка игроков
-              </label>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  id="saved-player-list-name"
-                  type="text"
-                  value={newPlayerListName}
-                  onChange={(event) => setNewPlayerListName(event.target.value)}
-                  placeholder="Например, Пятничная игра"
-                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-white"
-                />
-                <button
-                  type="button"
-                  onClick={saveCurrentPlayerList}
-                  disabled={
-                    !newPlayerListName.trim() ||
-                    players.every((player) => !player.name.trim())
-                  }
-                  className="min-h-11 rounded-lg bg-[#e94560] px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Сохранить список
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsSavingPlayerList(false)}
-                  className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-bold text-gray-700 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
-                >
-                  Отмена
-                </button>
-              </div>
-              <p className="mt-2 text-xs text-gray-500 navy:text-slate-400">
-                Сохраняются только имена. При загрузке нового списка счётчики
-                ребаев и аддонов будут сброшены.
-              </p>
-            </div>
-          )}
-
-          {players.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-gray-300 p-8 text-center navy:border-slate-700">
-              <p className="font-bold text-gray-700 navy:text-slate-200">
-                Пока нет зарегистрированных игроков
-              </p>
-              <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
-                Добавь первого участника, чтобы начать вести призовой фонд.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {players.map((player, index) => {
-                const playerInvestment = calculatePlayerInvestment(
-                  player,
-                  prices,
-                );
-                const playerLabel = player.name.trim() || `игрока ${index + 1}`;
-
-                return (
-                  <article
-                    key={player.id}
-                    className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 navy:border-slate-800 navy:bg-[#0b0b14]/50"
-                  >
-                    {isStarted ? (
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-black text-gray-500 navy:bg-slate-900 navy:text-slate-300">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <p className="min-w-0 flex-1 truncate py-2.5 text-sm font-bold text-gray-900 navy:text-white">
-                          {player.name}
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-black text-gray-500 navy:bg-slate-900 navy:text-slate-300">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <label
-                          className="sr-only"
-                          htmlFor={`player-name-${player.id}`}
-                        >
-                          Имя игрока {index + 1}
-                        </label>
-                        <input
-                          id={`player-name-${player.id}`}
-                          type="text"
-                          value={player.name}
-                          onChange={(event) =>
-                            updatePlayer(player.id, {
-                              name: event.target.value,
-                            })
-                          }
-                          placeholder="Имя игрока"
-                          className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-bold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-white"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removePlayer(player.id)}
-                          aria-label={`Удалить ${playerLabel}`}
-                          title="Удалить игрока"
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:border-rose-300 hover:text-rose-600 navy:border-slate-700 navy:bg-[#121224] navy:text-slate-300"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    )}
-
-                    {isStarted && (
-                      <>
-                        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                          <div className="rounded-lg border border-gray-200 bg-white p-3 navy:border-slate-800 navy:bg-[#121224]">
-                            <p className="text-xs text-gray-500 navy:text-slate-400">
-                              Бай-ин
-                            </p>
-                            <p className="mt-1 text-sm font-bold tabular-nums text-gray-900 navy:text-white">
-                              {formatMoney(prices.buyIn)}
-                            </p>
-                          </div>
-
-                          <div className="rounded-lg border border-gray-200 bg-white p-3 navy:border-slate-800 navy:bg-[#121224]">
-                            <p className="mb-2 text-xs text-gray-500 navy:text-slate-400">
-                              Ребаи:{" "}
-                              <strong className="text-gray-900 navy:text-white">
-                                {player.rebuys}
-                              </strong>
-                            </p>
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updatePlayer(player.id, {
-                                    rebuys: Math.max(0, player.rebuys - 1),
-                                  })
-                                }
-                                disabled={player.rebuys === 0}
-                                aria-label={`Уменьшить число ребаев ${playerLabel}`}
-                                className="h-8 w-8 rounded-lg border border-gray-200 text-sm font-bold text-gray-700 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:text-slate-200"
-                              >
-                                −
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updatePlayer(player.id, {
-                                    rebuys: player.rebuys + 1,
-                                  })
-                                }
-                                aria-label={`Добавить ребай ${playerLabel}`}
-                                className="min-h-8 flex-1 rounded-lg bg-rose-50 px-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 navy:bg-rose-950/40 navy:text-rose-200"
-                              >
-                                + Ребай
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="rounded-lg border border-gray-200 bg-white p-3 navy:border-slate-800 navy:bg-[#121224]">
-                            <p className="mb-2 text-xs text-gray-500 navy:text-slate-400">
-                              Аддон
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updatePlayer(player.id, {
-                                  hasAddon: !player.hasAddon,
-                                })
-                              }
-                              aria-pressed={player.hasAddon}
-                              aria-label={
-                                player.hasAddon
-                                  ? `Убрать аддон ${playerLabel}`
-                                  : `Добавить аддон ${playerLabel}`
-                              }
-                              className={[
-                                "min-h-8 w-full rounded-lg px-2 text-xs font-bold transition-colors",
-                                player.hasAddon
-                                  ? "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-200"
-                                  : "bg-gray-100 text-gray-700 hover:bg-emerald-50 navy:bg-slate-900 navy:text-slate-200",
-                              ].join(" ")}
-                            >
-                              {player.hasAddon ? "Учтён ✓" : "+ Аддон"}
-                            </button>
-                          </div>
-
-                          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 navy:border-emerald-900 navy:bg-emerald-950/30">
-                            <p className="text-xs text-emerald-800 navy:text-emerald-300">
-                              Всего вложено
-                            </p>
-                            <p className="mt-1 text-sm font-black tabular-nums text-emerald-950 navy:text-emerald-100">
-                              {formatMoney(playerInvestment)}
-                            </p>
-                          </div>
-                        </div>
-                        <p className="mt-2 text-right text-xs text-gray-500 navy:text-slate-500">
-                          Ребаи: {formatMoney(player.rebuys * prices.rebuy)}
-                          {player.hasAddon
-                            ? ` · Аддон: ${formatMoney(prices.addon)}`
-                            : ""}
-                        </p>
-                      </>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-
-          {!isStarted && playerListFeedback && (
-            <output className="mt-4 block rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 navy:bg-[#0b0b14] navy:text-slate-300">
-              {playerListFeedback}
-            </output>
-          )}
-
-          {!isStarted && savedPlayerLists.length > 0 && (
-            <div className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-800">
-              <div className="mb-3">
-                <h3 className="text-base font-extrabold text-gray-900 navy:text-white">
-                  Сохранённые списки игроков
-                </h3>
-                <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-                  Выбери готовый состав или отредактируй сохранённые имена.
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224] md:p-6">
+              <div className="mb-4">
+                <h2 className="text-xl font-extrabold text-gray-900 navy:text-white">
+                  Стоимость входов
+                </h2>
+                <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
+                  Укажи суммы один раз — они автоматически применяются ко всем
+                  зарегистрированным игрокам.
                 </p>
               </div>
-              <div className="grid gap-3 lg:grid-cols-2">
-                {savedPlayerLists.map((list) => (
-                  <article
-                    key={list.id}
-                    className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 navy:border-slate-800 navy:bg-[#0b0b14]/50"
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div>
+                  <label
+                    htmlFor="registration-buy-in"
+                    className="mb-1.5 block text-xs font-bold text-gray-600 navy:text-slate-300"
                   >
-                    {editingSavedListId === list.id ? (
-                      <div className="space-y-3">
-                        <div>
-                          <label
-                            htmlFor={`edit-player-list-title-${list.id}`}
-                            className="mb-1 block text-xs font-bold text-gray-600 navy:text-slate-300"
-                          >
-                            Название списка
-                          </label>
-                          <input
-                            id={`edit-player-list-title-${list.id}`}
-                            type="text"
-                            value={editingSavedListName}
-                            onChange={(event) =>
-                              setEditingSavedListName(event.target.value)
-                            }
-                            className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-white"
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          {editingSavedListPlayers.map((player, index) => (
-                            <div
-                              key={player.id}
-                              className="flex min-w-0 items-center gap-2"
-                            >
-                              <label
-                                className="sr-only"
-                                htmlFor={`edit-player-${player.id}`}
-                              >
-                                Игрок {index + 1} в списке {list.name}
-                              </label>
-                              <input
-                                id={`edit-player-${player.id}`}
-                                type="text"
-                                value={player.name}
-                                onChange={(event) =>
-                                  setEditingSavedListPlayers((current) =>
-                                    current.map((item) =>
-                                      item.id === player.id
-                                        ? { ...item, name: event.target.value }
-                                        : item,
-                                    ),
-                                  )
-                                }
-                                className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-white"
-                              />
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setEditingSavedListPlayers((current) =>
-                                    current.filter(
-                                      (item) => item.id !== player.id,
-                                    ),
-                                  )
-                                }
-                                disabled={editingSavedListPlayers.length <= 1}
-                                aria-label={`Удалить игрока ${index + 1} из списка ${list.name}`}
-                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:border-rose-300 hover:text-rose-600 disabled:opacity-30 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-300"
-                              >
-                                ×
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setEditingSavedListPlayers((current) => [
-                                ...current,
-                                { id: createLocalId("saved-player"), name: "" },
-                              ])
-                            }
-                            className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 hover:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
-                          >
-                            + Добавить игрока
-                          </button>
-                          <button
-                            type="button"
-                            onClick={saveEditedPlayerList}
-                            disabled={
-                              !editingSavedListName.trim() ||
-                              editingSavedListPlayers.every(
-                                (player) => !player.name.trim(),
-                              )
-                            }
-                            className="min-h-9 rounded-lg bg-[#e94560] px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            Сохранить изменения
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingSavedListId(null)}
-                            className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
-                          >
-                            Отмена
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <h4 className="font-bold text-gray-900 navy:text-white">
-                                {list.name}
-                              </h4>
-                              {activeSavedListId === list.id && (
-                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-200">
-                                  Текущий список
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-                              {list.players.length} игроков · обновлён{" "}
-                              {new Date(list.updatedAt).toLocaleDateString(
-                                "ru-RU",
-                              )}
+                    Бай-ин
+                  </label>
+                  <NumberStepper
+                    id="registration-buy-in"
+                    disabled={isStarted}
+                    label="Бай-ин"
+                    min={0}
+                    step={1}
+                    value={prices.buyIn}
+                    onChange={(value) => updatePrice("buyIn", value)}
+                    className="bg-gray-50 navy:bg-[#0b0b14]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="registration-rebuy"
+                    className="mb-1.5 block text-xs font-bold text-gray-600 navy:text-slate-300"
+                  >
+                    Ребай
+                  </label>
+                  <NumberStepper
+                    id="registration-rebuy"
+                    disabled={isStarted}
+                    label="Ребай"
+                    min={0}
+                    step={1}
+                    value={prices.rebuy}
+                    onChange={(value) => updatePrice("rebuy", value)}
+                    className="bg-gray-50 navy:bg-[#0b0b14]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="registration-addon"
+                    className="mb-1.5 block text-xs font-bold text-gray-600 navy:text-slate-300"
+                  >
+                    Аддон
+                  </label>
+                  <NumberStepper
+                    id="registration-addon"
+                    disabled={isStarted}
+                    label="Аддон"
+                    min={0}
+                    step={1}
+                    value={prices.addon}
+                    onChange={(value) => updatePrice("addon", value)}
+                    className="bg-gray-50 navy:bg-[#0b0b14]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="registration-currency"
+                    className="mb-1.5 block text-xs font-bold text-gray-600 navy:text-slate-300"
+                  >
+                    Валюта
+                  </label>
+                  <input
+                    id="registration-currency"
+                    type="text"
+                    disabled={isStarted}
+                    maxLength={6}
+                    value={currency}
+                    onChange={(event) => setCurrency(event.target.value)}
+                    placeholder="₽"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-bold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#0b0b14] navy:text-white"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224] md:p-6">
+              <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-xl font-extrabold text-gray-900 navy:text-white">
+                    Участники турнира
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
+                    {isStarted
+                      ? "Турнир начался. Здесь ведётся учёт ребаев, аддонов и вложений каждого участника."
+                      : "Добавь участников и задай стоимость входов. После старта появятся учёт ребаев, аддонов и распределение призовых мест."}
+                  </p>
+                </div>
+                {!isStarted && (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsSavingPlayerList((current) => !current);
+                        setPlayerListFeedback("");
+                      }}
+                      disabled={players.length === 0}
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:border-[#e94560] disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
+                    >
+                      Сохранить список игроков
+                    </button>
+                    {activeSavedListId && (
+                      <button
+                        type="button"
+                        onClick={updateActivePlayerList}
+                        disabled={players.every((player) => !player.name.trim())}
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-200"
+                      >
+                        Обновить сохранённый список
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={addPlayer}
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e94560] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#d93652]"
+                    >
+                      + Добавить игрока
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {!isStarted && isSavingPlayerList && (
+                <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50/60 p-4 navy:border-rose-900 navy:bg-rose-950/20">
+                  <label
+                    htmlFor="saved-player-list-name"
+                    className="mb-1.5 block text-xs font-bold text-gray-700 navy:text-slate-200"
+                  >
+                    Название списка игроков
+                  </label>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      id="saved-player-list-name"
+                      type="text"
+                      value={newPlayerListName}
+                      onChange={(event) => setNewPlayerListName(event.target.value)}
+                      placeholder="Например, Пятничная игра"
+                      className="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={saveCurrentPlayerList}
+                      disabled={
+                        !newPlayerListName.trim() ||
+                        players.every((player) => !player.name.trim())
+                      }
+                      className="min-h-11 rounded-lg bg-[#e94560] px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Сохранить список
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsSavingPlayerList(false)}
+                      className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-bold text-gray-700 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
+                    >
+                      Отмена
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs text-gray-500 navy:text-slate-400">
+                    Сохраняются только имена. При загрузке нового списка счётчики
+                    ребаев и аддонов будут сброшены.
+                  </p>
+                </div>
+              )}
+
+              {players.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-gray-300 p-8 text-center navy:border-slate-700">
+                  <p className="font-bold text-gray-700 navy:text-slate-200">
+                    Пока нет зарегистрированных игроков
+                  </p>
+                  <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
+                    Добавь первого участника, чтобы начать вести призовой фонд.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {players.map((player, index) => {
+                    const playerInvestment = calculatePlayerInvestment(
+                      player,
+                      prices,
+                    );
+                    const playerLabel = player.name.trim() || `игрока ${index + 1}`;
+
+                    return (
+                      <article
+                        key={player.id}
+                        className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 navy:border-slate-800 navy:bg-[#0b0b14]/50"
+                      >
+                        {isStarted ? (
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-black text-gray-500 navy:bg-slate-900 navy:text-slate-300">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <p className="min-w-0 flex-1 truncate py-2.5 text-sm font-bold text-gray-900 navy:text-white">
+                              {player.name}
                             </p>
                           </div>
-                          <div className="flex flex-wrap gap-2">
-                            <button
-                              type="button"
-                              onClick={() => loadSavedPlayerList(list)}
-                              aria-label={`Загрузить список ${list.name}`}
-                              className="min-h-9 rounded-lg bg-[#e94560] px-3 text-xs font-bold text-white"
+                        ) : (
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-black text-gray-500 navy:bg-slate-900 navy:text-slate-300">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <label
+                              className="sr-only"
+                              htmlFor={`player-name-${player.id}`}
                             >
-                              Загрузить
-                            </button>
+                              Имя игрока {index + 1}
+                            </label>
+                            <input
+                              id={`player-name-${player.id}`}
+                              type="text"
+                              value={player.name}
+                              onChange={(event) =>
+                                updatePlayer(player.id, {
+                                  name: event.target.value,
+                                })
+                              }
+                              placeholder="Имя игрока"
+                              className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-bold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-white"
+                            />
                             <button
                               type="button"
-                              onClick={() => startEditingSavedPlayerList(list)}
-                              aria-label={`Редактировать список ${list.name}`}
-                              className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 hover:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
-                            >
-                              Изменить
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => deleteSavedPlayerList(list)}
-                              aria-label={`Удалить список ${list.name}`}
-                              className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:border-rose-300 hover:text-rose-600 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-300"
+                              onClick={() => removePlayer(player.id)}
+                              aria-label={`Удалить ${playerLabel}`}
+                              title="Удалить игрока"
+                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:border-rose-300 hover:text-rose-600 navy:border-slate-700 navy:bg-[#121224] navy:text-slate-300"
                             >
                               ×
                             </button>
                           </div>
-                        </div>
-                        <ul className="mt-3 flex flex-wrap gap-1.5">
-                          {list.players.map((player) => (
-                            <li
-                              key={player.id}
-                              className="rounded-md bg-white px-2 py-1 text-xs text-gray-600 navy:bg-slate-900 navy:text-slate-300"
-                            >
-                              {player.name}
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-          {!isStarted && (
-            <div className="mt-5 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4 navy:border-rose-900 navy:bg-rose-950/20 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="font-bold text-gray-900 navy:text-white">
-                  Регистрация участников завершена?
-                </h3>
-                <p className="mt-1 text-sm text-gray-600 navy:text-slate-300">
-                  Для старта нужно указать не менее двух игроков и заполнить все
-                  имена.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={startTournament}
-                disabled={!canStartTournament}
-                className="min-h-11 shrink-0 rounded-xl bg-[#e94560] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#d93652] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Начать турнир
-              </button>
-            </div>
-          )}
-        </section>
+                        )}
+
+                        {isStarted && (
+                          <>
+                            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                              <div className="rounded-lg border border-gray-200 bg-white p-3 navy:border-slate-800 navy:bg-[#121224]">
+                                <p className="text-xs text-gray-500 navy:text-slate-400">
+                                  Бай-ин
+                                </p>
+                                <p className="mt-1 text-sm font-bold tabular-nums text-gray-900 navy:text-white">
+                                  {formatMoney(prices.buyIn)}
+                                </p>
+                              </div>
+
+                              <div className="rounded-lg border border-gray-200 bg-white p-3 navy:border-slate-800 navy:bg-[#121224]">
+                                <p className="mb-2 text-xs text-gray-500 navy:text-slate-400">
+                                  Ребаи:{" "}
+                                  <strong className="text-gray-900 navy:text-white">
+                                    {player.rebuys}
+                                  </strong>
+                                </p>
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updatePlayer(player.id, {
+                                        rebuys: Math.max(0, player.rebuys - 1),
+                                      })
+                                    }
+                                    disabled={player.rebuys === 0}
+                                    aria-label={`Уменьшить число ребаев ${playerLabel}`}
+                                    className="h-8 w-8 rounded-lg border border-gray-200 text-sm font-bold text-gray-700 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:text-slate-200"
+                                  >
+                                    −
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updatePlayer(player.id, {
+                                        rebuys: player.rebuys + 1,
+                                      })
+                                    }
+                                    aria-label={`Добавить ребай ${playerLabel}`}
+                                    className="min-h-8 flex-1 rounded-lg bg-rose-50 px-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 navy:bg-rose-950/40 navy:text-rose-200"
+                                  >
+                                    + Ребай
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div className="rounded-lg border border-gray-200 bg-white p-3 navy:border-slate-800 navy:bg-[#121224]">
+                                <p className="mb-2 text-xs text-gray-500 navy:text-slate-400">
+                                  Аддон
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updatePlayer(player.id, {
+                                      hasAddon: !player.hasAddon,
+                                    })
+                                  }
+                                  aria-pressed={player.hasAddon}
+                                  aria-label={
+                                    player.hasAddon
+                                      ? `Убрать аддон ${playerLabel}`
+                                      : `Добавить аддон ${playerLabel}`
+                                  }
+                                  className={[
+                                    "min-h-8 w-full rounded-lg px-2 text-xs font-bold transition-colors",
+                                    player.hasAddon
+                                      ? "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-200"
+                                      : "bg-gray-100 text-gray-700 hover:bg-emerald-50 navy:bg-slate-900 navy:text-slate-200",
+                                  ].join(" ")}
+                                >
+                                  {player.hasAddon ? "Учтён ✓" : "+ Аддон"}
+                                </button>
+                              </div>
+
+                              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 navy:border-emerald-900 navy:bg-emerald-950/30">
+                                <p className="text-xs text-emerald-800 navy:text-emerald-300">
+                                  Всего вложено
+                                </p>
+                                <p className="mt-1 text-sm font-black tabular-nums text-emerald-950 navy:text-emerald-100">
+                                  {formatMoney(playerInvestment)}
+                                </p>
+                              </div>
+                            </div>
+                            <p className="mt-2 text-right text-xs text-gray-500 navy:text-slate-500">
+                              Ребаи: {formatMoney(player.rebuys * prices.rebuy)}
+                              {player.hasAddon
+                                ? ` · Аддон: ${formatMoney(prices.addon)}`
+                                : ""}
+                            </p>
+                          </>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+
+              {!isStarted && playerListFeedback && (
+                <output className="mt-4 block rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 navy:bg-[#0b0b14] navy:text-slate-300">
+                  {playerListFeedback}
+                </output>
+              )}
+
+              {!isStarted && savedPlayerLists.length > 0 && (
+                <div className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-800">
+                  <div className="mb-3">
+                    <h3 className="text-base font-extrabold text-gray-900 navy:text-white">
+                      Сохранённые списки игроков
+                    </h3>
+                    <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                      Выбери готовый состав или отредактируй сохранённые имена.
+                    </p>
+                  </div>
+                  <div className="grid gap-3 lg:grid-cols-2">
+                    {savedPlayerLists.map((list) => (
+                      <article
+                        key={list.id}
+                        className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 navy:border-slate-800 navy:bg-[#0b0b14]/50"
+                      >
+                        {editingSavedListId === list.id ? (
+                          <div className="space-y-3">
+                            <div>
+                              <label
+                                htmlFor={`edit-player-list-title-${list.id}`}
+                                className="mb-1 block text-xs font-bold text-gray-600 navy:text-slate-300"
+                              >
+                                Название списка
+                              </label>
+                              <input
+                                id={`edit-player-list-title-${list.id}`}
+                                type="text"
+                                value={editingSavedListName}
+                                onChange={(event) =>
+                                  setEditingSavedListName(event.target.value)
+                                }
+                                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-white"
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              {editingSavedListPlayers.map((player, index) => (
+                                <div
+                                  key={player.id}
+                                  className="flex min-w-0 items-center gap-2"
+                                >
+                                  <label
+                                    className="sr-only"
+                                    htmlFor={`edit-player-${player.id}`}
+                                  >
+                                    Игрок {index + 1} в списке {list.name}
+                                  </label>
+                                  <input
+                                    id={`edit-player-${player.id}`}
+                                    type="text"
+                                    value={player.name}
+                                    onChange={(event) =>
+                                      setEditingSavedListPlayers((current) =>
+                                        current.map((item) =>
+                                          item.id === player.id
+                                            ? { ...item, name: event.target.value }
+                                            : item,
+                                        ),
+                                      )
+                                    }
+                                    className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-white"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setEditingSavedListPlayers((current) =>
+                                        current.filter(
+                                          (item) => item.id !== player.id,
+                                        ),
+                                      )
+                                    }
+                                    disabled={editingSavedListPlayers.length <= 1}
+                                    aria-label={`Удалить игрока ${index + 1} из списка ${list.name}`}
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:border-rose-300 hover:text-rose-600 disabled:opacity-30 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-300"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingSavedListPlayers((current) => [
+                                    ...current,
+                                    { id: createLocalId("saved-player"), name: "" },
+                                  ])
+                                }
+                                className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 hover:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
+                              >
+                                + Добавить игрока
+                              </button>
+                              <button
+                                type="button"
+                                onClick={saveEditedPlayerList}
+                                disabled={
+                                  !editingSavedListName.trim() ||
+                                  editingSavedListPlayers.every(
+                                    (player) => !player.name.trim(),
+                                  )
+                                }
+                                className="min-h-9 rounded-lg bg-[#e94560] px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                Сохранить изменения
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingSavedListId(null)}
+                                className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
+                              >
+                                Отмена
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <h4 className="font-bold text-gray-900 navy:text-white">
+                                    {list.name}
+                                  </h4>
+                                  {activeSavedListId === list.id && (
+                                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-200">
+                                      Текущий список
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                                  {list.players.length} игроков · обновлён{" "}
+                                  {new Date(list.updatedAt).toLocaleDateString(
+                                    "ru-RU",
+                                  )}
+                                </p>
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => loadSavedPlayerList(list)}
+                                  aria-label={`Загрузить список ${list.name}`}
+                                  className="min-h-9 rounded-lg bg-[#e94560] px-3 text-xs font-bold text-white"
+                                >
+                                  Загрузить
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => startEditingSavedPlayerList(list)}
+                                  aria-label={`Редактировать список ${list.name}`}
+                                  className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 hover:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
+                                >
+                                  Изменить
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => deleteSavedPlayerList(list)}
+                                  aria-label={`Удалить список ${list.name}`}
+                                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:border-rose-300 hover:text-rose-600 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-300"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            </div>
+                            <ul className="mt-3 flex flex-wrap gap-1.5">
+                              {list.players.map((player) => (
+                                <li
+                                  key={player.id}
+                                  className="rounded-md bg-white px-2 py-1 text-xs text-gray-600 navy:bg-slate-900 navy:text-slate-300"
+                                >
+                                  {player.name}
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {!isStarted && (
+                <div className="mt-5 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4 navy:border-rose-900 navy:bg-rose-950/20 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h3 className="font-bold text-gray-900 navy:text-white">
+                      Регистрация участников завершена?
+                    </h3>
+                    <p className="mt-1 text-sm text-gray-600 navy:text-slate-300">
+                      Для старта нужно указать не менее двух игроков и заполнить все
+                      имена.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={startTournament}
+                    disabled={!canStartTournament}
+                    className="min-h-11 shrink-0 rounded-xl bg-[#e94560] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#d93652] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Начать турнир
+                  </button>
+                </div>
+              )}
+            </section>
           </>
         )}
 
@@ -1283,9 +1283,8 @@ export default function TournamentRegistrationPage() {
                               −
                             </button>
                             <span
-                              aria-label={`Количество ребаев ${player.name}`}
                               className="min-w-5 text-center font-bold tabular-nums text-gray-900 navy:text-white"
-                            >
+>
                               {player.rebuys}
                             </span>
                             <button
