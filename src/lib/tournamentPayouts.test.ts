@@ -5,6 +5,8 @@ import {
   calculatePrizePool,
   getDefaultPaidPlaces,
   getPayoutRows,
+  normalizePayoutRows,
+  rebalancePayoutRows,
   type TournamentPlayer,
 } from "@/lib/tournamentPayouts";
 
@@ -27,6 +29,43 @@ describe("tournament payout helpers", () => {
 
   it("uses winner-take-all for a home tournament with four players", () => {
     expect(getPayoutRows(4, "home")).toEqual([{ place: 1, percentage: 100 }]);
+  });
+
+  it("automatically complements a two-place payout split", () => {
+    const rows = [
+      { place: 1, percentage: 70 },
+      { place: 2, percentage: 30 },
+    ];
+
+    expect(
+      rebalancePayoutRows(rows, 0, 75).map((row) => row.percentage),
+    ).toEqual([75, 25]);
+    expect(
+      rebalancePayoutRows(rows, 1, 25).map((row) => row.percentage),
+    ).toEqual([75, 25]);
+  });
+
+  it("redistributes the remaining share proportionally across a larger payout grid", () => {
+    const rows = [
+      { place: 1, percentage: 50 },
+      { place: 2, percentage: 30 },
+      { place: 3, percentage: 20 },
+    ];
+
+    const balanced = rebalancePayoutRows(rows, 0, 60);
+    expect(balanced.map((row) => row.percentage)).toEqual([60, 24, 16]);
+    expect(balanced.reduce((total, row) => total + row.percentage, 0)).toBe(
+      100,
+    );
+  });
+
+  it("redistributes a removed place across the remaining payout rows", () => {
+    const rows = normalizePayoutRows([
+      { place: 1, percentage: 30 },
+      { place: 2, percentage: 20 },
+    ]);
+
+    expect(rows.map((row) => row.percentage)).toEqual([60, 40]);
   });
 
   it("calculates a player's buy-in, multiple rebuys, and one add-on", () => {

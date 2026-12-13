@@ -7,6 +7,8 @@ import {
   calculatePayoutAmounts,
   calculatePlayerInvestment,
   calculatePrizePool,
+  normalizePayoutRows,
+  rebalancePayoutRows,
   type EntryPrices,
   getDefaultPaidPlaces,
   getPayoutRows,
@@ -120,7 +122,7 @@ function readAmount(value: string, fallback = 0): number {
 function readPercentage(value: string): number {
   const percentage = Number(value);
   if (!Number.isFinite(percentage)) return 0;
-  return Math.min(100, Math.max(0, Math.round(percentage * 10) / 10));
+  return Math.min(100, Math.max(0, Math.round(percentage)));
 }
 
 function formatNumber(value: number): string {
@@ -177,7 +179,7 @@ function parseSavedRegistration(raw: string): SavedRegistration | null {
           ? [
               {
                 place: index + 1,
-                percentage: Math.min(100, Math.max(0, percentage)),
+                percentage: Math.min(100, Math.max(0, Math.round(percentage))),
               },
             ]
           : [];
@@ -198,7 +200,7 @@ function parseSavedRegistration(raw: string): SavedRegistration | null {
     autoPayouts: parsed.autoPayouts !== false && payoutProfile !== "custom",
     payouts:
       payouts.length > 0
-        ? payouts
+        ? normalizePayoutRows(payouts)
         : getPayoutRows(
             players.length,
             payoutProfile === "custom" ? "home" : payoutProfile,
@@ -566,16 +568,12 @@ export default function TournamentRegistrationPage() {
   const setManualPayouts = (nextPayouts: PayoutRow[]) => {
     setPayoutProfile("custom");
     setAutoPayouts(false);
-    setPayouts(nextPayouts.map((row, index) => ({ ...row, place: index + 1 })));
+    setPayouts(normalizePayoutRows(nextPayouts));
   };
 
   const updatePayoutPercentage = (index: number, value: string) => {
     const percentage = readPercentage(value);
-    setManualPayouts(
-      payouts.map((row, rowIndex) =>
-        rowIndex === index ? { ...row, percentage } : row,
-      ),
-    );
+    setManualPayouts(rebalancePayoutRows(payouts, index, percentage));
   };
 
   const addPayoutPlace = () => {
@@ -1437,7 +1435,7 @@ export default function TournamentRegistrationPage() {
                         label="Доля, %"
                         min={0}
                         max={100}
-                        step={0.1}
+                        step={1}
                         value={payout.percentage}
                         onChange={(value) =>
                           updatePayoutPercentage(index, value)

@@ -138,6 +138,93 @@ export function getPayoutRows(
   }));
 }
 
+
+function distributePercentages(total: number, weights: number[]): number[] {
+  if (weights.length === 0) return [];
+
+  const safeWeights = weights.map((weight) =>
+    Number.isFinite(weight) ? Math.max(0, weight) : 0,
+  );
+  const weightTotal = safeWeights.reduce((sum, weight) => sum + weight, 0);
+  const effectiveWeights =
+    weightTotal > 0 ? safeWeights : safeWeights.map(() => 1);
+  const effectiveTotal = effectiveWeights.reduce(
+    (sum, weight) => sum + weight,
+    0,
+  );
+  const exactShares = effectiveWeights.map(
+    (weight) => (total * weight) / effectiveTotal,
+  );
+  const shares = exactShares.map((share) => Math.floor(share));
+  const remainder = total - shares.reduce((sum, share) => sum + share, 0);
+  const remainderOrder = exactShares
+    .map((share, index) => ({
+      index,
+      fraction: share - shares[index],
+    }))
+    .sort(
+      (left, right) =>
+        right.fraction - left.fraction || left.index - right.index,
+    );
+
+  for (let index = 0; index < remainder; index += 1) {
+    shares[remainderOrder[index % remainderOrder.length].index] += 1;
+  }
+
+  return shares;
+}
+
+export function normalizePayoutRows(rows: PayoutRow[]): PayoutRow[] {
+  if (rows.length === 0) return [];
+
+  const percentages = distributePercentages(
+    100,
+    rows.map((row) => row.percentage),
+  );
+
+  return rows.map((row, index) => ({
+    ...row,
+    place: index + 1,
+    percentage: percentages[index],
+  }));
+}
+
+export function rebalancePayoutRows(
+  rows: PayoutRow[],
+  changedIndex: number,
+  requestedPercentage: number,
+): PayoutRow[] {
+  if (rows.length === 0) return [];
+  if (changedIndex < 0 || changedIndex >= rows.length) {
+    return normalizePayoutRows(rows);
+  }
+  if (rows.length === 1) {
+    return [{ ...rows[0], place: 1, percentage: 100 }];
+  }
+
+  const fixedPercentage = Math.min(
+    100,
+    Math.max(0, Math.round(requestedPercentage)),
+  );
+  const otherIndexes = rows.flatMap((_, index) =>
+    index === changedIndex ? [] : [index],
+  );
+  const redistributed = distributePercentages(
+    100 - fixedPercentage,
+    otherIndexes.map((index) => rows[index].percentage),
+  );
+  let redistributedIndex = 0;
+
+  return rows.map((row, index) => ({
+    ...row,
+    place: index + 1,
+    percentage:
+      index === changedIndex
+        ? fixedPercentage
+        : redistributed[redistributedIndex++],
+  }));
+}
+
 export function calculatePlayerInvestment(
   player: TournamentPlayer,
   prices: EntryPrices,

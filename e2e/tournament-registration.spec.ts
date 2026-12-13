@@ -66,9 +66,13 @@ test.describe("Регистрация турнира и призовой фон�
       name: "Доля, %",
       exact: true,
     });
-    await shares.nth(0).fill("60");
-    await shares.nth(1).fill("40");
+    await shares.nth(0).fill("75");
+    await expect(shares.nth(0)).toHaveValue("75");
+    await expect(shares.nth(1)).toHaveValue("25");
 
+    await shares.nth(1).fill("35");
+    await expect(shares.nth(0)).toHaveValue("65");
+    await expect(shares.nth(1)).toHaveValue("35");
     await expect(page.getByText("Распределено: 100% из 100%")).toBeVisible();
 
     await page.getByRole("button", { name: "Добавить призовое место" }).click();
@@ -226,7 +230,7 @@ test.describe("Регистрация турнира и призовой фон�
       })
       .first()
       .click();
-    await expect(firstShare).toHaveValue("70.1");
+    await expect(firstShare).toHaveValue("71");
     await page
       .getByRole("button", {
         name: "Уменьшить значение поля Доля, %",
@@ -234,6 +238,46 @@ test.describe("Регистрация турнира и призовой фон�
       .first()
       .click();
     await expect(firstShare).toHaveValue("70");
+
+    const secondShare = page
+      .getByRole("spinbutton", { name: "Доля, %", exact: true })
+      .nth(1);
+    await firstShare.fill("73.5");
+    await expect(firstShare).toHaveValue("74");
+    await expect(secondShare).toHaveValue("26");
+
+    await firstShare.fill("-5");
+    await expect(firstShare).toHaveValue("0");
+    await expect(secondShare).toHaveValue("100");
+  });
+
+  test("пересчитывает сетку из трёх призовых мест пропорционально", async ({
+    page,
+  }) => {
+    await page.goto("/registration");
+
+    const addPlayerButton = page.getByRole("button", {
+      name: /Добавить игрока/,
+    });
+    for (let index = 0; index < 9; index += 1) {
+      await addPlayerButton.click();
+    }
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+
+    const shares = page.getByRole("spinbutton", {
+      name: "Доля, %",
+      exact: true,
+    });
+    await expect(shares).toHaveCount(3);
+    await expect(shares.nth(0)).toHaveValue("50");
+    await expect(shares.nth(1)).toHaveValue("30");
+    await expect(shares.nth(2)).toHaveValue("20");
+
+    await shares.nth(0).fill("60");
+    await expect(shares.nth(0)).toHaveValue("60");
+    await expect(shares.nth(1)).toHaveValue("24");
+    await expect(shares.nth(2)).toHaveValue("16");
+    await expect(page.getByText("Распределено: 100% из 100%")).toBeVisible();
   });
 
   test("автоматическая сетка оставляет одно призовое место при четырёх игроках", async ({
