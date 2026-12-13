@@ -28,7 +28,7 @@ test.describe("Регистрация турнира и призовой фон�
     await page.getByRole("button", { name: "Добавить аддон Анна" }).click();
 
     await expect(page.getByText("225 ₽", { exact: true })).toBeVisible();
-    await expect(page.getByText("625 ₽", { exact: true })).toHaveCount(2);
+    await expect(page.getByText("625 ₽", { exact: true })).toHaveCount(1);
     const payoutInputs = page.getByRole("spinbutton", {
       name: "Доля, %",
       exact: true,
@@ -45,7 +45,7 @@ test.describe("Регистрация турнира и призовой фон�
     await expect(
       page.getByRole("button", { name: "Добавить ребай Анна" }),
     ).toBeVisible();
-    await expect(page.getByText("625 ₽", { exact: true })).toHaveCount(2);
+    await expect(page.getByText("625 ₽", { exact: true })).toHaveCount(1);
     await expect(payoutInputs.nth(0)).toHaveValue("70");
   });
 
@@ -296,9 +296,15 @@ test.describe("Регистрация турнира и призовой фон�
       name: "Участники турнира",
     });
     await expect(activePlayersTable).toBeVisible();
-    await expect(activePlayersTable.getByRole("row").nth(1)).toContainText(
-      /Анна\s+500 ₽\s+0\s+Нет\s+500 ₽/,
-    );
+    const annaRow = activePlayersTable.getByRole("row").nth(1);
+    await expect(annaRow.getByRole("rowheader")).toHaveText("Анна");
+
+    const annaCells = annaRow.getByRole("cell");
+    await expect(annaCells).toHaveCount(4);
+    await expect(annaCells.nth(0)).toHaveText("500 ₽");
+    await expect(annaCells.nth(1).getByText("0", { exact: true })).toBeVisible();
+    await expect(annaCells.nth(2)).toHaveText("Нет");
+    await expect(annaCells.nth(3)).toHaveText("500 ₽");
     await expect(page.getByText(/1\s+000 ₽/)).toBeVisible();
 
     await page.getByRole("button", { name: "Закончить турнир" }).click();
