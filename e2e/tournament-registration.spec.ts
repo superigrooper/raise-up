@@ -307,7 +307,9 @@ test.describe("Регистрация турнира и призовой фон�
     ).toBeVisible();
     await expect(annaCells.nth(2)).toHaveText("Нет");
     await expect(annaCells.nth(3)).toHaveText("500 ₽");
-    await expect(page.getByText(/1\s+000 ₽/)).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Сводка турнира" }).getByText(/1\s+000 ₽/),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Закончить турнир" }).click();
     const finishDialog = page.getByRole("alertdialog", {
