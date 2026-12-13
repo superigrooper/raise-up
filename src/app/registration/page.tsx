@@ -775,7 +775,9 @@ export default function TournamentRegistrationPage() {
                       <button
                         type="button"
                         onClick={updateActivePlayerList}
-                        disabled={players.every((player) => !player.name.trim())}
+                        disabled={players.every(
+                          (player) => !player.name.trim(),
+                        )}
                         className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-200"
                       >
                         Обновить сохранённый список
@@ -805,7 +807,9 @@ export default function TournamentRegistrationPage() {
                       id="saved-player-list-name"
                       type="text"
                       value={newPlayerListName}
-                      onChange={(event) => setNewPlayerListName(event.target.value)}
+                      onChange={(event) =>
+                        setNewPlayerListName(event.target.value)
+                      }
                       placeholder="Например, Пятничная игра"
                       className="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-white"
                     />
@@ -829,8 +833,8 @@ export default function TournamentRegistrationPage() {
                     </button>
                   </div>
                   <p className="mt-2 text-xs text-gray-500 navy:text-slate-400">
-                    Сохраняются только имена. При загрузке нового списка счётчики
-                    ребаев и аддонов будут сброшены.
+                    Сохраняются только имена. При загрузке нового списка
+                    счётчики ребаев и аддонов будут сброшены.
                   </p>
                 </div>
               )}
@@ -851,7 +855,8 @@ export default function TournamentRegistrationPage() {
                       player,
                       prices,
                     );
-                    const playerLabel = player.name.trim() || `игрока ${index + 1}`;
+                    const playerLabel =
+                      player.name.trim() || `игрока ${index + 1}`;
 
                     return (
                       <article
@@ -1062,7 +1067,10 @@ export default function TournamentRegistrationPage() {
                                       setEditingSavedListPlayers((current) =>
                                         current.map((item) =>
                                           item.id === player.id
-                                            ? { ...item, name: event.target.value }
+                                            ? {
+                                                ...item,
+                                                name: event.target.value,
+                                              }
                                             : item,
                                         ),
                                       )
@@ -1078,7 +1086,9 @@ export default function TournamentRegistrationPage() {
                                         ),
                                       )
                                     }
-                                    disabled={editingSavedListPlayers.length <= 1}
+                                    disabled={
+                                      editingSavedListPlayers.length <= 1
+                                    }
                                     aria-label={`Удалить игрока ${index + 1} из списка ${list.name}`}
                                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:border-rose-300 hover:text-rose-600 disabled:opacity-30 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-300"
                                   >
@@ -1093,7 +1103,10 @@ export default function TournamentRegistrationPage() {
                                 onClick={() =>
                                   setEditingSavedListPlayers((current) => [
                                     ...current,
-                                    { id: createLocalId("saved-player"), name: "" },
+                                    {
+                                      id: createLocalId("saved-player"),
+                                      name: "",
+                                    },
                                   ])
                                 }
                                 className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 hover:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
@@ -1154,7 +1167,9 @@ export default function TournamentRegistrationPage() {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => startEditingSavedPlayerList(list)}
+                                  onClick={() =>
+                                    startEditingSavedPlayerList(list)
+                                  }
                                   aria-label={`Редактировать список ${list.name}`}
                                   className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-bold text-gray-700 hover:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
                                 >
@@ -1194,8 +1209,8 @@ export default function TournamentRegistrationPage() {
                       Регистрация участников завершена?
                     </h3>
                     <p className="mt-1 text-sm text-gray-600 navy:text-slate-300">
-                      Для старта нужно указать не менее двух игроков и заполнить все
-                      имена.
+                      Для старта нужно указать не менее двух игроков и заполнить
+                      все имена.
                     </p>
                   </div>
                   <button
@@ -1226,7 +1241,8 @@ export default function TournamentRegistrationPage() {
                   Участники турнира
                 </h2>
                 <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-                  Взносы обновляются автоматически при изменении ребаев и аддонов.
+                  Взносы обновляются автоматически при изменении ребаев и
+                  аддонов.
                 </p>
               </div>
               <p className="text-xs font-semibold text-gray-500 navy:text-slate-400">
@@ -1241,16 +1257,29 @@ export default function TournamentRegistrationPage() {
               >
                 <thead>
                   <tr className="border-b border-gray-200 text-left text-xs font-bold uppercase tracking-wide text-gray-500 navy:border-slate-800 navy:text-slate-400">
-                    <th scope="col" className="px-3 py-2">Участник</th>
-                    <th scope="col" className="px-3 py-2 text-right">Бай-ин</th>
-                    <th scope="col" className="px-3 py-2 text-center">Ребаи</th>
-                    <th scope="col" className="px-3 py-2 text-center">Аддон</th>
-                    <th scope="col" className="px-3 py-2 text-right">Всего вложено</th>
+                    <th scope="col" className="px-3 py-2">
+                      Участник
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      Бай-ин
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-center">
+                      Ребаи
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-center">
+                      Аддон
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      Всего вложено
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {players.map((player) => {
-                    const playerInvestment = calculatePlayerInvestment(player, prices);
+                    const playerInvestment = calculatePlayerInvestment(
+                      player,
+                      prices,
+                    );
                     const playerLabel = player.name.trim() || "игрока";
 
                     return (
@@ -1282,9 +1311,7 @@ export default function TournamentRegistrationPage() {
                             >
                               −
                             </button>
-                            <span
-                              className="min-w-5 text-center font-bold tabular-nums text-gray-900 navy:text-white"
->
+                            <span className="min-w-5 text-center font-bold tabular-nums text-gray-900 navy:text-white">
                               {player.rebuys}
                             </span>
                             <button
@@ -1336,7 +1363,6 @@ export default function TournamentRegistrationPage() {
             </div>
           </section>
         )}
-
 
         {isStarted && (
           <>
@@ -1470,8 +1496,6 @@ export default function TournamentRegistrationPage() {
                   Сумма долей должна составлять ровно 100%.
                 </p>
               )}
-
-              
             </section>
             <section className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/60 p-5 navy:border-rose-900 navy:bg-rose-950/20 sm:flex-row sm:items-center sm:justify-between">
               <div>
