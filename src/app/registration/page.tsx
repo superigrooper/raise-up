@@ -1503,7 +1503,8 @@ export default function TournamentRegistrationPage() {
                   Завершение турнира
                 </h2>
                 <p className="mt-1 text-sm text-gray-600 navy:text-slate-300">
-                  Текущий турнир будет очищен. Сохранённые списки игроков останутся.
+                  Текущий турнир будет очищен. Сохранённые списки игроков
+                  останутся.
                 </p>
               </div>
               <button
