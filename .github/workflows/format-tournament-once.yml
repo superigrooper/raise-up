@@ -57,9 +57,10 @@ jobs:
           dashboard = Path("src/app/tournaments/[id]/page.tsx")
           text = dashboard.read_text()
           text = text.replace(
-              '<p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 navy:bg-emerald-950/30 navy:text-emerald-300">\\n            {message}\\n          </p>',
-              '<output className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 navy:bg-emerald-950/30 navy:text-emerald-300">\\n            {message}\\n          </output>',
+              '<p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 navy:bg-emerald-950/30 navy:text-emerald-300">',
+              '<output className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 navy:bg-emerald-950/30 navy:text-emerald-300">',
           )
+          text = text.replace("{message}\n          </p>", "{message}\n          </output>")
           dashboard.write_text(text)
           PY
 
