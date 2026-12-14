@@ -837,7 +837,7 @@ export default function NewTournamentPage() {
         )}
 
         {activeStep === 2 && (
-          <section className="grid gap-4">
+          <section className="grid min-w-0 grid-cols-1 gap-4">
             <div className={panelClass}>
               <label className="flex items-center gap-3">
                 <input
@@ -859,9 +859,9 @@ export default function NewTournamentPage() {
                 </span>
               </label>
               <div
-                className={`mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${settings.rebuy.enabled ? "" : "opacity-45"}`}
+                className={`mt-4 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 ${settings.rebuy.enabled ? "" : "opacity-45"}`}
               >
-                <div>
+                <div className="min-w-0">
                   <span className={labelClass}>Стоимость</span>
                   <NumberStepper
                     id="rebuy-price"
@@ -881,7 +881,7 @@ export default function NewTournamentPage() {
                     }
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <span className={labelClass}>Фишки за ребай</span>
                   <NumberStepper
                     id="rebuy-chips"
@@ -901,7 +901,7 @@ export default function NewTournamentPage() {
                     }
                   />
                 </div>
-                <label>
+                <label className="block min-w-0">
                   <span className={labelClass}>Ребаи доступны до уровня</span>
                   <select
                     className={fieldClass}
@@ -926,7 +926,7 @@ export default function NewTournamentPage() {
                     ))}
                   </select>
                 </label>
-                <label>
+                <label className="block min-w-0">
                   <span className={labelClass}>Максимум на игрока</span>
                   <select
                     className={fieldClass}
@@ -984,9 +984,9 @@ export default function NewTournamentPage() {
                 </span>
               </label>
               <div
-                className={`mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${settings.addon.enabled ? "" : "opacity-45"}`}
+                className={`mt-4 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 ${settings.addon.enabled ? "" : "opacity-45"}`}
               >
-                <div>
+                <div className="min-w-0">
                   <span className={labelClass}>Стоимость</span>
                   <NumberStepper
                     id="addon-price"
@@ -1006,7 +1006,7 @@ export default function NewTournamentPage() {
                     }
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <span className={labelClass}>Фишки за аддон</span>
                   <NumberStepper
                     id="addon-chips"
@@ -1026,7 +1026,7 @@ export default function NewTournamentPage() {
                     }
                   />
                 </div>
-                <label>
+                <label className="block min-w-0">
                   <span className={labelClass}>
                     Аддон в перерыве после уровня
                   </span>
@@ -1085,7 +1085,7 @@ export default function NewTournamentPage() {
                 </span>
               </label>
               <label
-                className={`mt-4 block max-w-sm ${settings.lateRegistration.enabled ? "" : "opacity-45"}`}
+                className={`mt-4 block min-w-0 max-w-sm ${settings.lateRegistration.enabled ? "" : "opacity-45"}`}
               >
                 <span className={labelClass}>
                   Регистрация открыта до уровня
