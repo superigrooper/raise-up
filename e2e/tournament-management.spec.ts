@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 async function createTournament(page: Page, addonLevel?: number) {
   await page.goto("/tournaments/new");
@@ -40,12 +40,16 @@ test.describe("Экран запущенного турнира", () => {
     await page.setViewportSize({ width: 1023, height: 900 });
     await createTournament(page);
 
-    await expect(page.getByTestId("tournament-management-sidebar")).toBeHidden();
+    await expect(
+      page.getByTestId("tournament-management-sidebar"),
+    ).toBeHidden();
     await expect(page.getByTestId("timer-card")).toBeVisible();
     await expect(page.getByTestId("timer-clock")).toBeVisible();
 
     await page.setViewportSize({ width: 1024, height: 900 });
-    await expect(page.getByTestId("tournament-management-sidebar")).toBeVisible();
+    await expect(
+      page.getByTestId("tournament-management-sidebar"),
+    ).toBeVisible();
   });
 
   test("разрешает аддон после нечётного уровня и создаёт для него перерыв", async ({

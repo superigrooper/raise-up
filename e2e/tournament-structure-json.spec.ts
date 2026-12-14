@@ -11,11 +11,15 @@ async function openTournamentStructureEditor(
 }
 
 test.describe("Импорт и экспорт кастомной структуры турнира", () => {
-  test("выгружает структуру в JSON и загружает её обратно", async ({ page }) => {
+  test("выгружает структуру в JSON и загружает её обратно", async ({
+    page,
+  }) => {
     await openTournamentStructureEditor(page);
-    await page.getByRole("checkbox", {
-      name: "Разрешить нестандартные значения блайндов",
-    }).check();
+    await page
+      .getByRole("checkbox", {
+        name: "Разрешить нестандартные значения блайндов",
+      })
+      .check();
 
     const firstBigBlind = page.getByRole("spinbutton", {
       name: "Большой блайнд, Уровень 1",
@@ -60,15 +64,21 @@ test.describe("Импорт и экспорт кастомной структу�
       mimeType: "application/json",
       buffer: await readFile(downloadPath),
     });
-    await expect(page.getByTestId("tournament-structure-json-status")).toContainText("Загружено:");
+    await expect(
+      page.getByTestId("tournament-structure-json-status"),
+    ).toContainText("Загружено:");
     await expect(firstBigBlind).toHaveValue("7");
     await expect(presetName).toHaveValue("E2E JSON структура");
-    await expect(page.getByRole("checkbox", {
-      name: "Разрешить нестандартные значения блайндов",
-    })).toBeChecked();
+    await expect(
+      page.getByRole("checkbox", {
+        name: "Разрешить нестандартные значения блайндов",
+      }),
+    ).toBeChecked();
   });
 
-  test("не применяет повреждённый JSON и показывает понятную ошибку", async ({ page }) => {
+  test("не применяет повреждённый JSON и показывает понятную ошибку", async ({
+    page,
+  }) => {
     await openTournamentStructureEditor(page);
     const firstBigBlind = page.getByRole("spinbutton", {
       name: "Большой блайнд, Уровень 1",
@@ -80,7 +90,9 @@ test.describe("Импорт и экспорт кастомной структу�
       mimeType: "application/json",
       buffer: Buffer.from("{not-json"),
     });
-    await expect(page.getByTestId("tournament-structure-json-status")).toContainText("некорректный JSON");
+    await expect(
+      page.getByTestId("tournament-structure-json-status"),
+    ).toContainText("некорректный JSON");
     await expect(firstBigBlind).toHaveValue(originalValue);
   });
   
