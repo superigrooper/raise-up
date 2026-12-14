@@ -198,7 +198,9 @@ test.describe("Адаптивность интерфейса", () => {
 
       await page.goto("/tournaments/new");
       await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
-      await page.getByRole("button", { name: "Настроить сетку вручную" }).click();
+      await page
+        .getByRole("button", { name: "Настроить сетку вручную" })
+        .click();
       await expect(
         page.getByRole("heading", { name: "Ручная настройка структуры" }),
       ).toBeVisible();
