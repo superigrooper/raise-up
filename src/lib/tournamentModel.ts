@@ -141,7 +141,9 @@ export function validateTournamentForStart(
 ): string[] {
   const errors: string[] = [];
   const normalizedName = name.trim();
-  const gameLevels = settings.blindStructure.rows.filter((row) => !row.isBreak);
+  const gameLevels = settings.blindStructure.rows.flatMap((row) =>
+    !row.isBreak && typeof row.levelNum === "number" ? [row.levelNum] : [],
+  );
   const payoutTotal = settings.payouts.rows.reduce(
     (total, row) => total + row.percentage,
     0,
@@ -188,7 +190,8 @@ export function validateTournamentForStart(
       settings.rebuy.chips <= 0 ||
       (settings.rebuy.availableThroughLevel !== null &&
         (!Number.isSafeInteger(settings.rebuy.availableThroughLevel) ||
-          settings.rebuy.availableThroughLevel < 1)) ||
+          settings.rebuy.availableThroughLevel < 1 ||
+          !gameLevels.includes(settings.rebuy.availableThroughLevel))) ||
       (settings.rebuy.maxPerPlayer !== null &&
         (!Number.isSafeInteger(settings.rebuy.maxPerPlayer) ||
           settings.rebuy.maxPerPlayer < 1)))
@@ -219,9 +222,7 @@ export function validateTournamentForStart(
     settings.lateRegistration.availableThroughLevel !== null &&
     (!Number.isSafeInteger(settings.lateRegistration.availableThroughLevel) ||
       settings.lateRegistration.availableThroughLevel < 1 ||
-      !gameLevels.some(
-        (level) => level === settings.lateRegistration.availableThroughLevel,
-      ))
+      !gameLevels.includes(settings.lateRegistration.availableThroughLevel))
   ) {
     errors.push(
       "Уровень закрытия поздней регистрации должен быть не меньше 1.",
