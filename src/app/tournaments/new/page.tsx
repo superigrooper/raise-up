@@ -445,8 +445,8 @@ export default function NewTournamentPage() {
 
         {activeStep === 0 && (
           <section className={panelClass}>
-            <div className="grid gap-4 md:grid-cols-2">
-              <label>
+            <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+              <label className="block min-w-0">
                 <span className={labelClass}>Название турнира</span>
                 <input
                   className={fieldClass}
@@ -456,7 +456,7 @@ export default function NewTournamentPage() {
                   placeholder="Например, Friday Poker"
                 />
               </label>
-              <div>
+              <div className="min-w-0">
                 <span className={labelClass}>Бай-ин</span>
                 <NumberStepper
                   id="tournament-buy-in"
@@ -475,7 +475,7 @@ export default function NewTournamentPage() {
                   }
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className={labelClass}>Стартовый стек</span>
                 <NumberStepper
                   id="tournament-starting-stack"
@@ -498,7 +498,7 @@ export default function NewTournamentPage() {
                 />
               </div>
             </div>
-            <div className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-800">
+            <div className="mt-6 min-w-0 border-t border-gray-100 pt-5 navy:border-slate-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-bold text-gray-900 navy:text-slate-100">
@@ -513,14 +513,14 @@ export default function NewTournamentPage() {
                 </span>
               </div>
               <form
-                className="mt-4 flex flex-col gap-2 sm:flex-row"
+                className="mt-4 flex w-full min-w-0 flex-col gap-2 sm:flex-row"
                 onSubmit={(event) => {
                   event.preventDefault();
                   addPlayer();
                 }}
               >
                 <input
-                  className={`${fieldClass} flex-1`}
+                  className={`${fieldClass} min-w-0 flex-1`}
                   value={newPlayerName}
                   onChange={(event) => setNewPlayerName(event.target.value)}
                   placeholder="Имя игрока"

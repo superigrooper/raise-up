@@ -132,7 +132,7 @@ test.describe("Адаптивность турнирного менеджера"
       await expectNoHorizontalOverflow(page, "создание турнира · ребаи");
 
       await page.getByRole("button", { name: /Далее: Выплаты/ }).click();
-      const payoutInput = page.getByLabel("Процент 1 места");
+      const payoutInput = page.getByRole("spinbutton", { name: "Процент 1 места" });
       await expect(payoutInput).toBeVisible();
       await expectInsideViewport(page, payoutInput, width);
       const payoutRow = payoutInput.locator(
