@@ -351,7 +351,7 @@ test.describe("Экран запущенного турнира", () => {
     await page
       .getByRole("button", { name: "Завершить турнир", exact: true })
       .click();
-    await expect(page).toHaveURL(new RegExp("/tournaments$"));
+    await expect(page).toHaveURL(/\/tournaments$/);
 
     const completedTournament = page
       .getByRole("article")
