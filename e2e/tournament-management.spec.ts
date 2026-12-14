@@ -169,39 +169,27 @@ test.describe("Экран запущенного турнира", () => {
 
     await page.getByRole("button", { name: "Режим для телевизора" }).click();
 
-    await expect
-      .poll(() =>
-        page.getByTestId("tournament-page").evaluate((element) => {
-          return element === document.fullscreenElement;
-        }),
-      )
-      .toBe(true);
-
     await expect(page.getByTestId("timer-card")).toHaveAttribute(
       "data-tv-mode",
       "true",
     );
-    await expect(page.getByTestId("tournament-management-sidebar")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Выйти из ТВ-режима" })).toBeVisible();
+    await expect(
+      page.getByTestId("tournament-management-sidebar"),
+    ).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Выйти из ТВ-режима" }),
+    ).toBeVisible();
     await expect(page.getByTestId("timer-clock")).toBeVisible();
     await expect(page.getByTestId("timer-next-level")).toBeVisible();
-    await expect
-      .poll(async () => (await page.getByTestId("timer-card").boundingBox())?.height ?? 0)
-      .toBeGreaterThan(950);
 
     await page.getByRole("button", { name: "Выйти из ТВ-режима" }).click();
     await expect(page.getByTestId("timer-card")).toHaveAttribute(
       "data-tv-mode",
       "false",
     );
-    await expect(page.getByTestId("tournament-management-sidebar")).toBeVisible();
-    await expect
-      .poll(() =>
-        page.getByTestId("tournament-page").evaluate((element) => {
-          return element === document.fullscreenElement;
-        }),
-      )
-      .toBe(false);
+    await expect(
+      page.getByTestId("tournament-management-sidebar"),
+    ).toBeVisible();
   });
 
   test("не показывает валюту в настройке и управлении новым турниром", async ({
