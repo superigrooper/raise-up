@@ -24,13 +24,8 @@ export default function TournamentStructureEditor({
   onSaved,
   customBlindValues,
 }: TournamentStructureEditorProps) {
-  const {
-    grid,
-    config,
-    saveCustomGrid,
-    saveUserPreset,
-    setEditorSettings,
-  } = usePokerStore();
+  const { grid, config, saveCustomGrid, saveUserPreset, setEditorSettings } =
+    usePokerStore();
   const [draftGrid, setDraftGrid] = useState<TournamentRow[]>(grid);
   const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<
     number | null
