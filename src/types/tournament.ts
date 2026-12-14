@@ -216,10 +216,7 @@ export interface TournamentStore {
     name?: string,
     now?: number,
   ) => string | null;
-  updateDraft: (
-    sessionId: string,
-    updates: UpdateTournamentDraftInput,
-  ) => void;
+  updateDraft: (sessionId: string, updates: UpdateTournamentDraftInput) => void;
   addDraftParticipant: (
     sessionId: string,
     name: string,
@@ -271,7 +268,9 @@ export interface TournamentStore {
   resumeTournament: (sessionId: string, now?: number) => void;
   setTournamentTimer: (
     sessionId: string,
-    updates: Partial<Pick<TournamentTimerState, "secondsRemaining" | "currentRowIndex">>,
+    updates: Partial<
+      Pick<TournamentTimerState, "secondsRemaining" | "currentRowIndex">
+    >,
     now?: number,
   ) => void;
   advanceTournamentRow: (sessionId: string, now?: number) => void;

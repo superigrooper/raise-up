@@ -120,11 +120,12 @@ function createParticipant(
   };
 }
 
-function createEvent(
-  event: NewTournamentEvent,
-  now: number,
-): TournamentEvent {
-  return { ...event, id: createId("event"), occurredAt: now } as TournamentEvent;
+function createEvent(event: NewTournamentEvent, now: number): TournamentEvent {
+  return {
+    ...event,
+    id: createId("event"),
+    occurredAt: now,
+  } as TournamentEvent;
 }
 
 function getSession(
@@ -249,11 +250,7 @@ export const useTournamentStore = create<TournamentStore>()(
         return sessionId;
       },
 
-      createDraftFromTemplate: (
-        templateId: string,
-        name,
-        now = Date.now(),
-      ) => {
+      createDraftFromTemplate: (templateId: string, name, now = Date.now()) => {
         const template = get().templates.find((item) => item.id === templateId);
         if (!template) return null;
 
@@ -267,10 +264,7 @@ export const useTournamentStore = create<TournamentStore>()(
         );
       },
 
-      updateDraft: (
-        sessionId: string,
-        updates: UpdateTournamentDraftInput,
-      ) => {
+      updateDraft: (sessionId: string, updates: UpdateTournamentDraftInput) => {
         const existing = getSession(get().sessions, sessionId);
         if (!existing || existing.status !== "draft") return;
 
@@ -634,8 +628,10 @@ export const useTournamentStore = create<TournamentStore>()(
         if (!participant || activeParticipants.length <= 1) return;
 
         const levelNumber =
-          getLevelNumberAtRow(session.settings, session.timer.currentRowIndex) ??
-          1;
+          getLevelNumberAtRow(
+            session.settings,
+            session.timer.currentRowIndex,
+          ) ?? 1;
         const finishPlace = activeParticipants.length;
         const event = createEvent(
           {

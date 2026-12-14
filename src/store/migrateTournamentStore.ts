@@ -1,3 +1,4 @@
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
 import type {
   PayoutProfileId,
   TournamentEntry,
@@ -8,7 +9,6 @@ import type {
   TournamentStore,
   TournamentTemplate,
 } from "@/types/tournament";
-import type { TournamentConfig, TournamentRow } from "@/types/poker";
 import reindexGrid from "@/utils/reindexGrid";
 
 type PersistedTournamentState = Pick<

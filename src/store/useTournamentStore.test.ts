@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TournamentRow } from "@/types/poker";
 import { calculateTournamentPrizePool } from "@/lib/tournamentModel";
 import { useTournamentStore } from "@/store/useTournamentStore";
+import type { TournamentRow } from "@/types/poker";
 import type { TournamentSettings } from "@/types/tournament";
 
 const storageMock = vi.hoisted(() => ({
@@ -187,16 +187,15 @@ describe("useTournamentStore — drafts and templates", () => {
 
   it("edits and removes draft participants but locks roster editing after start", () => {
     const sessionId = createValidDraft();
-    const participantId = useTournamentStore
-      .getState()
-      .sessions[0].participants[0].id;
+    const participantId =
+      useTournamentStore.getState().sessions[0].participants[0].id;
 
     useTournamentStore
       .getState()
       .updateDraftParticipant(sessionId, participantId, "  Анна П.  ");
-    expect(
-      useTournamentStore.getState().sessions[0].participants[0].name,
-    ).toBe("Анна П.");
+    expect(useTournamentStore.getState().sessions[0].participants[0].name).toBe(
+      "Анна П.",
+    );
 
     useTournamentStore
       .getState()
@@ -248,17 +247,17 @@ describe("useTournamentStore — drafts and templates", () => {
 
   it("does not allow deleting a running session and safely detaches a deleted template", () => {
     const sessionId = createValidDraft();
-    const templateId = useTournamentStore
-      .getState()
-      .saveTemplate(sessionId);
+    const templateId = useTournamentStore.getState().saveTemplate(sessionId);
     if (!templateId) throw new Error("Шаблон не был создан.");
-    expect(useTournamentStore.getState().startTournament(sessionId, NOW)).toEqual(
-      [],
-    );
+    expect(
+      useTournamentStore.getState().startTournament(sessionId, NOW),
+    ).toEqual([]);
 
     useTournamentStore.getState().deleteSession(sessionId);
     expect(
-      useTournamentStore.getState().sessions.some((item) => item.id === sessionId),
+      useTournamentStore
+        .getState()
+        .sessions.some((item) => item.id === sessionId),
     ).toBe(true);
 
     useTournamentStore.getState().deleteTemplate(templateId);
@@ -288,9 +287,7 @@ describe("useTournamentStore — running tournament", () => {
     expect(errors).toContain(
       "Для запуска необходимо зарегистрировать минимум двух игроков.",
     );
-    expect(
-      useTournamentStore.getState().sessions[0].status,
-    ).toBe("draft");
+    expect(useTournamentStore.getState().sessions[0].status).toBe("draft");
 
     useTournamentStore.getState().addDraftParticipant(sessionId, "Борис", NOW);
     expect(
@@ -312,7 +309,8 @@ describe("useTournamentStore — running tournament", () => {
   it("records rebuys and one add-on and closes them at the configured point", () => {
     const sessionId = createValidDraft();
     useTournamentStore.getState().startTournament(sessionId, NOW);
-    const playerId = useTournamentStore.getState().sessions[0].participants[0].id;
+    const playerId =
+      useTournamentStore.getState().sessions[0].participants[0].id;
 
     expect(
       useTournamentStore.getState().purchaseRebuy(sessionId, playerId, NOW + 1),
@@ -324,11 +322,9 @@ describe("useTournamentStore — running tournament", () => {
       useTournamentStore.getState().purchaseRebuy(sessionId, playerId, NOW + 3),
     ).toBeNull();
 
-    useTournamentStore.getState().setTournamentTimer(
-      sessionId,
-      { currentRowIndex: 2 },
-      NOW + 4,
-    );
+    useTournamentStore
+      .getState()
+      .setTournamentTimer(sessionId, { currentRowIndex: 2 }, NOW + 4);
     expect(
       useTournamentStore.getState().purchaseAddon(sessionId, playerId, NOW + 5),
     ).toBeTruthy();
@@ -349,11 +345,9 @@ describe("useTournamentStore — running tournament", () => {
       "addon-purchased",
     );
 
-    useTournamentStore.getState().setTournamentTimer(
-      sessionId,
-      { currentRowIndex: 3 },
-      NOW + 7,
-    );
+    useTournamentStore
+      .getState()
+      .setTournamentTimer(sessionId, { currentRowIndex: 3 }, NOW + 7);
     expect(
       useTournamentStore.getState().purchaseRebuy(sessionId, playerId, NOW + 8),
     ).toBeNull();
@@ -371,11 +365,9 @@ describe("useTournamentStore — running tournament", () => {
         .registerLateParticipant(sessionId, "Вера", NOW + 1),
     ).toBeTruthy();
 
-    useTournamentStore.getState().setTournamentTimer(
-      sessionId,
-      { currentRowIndex: 3 },
-      NOW + 2,
-    );
+    useTournamentStore
+      .getState()
+      .setTournamentTimer(sessionId, { currentRowIndex: 3 }, NOW + 2);
     expect(
       useTournamentStore
         .getState()
@@ -386,7 +378,8 @@ describe("useTournamentStore — running tournament", () => {
   it("records elimination order and permits an explicit correction", () => {
     const sessionId = createValidDraft();
     useTournamentStore.getState().startTournament(sessionId, NOW);
-    const [first, second] = useTournamentStore.getState().sessions[0].participants;
+    const [first, second] =
+      useTournamentStore.getState().sessions[0].participants;
 
     useTournamentStore
       .getState()
@@ -421,11 +414,9 @@ describe("useTournamentStore — running tournament", () => {
   it("recovers elapsed time across a level boundary and supports pause/resume", () => {
     const sessionId = createValidDraft();
     useTournamentStore.getState().startTournament(sessionId, NOW);
-    useTournamentStore.getState().setTournamentTimer(
-      sessionId,
-      { secondsRemaining: 5 },
-      NOW + 1_000,
-    );
+    useTournamentStore
+      .getState()
+      .setTournamentTimer(sessionId, { secondsRemaining: 5 }, NOW + 1_000);
 
     useTournamentStore.getState().restoreRunningSessions(NOW + 7_000);
     let timer = useTournamentStore.getState().sessions[0].timer;
@@ -436,16 +427,12 @@ describe("useTournamentStore — running tournament", () => {
       updatedAt: NOW + 7_000,
     });
 
-    useTournamentStore
-      .getState()
-      .pauseTournament(sessionId, NOW + 8_000);
+    useTournamentStore.getState().pauseTournament(sessionId, NOW + 8_000);
     timer = useTournamentStore.getState().sessions[0].timer;
     expect(timer.isPaused).toBe(true);
     expect(timer.secondsRemaining).toBe(898);
 
-    useTournamentStore
-      .getState()
-      .resumeTournament(sessionId, NOW + 9_000);
+    useTournamentStore.getState().resumeTournament(sessionId, NOW + 9_000);
     timer = useTournamentStore.getState().sessions[0].timer;
     expect(timer.isPaused).toBe(false);
     expect(timer.updatedAt).toBe(NOW + 9_000);
@@ -454,9 +441,7 @@ describe("useTournamentStore — running tournament", () => {
   it("completes and then allows removal of a session", () => {
     const sessionId = createValidDraft();
     useTournamentStore.getState().startTournament(sessionId, NOW);
-    useTournamentStore
-      .getState()
-      .completeTournament(sessionId, NOW + 1_000);
+    useTournamentStore.getState().completeTournament(sessionId, NOW + 1_000);
 
     expect(useTournamentStore.getState().sessions[0]).toMatchObject({
       status: "completed",
