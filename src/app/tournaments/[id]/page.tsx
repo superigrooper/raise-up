@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import {
@@ -67,11 +67,24 @@ export default function TournamentSessionPage() {
   const [now, setNow] = useState(0);
   const [latePlayerName, setLatePlayerName] = useState("");
   const [message, setMessage] = useState("");
+  const [isTvMode, setIsTvMode] = useState(false);
+  const timerPageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setNow(Date.now());
     const interval = window.setInterval(() => setNow(Date.now()), 250);
     return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) setIsTvMode(false);
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    };
   }, []);
 
   const timer = session?.timer;
@@ -138,6 +151,54 @@ export default function TournamentSessionPage() {
           canRebuy: false,
           canPurchaseAddon: false,
         };
+
+  const addonLevel = session.settings.addon.availableDuringBreakAfterLevel;
+  const addonLevelIndex =
+    addonLevel === null
+      ? -1
+      : rows.findIndex((row) => !row.isBreak && row.levelNum === addonLevel);
+  const addonBreakIndex =
+    addonLevelIndex >= 0 && rows[addonLevelIndex + 1]?.isBreak
+      ? addonLevelIndex + 1
+      : -1;
+  const nextLevelAfterAddonBreak =
+    addonBreakIndex >= 0
+      ? rows.findIndex((row, index) => index > addonBreakIndex && !row.isBreak)
+      : -1;
+  const addonBreakEndIndex =
+    addonBreakIndex < 0
+      ? -1
+      : nextLevelAfterAddonBreak < 0
+        ? rows.length - 1
+        : nextLevelAfterAddonBreak - 1;
+  const rebuyStatus = !session.settings.rebuy.enabled
+    ? "РЕБАИ НЕ ПРЕДУСМОТРЕНЫ"
+    : availability.canRebuy
+      ? "РЕБАИ ДОСТУПНЫ"
+      : "РЕБАИ УЖЕ НЕДОСТУПНЫ";
+  const addonIsUpcoming =
+    session.status === "running" &&
+    session.settings.addon.enabled &&
+    addonBreakIndex >= 0 &&
+    session.timer.currentRowIndex < addonBreakIndex;
+  const addonStatus = !session.settings.addon.enabled
+    ? "АДДОН НЕ ПРЕДУСМОТРЕН"
+    : session.status === "running" && availability.canPurchaseAddon
+      ? "АДДОН ДОСТУПЕН"
+      : session.status !== "running" ||
+          (addonBreakEndIndex >= 0 &&
+            session.timer.currentRowIndex > addonBreakEndIndex)
+        ? "АДДОН УЖЕ НЕДОСТУПЕН"
+        : addonIsUpcoming
+          ? `АДДОН В ПЕРЕРЫВЕ ПОСЛЕ УРОВНЯ ${addonLevel}`
+          : "АДДОН НЕДОСТУПЕН";
+  const rebuyDetails = session.settings.rebuy.enabled
+    ? `+${formatNumber(session.settings.rebuy.chips)} фишек · ${session.settings.rebuy.maxPerPlayer === null ? "без лимита на игрока" : `до ${session.settings.rebuy.maxPerPlayer} на игрока`}`
+    : "Дополнительные фишки не предусмотрены";
+  const addonDetails = session.settings.addon.enabled
+    ? `+${formatNumber(session.settings.addon.chips)} фишек · один раз на игрока`
+    : "Дополнительные фишки не предусмотрены";
+
   const fieldClass =
     "min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100";
   const panelClass =
@@ -165,71 +226,129 @@ export default function TournamentSessionPage() {
     router.push("/tournaments");
   };
 
+  const enterTvMode = () => {
+    setIsTvMode(true);
+    const pageElement = timerPageRef.current;
+    if (
+      pageElement &&
+      document.fullscreenEnabled &&
+      !document.fullscreenElement
+    ) {
+      void pageElement.requestFullscreen().catch(() => {
+        // Keep the immersive layout as a fallback if native fullscreen is blocked.
+      });
+    }
+  };
+
+  const exitTvMode = () => {
+    setIsTvMode(false);
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  };
+
   return (
     <div
-      className={`min-h-screen w-full px-3 py-4 md:px-6 md:py-6 ${getThemeClass(theme)}`}
+      ref={timerPageRef}
+      data-testid="tournament-page"
+      className={`${isTvMode ? "flex h-dvh w-full min-h-0 min-w-0 flex-col overflow-hidden p-2 md:p-3" : "min-h-screen w-full px-3 py-4 md:px-6 md:py-6"} ${getThemeClass(theme)}`}
     >
-      <main className="mx-auto flex w-full max-w-[1920px] flex-col gap-4">
-        <header className="hidden items-center justify-between gap-4 lg:flex">
-          <div className="min-w-0">
-            <Link
-              href="/tournaments"
-              className="text-xs font-bold text-gray-500 hover:text-[#e94560] navy:text-slate-400"
-            >
-              ← К турнирам
-            </Link>
-            <h1 className="mt-1 truncate text-xl font-black text-gray-900 navy:text-slate-100">
-              {session.name}
-            </h1>
-            <p className="text-xs text-gray-500 navy:text-slate-400">
-              {session.status === "running" ? "Турнир идёт" : "Турнир завершён"}
-            </p>
-          </div>
-          {session.status === "running" && (
-            <button
-              type="button"
-              onClick={finish}
-              className="rounded-xl border border-red-300 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
-            >
-              Завершить турнир
-            </button>
-          )}
-        </header>
+      <main
+        className={
+          isTvMode
+            ? "mx-auto flex h-full w-full max-w-none min-h-0 flex-1 flex-col gap-0"
+            : "mx-auto flex w-full max-w-[1920px] flex-col gap-4"
+        }
+      >
+        {!isTvMode && (
+          <header className="hidden items-center justify-between gap-4 lg:flex">
+            <div className="min-w-0">
+              <Link
+                href="/tournaments"
+                className="text-xs font-bold text-gray-500 hover:text-[#e94560] navy:text-slate-400"
+              >
+                ← К турнирам
+              </Link>
+              <h1 className="mt-1 truncate text-xl font-black text-gray-900 navy:text-slate-100">
+                {session.name}
+              </h1>
+              <p className="text-xs text-gray-500 navy:text-slate-400">
+                {session.status === "running"
+                  ? "Турнир идёт"
+                  : "Турнир завершён"}
+              </p>
+            </div>
+            {session.status === "running" && (
+              <button
+                type="button"
+                onClick={finish}
+                className="rounded-xl border border-red-300 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
+              >
+                Завершить турнир
+              </button>
+            )}
+          </header>
+        )}
 
-        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:gap-5 2xl:grid-cols-[minmax(0,1.65fr)_minmax(480px,0.9fr)] 2xl:gap-6">
+        <div
+          className={
+            isTvMode
+              ? "grid h-full min-h-0 w-full flex-1 grid-cols-1 gap-0"
+              : "grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:gap-5 2xl:grid-cols-[minmax(0,1.65fr)_minmax(480px,0.9fr)] 2xl:gap-6"
+          }
+        >
           <section
             data-testid="timer-card"
-            className="flex w-full min-w-0 flex-col items-center rounded-xl border border-gray-200 bg-white p-5 shadow-lg transition-all duration-300 navy:border-slate-800 navy:bg-[#121224] sm:p-6 2xl:min-h-[650px] 2xl:justify-between 2xl:p-8"
+            data-tv-mode={isTvMode ? "true" : "false"}
+            className={`flex w-full min-w-0 flex-col items-center rounded-xl border border-gray-200 bg-white p-5 shadow-lg transition-all duration-300 navy:border-slate-800 navy:bg-[#121224] ${isTvMode ? "h-full min-h-0 flex-1 justify-between overflow-hidden p-4 sm:p-6 lg:p-8" : "sm:p-6 2xl:min-h-[650px] 2xl:justify-between 2xl:p-8"}`}
           >
-            <div className="mb-3 flex w-full flex-col items-center gap-1 2xl:flex-row 2xl:items-center 2xl:justify-between">
-              <div className="max-w-full truncate text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500 2xl:text-left">
-                {session.name}
-              </div>
-              <a
-                href="/handbook"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Открыть справочник игрока в новой вкладке"
-                className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-600 transition-colors hover:border-indigo-500 hover:text-indigo-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-indigo-300"
-              >
-                📚 Открыть справочник в новой вкладке ↗
-              </a>
-              <output
-                data-testid="timer-wake-lock-indicator"
-                aria-label="Блокировка засыпания экрана активна"
-                aria-hidden={!isWakeLockActive}
-                className={`inline-flex min-h-[18px] items-center gap-1 text-[11px] font-semibold text-emerald-700 navy:text-emerald-400 ${
-                  isWakeLockActive ? "visible" : "invisible"
+            <div
+              className={`mb-3 flex w-full flex-col items-center gap-2 ${
+                isTvMode
+                  ? "shrink-0 flex-row justify-between"
+                  : "2xl:flex-row 2xl:items-center 2xl:justify-between"
+              }`}
+            >
+              <div
+                className={`max-w-full truncate text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500 2xl:text-left ${
+                  isTvMode ? "text-sm sm:text-base" : ""
                 }`}
               >
-                <span aria-hidden="true">☀</span>
-                Экран не засыпает
-              </output>
+                {session.name}
+              </div>
+              <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
+                <output
+                  data-testid="timer-wake-lock-indicator"
+                  aria-label="Блокировка засыпания экрана активна"
+                  aria-hidden={!isWakeLockActive}
+                  className={`hidden min-h-[18px] items-center gap-1 text-[11px] font-semibold text-emerald-700 navy:text-emerald-400 sm:inline-flex ${
+                    isWakeLockActive ? "visible" : "invisible"
+                  }`}
+                >
+                  <span aria-hidden="true">☀</span>
+                  Экран не засыпает
+                </output>
+                <button
+                  type="button"
+                  aria-label={
+                    isTvMode ? "Выйти из ТВ-режима" : "Режим для телевизора"
+                  }
+                  title={
+                    isTvMode
+                      ? "Вернуться к управлению турниром"
+                      : "Открыть полноэкранный режим для телевизора"
+                  }
+                  onClick={isTvMode ? exitTvMode : enterTvMode}
+                  className="inline-flex shrink-0 items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-violet-300 sm:px-4"
+                >
+                  {isTvMode ? "Выйти из ТВ-режима" : "📺 ТВ-режим"}
+                </button>
+              </div>
             </div>
 
             <div
               data-testid="timer-level"
-              className="text-center text-sm font-bold uppercase tracking-widest text-gray-400 navy:text-slate-500"
+              className={`shrink-0 text-center text-sm font-bold uppercase tracking-widest text-gray-400 navy:text-slate-500 ${isTvMode ? "text-base sm:text-lg lg:text-xl" : ""}`}
             >
               {currentRow
                 ? currentRow.isBreak
@@ -238,15 +357,33 @@ export default function TournamentSessionPage() {
                 : "СТРУКТУРА ЗАВЕРШЕНА"}
             </div>
 
-            <div className="w-full 2xl:grid 2xl:min-h-[300px] 2xl:flex-1 2xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)_minmax(0,0.85fr)] 2xl:items-center 2xl:gap-5">
+            <div
+              className={`w-full ${
+                isTvMode
+                  ? "grid min-h-0 flex-1 grid-cols-1 items-center gap-3 py-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)_minmax(0,1fr)] sm:gap-5 lg:gap-8"
+                  : "2xl:grid 2xl:min-h-[300px] 2xl:flex-1 2xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)_minmax(0,0.85fr)] 2xl:items-center 2xl:gap-5"
+              }`}
+            >
               <div
                 data-testid="timer-wide-small-blind"
-                className="hidden min-w-0 flex-col items-center justify-center 2xl:flex"
+                className={`min-w-0 flex-col items-center justify-center ${
+                  isTvMode ? "flex" : "hidden 2xl:flex"
+                }`}
               >
-                <span className="text-sm font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400">
+                <span
+                  className={`font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 ${
+                    isTvMode ? "text-[clamp(0.7rem,1.5vw,1.4rem)]" : "text-sm"
+                  }`}
+                >
                   Малый блайнд
                 </span>
-                <span className="mt-2 text-[clamp(3.5rem,4vw,6.5rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100">
+                <span
+                  className={`mt-2 font-black leading-none tracking-tight text-gray-900 navy:text-slate-100 ${
+                    isTvMode
+                      ? "text-[clamp(3rem,8vw,9rem)]"
+                      : "text-[clamp(3.5rem,4vw,6.5rem)]"
+                  }`}
+                >
                   {currentRow && !currentRow.isBreak
                     ? formatNumber(Number(currentRow.sb))
                     : "—"}
@@ -254,7 +391,11 @@ export default function TournamentSessionPage() {
               </div>
 
               <div className="flex min-w-0 flex-col items-center justify-center text-center">
-                <div className="my-4 text-center text-4xl font-extrabold leading-tight tracking-tight text-gray-900 navy:text-slate-100 sm:text-5xl 2xl:hidden">
+                <div
+                  className={`my-4 text-center text-4xl font-extrabold leading-tight tracking-tight text-gray-900 navy:text-slate-100 sm:text-5xl ${
+                    isTvMode ? "hidden" : "2xl:hidden"
+                  }`}
+                >
                   {currentRow
                     ? currentRow.isBreak
                       ? "ОТДЫХ"
@@ -276,7 +417,11 @@ export default function TournamentSessionPage() {
 
                 <div
                   data-testid="timer-clock"
-                  className="mb-6 select-none whitespace-nowrap font-mono text-7xl font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] md:text-8xl 2xl:mb-0 2xl:text-[clamp(6rem,7vw,10rem)]"
+                  className={`select-none whitespace-nowrap font-mono font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] ${
+                    isTvMode
+                      ? "text-[clamp(5rem,15vw,17rem)] tracking-[-0.06em]"
+                      : "mb-6 text-7xl md:text-8xl 2xl:mb-0 2xl:text-[clamp(6rem,7vw,10rem)]"
+                  }`}
                 >
                   {formatTime(remainingSeconds)}
                 </div>
@@ -284,12 +429,24 @@ export default function TournamentSessionPage() {
 
               <div
                 data-testid="timer-wide-big-blind"
-                className="hidden min-w-0 flex-col items-center justify-center 2xl:flex"
+                className={`min-w-0 flex-col items-center justify-center ${
+                  isTvMode ? "flex" : "hidden 2xl:flex"
+                }`}
               >
-                <span className="text-sm font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400">
+                <span
+                  className={`font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 ${
+                    isTvMode ? "text-[clamp(0.7rem,1.5vw,1.4rem)]" : "text-sm"
+                  }`}
+                >
                   Большой блайнд
                 </span>
-                <span className="mt-2 text-[clamp(3.5rem,4vw,6.5rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100">
+                <span
+                  className={`mt-2 font-black leading-none tracking-tight text-gray-900 navy:text-slate-100 ${
+                    isTvMode
+                      ? "text-[clamp(3rem,8vw,9rem)]"
+                      : "text-[clamp(3.5rem,4vw,6.5rem)]"
+                  }`}
+                >
                   {currentRow && !currentRow.isBreak
                     ? formatNumber(Number(currentRow.bb))
                     : "—"}
@@ -299,19 +456,77 @@ export default function TournamentSessionPage() {
 
             <div
               data-testid="timer-next-level"
-              className="mt-8 w-full max-w-xl space-y-3 border-t border-gray-200 pt-5 text-sm text-gray-500 transition-all navy:border-slate-900/60 navy:text-slate-400 2xl:mt-5 2xl:max-w-none"
+              className={`mt-8 w-full space-y-3 border-t border-gray-200 pt-5 text-sm text-gray-500 transition-all navy:border-slate-900/60 navy:text-slate-400 ${
+                isTvMode
+                  ? "mt-3 max-w-6xl shrink-0 pt-3 sm:mt-4 sm:pt-4"
+                  : "max-w-3xl 2xl:mt-5 2xl:max-w-none"
+              }`}
             >
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3 navy:border-slate-900/30 navy:bg-[#0b0b14]/40">
-                <span className="font-medium tracking-wide">
+              <div
+                className={`flex gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3 navy:border-slate-900/30 navy:bg-[#0b0b14]/40 ${
+                  isTvMode
+                    ? "flex-col items-center justify-center py-4 text-center sm:py-5"
+                    : "items-center justify-between"
+                }`}
+              >
+                <span
+                  className={`font-semibold tracking-wide ${
+                    isTvMode
+                      ? "text-xs uppercase tracking-[0.16em] sm:text-sm lg:text-base"
+                      : "text-sm"
+                  }`}
+                >
                   Следующий уровень:
                 </span>
-                <span className="text-right text-xl font-extrabold text-gray-900 transition-all navy:text-slate-200">
+                <span
+                  className={`text-right font-extrabold text-gray-900 transition-all navy:text-slate-200 ${
+                    isTvMode
+                      ? "text-2xl sm:text-3xl lg:text-5xl"
+                      : "text-2xl sm:text-3xl"
+                  }`}
+                >
                   {nextRow
                     ? nextRow.isBreak
                       ? "ПЕРЕРЫВ"
                       : `${formatNumber(Number(nextRow.sb))} / ${formatNumber(Number(nextRow.bb))}`
                     : "Финальный раунд"}
                 </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div
+                  data-testid="timer-rebuy-status"
+                  className={`rounded-xl border p-3 sm:p-4 ${
+                    availability.canRebuy
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-300"
+                      : "border-gray-200 bg-gray-50 text-gray-600 navy:border-slate-800 navy:bg-slate-900/60 navy:text-slate-400"
+                  }`}
+                >
+                  <p className="text-xs font-black tracking-wide sm:text-sm">
+                    {rebuyStatus}
+                  </p>
+                  <p className="mt-1 text-[11px] opacity-80 sm:text-xs">
+                    {rebuyDetails}
+                  </p>
+                </div>
+
+                <div
+                  data-testid="timer-addon-status"
+                  className={`rounded-xl border p-3 sm:p-4 ${
+                    availability.canPurchaseAddon
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-300"
+                      : addonIsUpcoming
+                        ? "border-amber-200 bg-amber-50 text-amber-800 navy:border-amber-900 navy:bg-amber-950/30 navy:text-amber-300"
+                        : "border-gray-200 bg-gray-50 text-gray-600 navy:border-slate-800 navy:bg-slate-900/60 navy:text-slate-400"
+                  }`}
+                >
+                  <p className="text-xs font-black tracking-wide sm:text-sm">
+                    {addonStatus}
+                  </p>
+                  <p className="mt-1 text-[11px] opacity-80 sm:text-xs">
+                    {addonDetails}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -358,7 +573,9 @@ export default function TournamentSessionPage() {
 
           <aside
             data-testid="tournament-management-sidebar"
-            className="hidden min-w-0 flex-col gap-3 lg:flex"
+            className={
+              isTvMode ? "hidden" : "hidden min-w-0 flex-col gap-3 lg:flex"
+            }
           >
             <div
               data-testid="tournament-summary-stats"
@@ -570,9 +787,11 @@ export default function TournamentSessionPage() {
           </aside>
         </div>
 
-        <div className="hidden lg:block">
-          <Footer />
-        </div>
+        {!isTvMode && (
+          <div className="hidden lg:block">
+            <Footer />
+          </div>
+        )}
       </main>
     </div>
   );
