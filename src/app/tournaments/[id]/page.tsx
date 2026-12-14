@@ -296,7 +296,7 @@ export default function TournamentSessionPage() {
                 title="Открыть полноэкранный режим для телевизора"
                 data-testid="tournament-tv-mode-toggle"
                 onClick={enterTvMode}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-gray-100 px-3 py-2.5 text-xs font-bold text-gray-700 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-200 navy:hover:text-violet-300 sm:px-4 sm:text-sm"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-gray-300 bg-gray-100 px-3 py-2.5 text-xs font-bold text-gray-700 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-200 navy:hover:text-violet-300 sm:px-4 sm:text-sm"
               >
                 <span aria-hidden="true">📺</span>
                 ТВ-режим
@@ -305,7 +305,7 @@ export default function TournamentSessionPage() {
                 <button
                   type="button"
                   onClick={finish}
-                  className="rounded-xl border border-red-300 px-3 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300 sm:px-4 sm:text-sm"
+                  className="min-h-11 rounded-xl border border-red-300 px-3 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300 sm:px-4 sm:text-sm"
                 >
                   Завершить турнир
                 </button>
@@ -596,12 +596,12 @@ export default function TournamentSessionPage() {
             className={
               isTvMode
                 ? "hidden min-w-0 flex-col gap-3 min-[2560px]:flex"
-                : "hidden min-w-0 flex-col gap-3 lg:flex"
+                : "flex min-w-0 flex-col gap-3"
             }
           >
             <div
               data-testid="tournament-summary-stats"
-              className="grid grid-cols-3 gap-2 2xl:gap-3"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:gap-3"
             >
               <div className={panelClass}>
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
@@ -677,7 +677,7 @@ export default function TournamentSessionPage() {
                   <button
                     type="submit"
                     disabled={!latePlayerName.trim()}
-                    className="rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-40 navy:bg-slate-700"
+                    className="min-h-10 min-w-10 rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-40 navy:bg-slate-700"
                   >
                     +
                   </button>
@@ -749,7 +749,7 @@ export default function TournamentSessionPage() {
                                   : "Ребай недоступен.",
                               )
                             }
-                            className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                            className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
                           >
                             + Ребай
                           </button>
@@ -777,7 +777,7 @@ export default function TournamentSessionPage() {
                               onClick={() =>
                                 eliminateParticipant(session.id, player.id)
                               }
-                              className="rounded-lg border border-red-200 px-2.5 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
+                              className="min-h-10 rounded-lg border border-red-200 px-3 py-2 text-[11px] font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
                             >
                               Выбыл
                             </button>
@@ -789,7 +789,7 @@ export default function TournamentSessionPage() {
                               onClick={() =>
                                 reinstateParticipant(session.id, player.id)
                               }
-                              className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                              className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
                             >
                               Вернуть
                             </button>

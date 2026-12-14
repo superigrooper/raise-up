@@ -54,25 +54,166 @@ async function createTournament(
   await expect(page.getByTestId("timer-clock")).toHaveText(/^\d{2}:\d{2}$/);
 }
 
+test.describe("Адаптивность турнирного менеджера", () => {
+  for (const width of [320, 375, 768]) {
+    test(`мастер создания турнира удобен на экране ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/tournaments/new");
+
+      const stepNavigation = page.getByRole("navigation", {
+        name: "Этапы создания турнира",
+      });
+      const stepButtons = stepNavigation.getByRole("button");
+      await expect(stepButtons).toHaveCount(5);
+      for (let index = 0; index < 5; index += 1) {
+        const button = stepButtons.nth(index);
+        await expect(button).toBeVisible();
+        const bounds = await button.boundingBox();
+        if (!bounds) throw new Error("Кнопка этапа должна иметь размеры");
+        expect(bounds.height).toBeGreaterThanOrEqual(44);
+        await expectInsideViewport(page, button, width);
+      }
+      await expectNoHorizontalOverflow(page, "создание турнира · игроки");
+
+      const addPlayer = page.getByRole("button", {
+        name: /Добавить игрока/,
+      });
+      await page.getByLabel("Имя нового игрока").fill("Анна");
+      await addPlayer.click();
+      await page.getByLabel("Имя нового игрока").fill("Борис");
+      await addPlayer.click();
+
+      await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
+      await expect(page.getByRole("heading", { name: "Блайнды" })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Настроить сетку вручную" }),
+      ).toBeVisible();
+      await expectNoHorizontalOverflow(page, "создание турнира · блайнды");
+
+      await page.getByRole("button", { name: /Далее: Ребаи и аддоны/ }).click();
+      await expect(
+        page.getByLabel("Ребаи доступны до уровня"),
+      ).toBeVisible();
+      await expect(
+        page.getByLabel("Аддон в перерыве после уровня"),
+      ).toBeVisible();
+      await expectNoHorizontalOverflow(page, "создание турнира · ребаи");
+
+      await page.getByRole("button", { name: /Далее: Выплаты/ }).click();
+      const payoutInput = page.getByLabel("Процент 1 места");
+      await expect(payoutInput).toBeVisible();
+      await expectInsideViewport(page, payoutInput, width);
+      const payoutRow = payoutInput.locator("xpath=ancestor::div[contains(@class,'rounded-xl')][1]");
+      const payoutRowDimensions = await payoutRow.evaluate((element) => ({
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+      }));
+      expect(payoutRowDimensions.scrollWidth).toBeLessThanOrEqual(
+        payoutRowDimensions.clientWidth + 1,
+      );
+      await expectNoHorizontalOverflow(page, "создание турнира · выплаты");
+
+      await page.getByRole("button", { name: /Далее: Проверка/ }).click();
+      await expect(
+        page.getByRole("button", { name: "Начать турнир" }),
+      ).toBeEnabled();
+      await expectNoHorizontalOverflow(page, "создание турнира · проверка");
+    });
+
+    test(`экран запущенного турнира показывает управление на ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await createTournament(page, 3, 3, 1);
+
+      const timer = page.getByTestId("timer-card");
+      const sidebar = page.getByTestId("tournament-management-sidebar");
+      await expect(sidebar).toBeVisible();
+      await expect(page.getByTestId("tournament-summary-stats")).toBeVisible();
+      await expect(page.getByTestId("tournament-payouts-panel")).toBeVisible();
+      await expect(page.getByTestId("tournament-participants-panel")).toBeVisible();
+      await expectNoHorizontalOverflow(page, "управление турниром");
+
+      const [timerBox, sidebarBox] = await Promise.all([
+        timer.boundingBox(),
+        sidebar.boundingBox(),
+      ]);
+      if (!timerBox || !sidebarBox) {
+        throw new Error("Таймер и панель управления должны иметь размеры");
+      }
+      expect(sidebarBox.y).toBeGreaterThan(
+        timerBox.y + timerBox.height - 1,
+      );
+
+      const timerControls = page.getByTestId("timer-control-buttons");
+      const pauseButton = timerControls.getByRole("button", {
+        name: "Пауза",
+        exact: true,
+      });
+      await expectInsideViewport(page, pauseButton, width);
+
+      const lateRegistrationInput = page.getByLabel("Имя нового игрока");
+      await expect(lateRegistrationInput).toBeVisible();
+      await expectInsideViewport(page, lateRegistrationInput, width);
+      await lateRegistrationInput.fill("Вера");
+      await lateRegistrationInput.press("Enter");
+      const participants = page.getByTestId("tournament-participants-panel");
+      await expect(participants).toContainText("3 зарегистрировано");
+
+      const annaRow = participants.locator("div.divide-y > div").filter({
+        hasText: "Анна",
+      });
+      const rebuyButton = annaRow.getByRole("button", { name: "+ Ребай" });
+      await expect(rebuyButton).toBeVisible();
+      const rebuyBounds = await rebuyButton.boundingBox();
+      if (!rebuyBounds) throw new Error("Кнопка ребая должна иметь размеры");
+      expect(rebuyBounds.height).toBeGreaterThanOrEqual(40);
+      await expectInsideViewport(page, rebuyButton, width);
+      await rebuyButton.click();
+      await expect(annaRow).toContainText("Ребаи: 1 · Аддон: нет");
+    });
+  }
+});
+
 test.describe("Экран запущенного турнира", () => {
-  test("показывает панель управления с 1024px, а ниже оставляет только таймер", async ({
+  test("располагает панель управления под таймером на мобильных экранах и справа на десктопе", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1023, height: 900 });
     await createTournament(page);
 
-    await expect(
-      page.getByTestId("tournament-management-sidebar"),
-    ).toBeHidden();
-    await expect(page.getByTestId("timer-card")).toBeVisible();
+    const timer = page.getByTestId("timer-card");
+    const sidebar = page.getByTestId("tournament-management-sidebar");
+    await expect(timer).toBeVisible();
     await expect(page.getByTestId("timer-clock")).toBeVisible();
     await expect(page.getByTestId("timer-wide-small-blind")).toBeHidden();
+    await expect(sidebar).toBeVisible();
+    await expect(page.getByTestId("tournament-payouts-panel")).toBeVisible();
+    await expect(page.getByTestId("tournament-participants-panel")).toBeVisible();
+
+    const mobileTimerBox = await timer.boundingBox();
+    const mobileSidebarBox = await sidebar.boundingBox();
+    if (!mobileTimerBox || !mobileSidebarBox) {
+      throw new Error("Таймер и панель управления должны иметь размеры");
+    }
+    expect(mobileSidebarBox.y).toBeGreaterThan(
+      mobileTimerBox.y + mobileTimerBox.height - 1,
+    );
 
     await page.setViewportSize({ width: 1024, height: 900 });
-    await expect(
-      page.getByTestId("tournament-management-sidebar"),
-    ).toBeVisible();
+    await expect(sidebar).toBeVisible();
     await expect(page.getByTestId("timer-wide-small-blind")).toBeHidden();
+
+    const desktopTimerBox = await timer.boundingBox();
+    const desktopSidebarBox = await sidebar.boundingBox();
+    if (!desktopTimerBox || !desktopSidebarBox) {
+      throw new Error("Таймер и панель управления должны иметь размеры");
+    }
+    expect(desktopSidebarBox.x).toBeGreaterThan(
+      desktopTimerBox.x + desktopTimerBox.width - 1,
+    );
 
     await page.setViewportSize({ width: 1536, height: 900 });
     await expect(page.getByTestId("timer-wide-small-blind")).toBeVisible();

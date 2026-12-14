@@ -412,13 +412,14 @@ export default function NewTournamentPage() {
                 }
               }}
               disabled={index > activeStep}
+              aria-label={`Этап ${index + 1}: ${step.title}`}
               aria-current={index === activeStep ? "step" : undefined}
-              className={`min-w-0 rounded-xl border px-1.5 py-2 text-left transition sm:px-3 ${index === activeStep ? "border-[#e94560] bg-[#e94560]/10 text-[#e94560]" : index < activeStep ? "border-emerald-300 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/40 navy:text-emerald-300" : "border-gray-200 bg-gray-50 text-gray-400 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-500"}`}
+              className={`flex min-h-11 min-w-0 flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center transition sm:items-start sm:px-3 sm:text-left ${index === activeStep ? "border-[#e94560] bg-[#e94560]/10 text-[#e94560]" : index < activeStep ? "border-emerald-300 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/40 navy:text-emerald-300" : "border-gray-200 bg-gray-50 text-gray-400 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-500"}`}
             >
-              <span className="block text-[10px] font-black sm:text-xs">
+              <span className="block text-xs font-black sm:text-xs">
                 {index + 1}
               </span>
-              <span className="mt-0.5 block truncate text-[9px] font-bold sm:text-xs">
+              <span className="mt-0.5 hidden truncate text-[9px] font-bold sm:block sm:text-xs">
                 {step.title}
               </span>
             </button>
@@ -1183,9 +1184,9 @@ export default function NewTournamentPage() {
               {settings.payouts.rows.map((row, index) => (
                 <div
                   key={row.place}
-                  className="grid grid-cols-[minmax(0,1fr)_100px_minmax(0,1fr)_40px] items-center gap-2 rounded-xl bg-gray-50 p-2 navy:bg-slate-900"
+                  className="grid grid-cols-[minmax(0,1fr)_auto_36px] items-center gap-2 rounded-xl bg-gray-50 p-2 navy:bg-slate-900 sm:grid-cols-[minmax(0,1fr)_100px_minmax(0,1fr)_40px]"
                 >
-                  <span className="text-sm font-bold text-gray-700 navy:text-slate-200">
+                  <span className="min-w-0 text-sm font-bold text-gray-700 navy:text-slate-200">
                     {row.place} место
                   </span>
                   <NumberStepper
@@ -1203,8 +1204,9 @@ export default function NewTournamentPage() {
                         ),
                       )
                     }
+                    className="col-span-2 col-start-1 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1"
                   />
-                  <span className="text-right text-sm font-semibold text-gray-700 navy:text-slate-200">
+                  <span className="col-start-2 row-start-1 whitespace-nowrap text-right text-sm font-semibold text-gray-700 navy:text-slate-200 sm:col-start-3">
                     {formatMoney(payoutAmounts[index] ?? 0)}
                   </span>
                   <button
@@ -1212,7 +1214,7 @@ export default function NewTournamentPage() {
                     disabled={settings.payouts.rows.length <= 1}
                     onClick={() => removePayoutPlace(index)}
                     aria-label={`Удалить ${row.place} место из выплат`}
-                    className="h-9 w-9 rounded-lg border border-gray-200 text-gray-500 hover:text-red-600 disabled:opacity-30 navy:border-slate-700"
+                    className="col-start-3 row-span-2 h-10 w-9 rounded-lg border border-gray-200 text-gray-500 hover:text-red-600 disabled:opacity-30 navy:border-slate-700 sm:col-start-4 sm:row-span-1"
                   >
                     ×
                   </button>
@@ -1435,7 +1437,7 @@ export default function NewTournamentPage() {
                   setErrors([]);
                   setActiveStep((current) => Math.max(0, current - 1));
                 }}
-                className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-600 hover:border-gray-400 navy:border-slate-700 navy:text-slate-300"
+                className="min-h-11 rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-600 hover:border-gray-400 navy:border-slate-700 navy:text-slate-300"
               >
                 ← Назад
               </button>
@@ -1458,7 +1460,7 @@ export default function NewTournamentPage() {
                 );
                 setErrors([]);
               }}
-              className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-600 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300"
+              className="min-h-11 rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-600 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300"
             >
               Сохранить шаблон
             </button>
@@ -1467,7 +1469,7 @@ export default function NewTournamentPage() {
             <button
               type="button"
               onClick={goNext}
-              className="rounded-xl bg-[#e94560] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#d63b55]"
+              className="min-h-11 rounded-xl bg-[#e94560] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#d63b55]"
             >
               Далее: {steps[activeStep + 1]?.title} →
             </button>
@@ -1476,7 +1478,7 @@ export default function NewTournamentPage() {
               type="button"
               onClick={handleStart}
               disabled={validationErrors.length > 0}
-              className="rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="min-h-11 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Начать турнир
             </button>
