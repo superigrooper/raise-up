@@ -71,7 +71,11 @@ test.describe("Импорт и экспорт кастомной структу�
     const activeClockBeforeImport = await timerClock.textContent();
 
     const structureInput = page.getByTestId("tournament-structure-json-input");
-    await structureInput.setInputFiles(downloadPath);
+    await structureInput.setInputFiles({
+      name: download.suggestedFilename(),
+      mimeType: "application/json",
+      buffer: await readFile(downloadPath),
+    });
 
     await expect(
       page.getByTestId("tournament-structure-json-status"),
