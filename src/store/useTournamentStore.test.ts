@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TournamentRow } from "@/types/poker";
-import type { TournamentSettings } from "@/types/tournament";
 import { calculateTournamentPrizePool } from "@/lib/tournamentModel";
 import { useTournamentStore } from "@/store/useTournamentStore";
+import type { TournamentSettings } from "@/types/tournament";
 
 const storageMock = vi.hoisted(() => ({
   getItem: vi.fn(() => null),
@@ -181,7 +181,7 @@ describe("useTournamentStore — drafts and templates", () => {
       isPaused: true,
       updatedAt: NOW,
     });
-    expect(calculateTournamentPrizePool(session!.participants)).toBe(40);
+    expect(calculateTournamentPrizePool(session?.participants ?? [])).toBe(40);
     expect(useTournamentStore.getState().activeSessionId).toBe(sessionId);
   });
 
@@ -228,9 +228,11 @@ describe("useTournamentStore — drafts and templates", () => {
     });
     expect(template).not.toHaveProperty("participants");
 
+    if (!templateId) throw new Error("Шаблон не был создан.");
+
     const nextSessionId = useTournamentStore
       .getState()
-      .createDraftFromTemplate(templateId!, "Вечер пятницы", NOW + 200);
+      .createDraftFromTemplate(templateId, "Вечер пятницы", NOW + 200);
     const nextSession = useTournamentStore
       .getState()
       .sessions.find((item) => item.id === nextSessionId);
@@ -248,7 +250,8 @@ describe("useTournamentStore — drafts and templates", () => {
     const sessionId = createValidDraft();
     const templateId = useTournamentStore
       .getState()
-      .saveTemplate(sessionId)!;
+      .saveTemplate(sessionId);
+    if (!templateId) throw new Error("Шаблон не был создан.");
     expect(useTournamentStore.getState().startTournament(sessionId, NOW)).toEqual(
       [],
     );
@@ -335,7 +338,9 @@ describe("useTournamentStore — running tournament", () => {
 
     const session = useTournamentStore
       .getState()
-      .sessions.find((item) => item.id === sessionId)!;
+      .sessions.find((item) => item.id === sessionId);
+    if (!session) throw new Error("Сессия турнира не найдена.");
+
     expect(calculateTournamentPrizePool(session.participants)).toBe(100);
     expect(session.events.map((event) => event.type)).toContain(
       "rebuy-purchased",

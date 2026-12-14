@@ -1,5 +1,12 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import {
+  calculateTournamentPrizePool,
+  canParticipantPurchaseAddon,
+  canParticipantRebuy,
+  getTournamentActionAvailability,
+  validateTournamentForStart,
+} from "@/lib/tournamentModel";
 import migrateTournamentStore from "@/store/migrateTournamentStore";
 import type {
   CreateTournamentDraftInput,
@@ -14,14 +21,6 @@ import type {
   UpdateTournamentDraftInput,
 } from "@/types/tournament";
 import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
-import {
-  calculateTournamentPrizePool,
-  canParticipantPurchaseAddon,
-  canParticipantRebuy,
-  getTournamentActionAvailability,
-  validateTournamentForStart,
-} from "@/lib/tournamentModel";
-
 const STORE_NAME = "raise-up-tournaments";
 const STORE_VERSION = 1;
 let persistenceReady = false;
@@ -147,7 +146,7 @@ function recoverSessionTimer(
     return session;
   }
 
-  let elapsed = Math.max(
+  const elapsed = Math.max(
     0,
     Math.floor((now - session.timer.updatedAt) / 1000),
   );

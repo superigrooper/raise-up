@@ -1,9 +1,9 @@
+import type { TournamentRow } from "@/types/poker";
 import type {
   TournamentActionAvailability,
   TournamentParticipant,
   TournamentSettings,
 } from "@/types/tournament";
-import type { TournamentRow } from "@/types/poker";
 
 function getLastLevelNumber(
   rows: TournamentRow[],
@@ -110,7 +110,10 @@ export function canParticipantRebuy(
   participant: TournamentParticipant,
   currentRowIndex: number,
 ): boolean {
-  const availability = getTournamentActionAvailability(settings, currentRowIndex);
+  const availability = getTournamentActionAvailability(
+    settings,
+    currentRowIndex,
+  );
   const maximum = settings.rebuy.maxPerPlayer;
 
   return (
@@ -146,7 +149,9 @@ export function validateTournamentForStart(
 
   if (!normalizedName) errors.push("Укажите название турнира.");
   if (participants.length < 2) {
-    errors.push("Для запуска необходимо зарегистрировать минимум двух игроков.");
+    errors.push(
+      "Для запуска необходимо зарегистрировать минимум двух игроков.",
+    );
   }
   if (participants.some((participant) => !participant.name.trim())) {
     errors.push("У каждого игрока должно быть указано имя.");
@@ -186,8 +191,7 @@ export function validateTournamentForStart(
           settings.rebuy.availableThroughLevel < 1)) ||
       (settings.rebuy.maxPerPlayer !== null &&
         (!Number.isSafeInteger(settings.rebuy.maxPerPlayer) ||
-          settings.rebuy.maxPerPlayer < 1))
-    )
+          settings.rebuy.maxPerPlayer < 1)))
   ) {
     errors.push("Проверьте настройки ребаев.");
   }
@@ -209,7 +213,9 @@ export function validateTournamentForStart(
     (!Number.isSafeInteger(settings.lateRegistration.availableThroughLevel) ||
       settings.lateRegistration.availableThroughLevel < 1)
   ) {
-    errors.push("Уровень закрытия поздней регистрации должен быть не меньше 1.");
+    errors.push(
+      "Уровень закрытия поздней регистрации должен быть не меньше 1.",
+    );
   }
 
   return errors;
