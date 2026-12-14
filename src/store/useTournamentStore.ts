@@ -646,20 +646,39 @@ export const useTournamentStore = create<TournamentStore>()(
           now,
         );
 
+        const isFinalElimination = activeParticipants.length === 2;
+        const winner = isFinalElimination
+          ? activeParticipants.find((item) => item.id !== participantId)
+          : undefined;
+        const completedEvent = isFinalElimination
+          ? createEvent({ type: "tournament-completed" }, now)
+          : null;
+
         set((state) => ({
           sessions: updateSession(state.sessions, sessionId, (current) => ({
             ...current,
-            participants: current.participants.map((item) =>
-              item.id === participantId
-                ? {
-                    ...item,
-                    status: "eliminated",
-                    eliminatedAtLevel: levelNumber,
-                    finishPlace,
-                  }
-                : item,
-            ),
-            events: [...current.events, event],
+            status: isFinalElimination ? "completed" : current.status,
+            participants: current.participants.map((item) => {
+              if (item.id === participantId) {
+                return {
+                  ...item,
+                  status: "eliminated",
+                  eliminatedAtLevel: levelNumber,
+                  finishPlace,
+                };
+              }
+              if (winner && item.id === winner.id) {
+                return { ...item, finishPlace: 1 };
+              }
+              return item;
+            }),
+            timer: isFinalElimination
+              ? { ...current.timer, isPaused: true, updatedAt: now }
+              : current.timer,
+            events: completedEvent
+              ? [...current.events, event, completedEvent]
+              : [...current.events, event],
+            completedAt: isFinalElimination ? now : current.completedAt,
             updatedAt: now,
           })),
         }));

@@ -374,7 +374,7 @@ describe("useTournamentStore — running tournament", () => {
     ).toBeNull();
   });
 
-  it("records elimination order and permits an explicit correction", () => {
+  it("records elimination order, completes with one player left, and permits an earlier correction", () => {
     const sessionId = createValidDraft();
     useTournamentStore.getState().startTournament(sessionId, NOW);
     const [first, second] =
@@ -404,10 +404,20 @@ describe("useTournamentStore — running tournament", () => {
       .getState()
       .eliminateParticipant(sessionId, second.id, NOW + 3);
     session = useTournamentStore.getState().sessions[0];
+    expect(session).toMatchObject({
+      status: "completed",
+      completedAt: NOW + 3,
+      timer: { isPaused: true },
+    });
+    expect(session.participants[0]).toMatchObject({
+      status: "active",
+      finishPlace: 1,
+    });
     expect(session.participants[1]).toMatchObject({
       status: "eliminated",
       finishPlace: 2,
     });
+    expect(session.events.at(-1)?.type).toBe("tournament-completed");
   });
 
   it("recovers elapsed time across a level boundary and supports pause/resume", () => {

@@ -142,6 +142,24 @@ export default function TournamentSessionPage() {
     exactPrizePool,
     session.settings.payouts.rows,
   );
+  const payoutByPlace = new Map(
+    session.settings.payouts.rows.map((row, index) => [
+      row.place,
+      payoutAmounts[index] ?? 0,
+    ]),
+  );
+  const resultParticipants = [...session.participants].sort(
+    (left, right) =>
+      (left.finishPlace ?? Number.MAX_SAFE_INTEGER) -
+        (right.finishPlace ?? Number.MAX_SAFE_INTEGER) ||
+      left.registeredAt - right.registeredAt,
+  );
+  const winner = resultParticipants.find(
+    (participant) => participant.finishPlace === 1,
+  );
+  const hasUnassignedResults = resultParticipants.some(
+    (participant) => participant.finishPlace === null,
+  );
   const availability =
     session.status === "running"
       ? getTournamentActionAvailability(
@@ -613,20 +631,24 @@ export default function TournamentSessionPage() {
               </div>
               <div className={panelClass}>
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
-                  В игре
+                  {session.status === "running" ? "В игре" : "Участников"}
                 </p>
                 <p className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
-                  {activePlayers.length}/{session.participants.length}
+                  {session.status === "running"
+                    ? `${activePlayers.length}/${session.participants.length}`
+                    : session.participants.length}
                 </p>
               </div>
               <div className={panelClass}>
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
-                  Следующий уровень
+                  {session.status === "running" ? "Следующий уровень" : "Статус"}
                 </p>
                 <p className="mt-1 text-base font-black text-gray-900 navy:text-slate-100">
-                  {nextRow && !nextRow.isBreak
-                    ? `${nextRow.sb}/${nextRow.bb}`
-                    : (nextRow?.labelText ?? "—")}
+                  {session.status === "running"
+                    ? nextRow && !nextRow.isBreak
+                      ? `${nextRow.sb}/${nextRow.bb}`
+                      : (nextRow?.labelText ?? "—")
+                    : "Завершён"}
                 </p>
               </div>
             </div>
@@ -701,6 +723,20 @@ export default function TournamentSessionPage() {
                 {session.participants.map((player) => {
                   const rebuyCount = getParticipantRebuyCount(player);
                   const hasAddon = participantHasAddon(player);
+                  const isWinner =
+                    session.status === "completed" && player.finishPlace === 1;
+                  const isInPlay =
+                    session.status === "running" && player.status === "active";
+                  const participantStatusLabel =
+                    session.status === "completed"
+                      ? player.finishPlace === 1
+                        ? "Победитель · 1 место"
+                        : player.finishPlace !== null
+                          ? `Выбыл · ${player.finishPlace} место`
+                          : "Место не определено"
+                      : player.status === "active"
+                        ? "В игре"
+                        : `Выбыл · ${player.finishPlace ?? "—"} место`;
                   const canRebuy =
                     session.status === "running" &&
                     player.status === "active" &&
@@ -725,14 +761,12 @@ export default function TournamentSessionPage() {
                         </span>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                            player.status === "active"
+                            isInPlay || isWinner
                               ? "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300"
                               : "bg-gray-100 text-gray-500 navy:bg-slate-800 navy:text-slate-400"
                           }`}
                         >
-                          {player.status === "active"
-                            ? "В игре"
-                            : `Выбыл · ${player.finishPlace ?? "—"} место`}
+                          {participantStatusLabel}
                         </span>
                       </div>
                       <p className="text-[11px] text-gray-500 navy:text-slate-400">
@@ -808,6 +842,88 @@ export default function TournamentSessionPage() {
             )}
           </aside>
         </div>
+
+        {session.status === "completed" && (
+          <section
+            data-testid="tournament-results-panel"
+            className={panelClass}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-black text-gray-900 navy:text-slate-100">
+                  Итоги турнира
+                </h2>
+                <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                  Призовой фонд: {formatNumber(exactPrizePool)}
+                </p>
+              </div>
+              {winner && (
+                <div
+                  data-testid="tournament-winner"
+                  className="rounded-xl bg-emerald-50 px-3 py-2 text-sm navy:bg-emerald-950/40"
+                >
+                  <span className="block text-[10px] font-bold uppercase tracking-wide text-emerald-700 navy:text-emerald-400">
+                    Победитель
+                  </span>
+                  <strong className="text-emerald-900 navy:text-emerald-200">
+                    {winner.name}
+                  </strong>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 divide-y divide-gray-100 navy:divide-slate-800">
+              {resultParticipants.map((player) => {
+                const investment = player.entries.reduce(
+                  (total, entry) => total + entry.amount,
+                  0,
+                );
+                const payout =
+                  player.finishPlace === null
+                    ? null
+                    : (payoutByPlace.get(player.finishPlace) ?? 0);
+                const rebuyCount = getParticipantRebuyCount(player);
+                const hasAddon = participantHasAddon(player);
+
+                return (
+                  <div
+                    key={player.id}
+                    data-testid="tournament-result-row"
+                    className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-2 py-3"
+                  >
+                    <span className="text-xs font-bold text-gray-500 navy:text-slate-400">
+                      {player.finishPlace === null
+                        ? "—"
+                        : `${player.finishPlace} место`}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-gray-900 navy:text-slate-100">
+                        {player.name}
+                      </p>
+                      <p className="mt-0.5 text-[10px] text-gray-500 navy:text-slate-400">
+                        Внесено: {formatNumber(investment)} · Ребаи: {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <span className="block text-[10px] text-gray-500 navy:text-slate-400">
+                        Выигрыш
+                      </span>
+                      <strong className="text-sm tabular-nums text-gray-900 navy:text-slate-100">
+                        {payout === null ? "—" : formatNumber(payout)}
+                      </strong>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {hasUnassignedResults && (
+              <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 navy:bg-slate-900 navy:text-slate-300">
+                Турнир завершён досрочно. Места оставшихся игроков не определены, поэтому выплаты им не рассчитаны.
+              </p>
+            )}
+          </section>
+        )}
 
         {!isTvMode && (
           <div className="hidden lg:block">

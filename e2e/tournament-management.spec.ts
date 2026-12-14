@@ -536,6 +536,12 @@ test.describe("Экран запущенного турнира", () => {
     await expect(page.getByTestId("tournament-page-header")).toContainText(
       "Турнир завершён",
     );
+    await expect(page.getByTestId("tournament-results-panel")).toContainText(
+      "Турнир завершён досрочно",
+    );
+    await expect(page.getByTestId("tournament-results-panel")).toContainText(
+      "Место не определено",
+    );
     await expect(
       page.getByRole("button", {
         name: "Завершить турнир",
@@ -552,6 +558,50 @@ test.describe("Экран запущенного турнира", () => {
         name: "+ Аддон",
       }),
     ).toHaveCount(0);
+  });
+
+  test("автоматически завершает турнир, когда остаётся один игрок", async ({
+    page,
+  }) => {
+    await createTournament(page);
+
+    const participants = page.getByTestId("tournament-participants-panel");
+    const participantRows = participants.locator("div.divide-y > div");
+    const annaRow = participantRows.filter({ hasText: "Анна" }).first();
+    const borisRow = participantRows.filter({ hasText: "Борис" }).first();
+
+    await annaRow.getByRole("button", { name: "Выбыл", exact: true }).click();
+
+    await expect(page.getByTestId("tournament-page-header")).toContainText(
+      "Турнир завершён",
+    );
+    await expect(annaRow).toContainText("Выбыл · 2 место");
+    await expect(borisRow).toContainText("Победитель · 1 место");
+    await expect(
+      page.getByTestId("tournament-winner"),
+    ).toContainText("Борис");
+    await expect(
+      page.getByTestId("tournament-results-panel").getByTestId("tournament-result-row"),
+    ).toHaveCount(2);
+    await expect(
+      page
+        .getByTestId("tournament-results-panel")
+        .getByTestId("tournament-result-row")
+        .filter({ hasText: "Анна" }),
+    ).toContainText("2 место");
+    await expect(
+      page
+        .getByTestId("tournament-results-panel")
+        .getByTestId("tournament-result-row")
+        .filter({ hasText: "Борис" }),
+    ).toContainText("1 место");
+    await expect(
+      page.getByRole("button", { name: "Завершить турнир", exact: true }),
+    ).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.getByTestId("tournament-results-panel")).toBeVisible();
+    await expect(page.getByTestId("tournament-winner")).toContainText("Борис");
   });
 
   test("не показывает валюту в настройке и управлении новым турниром", async ({
