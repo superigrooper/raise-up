@@ -1,0 +1,256 @@
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import calcSbFromBb from "@/utils/calcSbFromBb";
+import reindexGrid from "@/utils/reindexGrid";
+import { isStandardBigBlind } from "@/utils/generateBlindsGrid";
+
+export const TOURNAMENT_STRUCTURE_JSON_FORMAT =
+  "raise-up-tournament-structure" as const;
+export const TOURNAMENT_STRUCTURE_JSON_VERSION = 1 as const;
+export const MAX_TOURNAMENT_STRUCTURE_ROWS = 200;
+export const MAX_TOURNAMENT_STRUCTURE_JSON_CHARACTERS = 512_000;
+
+export interface TournamentStructureJsonFile {
+  format: typeof TOURNAMENT_STRUCTURE_JSON_FORMAT;
+  version: typeof TOURNAMENT_STRUCTURE_JSON_VERSION;
+  exportedAt: string;
+  name: string;
+  config: TournamentConfig;
+  customBlindValues: boolean;
+  grid: TournamentRow[];
+}
+
+interface CreateTournamentStructureJsonInput {
+  name: string;
+  config: TournamentConfig;
+  customBlindValues: boolean;
+  grid: TournamentRow[];
+}
+
+type JsonRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is JsonRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readInteger(
+  record: JsonRecord,
+  key: string,
+  label: string,
+  min: number,
+  max = 1_000_000_000,
+): number {
+  const value = record[key];
+
+  if (
+    typeof value !== "number" ||
+    !Number.isSafeInteger(value) ||
+    value < min ||
+    value > max
+  ) {
+    throw new Error(
+      `В поле «${label}» должно быть целое число от ${min} до ${max}.`,
+    );
+  }
+
+  return value;
+}
+
+function readConfig(value: unknown): TournamentConfig {
+  if (!isRecord(value)) {
+    throw new Error("В JSON отсутствуют параметры турнира.");
+  }
+
+  if (typeof value.useAnte !== "boolean") {
+    throw new Error("Параметр «Использовать анте» должен быть логическим значением.");
+  }
+  if (value.anteMode !== "standard" && value.anteMode !== "bb") {
+    throw new Error("Неизвестный режим анте в JSON-файле.");
+  }
+
+  const config: TournamentConfig = {
+    startBB: readInteger(value, "startBB", "Стартовый ББ", 1),
+    levelDuration: readInteger(
+      value,
+      "levelDuration",
+      "Длительность игрового уровня",
+      1,
+      1440,
+    ),
+    useAnte: value.useAnte,
+    anteMode: value.anteMode,
+    anteStartBB: readInteger(value, "anteStartBB", "Порог анте", 1),
+    breakEvery: readInteger(value, "breakEvery", "Частота перерывов", 1, 1000),
+    breakDuration: readInteger(
+      value,
+      "breakDuration",
+      "Длительность перерыва",
+      1,
+      1440,
+    ),
+    warningTime: readInteger(
+      value,
+      "warningTime",
+      "Время предупреждения",
+      0,
+      3600,
+    ),
+  };
+
+  return config;
+}
+
+function readGrid(value: unknown, customBlindValues: boolean): TournamentRow[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new Error("В JSON должна быть непустая сетка уровней.");
+  }
+  if (value.length > MAX_TOURNAMENT_STRUCTURE_ROWS) {
+    throw new Error(
+      `В сетке слишком много блоков. Максимум — ${MAX_TOURNAMENT_STRUCTURE_ROWS}.`,
+    );
+  }
+
+  const rows = value.map((rawRow, index): TournamentRow => {
+    if (!isRecord(rawRow) || typeof rawRow.isBreak !== "boolean") {
+      throw new Error(`Блок №${index + 1} имеет неверный формат.`);
+    }
+
+    const duration = readInteger(
+      rawRow,
+      "duration",
+      `Длительность блока №${index + 1}`,
+      1,
+      1440,
+    );
+
+    if (rawRow.isBreak) {
+      return {
+        isBreak: true,
+        levelNum: "—",
+        labelText: "Перерыв",
+        sb: "—",
+        bb: "—",
+        ante: "—",
+        duration,
+      };
+    }
+
+    const bb = readInteger(
+      rawRow,
+      "bb",
+      `Большой блайнд блока №${index + 1}`,
+      1,
+    );
+    const ante = readInteger(
+      rawRow,
+      "ante",
+      `Анте блока №${index + 1}`,
+      0,
+    );
+
+    if (!customBlindValues && !isStandardBigBlind(bb)) {
+      throw new Error(
+        `В блоке №${index + 1} используется нестандартный ББ, но в файле выключены кастомные значения блайндов.`,
+      );
+    }
+
+    return {
+      isBreak: false,
+      levelNum: 1,
+      labelText: "Уровень 1",
+      sb: calcSbFromBb(bb),
+      bb,
+      ante,
+      duration,
+    };
+  });
+
+  if (!rows.some((row) => !row.isBreak)) {
+    throw new Error("В сетке должен быть хотя бы один игровой уровень.");
+  }
+
+  return reindexGrid(rows);
+}
+
+export function createTournamentStructureJson({
+  name,
+  config,
+  customBlindValues,
+  grid,
+}: CreateTournamentStructureJsonInput): TournamentStructureJsonFile {
+  return {
+    format: TOURNAMENT_STRUCTURE_JSON_FORMAT,
+    version: TOURNAMENT_STRUCTURE_JSON_VERSION,
+    exportedAt: new Date().toISOString(),
+    name: name.trim() || "Моя структура",
+    config: { ...config },
+    customBlindValues,
+    grid: grid.map((row) => ({ ...row })),
+  };
+}
+
+export function parseTournamentStructureJson(
+  content: string,
+): TournamentStructureJsonFile {
+  if (content.length > MAX_TOURNAMENT_STRUCTURE_JSON_CHARACTERS) {
+    throw new Error("JSON-файл слишком большой.");
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    throw new Error("Не удалось прочитать файл: это некорректный JSON.");
+  }
+
+  if (!isRecord(parsed)) {
+    throw new Error("JSON-файл должен содержать объект структуры RAISE-UP.");
+  }
+  if (parsed.format !== TOURNAMENT_STRUCTURE_JSON_FORMAT) {
+    throw new Error("Это не JSON-файл структуры турнира RAISE-UP.");
+  }
+  if (parsed.version !== TOURNAMENT_STRUCTURE_JSON_VERSION) {
+    throw new Error(
+      `Версия JSON-файла не поддерживается. Поддерживается версия ${TOURNAMENT_STRUCTURE_JSON_VERSION}.`,
+    );
+  }
+  if (
+    typeof parsed.name !== "string" ||
+    parsed.name.trim().length === 0 ||
+    parsed.name.trim().length > 50
+  ) {
+    throw new Error("Название структуры в JSON должно содержать от 1 до 50 символов.");
+  }
+  if (
+    typeof parsed.exportedAt !== "string" ||
+    Number.isNaN(Date.parse(parsed.exportedAt))
+  ) {
+    throw new Error("В JSON отсутствует корректная дата экспорта.");
+  }
+  if (typeof parsed.customBlindValues !== "boolean") {
+    throw new Error("В JSON не указан режим кастомных значений блайндов.");
+  }
+
+  const config = readConfig(parsed.config);
+  if (!parsed.customBlindValues) {
+    if (
+      !isStandardBigBlind(config.startBB) ||
+      !isStandardBigBlind(config.anteStartBB)
+    ) {
+      throw new Error(
+        "В настройках используются нестандартные ББ, но кастомные значения блайндов выключены.",
+      );
+    }
+  }
+
+  const grid = readGrid(parsed.grid, parsed.customBlindValues);
+
+  return {
+    format: TOURNAMENT_STRUCTURE_JSON_FORMAT,
+    version: TOURNAMENT_STRUCTURE_JSON_VERSION,
+    exportedAt: parsed.exportedAt,
+    name: parsed.name.trim(),
+    config,
+    customBlindValues: parsed.customBlindValues,
+    grid,
+  };
+}

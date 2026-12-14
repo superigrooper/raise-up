@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
-import type { TournamentRow } from "@/types/poker";
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import {
+  createTournamentStructureJson,
+  parseTournamentStructureJson,
+} from "@/utils/tournamentStructureJson";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid, {
   getNearestStandardBigBlind,
@@ -20,13 +24,28 @@ export default function TournamentStructureEditor({
   onSaved,
   customBlindValues,
 }: TournamentStructureEditorProps) {
-  const { grid, config, saveCustomGrid, saveUserPreset } = usePokerStore();
+  const {
+    grid,
+    config,
+    saveCustomGrid,
+    saveUserPreset,
+    setConfigValue,
+    setCustomBlindValues,
+  } = usePokerStore();
   const [draftGrid, setDraftGrid] = useState<TournamentRow[]>(grid);
   const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<
     number | null
   >(null);
   const [presetName, setPresetName] = useState("");
   const [savedPresetName, setSavedPresetName] = useState("");
+  const [structureFileMessage, setStructureFileMessage] = useState<{
+    kind: "info" | "success" | "error";
+    text: string;
+  }>({
+    kind: "info",
+    text: "JSON включает сетку уровней, перерывы, параметры турнира и режим блайндов.",
+  });
+  const structureFileInputRef = useRef<HTMLInputElement | null>(null);
   const mobileMenuFirstActionRef = useRef<HTMLButtonElement | null>(null);
   const bigBlindInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
   const durationInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
@@ -190,6 +209,96 @@ export default function TournamentStructureEditor({
     saveUserPreset(trimmedName, draftGrid);
     setSavedPresetName(trimmedName);
     setPresetName("");
+  };
+
+  const exportStructureJson = () => {
+    try {
+      const file = createTournamentStructureJson({
+        name: presetName.trim() || "Моя структура",
+        config,
+        customBlindValues,
+        grid: draftGrid,
+      });
+      const json = `${JSON.stringify(file, null, 2)}\n`;
+      const blob = new Blob([json], {
+        type: "application/json;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeName =
+        file.name
+          .toLowerCase()
+          .replace(/[^a-zа-яё0-9]+/gi, "-")
+          .replace(/^-|-$/g, "") || "structure";
+      const exportDate = new Date().toISOString().slice(0, 10);
+
+      link.href = url;
+      link.download = `raise-up-${safeName}-${exportDate}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+
+      setStructureFileMessage({
+        kind: "success",
+        text: "JSON-файл подготовлен. В нём сохранены текущая сетка и параметры редактора.",
+      });
+    } catch (error) {
+      setStructureFileMessage({
+        kind: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Не удалось подготовить JSON-файл.",
+      });
+    }
+  };
+
+  const importStructureJson = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    try {
+      if (!file.name.toLowerCase().endsWith(".json")) {
+        throw new Error("Выбери файл с расширением .json.");
+      }
+      if (file.size > 1024 * 1024) {
+        throw new Error("Файл слишком большой. Максимальный размер — 1 МБ.");
+      }
+
+      const imported = parseTournamentStructureJson(await file.text());
+
+      setConfigValue("startBB", imported.config.startBB);
+      setConfigValue("levelDuration", imported.config.levelDuration);
+      setConfigValue("useAnte", imported.config.useAnte);
+      setConfigValue("anteMode", imported.config.anteMode);
+      setConfigValue("anteStartBB", imported.config.anteStartBB);
+      setConfigValue("breakEvery", imported.config.breakEvery);
+      setConfigValue("breakDuration", imported.config.breakDuration);
+      setConfigValue("warningTime", imported.config.warningTime);
+      setCustomBlindValues(imported.customBlindValues);
+      setDraftGrid(imported.grid.map((row) => ({ ...row })));
+      setPresetName(imported.name);
+      setSavedPresetName("");
+      setActiveMobileMenuIndex(null);
+      setStructureFileMessage({
+        kind: "success",
+        text: `Загружено: ${imported.grid.filter((row) => !row.isBreak).length} уровней и ${imported.grid.filter((row) => row.isBreak).length} перерывов. Проверь сетку и сохрани её отдельно.`,
+      });
+    } catch (error) {
+      setStructureFileMessage({
+        kind: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Не удалось прочитать JSON-файл.",
+      });
+    } finally {
+      input.value = "";
+    }
   };
 
   const InsertionBar = ({ index }: { index: number }) => {
@@ -487,6 +596,57 @@ export default function TournamentStructureEditor({
         >
           ➕ Перерыв в конец списка
         </button>
+      </div>
+
+      <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-3 navy:border-slate-800 navy:bg-[#0b0b14]">
+        <h5 className="text-xs font-bold uppercase tracking-wider text-gray-600 navy:text-slate-300">
+          Перенос структуры
+        </h5>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={exportStructureJson}
+            disabled={draftGrid.length === 0 || draftGrid.length > 200}
+            className="min-h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:bg-[#121224] navy:text-slate-200"
+          >
+            ↓ Скачать JSON
+          </button>
+          <button
+            type="button"
+            onClick={() => structureFileInputRef.current?.click()}
+            className="min-h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-slate-200"
+          >
+            ↑ Загрузить JSON
+          </button>
+        </div>
+        <input
+          ref={structureFileInputRef}
+          data-testid="tournament-structure-json-input"
+          type="file"
+          accept=".json,application/json"
+          aria-label="Файл JSON структуры турнира"
+          onChange={importStructureJson}
+          className="sr-only"
+          tabIndex={-1}
+        />
+        <p
+          data-testid="tournament-structure-json-status"
+          role={structureFileMessage.kind === "error" ? "alert" : "status"}
+          aria-live="polite"
+          className={`mt-3 min-h-12 text-xs leading-relaxed ${
+            structureFileMessage.kind === "error"
+              ? "text-red-600 navy:text-red-400"
+              : structureFileMessage.kind === "success"
+                ? "text-emerald-700 navy:text-emerald-400"
+                : "text-gray-500 navy:text-slate-400"
+          }`}
+        >
+          {structureFileMessage.text}
+        </p>
+        <p className="text-[11px] leading-relaxed text-gray-500 navy:text-slate-500">
+          Импорт заменит текущий черновик и параметры редактора, но не изменит
+          работающий таймер. Для применения нажми «Сохранить ручную структуру».
+        </p>
       </div>
 
       <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-3 navy:border-slate-800 navy:bg-[#0b0b14]">
