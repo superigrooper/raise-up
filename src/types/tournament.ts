@@ -1,0 +1,185 @@
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
+
+export type PayoutProfileId =
+  | "home"
+  | "standard"
+  | "flat"
+  | "top-heavy"
+  | "custom";
+
+export interface PayoutRow {
+  place: number;
+  percentage: number;
+}
+
+/** Legacy registration shape kept for compatibility with the current page. */
+export interface TournamentPlayer {
+  id: string;
+  name: string;
+  rebuys: number;
+  hasAddon: boolean;
+}
+
+/** Legacy entry prices kept for compatibility with the current page. */
+export interface EntryPrices {
+  buyIn: number;
+  rebuy: number;
+  addon: number;
+}
+
+export type TournamentStatus = "draft" | "running" | "completed";
+export type TournamentParticipantStatus = "active" | "eliminated";
+export type TournamentEntryKind = "buy-in" | "rebuy" | "addon";
+
+export interface TournamentEntry {
+  id: string;
+  kind: TournamentEntryKind;
+  /** Amount added to the prize pool, in the tournament currency. */
+  amount: number;
+  /** Chips added to the participant's stack by this entry. */
+  chips: number;
+  /** Level number when the entry was purchased; null before the tournament starts. */
+  levelNumber: number | null;
+  createdAt: number;
+}
+
+export interface TournamentParticipant {
+  id: string;
+  name: string;
+  status: TournamentParticipantStatus;
+  entries: TournamentEntry[];
+  registeredAt: number;
+  eliminatedAtLevel: number | null;
+  finishPlace: number | null;
+}
+
+export interface TournamentBuyInRules {
+  price: number;
+  startingStack: number;
+}
+
+export interface TournamentEntryRules {
+  price: number;
+  chips: number;
+}
+
+export interface TournamentRebuyRules extends TournamentEntryRules {
+  enabled: boolean;
+  /** Last level at which a rebuy is allowed; null means no level limit. */
+  availableThroughLevel: number | null;
+  /** Maximum number of rebuys per participant; null means unlimited. */
+  maxPerPlayer: number | null;
+}
+
+export interface TournamentAddonRules extends TournamentEntryRules {
+  enabled: boolean;
+  /** Add-on is available only in the break immediately after this level. */
+  availableDuringBreakAfterLevel: number | null;
+}
+
+export interface TournamentLateRegistrationRules {
+  enabled: boolean;
+  /** Last level at which a new participant may register; null means no level limit. */
+  availableThroughLevel: number | null;
+}
+
+export interface TournamentBlindStructure {
+  config: TournamentConfig;
+  customBlindValues: boolean;
+  rows: TournamentRow[];
+}
+
+export interface TournamentPayoutSettings {
+  profile: PayoutProfileId;
+  auto: boolean;
+  rows: PayoutRow[];
+}
+
+/** All rules that define how a tournament is intended to run. */
+export interface TournamentSettings {
+  currency: string;
+  buyIn: TournamentBuyInRules;
+  rebuy: TournamentRebuyRules;
+  addon: TournamentAddonRules;
+  lateRegistration: TournamentLateRegistrationRules;
+  blindStructure: TournamentBlindStructure;
+  payouts: TournamentPayoutSettings;
+}
+
+export interface TournamentTimerState {
+  currentRowIndex: number;
+  secondsRemaining: number;
+  isPaused: boolean;
+  /** Epoch timestamp used to recover the timer after a reload. */
+  updatedAt: number;
+}
+
+export type TournamentEvent =
+  | {
+      id: string;
+      type: "participant-registered";
+      occurredAt: number;
+      participantId: string;
+    }
+  | {
+      id: string;
+      type: "rebuy-purchased" | "addon-purchased";
+      occurredAt: number;
+      participantId: string;
+      entryId: string;
+      levelNumber: number | null;
+    }
+  | {
+      id: string;
+      type: "participant-eliminated";
+      occurredAt: number;
+      participantId: string;
+      levelNumber: number;
+      finishPlace: number | null;
+    }
+  | {
+      id: string;
+      type: "participant-reinstated";
+      occurredAt: number;
+      participantId: string;
+    }
+  | {
+      id: string;
+      type: "tournament-started" | "tournament-completed";
+      occurredAt: number;
+    };
+
+/** Reusable setup. It deliberately contains no live player or timer state. */
+export interface TournamentTemplate {
+  format: "raise-up-tournament-template";
+  schemaVersion: 1;
+  id: string;
+  name: string;
+  settings: TournamentSettings;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** A concrete tournament, including its players, ledger, timer and event history. */
+export interface TournamentSession {
+  format: "raise-up-tournament-session";
+  schemaVersion: 1;
+  id: string;
+  templateId: string | null;
+  name: string;
+  status: TournamentStatus;
+  settings: TournamentSettings;
+  participants: TournamentParticipant[];
+  timer: TournamentTimerState;
+  events: TournamentEvent[];
+  createdAt: number;
+  updatedAt: number;
+  startedAt: number | null;
+  completedAt: number | null;
+}
+
+export interface TournamentActionAvailability {
+  canRegisterLate: boolean;
+  canRebuy: boolean;
+  canPurchaseAddon: boolean;
+}

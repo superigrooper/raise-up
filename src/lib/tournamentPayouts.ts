@@ -1,27 +1,16 @@
-export type PayoutProfileId =
-  | "home"
-  | "standard"
-  | "flat"
-  | "top-heavy"
-  | "custom";
+import type {
+  EntryPrices,
+  PayoutProfileId,
+  PayoutRow,
+  TournamentPlayer,
+} from "@/types/tournament";
 
-export interface PayoutRow {
-  place: number;
-  percentage: number;
-}
-
-export interface TournamentPlayer {
-  id: string;
-  name: string;
-  rebuys: number;
-  hasAddon: boolean;
-}
-
-export interface EntryPrices {
-  buyIn: number;
-  rebuy: number;
-  addon: number;
-}
+export type {
+  EntryPrices,
+  PayoutProfileId,
+  PayoutRow,
+  TournamentPlayer,
+} from "@/types/tournament";
 
 export const payoutProfiles: Array<{
   id: Exclude<PayoutProfileId, "custom">;
