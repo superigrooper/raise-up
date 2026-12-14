@@ -29,7 +29,7 @@ test.describe("Импорт и экспорт кастомной структу�
     await page.getByRole("button", { name: "↓ Скачать JSON" }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toMatch(
-      /^raise-up-e2e-json-struktura-\d{4}-\d{2}-\d{2}\.json$/,
+      /^raise-up-e2e-json-структура-\d{4}-\d{2}-\d{2}\.json$/,
     );
 
     const downloadPath = await download.path();

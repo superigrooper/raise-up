@@ -37,7 +37,7 @@ function readInteger(
   key: string,
   label: string,
   min: number,
-  max = 1_000_000_000,
+  max = Number.MAX_SAFE_INTEGER,
 ): number {
   const value = record[key];
 
@@ -74,25 +74,22 @@ function readConfig(value: unknown): TournamentConfig {
       "levelDuration",
       "Длительность игрового уровня",
       1,
-      1440,
     ),
     useAnte: value.useAnte,
     anteMode: value.anteMode,
     anteStartBB: readInteger(value, "anteStartBB", "Порог анте", 1),
-    breakEvery: readInteger(value, "breakEvery", "Частота перерывов", 1, 1000),
+    breakEvery: readInteger(value, "breakEvery", "Частота перерывов", 1),
     breakDuration: readInteger(
       value,
       "breakDuration",
       "Длительность перерыва",
       1,
-      1440,
     ),
     warningTime: readInteger(
       value,
       "warningTime",
       "Время предупреждения",
       0,
-      3600,
     ),
   };
 
@@ -119,7 +116,6 @@ function readGrid(value: unknown, customBlindValues: boolean): TournamentRow[] {
       "duration",
       `Длительность блока №${index + 1}`,
       1,
-      1440,
     );
 
     if (rawRow.isBreak) {

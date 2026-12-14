@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
-import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import type { TournamentRow } from "@/types/poker";
 import {
   createTournamentStructureJson,
   parseTournamentStructureJson,
@@ -220,6 +220,7 @@ export default function TournamentStructureEditor({
         grid: draftGrid,
       });
       const json = `${JSON.stringify(file, null, 2)}\n`;
+      parseTournamentStructureJson(json);
       const blob = new Blob([json], {
         type: "application/json;charset=utf-8",
       });
@@ -633,7 +634,7 @@ export default function TournamentStructureEditor({
           data-testid="tournament-structure-json-status"
           role={structureFileMessage.kind === "error" ? "alert" : "status"}
           aria-live="polite"
-          className={`mt-3 min-h-12 text-xs leading-relaxed ${
+          className={`mt-3 min-h-16 text-xs leading-relaxed ${
             structureFileMessage.kind === "error"
               ? "text-red-600 navy:text-red-400"
               : structureFileMessage.kind === "success"
