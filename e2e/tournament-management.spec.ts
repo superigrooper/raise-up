@@ -261,7 +261,6 @@ test.describe("Экран запущенного турнира", () => {
     expect(sidebarBox.width).toBeGreaterThan(500);
   });
 
-
   test("проходит полный сценарий турнира от регистрации до завершения", async ({
     page,
   }) => {
@@ -287,7 +286,7 @@ test.describe("Экран запущенного турнира", () => {
     await borisRow.getByRole("button", { name: "Вернуть" }).click();
     await expect(borisRow).toContainText("В игре");
 
-    // The active timer and player ledger must survive a full page reload.
+    // Активный таймер и записи игроков должны пережить перезагрузку страницы.
     await page.reload();
     await expect(page.getByTestId("timer-card")).toBeVisible();
     await expect(page.getByRole("button", { name: "Пауза" })).toBeVisible();
@@ -334,6 +333,9 @@ test.describe("Экран запущенного турнира", () => {
         .locator("div.divide-y > div")
         .filter({ hasText: "Анна" }),
     ).toContainText("Ребаи: 1 · Аддон: да");
+    await expect(page.getByTestId("tournament-summary-stats")).toContainText(
+      "5 000",
+    );
 
     await nextLevelButton.click();
     await expect(currentLevel).toContainText("Уровень 4");
