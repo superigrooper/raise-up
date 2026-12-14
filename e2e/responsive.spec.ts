@@ -196,8 +196,9 @@ test.describe("Адаптивность интерфейса", () => {
         );
       }
 
-      await page.goto("/timer");
-      await page.getByRole("button", { name: /Настройки/ }).click();
+      await page.goto("/tournaments/new");
+      await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
+      await page.getByRole("button", { name: "Настроить сетку вручную" }).click();
       await expect(
         page.getByRole("heading", { name: "Ручная настройка структуры" }),
       ).toBeVisible();

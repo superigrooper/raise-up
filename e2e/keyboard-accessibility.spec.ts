@@ -1,5 +1,30 @@
 import { expect, test } from "@playwright/test";
 
+async function openTournamentStructureEditor(
+  page: import("@playwright/test").Page,
+) {
+  await page.goto("/tournaments/new");
+
+  const nextStepButton = page.getByRole("button", {
+    name: /Далее: Блайнды/,
+  });
+  await nextStepButton.focus();
+  await page.keyboard.press("Enter");
+
+  const editorToggle = page.getByRole("button", {
+    name: "Настроить сетку вручную",
+  });
+  await editorToggle.focus();
+  await page.keyboard.press("Enter");
+
+  await expect(
+    page.getByRole("heading", {
+      name: "Ручная настройка структуры",
+      exact: true,
+    }),
+  ).toBeVisible();
+}
+
 function getHorseNumberInput(
   page: import("@playwright/test").Page,
   name: string,
@@ -7,19 +32,11 @@ function getHorseNumberInput(
   return page.getByRole("spinbutton", { name, exact: true });
 }
 
-test.describe("Клавиатурное управление классическим таймером", () => {
+test.describe("Клавиатурное управление сеткой турнира и таймером", () => {
   test("добавляет уровень, редактирует длительность и удаляет строку с клавиатуры", async ({
     page,
   }) => {
-    await page.goto("/timer");
-    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
-
-    await page.getByRole("button", { name: /Настройки/ }).focus();
-    await page.keyboard.press("Enter");
-
-    await expect(
-      page.getByRole("heading", { name: "Ручная настройка структуры" }),
-    ).toBeVisible();
+    await openTournamentStructureEditor(page);
 
     const rows = page.getByTestId("tournament-structure-row");
     const initialCount = await rows.count();
@@ -82,11 +99,7 @@ test.describe("Клавиатурное управление классичес�
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/timer");
-    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
-
-    await page.getByRole("button", { name: /Настройки/ }).focus();
-    await page.keyboard.press("Enter");
+    await openTournamentStructureEditor(page);
 
     const rows = page.getByTestId("tournament-structure-row");
     const initialCount = await rows.count();
@@ -220,12 +233,7 @@ test.describe("Клавиатурное управление классичес�
   }) => {
     const presetName = "E2E: структура для удаления";
 
-    await page.goto("/timer");
-    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
-
-    const settingsButton = page.getByRole("button", { name: /Настройки/ });
-    await settingsButton.focus();
-    await page.keyboard.press("Enter");
+    await openTournamentStructureEditor(page);
 
     const presetNameInput = page.getByLabel(/Сохранить структуру в/);
     await presetNameInput.focus();
@@ -235,8 +243,7 @@ test.describe("Клавиатурное управление классичес�
       `Структура «${presetName}» сохранена.`,
     );
 
-    await page.getByRole("button", { name: "← К таймеру" }).focus();
-    await page.keyboard.press("Enter");
+    await page.goto("/timer");
 
     const presetsButton = page.getByRole("button", { name: /Пресеты/ });
     await presetsButton.focus();
@@ -284,12 +291,7 @@ test.describe("Клавиатурное управление классичес�
     const originalName = "E2E: клавиатурная структура";
     const renamedName = "E2E: новое клавиатурное имя";
 
-    await page.goto("/timer");
-    await expect(page.getByTestId("timer-level")).toContainText("Уровень 1");
-
-    const settingsButton = page.getByRole("button", { name: /Настройки/ });
-    await settingsButton.focus();
-    await page.keyboard.press("Enter");
+    await openTournamentStructureEditor(page);
 
     const presetNameInput = page.getByLabel(/Сохранить структуру в/);
     await presetNameInput.focus();
@@ -300,9 +302,7 @@ test.describe("Клавиатурное управление классичес�
       "Структура «E2E: клавиатурная структура» сохранена.",
     );
 
-    await page.getByRole("button", { name: "← К таймеру" }).focus();
-    await page.keyboard.press("Enter");
-    await expect(settingsButton).toBeFocused();
+    await page.goto("/timer");
 
     const presetsButton = page.getByRole("button", { name: /Пресеты/ });
     await presetsButton.focus();
