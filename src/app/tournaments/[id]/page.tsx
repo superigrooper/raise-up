@@ -14,6 +14,7 @@ import {
   participantHasAddon,
 } from "@/lib/tournamentModel";
 import { calculatePayoutAmounts } from "@/lib/tournamentPayouts";
+import { getTournamentRemainingSeconds } from "@/lib/tournamentTimer";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useTournamentStore } from "@/store/useTournamentStore";
 import getThemeClass from "@/utils/getThemeClass";
@@ -91,9 +92,10 @@ export default function TournamentSessionPage() {
   const remainingSeconds = useMemo(() => {
     if (!session || !timer) return 0;
     if (timer.isPaused || now === 0) return timer.secondsRemaining;
-    return Math.max(
-      0,
-      timer.secondsRemaining - Math.floor((now - timer.updatedAt) / 1000),
+    return getTournamentRemainingSeconds(
+      timer.secondsRemaining,
+      timer.updatedAt,
+      now,
     );
   }, [now, session, timer]);
 
