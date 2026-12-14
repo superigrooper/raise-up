@@ -75,7 +75,12 @@ export interface PokerState {
     customBlindValues: boolean,
   ) => void;
   selectPreset: (presetId: string) => void;
-  saveUserPreset: (name: string, grid: TournamentRow[]) => void;
+  saveUserPreset: (
+    name: string,
+    grid: TournamentRow[],
+    config?: TournamentConfig,
+    customBlindValues?: boolean,
+  ) => void;
   selectUserPreset: (presetId: string) => void;
   renameUserPreset: (presetId: string, name: string) => void;
   deleteUserPreset: (presetId: string) => void;

@@ -143,7 +143,7 @@ function normalizeRows(value: unknown): TournamentRow[] | null {
 }
 
 function normalizeSettings(value: unknown): TournamentSettings | null {
-  if (!isRecord(value) || typeof value.currency !== "string") return null;
+  if (!isRecord(value)) return null;
 
   const buyIn = value.buyIn;
   const rebuy = value.rebuy;
@@ -202,7 +202,6 @@ function normalizeSettings(value: unknown): TournamentSettings | null {
   if (payoutRows.length !== payouts.rows.length) return null;
 
   return {
-    currency: value.currency.trim().slice(0, 6),
     buyIn: {
       price: buyIn.price,
       startingStack: buyIn.startingStack,

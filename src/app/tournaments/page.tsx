@@ -137,7 +137,7 @@ export default function TournamentsPage() {
                     </div>
                     <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
                       Игроков: {session.participants.length} · Бай-ин:{" "}
-                      {session.settings.buyIn.price} {session.settings.currency}
+                      {session.settings.buyIn.price}
                     </p>
                     <p className="mt-1 text-xs text-gray-400 navy:text-slate-500">
                       Изменён: {formatDate(session.updatedAt)}
@@ -205,7 +205,7 @@ export default function TournamentsPage() {
                   </h3>
                   <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
                     Бай-ин: {template.settings.buyIn.price}{" "}
-                    {template.settings.currency} · Структура:{" "}
+                    Структура:{" "}
                     {
                       template.settings.blindStructure.rows.filter(
                         (row) => !row.isBreak,

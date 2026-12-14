@@ -7,7 +7,6 @@ import generateBlindsGrid, {
   getNearestStandardBigBlind,
 } from "@/utils/generateBlindsGrid";
 import NumberField from "./NumberField";
-import TournamentStructureEditor from "./TournamentStructureEditor";
 
 interface ConfigFormProps {
   mode: "presets" | "settings";
@@ -857,15 +856,9 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
         </button>
         <p className="mt-2 text-xs text-gray-500 navy:text-slate-400">
           Применение параметров пересоздаст расписание и сбросит таймер к
-          первому блоку. Ручные изменения структуры сохраняются отдельной
-          кнопкой ниже.
+          первому блоку.
         </p>
       </div>
-
-      <TournamentStructureEditor
-        onSaved={onClose}
-        customBlindValues={customBlindValues}
-      />
     </section>
   );
 }

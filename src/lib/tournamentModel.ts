@@ -1,4 +1,5 @@
 import type { TournamentRow } from "@/types/poker";
+import reindexGrid from "@/utils/reindexGrid";
 import type {
   TournamentActionAvailability,
   TournamentParticipant,
@@ -31,6 +32,32 @@ function isBreakAfterLevel(
   if (levelNumber === null || !rows[currentRowIndex]?.isBreak) return false;
 
   return getLastLevelNumber(rows, currentRowIndex - 1) === levelNumber;
+}
+
+/**
+ * Inserts a break after the selected add-on level when the structure has none.
+ */
+export function ensureBreakAfterLevel(
+  rows: TournamentRow[],
+  levelNumber: number,
+  duration: number,
+): TournamentRow[] {
+  const levelIndex = rows.findIndex(
+    (row) => !row.isBreak && row.levelNum === levelNumber,
+  );
+  if (levelIndex < 0 || rows[levelIndex + 1]?.isBreak) return rows;
+
+  const nextRows = [...rows];
+  nextRows.splice(levelIndex + 1, 0, {
+    isBreak: true,
+    levelNum: "—",
+    labelText: "Перерыв",
+    sb: "—",
+    bb: "—",
+    ante: "—",
+    duration: Number.isSafeInteger(duration) && duration > 0 ? duration : 1,
+  });
+  return reindexGrid(nextRows);
 }
 
 export function getParticipantRebuyCount(
@@ -158,7 +185,6 @@ export function validateTournamentForStart(
   if (participants.some((participant) => !participant.name.trim())) {
     errors.push("У каждого игрока должно быть указано имя.");
   }
-  if (!settings.currency.trim()) errors.push("Укажите валюту турнира.");
   if (
     !Number.isFinite(settings.buyIn.price) ||
     settings.buyIn.price < 0 ||

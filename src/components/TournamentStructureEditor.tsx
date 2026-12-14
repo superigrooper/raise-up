@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
-import type { TournamentRow } from "@/types/poker";
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid, {
   getNearestStandardBigBlind,
@@ -16,17 +16,27 @@ import {
 } from "@/utils/tournamentStructureJson";
 
 interface TournamentStructureEditorProps {
-  onSaved: () => void;
+  rows: TournamentRow[];
+  config: TournamentConfig;
   customBlindValues: boolean;
+  onSave: (
+    rows: TournamentRow[],
+    config: TournamentConfig,
+    customBlindValues: boolean,
+  ) => void;
 }
 
 export default function TournamentStructureEditor({
-  onSaved,
+  rows,
+  config,
   customBlindValues,
+  onSave,
 }: TournamentStructureEditorProps) {
-  const { grid, config, saveCustomGrid, saveUserPreset, setEditorSettings } =
-    usePokerStore();
-  const [draftGrid, setDraftGrid] = useState<TournamentRow[]>(grid);
+  const saveUserPreset = usePokerStore((state) => state.saveUserPreset);
+  const [draftGrid, setDraftGrid] = useState<TournamentRow[]>(rows);
+  const [draftConfig, setDraftConfig] = useState<TournamentConfig>(config);
+  const [draftCustomBlindValues, setDraftCustomBlindValues] =
+    useState(customBlindValues);
   const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<
     number | null
   >(null);
@@ -56,8 +66,10 @@ export default function TournamentStructureEditor({
   >(null);
 
   useEffect(() => {
-    setDraftGrid(grid.map((row) => ({ ...row })));
-  }, [grid]);
+    setDraftGrid(rows.map((row) => ({ ...row })));
+    setDraftConfig({ ...config });
+    setDraftCustomBlindValues(customBlindValues);
+  }, [rows, config, customBlindValues]);
 
   useEffect(() => {
     if (activeMobileMenuIndex === null) return;
@@ -93,7 +105,7 @@ export default function TournamentStructureEditor({
   }, [draftGrid]);
 
   useEffect(() => {
-    if (!customBlindValues) {
+    if (!draftCustomBlindValues) {
       setDraftGrid((current) =>
         current.map((row) => {
           if (row.isBreak || typeof row.bb !== "number") return row;
@@ -102,7 +114,7 @@ export default function TournamentStructureEditor({
         }),
       );
     }
-  }, [customBlindValues]);
+  }, [draftCustomBlindValues]);
 
   const recalculateFollowingBlinds = (index: number) => {
     setDraftGrid((current) => {
@@ -120,7 +132,7 @@ export default function TournamentStructureEditor({
       return current.map((row, rowIndex) => {
         if (rowIndex <= index || row.isBreak) return row;
 
-        const bb = customBlindValues
+        const bb = draftCustomBlindValues
           ? previousBB + 1
           : getNextStandardBigBlind(previousBB);
         previousBB = bb;
@@ -165,16 +177,16 @@ export default function TournamentStructureEditor({
             sb: "—",
             bb: "—",
             ante: "—",
-            duration: config.breakDuration,
+            duration: draftConfig.breakDuration,
           }
         : {
             isBreak: false,
             levelNum: 1,
             labelText: "Уровень 1",
-            sb: calcSbFromBb(config.startBB),
-            bb: config.startBB,
+            sb: calcSbFromBb(draftConfig.startBB),
+            bb: draftConfig.startBB,
             ante: 0,
-            duration: config.levelDuration,
+            duration: draftConfig.levelDuration,
           };
       updatedGrid.splice(index, 0, newRow);
       return reindexGrid(updatedGrid);
@@ -193,14 +205,19 @@ export default function TournamentStructureEditor({
 
   const resetDraftGrid = () => {
     pendingEditorFocusRef.current = { kind: "bigBlind", index: 0 };
-    setDraftGrid(generateBlindsGrid(config, customBlindValues).tempGrid);
+    setDraftGrid(generateBlindsGrid(draftConfig, draftCustomBlindValues).tempGrid);
   };
 
   const handleSaveUserPreset = () => {
     const trimmedName = presetName.trim();
     if (!trimmedName) return;
 
-    saveUserPreset(trimmedName, draftGrid);
+    saveUserPreset(
+      trimmedName,
+      draftGrid,
+      draftConfig,
+      draftCustomBlindValues,
+    );
     setSavedPresetName(trimmedName);
     setPresetName("");
   };
@@ -209,8 +226,8 @@ export default function TournamentStructureEditor({
     try {
       const file = createTournamentStructureJson({
         name: presetName.trim() || "Моя структура",
-        config,
-        customBlindValues,
+        config: draftConfig,
+        customBlindValues: draftCustomBlindValues,
         grid: draftGrid,
       });
       const json = `${JSON.stringify(file, null, 2)}\n`;
@@ -266,14 +283,15 @@ export default function TournamentStructureEditor({
 
       const imported = parseTournamentStructureJson(await file.text());
 
-      setEditorSettings(imported.config, imported.customBlindValues);
+      setDraftConfig(imported.config);
+      setDraftCustomBlindValues(imported.customBlindValues);
       setDraftGrid(imported.grid.map((row) => ({ ...row })));
       setPresetName(imported.name);
       setSavedPresetName("");
       setActiveMobileMenuIndex(null);
       setStructureFileMessage({
         kind: "success",
-        text: `Загружено: ${imported.grid.filter((row) => !row.isBreak).length} уровней и ${imported.grid.filter((row) => row.isBreak).length} перерывов. Проверь сетку и сохрани её отдельно.`,
+        text: `Загружено: ${imported.grid.filter((row) => !row.isBreak).length} уровней и ${imported.grid.filter((row) => row.isBreak).length} перерывов. Проверь сетку и нажми «Сохранить сетку для турнира».`,
       });
     } catch (error) {
       setStructureFileMessage({
@@ -371,7 +389,7 @@ export default function TournamentStructureEditor({
   };
 
   return (
-    <section className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-900/50">
+    <section data-testid="tournament-structure-editor" className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-900/50">
       <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div>
           <h4 className="text-sm font-bold text-gray-800 navy:text-slate-100">
@@ -393,6 +411,16 @@ export default function TournamentStructureEditor({
         </button>
       </div>
 
+      <label className="mb-3 flex cursor-pointer items-center gap-2 text-xs font-semibold text-gray-600 navy:text-slate-300">
+        <input
+          type="checkbox"
+          checked={draftCustomBlindValues}
+          onChange={(event) => setDraftCustomBlindValues(event.target.checked)}
+          className="h-4 w-4 accent-[#e94560]"
+        />
+        Разрешить нестандартные значения блайндов
+      </label>
+
       <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-500 navy:border-slate-900/50 navy:bg-[#0b0b14]/40">
         <span>
           Всего блоков:{" "}
@@ -400,10 +428,10 @@ export default function TournamentStructureEditor({
             {draftGrid.length}
           </strong>
         </span>
-        <span>Обычная структура</span>
+        <span>{draftCustomBlindValues ? "Нестандартные значения" : "Стандартная сетка"}</span>
       </div>
 
-      <main
+      <div
         data-testid="tournament-structure-list"
         className="max-h-[500px] min-w-0 space-y-1 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-gray-100 bg-gray-50/50 p-2 navy:border-slate-900/50 navy:bg-[#0b0b14]/20 sm:p-3 lg:p-4"
       >
@@ -489,9 +517,9 @@ export default function TournamentStructureEditor({
                         }}
                         controlLabel={`Большой блайнд, ${row.labelText}`}
                         value={Number(row.bb)}
-                        min={customBlindValues ? 1 : 2}
+                        min={draftCustomBlindValues ? 1 : 2}
                         blindScale
-                        customValues={customBlindValues}
+                        customValues={draftCustomBlindValues}
                         onChange={(bb) => updateDraftRow(index, { bb })}
                         className="w-16 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs font-extrabold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
                       />
@@ -508,13 +536,13 @@ export default function TournamentStructureEditor({
 
                     <div className="min-w-0">
                       <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
-                        {config.anteMode === "bb" ? "BB Ante:" : "Анте:"}
+                        {draftConfig.anteMode === "bb" ? "BB Ante:" : "Анте:"}
                       </span>
                       <ValidatedNumberInput
                         controlLabel={`Анте, ${row.labelText}`}
                         value={Number(row.ante)}
                         min={0}
-                        disabled={!config.useAnte}
+                        disabled={!draftConfig.useAnte}
                         onChange={(ante) => updateDraftRow(index, { ante })}
                         className="w-14 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-amber-500 disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
                       />
@@ -549,7 +577,7 @@ export default function TournamentStructureEditor({
                         onClick={() => recalculateFollowingBlinds(index)}
                         aria-label={`Пересчитать ниже: последующие ББ, начиная с ${row.labelText}`}
                         title={
-                          customBlindValues
+                          draftCustomBlindValues
                             ? "Пересчитать последующие ББ с шагом 1"
                             : "Пересчитать последующие ББ по стандартной сетке"
                         }
@@ -565,7 +593,7 @@ export default function TournamentStructureEditor({
             </div>
           );
         })}
-      </main>
+      </div>
 
       <div className="mt-3 flex flex-col gap-3 sm:flex-row">
         <button
@@ -637,8 +665,8 @@ export default function TournamentStructureEditor({
           {structureFileMessage.text}
         </p>
         <p className="text-[11px] leading-relaxed text-gray-500 navy:text-slate-500">
-          Импорт заменит текущий черновик и параметры редактора, но не изменит
-          работающий таймер. Для применения нажми «Сохранить ручную структуру».
+          Импорт заменит черновик сетки и параметры редактора. Для применения
+          нажми «Сохранить сетку для турнира».
         </p>
       </div>
 
@@ -687,13 +715,10 @@ export default function TournamentStructureEditor({
 
       <button
         type="button"
-        onClick={() => {
-          saveCustomGrid(draftGrid);
-          onSaved();
-        }}
+        onClick={() => onSave(draftGrid, draftConfig, draftCustomBlindValues)}
         className="mt-4 w-full cursor-pointer rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-emerald-500"
       >
-        💾 Сохранить ручную структуру
+        💾 Сохранить сетку для турнира
       </button>
     </section>
   );

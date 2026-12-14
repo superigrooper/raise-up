@@ -13,9 +13,9 @@ until later migration steps.
 
 A reusable template stores only setup rules:
 
-- currency and buy-in / starting stack;
+- buy-in and starting stack;
 - rebuy rules, including the last eligible level and per-player limit;
-- add-on price, chips, and the break after which it is offered;
+- add-on price, chips, and the selected level after which a break is offered;
 - late-registration cutoff;
 - blind structure and its generator settings;
 - payout profile and payout percentages.
@@ -81,7 +81,8 @@ The tournament manager uses three routes:
   additional purchases, eliminations, and payout summary.
 
 The wizard writes changes to the draft as they are made. It reuses built-in
-blind presets and saved custom structures from the existing timer editor.
+blind presets and includes a manual structure editor with JSON import/export.
+The classic timer no longer exposes the manual grid editor.
 Launching a tournament changes that same session from `draft` to `running`;
 it does not copy the roster into a second registration store.
 

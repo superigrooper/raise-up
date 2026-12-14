@@ -811,6 +811,27 @@ export const useTournamentStore = create<TournamentStore>()(
         }));
       },
 
+      previousTournamentRow: (sessionId, now = Date.now()) => {
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (session) => {
+            if (session.status !== "running") return session;
+            const previousIndex = session.timer.currentRowIndex - 1;
+            if (previousIndex < 0) return session;
+            const rows = session.settings.blindStructure.rows;
+            return {
+              ...session,
+              timer: {
+                currentRowIndex: previousIndex,
+                secondsRemaining: rows[previousIndex].duration * 60,
+                isPaused: session.timer.isPaused,
+                updatedAt: now,
+              },
+              updatedAt: now,
+            };
+          }),
+        }));
+      },
+
       completeTournament: (sessionId, now = Date.now()) => {
         const session = getSession(get().sessions, sessionId);
         if (!session || session.status !== "running") return;

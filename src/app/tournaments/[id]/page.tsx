@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Footer from "@/components/Footer";
+import { useWakeLock } from "@/hooks/useWakeLock";
 import {
+  calculateTournamentPrizePool,
   canParticipantPurchaseAddon,
   canParticipantRebuy,
   getParticipantRebuyCount,
@@ -39,11 +41,12 @@ export default function TournamentSessionPage() {
     state.sessions.find((item) => item.id === sessionId),
   );
   const pauseTournament = useTournamentStore((state) => state.pauseTournament);
-  const resumeTournament = useTournamentStore(
-    (state) => state.resumeTournament,
-  );
+  const resumeTournament = useTournamentStore((state) => state.resumeTournament);
   const advanceTournamentRow = useTournamentStore(
     (state) => state.advanceTournamentRow,
+  );
+  const previousTournamentRow = useTournamentStore(
+    (state) => state.previousTournamentRow,
   );
   const completeTournament = useTournamentStore(
     (state) => state.completeTournament,
@@ -79,6 +82,14 @@ export default function TournamentSessionPage() {
     );
   }, [now, session, timer]);
 
+  const timerIsActive = Boolean(
+    session &&
+      session.status === "running" &&
+      !session.timer.isPaused &&
+      remainingSeconds > 0,
+  );
+  const { isActive: isWakeLockActive } = useWakeLock(timerIsActive);
+
   useEffect(() => {
     if (
       !session ||
@@ -105,14 +116,11 @@ export default function TournamentSessionPage() {
   const rows = session.settings.blindStructure.rows;
   const currentRow = rows[session.timer.currentRowIndex];
   const nextRow = rows[session.timer.currentRowIndex + 1];
+  const previousRow = rows[session.timer.currentRowIndex - 1];
   const activePlayers = session.participants.filter(
     (player) => player.status === "active",
   );
-  const exactPrizePool = session.participants.reduce(
-    (total, player) =>
-      total + player.entries.reduce((sum, entry) => sum + entry.amount, 0),
-    0,
-  );
+  const exactPrizePool = calculateTournamentPrizePool(session.participants);
   const payoutAmounts = calculatePayoutAmounts(
     exactPrizePool,
     session.settings.payouts.rows,
@@ -148,29 +156,30 @@ export default function TournamentSessionPage() {
       !window.confirm(
         "Завершить турнир? Текущая сессия будет сохранена как завершённая.",
       )
-    )
+    ) {
       return;
+    }
     completeTournament(session.id);
     router.push("/tournaments");
   };
 
   return (
     <div
-      className={`min-h-screen w-full px-4 py-6 md:px-8 md:py-8 ${getThemeClass(theme)}`}
+      className={`min-h-screen w-full px-3 py-4 md:px-6 md:py-6 ${getThemeClass(theme)}`}
     >
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+      <main className="mx-auto flex w-full max-w-screen-2xl flex-col gap-4">
+        <header className="hidden items-center justify-between gap-4 lg:flex">
+          <div className="min-w-0">
             <Link
               href="/tournaments"
               className="text-xs font-bold text-gray-500 hover:text-[#e94560] navy:text-slate-400"
             >
               ← К турнирам
             </Link>
-            <h1 className="mt-2 text-2xl font-black text-gray-900 navy:text-slate-100 md:text-3xl">
+            <h1 className="mt-1 truncate text-xl font-black text-gray-900 navy:text-slate-100">
               {session.name}
             </h1>
-            <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+            <p className="text-xs text-gray-500 navy:text-slate-400">
               {session.status === "running" ? "Турнир идёт" : "Турнир завершён"}
             </p>
           </div>
@@ -185,261 +194,348 @@ export default function TournamentSessionPage() {
           )}
         </header>
 
-        <section className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm navy:border-slate-800 navy:bg-[#121224] md:p-7">
-          <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
-            <div>
-              <p className="text-center text-xs font-black uppercase tracking-[0.2em] text-gray-500 navy:text-slate-400 md:text-left">
-                {currentRow?.labelText ?? "Структура завершена"}
-              </p>
-              <p className="mt-2 text-center text-4xl font-black tracking-tight text-gray-900 navy:text-slate-100 md:text-left md:text-5xl">
-                {currentRow && !currentRow.isBreak
-                  ? `${formatNumber(Number(currentRow.sb))} / ${formatNumber(Number(currentRow.bb))}`
-                  : (currentRow?.labelText ?? "—")}
-              </p>
-              <p className="mt-1 text-center text-sm text-gray-500 navy:text-slate-400 md:text-left">
-                {currentRow &&
-                !currentRow.isBreak &&
-                Number(currentRow.ante) > 0
-                  ? `Анте ${formatNumber(Number(currentRow.ante))}`
-                  : currentRow?.isBreak
-                    ? "Перерыв"
-                    : ""}
-              </p>
-              <p className="mt-5 text-center text-6xl font-black tabular-nums text-[#e94560] md:text-left md:text-7xl">
-                {formatTime(remainingSeconds)}
-              </p>
+        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:gap-5">
+          <section
+            data-testid="timer-card"
+            className="flex w-full min-w-0 flex-col items-center rounded-xl border border-gray-200 bg-white p-5 shadow-lg transition-all duration-300 navy:border-slate-800 navy:bg-[#121224] sm:p-6"
+          >
+            <div className="mb-3 flex w-full flex-col items-center gap-1">
+              <div className="max-w-full truncate text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500">
+                {session.name}
+              </div>
+              <a
+                href="/handbook"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Открыть справочник игрока в новой вкладке"
+                className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-600 transition-colors hover:border-indigo-500 hover:text-indigo-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-indigo-300"
+              >
+                📚 Открыть справочник в новой вкладке ↗
+              </a>
+              <output
+                data-testid="timer-wake-lock-indicator"
+                aria-label="Блокировка засыпания экрана активна"
+                aria-hidden={!isWakeLockActive}
+                className={`inline-flex min-h-[18px] items-center gap-1 text-[11px] font-semibold text-emerald-700 navy:text-emerald-400 ${
+                  isWakeLockActive ? "visible" : "invisible"
+                }`}
+              >
+                <span aria-hidden="true">☀</span>
+                Экран не засыпает
+              </output>
             </div>
-            <div className="flex flex-col items-center gap-2">
+
+            <div
+              data-testid="timer-level"
+              className="text-center text-sm font-bold uppercase tracking-widest text-gray-400 navy:text-slate-500"
+            >
+              {currentRow
+                ? currentRow.isBreak
+                  ? "⏱️ СЕЙЧАС ПЕРЕРЫВ"
+                  : `🎯 Уровень ${currentRow.levelNum}`
+                : "СТРУКТУРА ЗАВЕРШЕНА"}
+            </div>
+
+            <div className="my-4 text-center text-4xl font-extrabold leading-tight tracking-tight text-gray-900 navy:text-slate-100 sm:text-5xl">
+              {currentRow
+                ? currentRow.isBreak
+                  ? "ОТДЫХ"
+                  : `${formatNumber(Number(currentRow.sb))} / ${formatNumber(Number(currentRow.bb))}`
+                : "—"}
+            </div>
+
+            <div className="mb-6 flex min-h-6 flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-base font-semibold">
+              <span className="text-yellow-600 navy:text-amber-500">
+                {currentRow
+                  ? currentRow.isBreak
+                    ? `Длительность: ${currentRow.duration} мин`
+                    : Number(currentRow.ante) > 0
+                      ? `Анте: ${formatNumber(Number(currentRow.ante))}`
+                      : "Без анте"
+                  : ""}
+              </span>
+            </div>
+
+            <div
+              data-testid="timer-clock"
+              className="mb-6 select-none font-mono text-7xl font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] md:text-8xl"
+            >
+              {formatTime(remainingSeconds)}
+            </div>
+
+            <div
+              data-testid="timer-control-buttons"
+              className="flex w-full max-w-xl gap-2 sm:gap-4"
+            >
               <button
                 type="button"
-                disabled={session.status !== "running"}
+                aria-label="Предыдущий уровень"
+                disabled={session.status !== "running" || !previousRow}
+                onClick={() => previousTournamentRow(session.id)}
+                className="min-w-0 flex-1 whitespace-nowrap rounded-xl bg-gray-300 px-1 py-4 text-xs font-bold uppercase tracking-wider text-gray-800 shadow-md transition-colors hover:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-[#521929] navy:text-slate-200 navy:hover:bg-[#6e2137] md:text-sm"
+              >
+                Пред. Ур.
+              </button>
+              <button
+                type="button"
                 onClick={() =>
                   session.timer.isPaused
                     ? resumeTournament(session.id)
                     : pauseTournament(session.id)
                 }
-                className="min-w-40 rounded-xl bg-[#e94560] px-5 py-3 text-sm font-bold text-white disabled:opacity-40"
+                disabled={session.status !== "running"}
+                className={`min-w-0 flex-1 rounded-xl px-1 py-4 text-sm font-bold uppercase tracking-wider text-white shadow-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:text-base ${
+                  session.timer.isPaused
+                    ? "bg-emerald-600 hover:bg-emerald-500"
+                    : "bg-amber-600 hover:bg-amber-500"
+                }`}
               >
-                {session.timer.isPaused ? "Продолжить" : "Пауза"}
+                {session.timer.isPaused ? "Старт" : "Пауза"}
               </button>
               <button
                 type="button"
+                aria-label="Следующий уровень"
                 disabled={session.status !== "running" || !nextRow}
                 onClick={() => advanceTournamentRow(session.id)}
-                className="min-w-40 rounded-xl border border-gray-300 px-5 py-3 text-sm font-bold text-gray-700 disabled:opacity-40 navy:border-slate-700 navy:text-slate-200"
+                className="min-w-0 flex-1 rounded-xl bg-gray-300 px-1 py-4 text-xs font-bold uppercase tracking-wider text-gray-800 shadow-md transition-colors hover:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-[#521929] navy:text-slate-200 navy:hover:bg-[#6e2137] md:text-sm"
               >
-                Следующий уровень
+                След. Ур.
               </button>
-              <p className="max-w-40 text-center text-xs text-gray-500 navy:text-slate-400">
-                {nextRow
-                  ? `Далее: ${nextRow.labelText}`
-                  : "Последняя строка структуры"}
-              </p>
             </div>
-          </div>
-        </section>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className={panelClass}>
-            <p className="text-xs text-gray-500 navy:text-slate-400">
-              Призовой фонд
-            </p>
-            <p className="mt-1 text-2xl font-black text-gray-900 navy:text-slate-100">
-              {formatNumber(exactPrizePool)} {session.settings.currency}
-            </p>
-          </div>
-          <div className={panelClass}>
-            <p className="text-xs text-gray-500 navy:text-slate-400">
-              Игроки в игре
-            </p>
-            <p className="mt-1 text-2xl font-black text-gray-900 navy:text-slate-100">
-              {activePlayers.length} / {session.participants.length}
-            </p>
-          </div>
-          <div className={panelClass}>
-            <p className="text-xs text-gray-500 navy:text-slate-400">
-              Следующий уровень
-            </p>
-            <p className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
-              {nextRow && !nextRow.isBreak
-                ? `${nextRow.sb} / ${nextRow.bb}`
-                : (nextRow?.labelText ?? "—")}
-            </p>
-          </div>
+            <div
+              data-testid="timer-next-level"
+              className="mt-8 w-full max-w-xl space-y-3 border-t border-gray-200 pt-5 text-sm text-gray-500 transition-all navy:border-slate-900/60 navy:text-slate-400"
+            >
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3 navy:border-slate-900/30 navy:bg-[#0b0b14]/40">
+                <span className="font-medium tracking-wide">
+                  Следующий уровень:
+                </span>
+                <span className="text-right text-xl font-extrabold text-gray-900 transition-all navy:text-slate-200">
+                  {nextRow
+                    ? nextRow.isBreak
+                      ? "ПЕРЕРЫВ"
+                      : `${formatNumber(Number(nextRow.sb))} / ${formatNumber(Number(nextRow.bb))}`
+                    : "Финальный раунд"}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <aside
+            data-testid="tournament-management-sidebar"
+            className="hidden min-w-0 flex-col gap-3 lg:flex"
+          >
+            <div className="grid grid-cols-3 gap-2">
+              <div className={panelClass}>
+                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                  Призовой фонд
+                </p>
+                <p className="mt-1 break-words text-xl font-black text-gray-900 navy:text-slate-100">
+                  {formatNumber(exactPrizePool)}
+                </p>
+              </div>
+              <div className={panelClass}>
+                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                  В игре
+                </p>
+                <p className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
+                  {activePlayers.length}/{session.participants.length}
+                </p>
+              </div>
+              <div className={panelClass}>
+                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                  Следующий уровень
+                </p>
+                <p className="mt-1 text-base font-black text-gray-900 navy:text-slate-100">
+                  {nextRow && !nextRow.isBreak
+                    ? `${nextRow.sb}/${nextRow.bb}`
+                    : (nextRow?.labelText ?? "—")}
+                </p>
+              </div>
+            </div>
+
+            {session.status === "running" && (
+              <button
+                type="button"
+                onClick={finish}
+                className="w-full rounded-xl border border-red-300 px-4 py-2.5 text-sm font-bold text-red-600 transition-colors hover:bg-red-50 navy:border-red-900 navy:text-red-300 navy:hover:bg-red-950/30"
+              >
+                Завершить турнир
+              </button>
+            )}
+
+            {availability.canRegisterLate && (
+              <section className={panelClass}>
+                <h2 className="font-bold text-gray-900 navy:text-slate-100">
+                  Поздняя регистрация
+                </h2>
+                <form
+                  className="mt-3 flex gap-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    addLatePlayer();
+                  }}
+                >
+                  <input
+                    className={`${fieldClass} min-w-0 flex-1`}
+                    value={latePlayerName}
+                    onChange={(event) => setLatePlayerName(event.target.value)}
+                    placeholder="Имя нового игрока"
+                    aria-label="Имя нового игрока"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!latePlayerName.trim()}
+                    className="rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-40 navy:bg-slate-700"
+                  >
+                    +
+                  </button>
+                </form>
+              </section>
+            )}
+
+            <section className={`${panelClass} min-h-0 flex-1`}>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-bold text-gray-900 navy:text-slate-100">
+                  Участники
+                </h2>
+                <span className="text-xs text-gray-500 navy:text-slate-400">
+                  {session.participants.length} зарегистрировано
+                </span>
+              </div>
+              <div className="mt-2 max-h-[42vh] divide-y divide-gray-100 overflow-y-auto navy:divide-slate-800">
+                {session.participants.map((player) => {
+                  const rebuyCount = getParticipantRebuyCount(player);
+                  const hasAddon = participantHasAddon(player);
+                  const canRebuy =
+                    session.status === "running" &&
+                    player.status === "active" &&
+                    canParticipantRebuy(
+                      session.settings,
+                      player,
+                      session.timer.currentRowIndex,
+                    );
+                  const canAddon =
+                    session.status === "running" &&
+                    player.status === "active" &&
+                    canParticipantPurchaseAddon(
+                      session.settings,
+                      player,
+                      session.timer.currentRowIndex,
+                    );
+                  return (
+                    <div key={player.id} className="flex flex-col gap-2 py-2.5">
+                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                        <span className="min-w-0 truncate text-sm font-semibold text-gray-900 navy:text-slate-100">
+                          {player.name}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            player.status === "active"
+                              ? "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300"
+                              : "bg-gray-100 text-gray-500 navy:bg-slate-800 navy:text-slate-400"
+                          }`}
+                        >
+                          {player.status === "active"
+                            ? "В игре"
+                            : `Выбыл · ${player.finishPlace ?? "—"} место`}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                        Ребаи: {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {canRebuy && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setMessage(
+                                purchaseRebuy(session.id, player.id)
+                                  ? `Ребай записан: ${player.name}.`
+                                  : "Ребай недоступен.",
+                              )
+                            }
+                            className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                          >
+                            + Ребай
+                          </button>
+                        )}
+                        {canAddon && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setMessage(
+                                purchaseAddon(session.id, player.id)
+                                  ? `Аддон записан: ${player.name}.`
+                                  : "Аддон недоступен.",
+                              )
+                            }
+                            className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                          >
+                            + Аддон
+                          </button>
+                        )}
+                        {session.status === "running" &&
+                          player.status === "active" &&
+                          activePlayers.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => eliminateParticipant(session.id, player.id)}
+                              className="rounded-lg border border-red-200 px-2.5 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
+                            >
+                              Выбыл
+                            </button>
+                          )}
+                        {session.status === "running" &&
+                          player.status === "eliminated" && (
+                            <button
+                              type="button"
+                              onClick={() => reinstateParticipant(session.id, player.id)}
+                              className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                            >
+                              Вернуть
+                            </button>
+                          )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className={panelClass}>
+              <h2 className="font-bold text-gray-900 navy:text-slate-100">
+                Призовые места
+              </h2>
+              <div className="mt-2 divide-y divide-gray-100 navy:divide-slate-800">
+                {session.settings.payouts.rows.map((row, index) => (
+                  <div
+                    key={row.place}
+                    className="flex items-center justify-between py-1.5 text-xs"
+                  >
+                    <span>
+                      {row.place} место · {row.percentage}%
+                    </span>
+                    <strong className="tabular-nums">
+                      {formatNumber(payoutAmounts[index] ?? 0)}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {message && (
+              <output className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 navy:bg-emerald-950/30 navy:text-emerald-300">
+                {message}
+              </output>
+            )}
+          </aside>
         </div>
 
-        {availability.canRegisterLate && (
-          <section className={panelClass}>
-            <h2 className="font-bold text-gray-900 navy:text-slate-100">
-              Поздняя регистрация
-            </h2>
-            <form
-              className="mt-3 flex flex-col gap-2 sm:flex-row"
-              onSubmit={(event) => {
-                event.preventDefault();
-                addLatePlayer();
-              }}
-            >
-              <input
-                className={`${fieldClass} flex-1`}
-                value={latePlayerName}
-                onChange={(event) => setLatePlayerName(event.target.value)}
-                placeholder="Имя нового игрока"
-                aria-label="Имя нового игрока"
-              />
-              <button
-                type="submit"
-                disabled={!latePlayerName.trim()}
-                className="rounded-lg bg-gray-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-40 navy:bg-slate-700"
-              >
-                + Добавить игрока
-              </button>
-            </form>
-          </section>
-        )}
-
-        <section className={panelClass}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-bold text-gray-900 navy:text-slate-100">
-              Участники
-            </h2>
-            <span className="text-xs text-gray-500 navy:text-slate-400">
-              {session.participants.length} зарегистрировано
-            </span>
-          </div>
-          <div className="mt-3 divide-y divide-gray-100 navy:divide-slate-800">
-            {session.participants.map((player) => {
-              const rebuyCount = getParticipantRebuyCount(player);
-              const hasAddon = participantHasAddon(player);
-              const canRebuy =
-                session.status === "running" &&
-                player.status === "active" &&
-                canParticipantRebuy(
-                  session.settings,
-                  player,
-                  session.timer.currentRowIndex,
-                );
-              const canAddon =
-                session.status === "running" &&
-                player.status === "active" &&
-                canParticipantPurchaseAddon(
-                  session.settings,
-                  player,
-                  session.timer.currentRowIndex,
-                );
-              return (
-                <div
-                  key={player.id}
-                  className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-gray-900 navy:text-slate-100">
-                        {player.name}
-                      </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${player.status === "active" ? "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300" : "bg-gray-100 text-gray-500 navy:bg-slate-800 navy:text-slate-400"}`}
-                      >
-                        {player.status === "active"
-                          ? "В игре"
-                          : `Выбыл · ${player.finishPlace ?? "—"} место`}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-                      Ребаи: {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {canRebuy && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setMessage(
-                            purchaseRebuy(session.id, player.id)
-                              ? `Ребай записан: ${player.name}.`
-                              : "Ребай недоступен.",
-                          )
-                        }
-                        className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
-                      >
-                        + Ребай
-                      </button>
-                    )}
-                    {canAddon && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setMessage(
-                            purchaseAddon(session.id, player.id)
-                              ? `Аддон записан: ${player.name}.`
-                              : "Аддон недоступен.",
-                          )
-                        }
-                        className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
-                      >
-                        + Аддон
-                      </button>
-                    )}
-                    {session.status === "running" &&
-                      player.status === "active" &&
-                      activePlayers.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            eliminateParticipant(session.id, player.id)
-                          }
-                          className="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
-                        >
-                          Выбыл
-                        </button>
-                      )}
-                    {session.status === "running" &&
-                      player.status === "eliminated" && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            reinstateParticipant(session.id, player.id)
-                          }
-                          className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
-                        >
-                          Вернуть в игру
-                        </button>
-                      )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className={panelClass}>
-          <h2 className="font-bold text-gray-900 navy:text-slate-100">
-            Призовые места
-          </h2>
-          <div className="mt-3 divide-y divide-gray-100 navy:divide-slate-800">
-            {session.settings.payouts.rows.map((row, index) => (
-              <div
-                key={row.place}
-                className="flex items-center justify-between py-2 text-sm"
-              >
-                <span>
-                  {row.place} место · {row.percentage}%
-                </span>
-                <strong>
-                  {formatNumber(payoutAmounts[index] ?? 0)}{" "}
-                  {session.settings.currency}
-                </strong>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {message && (
-          <output className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 navy:bg-emerald-950/30 navy:text-emerald-300">
-            {message}
-          </output>
-        )}
-        <Footer />
+        <div className="hidden lg:block">
+          <Footer />
+        </div>
       </main>
     </div>
   );

@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import NumberStepper from "@/components/NumberStepper";
+import TournamentStructureEditor from "@/components/TournamentStructureEditor";
 import { defaultPresets } from "@/db/presets";
 import { createDefaultTournamentSettings } from "@/lib/tournamentDefaults";
-import { validateTournamentForStart } from "@/lib/tournamentModel";
+import { ensureBreakAfterLevel, validateTournamentForStart } from "@/lib/tournamentModel";
 import {
   calculatePayoutAmounts,
   getPayoutRows,
@@ -36,8 +37,8 @@ function formatNumber(value: number): string {
   );
 }
 
-function formatMoney(value: number, currency: string): string {
-  return `${formatNumber(value)} ${currency}`.trim();
+function formatMoney(value: number): string {
+  return formatNumber(value);
 }
 
 function cloneSettings(settings: TournamentSettings): TournamentSettings {
@@ -63,16 +64,6 @@ function getGameLevels(rows: TournamentRow[]): number[] {
   return rows.flatMap((row) =>
     !row.isBreak && typeof row.levelNum === "number" ? [row.levelNum] : [],
   );
-}
-
-function getLevelsWithFollowingBreak(rows: TournamentRow[]): number[] {
-  return rows.flatMap((row, index) => {
-    if (row.isBreak) return [];
-    const next = rows[index + 1];
-    return next?.isBreak && typeof row.levelNum === "number"
-      ? [row.levelNum]
-      : [];
-  });
 }
 
 function updateBlindConfig(
@@ -116,6 +107,7 @@ export default function NewTournamentPage() {
   const [newPlayerName, setNewPlayerName] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [feedback, setFeedback] = useState("");
+  const [isStructureEditorOpen, setIsStructureEditorOpen] = useState(false);
   const session = useTournamentStore((state) =>
     draftId ? state.sessions.find((item) => item.id === draftId) : undefined,
   );
@@ -157,8 +149,23 @@ export default function NewTournamentPage() {
         .getState()
         .sessions.find((item) => item.id === draftId);
       if (!current || current.status !== "draft") return;
+      const nextSettings = updater(cloneSettings(current.settings));
+      const addonLevel = nextSettings.addon.enabled
+        ? nextSettings.addon.availableDuringBreakAfterLevel
+        : null;
+      const rows =
+        addonLevel === null
+          ? nextSettings.blindStructure.rows
+          : ensureBreakAfterLevel(
+              nextSettings.blindStructure.rows,
+              addonLevel,
+              nextSettings.blindStructure.config.breakDuration,
+            );
       updateDraft(draftId, {
-        settings: updater(cloneSettings(current.settings)),
+        settings: {
+          ...nextSettings,
+          blindStructure: { ...nextSettings.blindStructure, rows },
+        },
       });
     },
     [draftId, updateDraft],
@@ -205,10 +212,6 @@ export default function NewTournamentPage() {
   );
   const gameLevels = useMemo(
     () => getGameLevels(settings?.blindStructure.rows ?? []),
-    [settings?.blindStructure.rows],
-  );
-  const levelsWithBreak = useMemo(
-    () => getLevelsWithFollowingBreak(settings?.blindStructure.rows ?? []),
     [settings?.blindStructure.rows],
   );
   const validationErrors = useMemo(
@@ -364,7 +367,6 @@ export default function NewTournamentPage() {
     "mb-1.5 block text-xs font-bold text-gray-600 navy:text-slate-300";
   const panelClass =
     "rounded-2xl border border-gray-200 bg-white p-4 shadow-sm navy:border-slate-800 navy:bg-[#121224] md:p-5";
-  const currency = settings.currency;
   const remainingPercent = settings.payouts.rows.reduce(
     (total, row) => total + row.percentage,
     0,
@@ -449,25 +451,6 @@ export default function NewTournamentPage() {
                   onChange={(event) => updateName(event.target.value)}
                   placeholder="Например, Friday Poker"
                 />
-              </label>
-              <label>
-                <span className={labelClass}>Валюта</span>
-                <select
-                  className={fieldClass}
-                  value={currency}
-                  onChange={(event) =>
-                    updateSettings((current) => ({
-                      ...current,
-                      currency: event.target.value,
-                    }))
-                  }
-                >
-                  {["₽", "€", "$", "£", "₴"].map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
               </label>
               <div>
                 <span className={labelClass}>Бай-ин</span>
@@ -570,7 +553,7 @@ export default function NewTournamentPage() {
                         }
                       />
                       <span className="hidden shrink-0 text-xs text-gray-400 sm:inline">
-                        {formatMoney(settings.buyIn.price, currency)}
+                        {formatMoney(settings.buyIn.price)}
                       </span>
                       <button
                         type="button"
@@ -633,8 +616,8 @@ export default function NewTournamentPage() {
               </label>
               <div className="flex items-end">
                 <p className="rounded-xl bg-gray-50 px-3 py-2.5 text-xs leading-relaxed text-gray-500 navy:bg-slate-900 navy:text-slate-400">
-                  Сохранённые пользовательские структуры из редактора таймера
-                  можно перенести сюда без изменений.
+                  Здесь доступны ранее сохранённые пользовательские структуры; новые
+                  можно сохранить в редакторе ниже.
                 </p>
               </div>
             </div>
@@ -804,6 +787,45 @@ export default function NewTournamentPage() {
                 </p>
               )}
             </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold text-gray-800 navy:text-slate-100">
+                  Собственная сетка турнира
+                </h3>
+                <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                  Добавляй уровни и перерывы вручную или загружай готовую структуру JSON.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-expanded={isStructureEditorOpen}
+                aria-controls="tournament-blind-structure-editor"
+                onClick={() => setIsStructureEditorOpen((open) => !open)}
+                className="rounded-xl border border-[#e94560] px-4 py-2.5 text-xs font-bold text-[#e94560] transition-colors hover:bg-[#e94560] hover:text-white"
+              >
+                {isStructureEditorOpen ? "Скрыть редактор сетки" : "Настроить сетку вручную"}
+              </button>
+            </div>
+            {isStructureEditorOpen && (
+              <div id="tournament-blind-structure-editor">
+                <TournamentStructureEditor
+                  rows={settings.blindStructure.rows}
+                  config={settings.blindStructure.config}
+                  customBlindValues={settings.blindStructure.customBlindValues}
+                  onSave={(rows, config, customBlindValues) => {
+                    updateSettings((current) => ({
+                      ...current,
+                      blindStructure: {
+                        config: { ...config },
+                        customBlindValues,
+                        rows: rows.map((row) => ({ ...row })),
+                      },
+                    }));
+                    setIsStructureEditorOpen(false);
+                  }}
+                />
+              </div>
+            )}
           </section>
         )}
 
@@ -1004,7 +1026,7 @@ export default function NewTournamentPage() {
                   <select
                     className={fieldClass}
                     disabled={
-                      !settings.addon.enabled || levelsWithBreak.length === 0
+                      !settings.addon.enabled || gameLevels.length === 0
                     }
                     value={settings.addon.availableDuringBreakAfterLevel ?? ""}
                     onChange={(event) =>
@@ -1019,7 +1041,7 @@ export default function NewTournamentPage() {
                       }))
                     }
                   >
-                    {levelsWithBreak.map((level) => (
+                    {gameLevels.map((level) => (
                       <option key={level} value={level}>
                         {level}
                       </option>
@@ -1131,7 +1153,7 @@ export default function NewTournamentPage() {
                   Текущий призовой фонд
                 </p>
                 <p className="mt-1 text-2xl font-black text-gray-900 navy:text-slate-100">
-                  {formatMoney(prizePool, currency)}
+                  {formatMoney(prizePool)}
                 </p>
                 <p className="mt-1 text-[11px] text-gray-500 navy:text-slate-400">
                   Бай-ины участников. Ребаи и аддоны будут добавляться по ходу
@@ -1177,7 +1199,7 @@ export default function NewTournamentPage() {
                     }
                   />
                   <span className="text-right text-sm font-semibold text-gray-700 navy:text-slate-200">
-                    {formatMoney(payoutAmounts[index] ?? 0, currency)}
+                    {formatMoney(payoutAmounts[index] ?? 0)}
                   </span>
                   <button
                     type="button"
@@ -1233,7 +1255,7 @@ export default function NewTournamentPage() {
                     Бай-ин / стартовый стек
                   </dt>
                   <dd className="font-semibold">
-                    {formatMoney(settings.buyIn.price, currency)} /{" "}
+                    {formatMoney(settings.buyIn.price)} /{" "}
                     {formatNumber(settings.buyIn.startingStack)}
                   </dd>
                 </div>
@@ -1242,7 +1264,7 @@ export default function NewTournamentPage() {
                     Призовой фонд сейчас
                   </dt>
                   <dd className="font-semibold">
-                    {formatMoney(prizePool, currency)}
+                    {formatMoney(prizePool)}
                   </dd>
                 </div>
               </dl>
@@ -1318,7 +1340,7 @@ export default function NewTournamentPage() {
                       {row.place} место · {row.percentage}%
                     </span>
                     <strong>
-                      {formatMoney(payoutAmounts[index] ?? 0, currency)}
+                      {formatMoney(payoutAmounts[index] ?? 0)}
                     </strong>
                   </div>
                 ))}

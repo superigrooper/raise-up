@@ -74,16 +74,16 @@ export const usePokerStore = create<PokerState>()(
         get().buildTournament();
       },
 
-      saveUserPreset: (name, grid) => {
+      saveUserPreset: (name, grid, presetConfig, presetCustomBlindValues) => {
         const trimmedName = name.trim();
         if (!trimmedName) return;
 
         const preset: SavedTournamentPreset = {
           id: `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
           name: trimmedName,
-          config: { ...get().config },
+          config: { ...(presetConfig ?? get().config) },
           grid: reindexGrid(grid.map((row) => ({ ...row }))),
-          customBlindValues: get().customBlindValues,
+          customBlindValues: presetCustomBlindValues ?? get().customBlindValues,
         };
 
         set((state) => ({

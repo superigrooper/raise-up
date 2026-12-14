@@ -39,7 +39,6 @@ const rows: TournamentRow[] = [
 
 function createSettings(): TournamentSettings {
   return {
-    currency: "€",
     buyIn: { price: 10, startingStack: 5_000 },
     rebuy: {
       enabled: true,

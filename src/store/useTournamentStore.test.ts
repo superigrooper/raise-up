@@ -59,7 +59,6 @@ function createRows(): TournamentRow[] {
 
 function createSettings(): TournamentSettings {
   return {
-    currency: "€",
     buyIn: { price: 20, startingStack: 10_000 },
     rebuy: {
       enabled: true,
@@ -436,6 +435,19 @@ describe("useTournamentStore — running tournament", () => {
     timer = useTournamentStore.getState().sessions[0].timer;
     expect(timer.isPaused).toBe(false);
     expect(timer.updatedAt).toBe(NOW + 9_000);
+  });
+
+  it("moves back one row and restores its full duration", () => {
+    const sessionId = createValidDraft();
+    useTournamentStore.getState().startTournament(sessionId, NOW);
+    useTournamentStore.getState().advanceTournamentRow(sessionId, NOW + 1_000);
+    useTournamentStore.getState().previousTournamentRow(sessionId, NOW + 2_000);
+    expect(useTournamentStore.getState().sessions[0].timer).toEqual({
+      currentRowIndex: 0,
+      secondsRemaining: 900,
+      isPaused: false,
+      updatedAt: NOW + 2_000,
+    });
   });
 
   it("completes and then allows removal of a session", () => {

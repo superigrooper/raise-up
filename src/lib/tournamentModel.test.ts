@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateTournamentPrizePool,
+  ensureBreakAfterLevel,
   canParticipantPurchaseAddon,
   canParticipantRebuy,
   getParticipantRebuyCount,
@@ -63,7 +64,6 @@ const grid: TournamentRow[] = [
 ];
 
 const settings: TournamentSettings = {
-  currency: "€",
   buyIn: { price: 20, startingStack: 10_000 },
   rebuy: {
     enabled: true,
@@ -215,6 +215,27 @@ describe("tournament domain model", () => {
       canRebuy: false,
       canPurchaseAddon: false,
     });
+  });
+
+  it("inserts a break after an odd add-on level when needed", () => {
+    const rows = ensureBreakAfterLevel(grid, 1, 7);
+    expect(rows[1]).toMatchObject({
+      isBreak: true,
+      labelText: "Перерыв",
+      duration: 7,
+    });
+    expect(rows[2]).toMatchObject({
+      isBreak: false,
+      levelNum: 2,
+      labelText: "Уровень 2",
+    });
+    const addonSettings = {
+      ...settings,
+      addon: { ...settings.addon, availableDuringBreakAfterLevel: 1 },
+      blindStructure: { ...settings.blindStructure, rows },
+    };
+    expect(getTournamentActionAvailability(addonSettings, 1).canPurchaseAddon)
+      .toBe(true);
   });
 
   it("only offers add-ons in the break immediately after the configured level", () => {

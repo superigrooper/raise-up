@@ -34,7 +34,7 @@ export type TournamentEntryKind = "buy-in" | "rebuy" | "addon";
 export interface TournamentEntry {
   id: string;
   kind: TournamentEntryKind;
-  /** Amount added to the prize pool, in the tournament currency. */
+  /** Amount added to the prize pool. */
   amount: number;
   /** Chips added to the participant's stack by this entry. */
   chips: number;
@@ -97,7 +97,6 @@ export interface TournamentPayoutSettings {
 
 /** All rules that define how a tournament is intended to run. */
 export interface TournamentSettings {
-  currency: string;
   buyIn: TournamentBuyInRules;
   rebuy: TournamentRebuyRules;
   addon: TournamentAddonRules;
@@ -274,6 +273,7 @@ export interface TournamentStore {
     now?: number,
   ) => void;
   advanceTournamentRow: (sessionId: string, now?: number) => void;
+  previousTournamentRow: (sessionId: string, now?: number) => void;
   completeTournament: (sessionId: string, now?: number) => void;
 
   restoreRunningSessions: (now?: number) => void;

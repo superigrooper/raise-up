@@ -1,18 +1,21 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
-test.describe("Импорт и экспорт кастомной структуры", () => {
-  test("выгружает структуру в JSON и загружает её обратно без изменения текущего таймера", async ({
-    page,
-  }) => {
-    await page.goto("/timer");
-    await page.getByRole("button", { name: /Настройки/ }).click();
+async function openTournamentStructureEditor(
+  page: import("@playwright/test").Page,
+) {
+  await page.goto("/tournaments/new");
+  await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
+  await page.getByRole("button", { name: "Настроить сетку вручную" }).click();
+  await expect(page.getByTestId("tournament-structure-editor")).toBeVisible();
+}
 
-    await page
-      .getByRole("checkbox", {
-        name: "Кастомные значения блайндов",
-      })
-      .check();
+test.describe("Импорт и экспорт кастомной структуры турнира", () => {
+  test("выгружает структуру в JSON и загружает её обратно", async ({ page }) => {
+    await openTournamentStructureEditor(page);
+    await page.getByRole("checkbox", {
+      name: "Разрешить нестандартные значения блайндов",
+    }).check();
 
     const firstBigBlind = page.getByRole("spinbutton", {
       name: "Большой блайнд, Уровень 1",
@@ -24,7 +27,6 @@ test.describe("Импорт и экспорт кастомной структу�
 
     const presetName = page.getByLabel(/Сохранить структуру в/);
     await presetName.fill("E2E JSON структура");
-
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "↓ Скачать JSON" }).click();
     const download = await downloadPromise;
@@ -33,10 +35,7 @@ test.describe("Импорт и экспорт кастомной структу�
     );
 
     const downloadPath = await download.path();
-    if (!downloadPath) {
-      throw new Error("JSON-файл не был сохранён Playwright.");
-    }
-
+    if (!downloadPath) throw new Error("JSON-файл не был сохранён Playwright.");
     const exportedFile = JSON.parse(await readFile(downloadPath, "utf8")) as {
       format: string;
       version: number;
@@ -56,66 +55,43 @@ test.describe("Импорт и экспорт кастомной структу�
     await firstBigBlind.fill("11");
     await firstBigBlind.blur();
     await expect(firstBigBlind).toHaveValue("11");
-
-    const startBigBlind = page.getByRole("spinbutton", {
-      name: "Стартовый ББ:",
-      exact: true,
-    });
-    await startBigBlind.fill("5");
-    await startBigBlind.blur();
-    await expect(startBigBlind).toHaveValue("5");
-
-    const timerLevel = page.getByTestId("timer-level");
-    const timerClock = page.getByTestId("timer-clock");
-    const activeLevelBeforeImport = await timerLevel.textContent();
-    const activeClockBeforeImport = await timerClock.textContent();
-
-    const structureInput = page.getByTestId("tournament-structure-json-input");
-    await structureInput.setInputFiles({
+    await page.getByTestId("tournament-structure-json-input").setInputFiles({
       name: download.suggestedFilename(),
       mimeType: "application/json",
       buffer: await readFile(downloadPath),
     });
-
-    await expect(
-      page.getByTestId("tournament-structure-json-status"),
-    ).toContainText("Загружено:");
+    await expect(page.getByTestId("tournament-structure-json-status")).toContainText("Загружено:");
     await expect(firstBigBlind).toHaveValue("7");
-    await expect(startBigBlind).toHaveValue("2");
     await expect(presetName).toHaveValue("E2E JSON структура");
-    await expect(timerLevel).toHaveText(activeLevelBeforeImport ?? "");
-    await expect(timerClock).toHaveText(activeClockBeforeImport ?? "");
-    await expect(
-      page.getByRole("checkbox", {
-        name: "Кастомные значения блайндов",
-      }),
-    ).toBeChecked();
-    await expect(
-      page.getByTestId("tournament-structure-json-status"),
-    ).toContainText("Загружено:");
+    await expect(page.getByRole("checkbox", {
+      name: "Разрешить нестандартные значения блайндов",
+    })).toBeChecked();
   });
 
-  test("не применяет повреждённый JSON и показывает понятную ошибку", async ({
-    page,
-  }) => {
-    await page.goto("/timer");
-    await page.getByRole("button", { name: /Настройки/ }).click();
-
+  test("не применяет повреждённый JSON и показывает понятную ошибку", async ({ page }) => {
+    await openTournamentStructureEditor(page);
     const firstBigBlind = page.getByRole("spinbutton", {
       name: "Большой блайнд, Уровень 1",
       exact: true,
     });
     const originalValue = await firstBigBlind.inputValue();
-
     await page.getByTestId("tournament-structure-json-input").setInputFiles({
       name: "broken.json",
       mimeType: "application/json",
       buffer: Buffer.from("{not-json"),
     });
-
-    await expect(
-      page.getByTestId("tournament-structure-json-status"),
-    ).toContainText("некорректный JSON");
+    await expect(page.getByTestId("tournament-structure-json-status")).toContainText("некорректный JSON");
     await expect(firstBigBlind).toHaveValue(originalValue);
   });
+  
+  test("не показывает редактор ручной сетки в классическом таймере", async ({
+    page,
+  }) => {
+    await page.goto("/timer");
+    await page.getByRole("button", { name: /Настройки/ }).click();
+    await expect(
+      page.getByTestId("tournament-structure-editor"),
+    ).toHaveCount(0);
+  });
+
 });

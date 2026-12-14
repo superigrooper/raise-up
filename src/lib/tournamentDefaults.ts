@@ -8,7 +8,6 @@ export function createDefaultTournamentSettings(): TournamentSettings {
   const rows = generateBlindsGrid(config, false).tempGrid;
 
   return {
-    currency: "₽",
     buyIn: {
       price: 1000,
       startingStack: 10_000,
