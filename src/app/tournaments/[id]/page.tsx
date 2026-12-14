@@ -640,7 +640,9 @@ export default function TournamentSessionPage() {
               </div>
               <div className={panelClass}>
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
-                  {session.status === "running" ? "Следующий уровень" : "Статус"}
+                  {session.status === "running"
+                    ? "Следующий уровень"
+                    : "Статус"}
                 </p>
                 <p className="mt-1 text-base font-black text-gray-900 navy:text-slate-100">
                   {session.status === "running"
@@ -900,7 +902,8 @@ export default function TournamentSessionPage() {
                         {player.name}
                       </p>
                       <p className="mt-0.5 text-[10px] text-gray-500 navy:text-slate-400">
-                        Внесено: {formatNumber(investment)} · Ребаи: {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
+                        Внесено: {formatNumber(investment)} · Ребаи:{" "}
+                        {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
                       </p>
                     </div>
                     <div className="text-right">
@@ -918,7 +921,8 @@ export default function TournamentSessionPage() {
 
             {hasUnassignedResults && (
               <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 navy:bg-slate-900 navy:text-slate-300">
-                Турнир завершён досрочно. Места оставшихся игроков не определены, поэтому выплаты им не рассчитаны.
+                Турнир завершён досрочно. Места оставшихся игроков не
+                определены, поэтому выплаты им не рассчитаны.
               </p>
             )}
           </section>
