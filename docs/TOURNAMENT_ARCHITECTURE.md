@@ -67,3 +67,25 @@ number of rebuy entries.
 
 Existing blind-structure JSON remains a focused format. Full tournament
 templates and sessions will use separate versioned JSON formats.
+
+
+## Tournament setup and live screens
+
+The tournament manager uses three routes:
+
+- `/tournaments` lists drafts, running/completed sessions, and reusable templates.
+- `/tournaments/new` creates or resumes a draft through five stages: players and
+  buy-in, blind structure, rebuy/add-on/late-registration rules, payouts, and
+  final validation/start.
+- `/tournaments/[id]` displays the live session, timer, player roster,
+  additional purchases, eliminations, and payout summary.
+
+The wizard writes changes to the draft as they are made. It reuses built-in
+blind presets and saved custom structures from the existing timer editor.
+Launching a tournament changes that same session from `draft` to `running`;
+it does not copy the roster into a second registration store.
+
+The live screen derives late-registration, rebuy, and add-on availability from
+the configured level and actual break rows. Prize-pool amounts are calculated
+from each participant's entry ledger, so subsequent rebuys and add-ons update
+the pool without changing historical prices.
