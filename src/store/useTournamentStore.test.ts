@@ -374,19 +374,23 @@ describe("useTournamentStore — running tournament", () => {
     ).toBeNull();
   });
 
-  it("records elimination order, completes with one player left, and permits an earlier correction", () => {
+  it("records elimination order, permits correction, and completes with one player left", () => {
     const sessionId = createValidDraft();
+    useTournamentStore
+      .getState()
+      .addDraftParticipant(sessionId, "Вера", NOW);
     useTournamentStore.getState().startTournament(sessionId, NOW);
-    const [first, second] =
+    const [first, second, third] =
       useTournamentStore.getState().sessions[0].participants;
 
     useTournamentStore
       .getState()
       .eliminateParticipant(sessionId, first.id, NOW + 1);
     let session = useTournamentStore.getState().sessions[0];
+    expect(session.status).toBe("running");
     expect(session.participants[0]).toMatchObject({
       status: "eliminated",
-      finishPlace: 2,
+      finishPlace: 3,
       eliminatedAtLevel: 1,
     });
 
@@ -404,18 +408,28 @@ describe("useTournamentStore — running tournament", () => {
       .getState()
       .eliminateParticipant(sessionId, second.id, NOW + 3);
     session = useTournamentStore.getState().sessions[0];
+    expect(session.status).toBe("running");
+    expect(session.participants[1]).toMatchObject({
+      status: "eliminated",
+      finishPlace: 3,
+    });
+
+    useTournamentStore
+      .getState()
+      .eliminateParticipant(sessionId, first.id, NOW + 4);
+    session = useTournamentStore.getState().sessions[0];
     expect(session).toMatchObject({
       status: "completed",
-      completedAt: NOW + 3,
+      completedAt: NOW + 4,
       timer: { isPaused: true },
     });
     expect(session.participants[0]).toMatchObject({
-      status: "active",
-      finishPlace: 1,
-    });
-    expect(session.participants[1]).toMatchObject({
       status: "eliminated",
       finishPlace: 2,
+    });
+    expect(session.participants[2]).toMatchObject({
+      status: "active",
+      finishPlace: 1,
     });
     expect(session.events.at(-1)?.type).toBe("tournament-completed");
   });
