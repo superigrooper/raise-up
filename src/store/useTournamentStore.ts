@@ -21,6 +21,7 @@ import type {
   UpdateTournamentDraftInput,
 } from "@/types/tournament";
 import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
+
 const STORE_NAME = "raise-up-tournaments";
 const STORE_VERSION = 1;
 let persistenceReady = false;
@@ -424,7 +425,10 @@ export const useTournamentStore = create<TournamentStore>()(
       },
 
       setActiveSession: (sessionId) => {
-        if (sessionId !== null && !get().sessions.some((s) => s.id === sessionId)) {
+        if (
+          sessionId !== null &&
+          !get().sessions.some((s) => s.id === sessionId)
+        ) {
           return;
         }
         set({ activeSessionId: sessionId });
