@@ -37,9 +37,7 @@ test.describe("Импорт и экспорт кастомной структу�
       throw new Error("JSON-файл не был сохранён Playwright.");
     }
 
-    const exportedFile = JSON.parse(
-      await readFile(downloadPath, "utf8"),
-    ) as {
+    const exportedFile = JSON.parse(await readFile(downloadPath, "utf8")) as {
       format: string;
       version: number;
       name: string;
@@ -67,9 +65,7 @@ test.describe("Импорт и экспорт кастомной структу�
     await startBigBlind.blur();
     await expect(startBigBlind).toHaveValue("5");
 
-    const structureInput = page.getByTestId(
-      "tournament-structure-json-input",
-    );
+    const structureInput = page.getByTestId("tournament-structure-json-input");
     await structureInput.setInputFiles(downloadPath);
 
     await expect(firstBigBlind).toHaveValue("7");
@@ -103,9 +99,7 @@ test.describe("Импорт и экспорт кастомной структу�
       buffer: Buffer.from("{not-json"),
     });
 
-    await expect(page.getByRole("alert")).toContainText(
-      "некорректный JSON",
-    );
+    await expect(page.getByRole("alert")).toContainText("некорректный JSON");
     await expect(firstBigBlind).toHaveValue(originalValue);
   });
 });
