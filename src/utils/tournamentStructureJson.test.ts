@@ -159,7 +159,9 @@ describe("tournament structure JSON", () => {
       "некорректный JSON",
     );
     expect(() =>
-      parseTournamentStructureJson(JSON.stringify(createFile({ format: "other" }))),
+      parseTournamentStructureJson(
+        JSON.stringify(createFile({ format: "other" })),
+      ),
     ).toThrow("Это не JSON-файл");
   });
 

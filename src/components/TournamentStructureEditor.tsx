@@ -4,16 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentRow } from "@/types/poker";
-import {
-  createTournamentStructureJson,
-  parseTournamentStructureJson,
-} from "@/utils/tournamentStructureJson";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import generateBlindsGrid, {
   getNearestStandardBigBlind,
   getNextStandardBigBlind,
 } from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
+import {
+  createTournamentStructureJson,
+  parseTournamentStructureJson,
+} from "@/utils/tournamentStructureJson";
 
 interface TournamentStructureEditorProps {
   onSaved: () => void;

@@ -1,7 +1,7 @@
 import type { TournamentConfig, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
-import reindexGrid from "@/utils/reindexGrid";
 import { isStandardBigBlind } from "@/utils/generateBlindsGrid";
+import reindexGrid from "@/utils/reindexGrid";
 
 export const TOURNAMENT_STRUCTURE_JSON_FORMAT =
   "raise-up-tournament-structure" as const;
@@ -61,7 +61,9 @@ function readConfig(value: unknown): TournamentConfig {
   }
 
   if (typeof value.useAnte !== "boolean") {
-    throw new Error("Параметр «Использовать анте» должен быть логическим значением.");
+    throw new Error(
+      "Параметр «Использовать анте» должен быть логическим значением.",
+    );
   }
   if (value.anteMode !== "standard" && value.anteMode !== "bb") {
     throw new Error("Неизвестный режим анте в JSON-файле.");
@@ -85,12 +87,7 @@ function readConfig(value: unknown): TournamentConfig {
       "Длительность перерыва",
       1,
     ),
-    warningTime: readInteger(
-      value,
-      "warningTime",
-      "Время предупреждения",
-      0,
-    ),
+    warningTime: readInteger(value, "warningTime", "Время предупреждения", 0),
   };
 
   return config;
@@ -136,12 +133,7 @@ function readGrid(value: unknown, customBlindValues: boolean): TournamentRow[] {
       `Большой блайнд блока №${index + 1}`,
       1,
     );
-    const ante = readInteger(
-      rawRow,
-      "ante",
-      `Анте блока №${index + 1}`,
-      0,
-    );
+    const ante = readInteger(rawRow, "ante", `Анте блока №${index + 1}`, 0);
 
     if (!customBlindValues && !isStandardBigBlind(bb)) {
       throw new Error(
@@ -214,7 +206,9 @@ export function parseTournamentStructureJson(
     parsed.name.trim().length === 0 ||
     parsed.name.trim().length > 50
   ) {
-    throw new Error("Название структуры в JSON должно содержать от 1 до 50 символов.");
+    throw new Error(
+      "Название структуры в JSON должно содержать от 1 до 50 символов.",
+    );
   }
   if (
     typeof parsed.exportedAt !== "string" ||
