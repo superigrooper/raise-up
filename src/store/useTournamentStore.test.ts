@@ -376,9 +376,7 @@ describe("useTournamentStore — running tournament", () => {
 
   it("records elimination order, permits correction, and completes with one player left", () => {
     const sessionId = createValidDraft();
-    useTournamentStore
-      .getState()
-      .addDraftParticipant(sessionId, "Вера", NOW);
+    useTournamentStore.getState().addDraftParticipant(sessionId, "Вера", NOW);
     useTournamentStore.getState().startTournament(sessionId, NOW);
     const [first, second, third] =
       useTournamentStore.getState().sessions[0].participants;
