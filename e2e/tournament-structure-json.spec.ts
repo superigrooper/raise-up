@@ -65,12 +65,22 @@ test.describe("Импорт и экспорт кастомной структу�
     await startBigBlind.blur();
     await expect(startBigBlind).toHaveValue("5");
 
+    const timerLevel = page.getByTestId("timer-level");
+    const timerClock = page.getByTestId("timer-clock");
+    const activeLevelBeforeImport = await timerLevel.textContent();
+    const activeClockBeforeImport = await timerClock.textContent();
+
     const structureInput = page.getByTestId("tournament-structure-json-input");
     await structureInput.setInputFiles(downloadPath);
 
+    await expect(
+      page.getByTestId("tournament-structure-json-status"),
+    ).toContainText("Загружено:");
     await expect(firstBigBlind).toHaveValue("7");
     await expect(startBigBlind).toHaveValue("2");
     await expect(presetName).toHaveValue("E2E JSON структура");
+    await expect(timerLevel).toHaveText(activeLevelBeforeImport ?? "");
+    await expect(timerClock).toHaveText(activeClockBeforeImport ?? "");
     await expect(
       page.getByRole("checkbox", {
         name: "Кастомные значения блайндов",
@@ -99,7 +109,9 @@ test.describe("Импорт и экспорт кастомной структу�
       buffer: Buffer.from("{not-json"),
     });
 
-    await expect(page.getByRole("alert")).toContainText("некорректный JSON");
+    await expect(
+      page.getByTestId("tournament-structure-json-status"),
+    ).toContainText("некорректный JSON");
     await expect(firstBigBlind).toHaveValue(originalValue);
   });
 });

@@ -70,6 +70,10 @@ export interface PokerState {
     key: K,
     value: TournamentConfig[K],
   ) => void;
+  setEditorSettings: (
+    config: TournamentConfig,
+    customBlindValues: boolean,
+  ) => void;
   selectPreset: (presetId: string) => void;
   saveUserPreset: (name: string, grid: TournamentRow[]) => void;
   selectUserPreset: (presetId: string) => void;

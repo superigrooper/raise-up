@@ -49,6 +49,14 @@ export const usePokerStore = create<PokerState>()(
         }));
       },
 
+      // Импорт обновляет только черновые параметры редактора. Активную
+      // структуру и состояние работающего таймера не затрагиваем.
+      setEditorSettings: (config, customBlindValues) =>
+        set({
+          config: { ...config },
+          customBlindValues,
+        }),
+
       selectPreset: (presetId) => {
         const preset = get().presets.find((p) => p.id === presetId);
 

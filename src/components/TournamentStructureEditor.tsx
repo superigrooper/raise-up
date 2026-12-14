@@ -29,8 +29,7 @@ export default function TournamentStructureEditor({
     config,
     saveCustomGrid,
     saveUserPreset,
-    setConfigValue,
-    setCustomBlindValues,
+    setEditorSettings,
   } = usePokerStore();
   const [draftGrid, setDraftGrid] = useState<TournamentRow[]>(grid);
   const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<
@@ -272,15 +271,7 @@ export default function TournamentStructureEditor({
 
       const imported = parseTournamentStructureJson(await file.text());
 
-      setConfigValue("startBB", imported.config.startBB);
-      setConfigValue("levelDuration", imported.config.levelDuration);
-      setConfigValue("useAnte", imported.config.useAnte);
-      setConfigValue("anteMode", imported.config.anteMode);
-      setConfigValue("anteStartBB", imported.config.anteStartBB);
-      setConfigValue("breakEvery", imported.config.breakEvery);
-      setConfigValue("breakDuration", imported.config.breakDuration);
-      setConfigValue("warningTime", imported.config.warningTime);
-      setCustomBlindValues(imported.customBlindValues);
+      setEditorSettings(imported.config, imported.customBlindValues);
       setDraftGrid(imported.grid.map((row) => ({ ...row })));
       setPresetName(imported.name);
       setSavedPresetName("");
@@ -632,7 +623,13 @@ export default function TournamentStructureEditor({
         />
         <p
           data-testid="tournament-structure-json-status"
-          role={structureFileMessage.kind === "error" ? "alert" : "status"}
+          role={
+            structureFileMessage.kind === "info"
+              ? undefined
+              : structureFileMessage.kind === "error"
+                ? "alert"
+                : "status"
+          }
           aria-live="polite"
           className={`mt-3 min-h-16 text-xs leading-relaxed ${
             structureFileMessage.kind === "error"
