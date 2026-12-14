@@ -119,7 +119,7 @@ test.describe("Экран запущенного турнира", () => {
     await createTournament(page, 3, 3);
 
     await expect(page.getByTestId("timer-rebuy-status")).toContainText(
-      "РЕБАИ ДОСТУПНЫ",
+      "РЕБАИ ДОСТУПНЫ ДО УРОВНЯ 3",
     );
     await expect(page.getByTestId("timer-addon-status")).toContainText(
       "АДДОН В ПЕРЕРЫВЕ ПОСЛЕ УРОВНЯ 3",
@@ -154,7 +154,7 @@ test.describe("Экран запущенного турнира", () => {
     await nextLevelButton.click();
     await expect(currentLevel).toContainText("Уровень 4");
     await expect(page.getByTestId("timer-rebuy-status")).toContainText(
-      "РЕБАИ УЖЕ НЕДОСТУПНЫ",
+      "РЕБАИ УЖЕ НЕДОСТУПНЫ · ДО УРОВНЯ 3",
     );
     await expect(page.getByTestId("timer-addon-status")).toContainText(
       "АДДОН УЖЕ НЕДОСТУПЕН",
@@ -190,6 +190,65 @@ test.describe("Экран запущенного турнира", () => {
     await expect(
       page.getByTestId("tournament-management-sidebar"),
     ).toBeVisible();
+  });
+
+  test("не двигает часы при изменении цифр", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await createTournament(page);
+
+    const clock = page.getByTestId("timer-clock");
+    await expect(clock).toHaveCSS("font-variant-numeric", "tabular-nums");
+
+    const originalText = await clock.textContent();
+    await clock.evaluate((element) => {
+      element.textContent = "11:11";
+    });
+    const firstBox = await clock.boundingBox();
+    await clock.evaluate((element) => {
+      element.textContent = "88:88";
+    });
+    const secondBox = await clock.boundingBox();
+
+    if (!firstBox || !secondBox) {
+      throw new Error("Часы должны быть видимы и иметь размеры");
+    }
+
+    expect(secondBox.width).toBe(firstBox.width);
+    expect(secondBox.x).toBe(firstBox.x);
+
+    await clock.evaluate((element, value) => {
+      element.textContent = value ?? "";
+    }, originalText);
+  });
+
+  test("в ТВ-режиме на экране 4K показывает информацию о турнире справа", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 3840, height: 2160 });
+    await createTournament(page);
+
+    await page.getByRole("button", { name: "Режим для телевизора" }).click();
+
+    await expect(page.getByTestId("timer-card")).toHaveAttribute(
+      "data-tv-mode",
+      "true",
+    );
+    const sidebar = page.getByTestId("tournament-management-sidebar");
+    await expect(sidebar).toBeVisible();
+    await expect(page.getByTestId("tournament-summary-stats")).toBeVisible();
+    await expect(page.getByTestId("tournament-payouts-panel")).toBeVisible();
+    await expect(
+      page.getByTestId("tournament-participants-panel"),
+    ).toBeVisible();
+
+    const timerBox = await page.getByTestId("timer-card").boundingBox();
+    const sidebarBox = await sidebar.boundingBox();
+    if (!timerBox || !sidebarBox) {
+      throw new Error("Таймер и панель турнира должны иметь размеры");
+    }
+
+    expect(sidebarBox.x).toBeGreaterThan(timerBox.x + timerBox.width - 1);
+    expect(sidebarBox.width).toBeGreaterThan(500);
   });
 
   test("не показывает валюту в настройке и управлении новым турниром", async ({

@@ -171,11 +171,17 @@ export default function TournamentSessionPage() {
       : nextLevelAfterAddonBreak < 0
         ? rows.length - 1
         : nextLevelAfterAddonBreak - 1;
+  const rebuyCutoffLabel =
+    session.settings.rebuy.availableThroughLevel === null
+      ? "ДО КОНЦА ТУРНИРА"
+      : `ДО УРОВНЯ ${formatNumber(session.settings.rebuy.availableThroughLevel)}`;
   const rebuyStatus = !session.settings.rebuy.enabled
     ? "РЕБАИ НЕ ПРЕДУСМОТРЕНЫ"
     : availability.canRebuy
-      ? "РЕБАИ ДОСТУПНЫ"
-      : "РЕБАИ УЖЕ НЕДОСТУПНЫ";
+      ? `РЕБАИ ДОСТУПНЫ ${rebuyCutoffLabel}`
+      : session.status === "running"
+        ? `РЕБАИ УЖЕ НЕДОСТУПНЫ · ${rebuyCutoffLabel}`
+        : "РЕБАИ НЕДОСТУПНЫ · ТУРНИР ЗАВЕРШЁН";
   const addonIsUpcoming =
     session.status === "running" &&
     session.settings.addon.enabled &&
@@ -261,7 +267,10 @@ export default function TournamentSessionPage() {
         }
       >
         {!isTvMode && (
-          <header className="hidden items-center justify-between gap-4 lg:flex">
+          <header
+            data-testid="tournament-page-header"
+            className="flex items-center justify-between gap-3 sm:gap-4"
+          >
             <div className="min-w-0">
               <Link
                 href="/tournaments"
@@ -269,7 +278,7 @@ export default function TournamentSessionPage() {
               >
                 ← К турнирам
               </Link>
-              <h1 className="mt-1 truncate text-xl font-black text-gray-900 navy:text-slate-100">
+              <h1 className="mt-1 truncate text-base font-black text-gray-900 navy:text-slate-100 sm:text-xl">
                 {session.name}
               </h1>
               <p className="text-xs text-gray-500 navy:text-slate-400">
@@ -278,22 +287,35 @@ export default function TournamentSessionPage() {
                   : "Турнир завершён"}
               </p>
             </div>
-            {session.status === "running" && (
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
-                onClick={finish}
-                className="rounded-xl border border-red-300 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
+                aria-label="Режим для телевизора"
+                title="Открыть полноэкранный режим для телевизора"
+                data-testid="tournament-tv-mode-toggle"
+                onClick={enterTvMode}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-gray-100 px-3 py-2.5 text-xs font-bold text-gray-700 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-200 navy:hover:text-violet-300 sm:px-4 sm:text-sm"
               >
-                Завершить турнир
+                <span aria-hidden="true">📺</span>
+                ТВ-режим
               </button>
-            )}
+              {session.status === "running" && (
+                <button
+                  type="button"
+                  onClick={finish}
+                  className="rounded-xl border border-red-300 px-3 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300 sm:px-4 sm:text-sm"
+                >
+                  Завершить турнир
+                </button>
+              )}
+            </div>
           </header>
         )}
 
         <div
           className={
             isTvMode
-              ? "grid h-full min-h-0 w-full flex-1 grid-cols-1 gap-0"
+              ? "grid h-full min-h-0 w-full flex-1 grid-cols-1 gap-0 min-[2560px]:grid-cols-[minmax(0,2.4fr)_minmax(560px,0.9fr)] min-[2560px]:gap-6"
               : "grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:gap-5 2xl:grid-cols-[minmax(0,1.65fr)_minmax(480px,0.9fr)] 2xl:gap-6"
           }
         >
@@ -311,7 +333,7 @@ export default function TournamentSessionPage() {
             >
               <div
                 className={`max-w-full truncate text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500 2xl:text-left ${
-                  isTvMode ? "text-sm sm:text-base" : ""
+                  isTvMode ? "text-sm sm:text-base" : "hidden"
                 }`}
               >
                 {session.name}
@@ -328,21 +350,17 @@ export default function TournamentSessionPage() {
                   <span aria-hidden="true">☀</span>
                   Экран не засыпает
                 </output>
-                <button
-                  type="button"
-                  aria-label={
-                    isTvMode ? "Выйти из ТВ-режима" : "Режим для телевизора"
-                  }
-                  title={
-                    isTvMode
-                      ? "Вернуться к управлению турниром"
-                      : "Открыть полноэкранный режим для телевизора"
-                  }
-                  onClick={isTvMode ? exitTvMode : enterTvMode}
-                  className="inline-flex shrink-0 items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-violet-300 sm:px-4"
-                >
-                  {isTvMode ? "Выйти из ТВ-режима" : "📺 ТВ-режим"}
-                </button>
+                {isTvMode && (
+                  <button
+                    type="button"
+                    aria-label="Выйти из ТВ-режима"
+                    title="Вернуться к управлению турниром"
+                    onClick={exitTvMode}
+                    className="inline-flex shrink-0 items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-violet-300 sm:px-4"
+                  >
+                    Выйти из ТВ-режима
+                  </button>
+                )}
               </div>
             </div>
 
@@ -417,7 +435,7 @@ export default function TournamentSessionPage() {
 
                 <div
                   data-testid="timer-clock"
-                  className={`select-none whitespace-nowrap font-mono font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] ${
+                  className={`w-[6ch] shrink-0 select-none whitespace-nowrap text-center font-mono tabular-nums font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] ${
                     isTvMode
                       ? "text-[clamp(5rem,15vw,17rem)] tracking-[-0.06em]"
                       : "mb-6 text-7xl md:text-8xl 2xl:mb-0 2xl:text-[clamp(6rem,7vw,10rem)]"
@@ -456,10 +474,10 @@ export default function TournamentSessionPage() {
 
             <div
               data-testid="timer-next-level"
-              className={`mt-8 w-full space-y-3 border-t border-gray-200 pt-5 text-sm text-gray-500 transition-all navy:border-slate-900/60 navy:text-slate-400 ${
+              className={`mb-5 w-full space-y-3 border-t border-gray-200 pt-5 text-sm text-gray-500 transition-all navy:border-slate-900/60 navy:text-slate-400 ${
                 isTvMode
-                  ? "mt-3 max-w-6xl shrink-0 pt-3 sm:mt-4 sm:pt-4"
-                  : "max-w-3xl 2xl:mt-5 2xl:max-w-none"
+                  ? "mt-3 max-w-6xl shrink-0 pt-3 sm:mt-4 sm:pt-4 min-[2560px]:max-w-none"
+                  : "mt-8 max-w-3xl 2xl:mt-5 2xl:max-w-none"
               }`}
             >
               <div
@@ -574,7 +592,9 @@ export default function TournamentSessionPage() {
           <aside
             data-testid="tournament-management-sidebar"
             className={
-              isTvMode ? "hidden" : "hidden min-w-0 flex-col gap-3 lg:flex"
+              isTvMode
+                ? "hidden min-w-0 flex-col gap-3 min-[2560px]:flex"
+                : "hidden min-w-0 flex-col gap-3 lg:flex"
             }
           >
             <div

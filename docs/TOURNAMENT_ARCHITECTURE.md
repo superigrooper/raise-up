@@ -1,92 +1,100 @@
-# Tournament management architecture
+# Архитектура управления турнирами
 
-## Goal
+## Назначение
 
-Raise Up treats a tournament as one domain object instead of independent timer,
-registration, and payout pages. The first implementation step defines the
-domain contracts and pure rules; existing screens continue to work unchanged
-until later migration steps.
+В RAISE-UP турнир рассматривается как единая сущность, а не как набор
+независимых страниц таймера, регистрации и распределения выплат. Модель
+описывает данные турнира и правила их обработки. Это позволяет связывать
+настройки, участников, игровой таймер и призовой фонд в рамках одной сессии.
 
-## Two separate concepts
+## Два самостоятельных понятия
 
-### Tournament template
+### Шаблон турнира
 
-A reusable template stores only setup rules:
+Шаблон хранит только настройки, которые можно использовать повторно:
 
-- buy-in and starting stack;
-- rebuy rules, including the last eligible level and per-player limit;
-- add-on price, chips, and the selected level after which a break is offered;
-- late-registration cutoff;
-- blind structure and its generator settings;
-- payout profile and payout percentages.
+- размер бай-ина и стартовый стек;
+- правила ребаев, включая последний доступный уровень и ограничение на игрока;
+- стоимость аддона, количество выдаваемых фишек и уровень, после которого
+  аддон предлагается во время перерыва;
+- ограничение поздней регистрации;
+- структуру блайндов и параметры её генерации;
+- профиль выплат и процентные доли призовых мест.
 
-A template contains no registered participants and no running timer.
+Шаблон не содержит списка зарегистрированных участников и состояния таймера.
 
-### Tournament session
+### Сессия турнира
 
-A session is one concrete tournament. It contains a snapshot of the setup,
-registered participants, the timer state, lifecycle timestamps, and an event
-history. The snapshot is intentionally independent from the source template:
-editing a template later must not change a tournament that is already running.
+Сессия — это конкретный проводимый турнир. Она содержит снимок настроек,
+список участников, состояние таймера, временные отметки этапов и историю
+событий. Настройки сессии не зависят от исходного шаблона: последующее
+изменение шаблона не должно влиять на уже начавшийся турнир.
 
-The lifecycle is `draft`, `running`, or `completed`. A paused timer is a
-timer state, not a separate tournament lifecycle status.
+У сессии есть три состояния: `draft` (черновик), `running` (проводится) и
+`completed` (завершён). Пауза таймера — это состояние самого таймера,
+а не отдельный этап жизненного цикла турнира.
 
-## Participant entry ledger
+## Журнал взносов участников
 
-Every buy-in, rebuy, and add-on is represented by a separate entry containing
-the amount paid, chips granted, level number, and timestamp. The prize pool is
-calculated from the ledger, including entries from eliminated participants.
-This avoids recalculating historical contributions from editable prices.
+Каждый бай-ин, ребай и аддон хранится как отдельная запись. В ней указаны
+уплаченная сумма, количество выданных фишек, номер уровня и время операции.
+Призовой фонд рассчитывается по этим записям, включая взносы выбывших
+участников. Благодаря этому не приходится восстанавливать исторические
+взносы по текущим, потенциально изменённым ценам.
 
-Participant rebuy counts and add-on usage are derived from that ledger. A
-participant can have only one add-on; rebuy limits are evaluated against the
-number of rebuy entries.
+Количество ребаев и факт покупки аддона также определяются по журналу.
+Каждый участник может приобрести только один аддон; ограничения на ребаи
+проверяются по количеству соответствующих записей.
 
-## Level cutoffs
+## Ограничения по уровням
 
-- A rebuy and late-registration cutoff includes the break immediately after
-  the configured last level. Both close when the next game level starts.
-- An add-on is offered only during the break immediately after its configured
-  level.
-- A custom blind structure remains authoritative; availability is determined
-  from its actual rows rather than assuming a fixed level duration.
+- Ограничение ребаев и поздней регистрации включает перерыв сразу после
+  указанного последнего уровня. Оба действия становятся недоступны при
+  начале следующего игрового уровня.
+- Аддон можно приобрести только во время перерыва сразу после выбранного
+  уровня.
+- Пользовательская структура блайндов имеет приоритет: доступность операций
+  определяется фактическими строками расписания, а не предположениями о
+  фиксированной длительности уровней.
 
-## Migration approach
+## Этапы перехода к единой модели
 
-1. Introduce and test the shared domain model without changing existing pages.
-2. Add a persisted tournament draft and a setup flow using the existing
-   registration, blind-structure, and payout components.
-3. Start a session by taking a settings snapshot and moving the roster into the
-   session's participant ledger.
-4. Move timer operations into the session while preserving the current timer
-   until parity is verified.
-5. Add session JSON export/import and reusable template management.
-6. Retire the separate registration workflow only after the new flow passes
-   regression tests.
+1. Добавить общую модель данных и проверить её правила без изменения
+   существующих страниц.
+2. Реализовать сохранение черновика турнира и мастер настройки на основе
+   компонентов регистрации, структуры блайндов и выплат.
+3. При запуске турнира зафиксировать снимок настроек и перенести список
+   участников в журнал сессии.
+4. Перенести управление таймером в сессию, сохранив прежний таймер до
+   завершения проверки совместимости поведения.
+5. Добавить импорт и экспорт сессии в JSON и управление повторно используемыми
+   шаблонами.
+6. Отказаться от отдельного процесса регистрации только после того, как новый
+   сценарий пройдёт регрессионные проверки.
 
-Existing blind-structure JSON remains a focused format. Full tournament
-templates and sessions will use separate versioned JSON formats.
+JSON-файл структуры блайндов остаётся отдельным форматом. Шаблоны и сессии
+турниров используют собственные версионируемые форматы JSON.
 
+## Настройка турнира и рабочие экраны
 
-## Tournament setup and live screens
+Менеджер турниров использует три маршрута:
 
-The tournament manager uses three routes:
+- `/tournaments` — список черновиков, проводимых и завершённых турниров,
+  а также сохранённых шаблонов.
+- `/tournaments/new` — создание или продолжение черновика в пять этапов:
+  игроки и бай-ин, структура блайндов, правила ребаев/аддонов/поздней
+  регистрации, выплаты, итоговая проверка и запуск.
+- `/tournaments/[id]` — экран сессии: таймер, список участников,
+  дополнительные покупки, выбывания и сводка выплат.
 
-- `/tournaments` lists drafts, running/completed sessions, and reusable templates.
-- `/tournaments/new` creates or resumes a draft through five stages: players and
-  buy-in, blind structure, rebuy/add-on/late-registration rules, payouts, and
-  final validation/start.
-- `/tournaments/[id]` displays the live session, timer, player roster,
-  additional purchases, eliminations, and payout summary.
+Мастер настройки сохраняет изменения в черновике по мере ввода. Он использует
+встроенные пресеты блайндов и ручной редактор структуры с импортом и экспортом
+JSON. В классическом таймере ручного редактора сетки больше нет.
 
-The wizard writes changes to the draft as they are made. It reuses built-in
-blind presets and includes a manual structure editor with JSON import/export.
-The classic timer no longer exposes the manual grid editor.
-Launching a tournament changes that same session from `draft` to `running`;
-it does not copy the roster into a second registration store.
+При запуске состояние той же сессии меняется с `draft` на `running`.
+Список участников не копируется во второе независимое хранилище регистрации.
 
-The live screen derives late-registration, rebuy, and add-on availability from
-the configured level and actual break rows. Prize-pool amounts are calculated
-from each participant's entry ledger, so subsequent rebuys and add-ons update
-the pool without changing historical prices.
+Доступность поздней регистрации, ребаев и аддонов на рабочем экране
+рассчитывается по заданному уровню и фактическим строкам перерывов. Призовой
+фонд складывается из записей журнала взносов каждого участника, поэтому
+покупка ребаев и аддонов увеличивает фонд, не изменяя историю предыдущих цен.
