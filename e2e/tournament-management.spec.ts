@@ -70,7 +70,6 @@ async function expectNoHorizontalOverflow(page: Page, routeName: string) {
 }
 
 async function expectInsideViewport(
-  page: Page,
   locator: Locator,
   viewportWidth: number,
 ) {
@@ -103,7 +102,7 @@ test.describe("Адаптивность турнирного менеджера"
         const bounds = await button.boundingBox();
         if (!bounds) throw new Error("Кнопка этапа должна иметь размеры");
         expect(bounds.height).toBeGreaterThanOrEqual(44);
-        await expectInsideViewport(page, button, width);
+        await expectInsideViewport(button, width);
       }
       await expectNoHorizontalOverflow(page, "создание турнира · игроки");
 
@@ -132,9 +131,11 @@ test.describe("Адаптивность турнирного менеджера"
       await expectNoHorizontalOverflow(page, "создание турнира · ребаи");
 
       await page.getByRole("button", { name: /Далее: Выплаты/ }).click();
-      const payoutInput = page.getByRole("spinbutton", { name: "Процент 1 места" });
+      const payoutInput = page.getByRole("spinbutton", {
+        name: "Процент 1 места",
+      });
       await expect(payoutInput).toBeVisible();
-      await expectInsideViewport(page, payoutInput, width);
+      await expectInsideViewport(payoutInput, width);
       const payoutRow = payoutInput.locator(
         "xpath=ancestor::div[contains(@class,'rounded-xl')][1]",
       );
@@ -184,11 +185,11 @@ test.describe("Адаптивность турнирного менеджера"
         name: "Пауза",
         exact: true,
       });
-      await expectInsideViewport(page, pauseButton, width);
+      await expectInsideViewport(pauseButton, width);
 
       const lateRegistrationInput = page.getByLabel("Имя нового игрока");
       await expect(lateRegistrationInput).toBeVisible();
-      await expectInsideViewport(page, lateRegistrationInput, width);
+      await expectInsideViewport(lateRegistrationInput, width);
       await lateRegistrationInput.fill("Вера");
       await lateRegistrationInput.press("Enter");
       const participants = page.getByTestId("tournament-participants-panel");
@@ -202,7 +203,7 @@ test.describe("Адаптивность турнирного менеджера"
       const rebuyBounds = await rebuyButton.boundingBox();
       if (!rebuyBounds) throw new Error("Кнопка ребая должна иметь размеры");
       expect(rebuyBounds.height).toBeGreaterThanOrEqual(40);
-      await expectInsideViewport(page, rebuyButton, width);
+      await expectInsideViewport(rebuyButton, width);
       await rebuyButton.click();
       await expect(annaRow).toContainText("Ребаи: 1 · Аддон: нет");
     });
