@@ -182,7 +182,7 @@ export default function TournamentSessionPage() {
     : availability.canRebuy
       ? `РЕБАИ ДОСТУПНЫ ${rebuyCutoffLabel}`
       : session.status === "running"
-        ? `РЕБАИ УЖЕ НЕДОСТУПНЫ · ${rebuyCutoffLabel}`
+        ? "РЕБАЕВ НЕТ"
         : "РЕБАИ НЕДОСТУПНЫ · ТУРНИР ЗАВЕРШЁН";
   const addonIsUpcoming =
     session.status === "running" &&
