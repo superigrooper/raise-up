@@ -71,7 +71,7 @@ test.describe("Навигация приложения", () => {
 
       await expect(page.locator("main a[href]")).toHaveCount(8);
       await expect(page.locator('main a[href="/tournaments"]')).toBeVisible();
-    await expect(page.locator('main a[href="/timer"]')).toBeVisible();
+      await expect(page.locator('main a[href="/timer"]')).toBeVisible();
       await expect(page.locator('main a[href="/horse"]')).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Темно: темная тема" }),
@@ -238,13 +238,18 @@ test.describe("Навигация приложения", () => {
   }
 
 
-  test("мастер настройки создаёт и запускает турнир из черновика", async ({ page }) => {
+  test("мастер настройки создаёт и запускает турнир из черновика", async ({
+    page,
+  }) => {
     await page.addInitScript(() => {
       localStorage.removeItem("raise-up-tournaments");
     });
     await page.goto("/tournaments");
 
-    await page.getByRole("link", { name: /Создать турнир/ }).first().click();
+    await page
+      .getByRole("link", { name: /Создать турнир/ })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/tournaments\/new/);
     await expect(
       page.getByRole("heading", { name: "Создание турнира" }),
@@ -264,8 +269,12 @@ test.describe("Навигация приложения", () => {
     await page.getByRole("button", { name: "Начать турнир" }).click();
 
     await expect(page).toHaveURL(/\/tournaments\/tournament-/);
-    await expect(page.getByRole("heading", { name: "Новый турнир" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Участники" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Новый турнир" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Участники" }),
+    ).toBeVisible();
     await expect(page.getByText("Анна")).toBeVisible();
     await expect(page.getByText("Борис")).toBeVisible();
   });
