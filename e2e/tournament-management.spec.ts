@@ -69,10 +69,7 @@ async function expectNoHorizontalOverflow(page: Page, routeName: string) {
   ).toBeLessThanOrEqual(dimensions.viewportWidth + 1);
 }
 
-async function expectInsideViewport(
-  locator: Locator,
-  viewportWidth: number,
-) {
+async function expectInsideViewport(locator: Locator, viewportWidth: number) {
   const bounds = await locator.boundingBox();
 
   if (!bounds) {
