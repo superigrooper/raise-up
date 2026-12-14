@@ -577,11 +577,11 @@ test.describe("Экран запущенного турнира", () => {
     );
     await expect(annaRow).toContainText("Выбыл · 2 место");
     await expect(borisRow).toContainText("Победитель · 1 место");
+    await expect(page.getByTestId("tournament-winner")).toContainText("Борис");
     await expect(
-      page.getByTestId("tournament-winner"),
-    ).toContainText("Борис");
-    await expect(
-      page.getByTestId("tournament-results-panel").getByTestId("tournament-result-row"),
+      page
+        .getByTestId("tournament-results-panel")
+        .getByTestId("tournament-result-row"),
     ).toHaveCount(2);
     await expect(
       page

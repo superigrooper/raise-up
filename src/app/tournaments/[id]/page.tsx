@@ -143,10 +143,9 @@ export default function TournamentSessionPage() {
     session.settings.payouts.rows,
   );
   const payoutByPlace = new Map(
-    session.settings.payouts.rows.map((row, index) => [
-      row.place,
-      payoutAmounts[index] ?? 0,
-    ]),
+    session.settings.payouts.rows.map(
+      (row, index) => [row.place, payoutAmounts[index] ?? 0] as const,
+    ),
   );
   const resultParticipants = [...session.participants].sort(
     (left, right) =>
