@@ -563,7 +563,7 @@ export default function NewTournamentPage() {
                         aria-label={`Имя игрока ${index + 1}`}
                         onChange={(event) =>
                           updateDraftParticipant(
-                            draftId,
+                            session.id,
                             player.id,
                             event.target.value,
                           )
@@ -576,7 +576,7 @@ export default function NewTournamentPage() {
                         type="button"
                         aria-label={`Удалить игрока ${player.name}`}
                         onClick={() =>
-                          removeDraftParticipant(draftId, player.id)
+                          removeDraftParticipant(session.id, player.id)
                         }
                         className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-gray-200 text-gray-500 hover:border-red-300 hover:text-red-600 navy:border-slate-700"
                       >
@@ -1426,7 +1426,7 @@ export default function NewTournamentPage() {
             <button
               type="button"
               onClick={() => {
-                const templateId = saveTemplate(draftId, session.name);
+                const templateId = saveTemplate(session.id, session.name);
                 setFeedback(
                   templateId
                     ? "Шаблон настроек сохранён."
