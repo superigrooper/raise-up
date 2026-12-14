@@ -513,7 +513,7 @@ test.describe("Экран запущенного турнира", () => {
     await nextLevelButton.click();
     await expect(currentLevel).toContainText("Уровень 4");
     await expect(page.getByTestId("timer-rebuy-status")).toContainText(
-      "РЕБАИ УЖЕ НЕДОСТУПНЫ · ДО УРОВНЯ 3",
+      "РЕБАЕВ НЕТ",
     );
     await expect(page.getByLabel("Имя нового игрока")).toHaveCount(0);
 
