@@ -156,18 +156,14 @@ export default function TournamentSessionPage() {
   const addonLevelIndex =
     addonLevel === null
       ? -1
-      : rows.findIndex(
-          (row) => !row.isBreak && row.levelNum === addonLevel,
-        );
+      : rows.findIndex((row) => !row.isBreak && row.levelNum === addonLevel);
   const addonBreakIndex =
     addonLevelIndex >= 0 && rows[addonLevelIndex + 1]?.isBreak
       ? addonLevelIndex + 1
       : -1;
   const nextLevelAfterAddonBreak =
     addonBreakIndex >= 0
-      ? rows.findIndex(
-          (row, index) => index > addonBreakIndex && !row.isBreak,
-        )
+      ? rows.findIndex((row, index) => index > addonBreakIndex && !row.isBreak)
       : -1;
   const addonBreakEndIndex =
     addonBreakIndex < 0
@@ -266,29 +262,31 @@ export default function TournamentSessionPage() {
       >
         {!isTvMode && (
           <header className="hidden items-center justify-between gap-4 lg:flex">
-          <div className="min-w-0">
-            <Link
-              href="/tournaments"
-              className="text-xs font-bold text-gray-500 hover:text-[#e94560] navy:text-slate-400"
-            >
-              ← К турнирам
-            </Link>
-            <h1 className="mt-1 truncate text-xl font-black text-gray-900 navy:text-slate-100">
-              {session.name}
-            </h1>
-            <p className="text-xs text-gray-500 navy:text-slate-400">
-              {session.status === "running" ? "Турнир идёт" : "Турнир завершён"}
-            </p>
-          </div>
-          {session.status === "running" && (
-            <button
-              type="button"
-              onClick={finish}
-              className="rounded-xl border border-red-300 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
-            >
-              Завершить турнир
-            </button>
-          )}
+            <div className="min-w-0">
+              <Link
+                href="/tournaments"
+                className="text-xs font-bold text-gray-500 hover:text-[#e94560] navy:text-slate-400"
+              >
+                ← К турнирам
+              </Link>
+              <h1 className="mt-1 truncate text-xl font-black text-gray-900 navy:text-slate-100">
+                {session.name}
+              </h1>
+              <p className="text-xs text-gray-500 navy:text-slate-400">
+                {session.status === "running"
+                  ? "Турнир идёт"
+                  : "Турнир завершён"}
+              </p>
+            </div>
+            {session.status === "running" && (
+              <button
+                type="button"
+                onClick={finish}
+                className="rounded-xl border border-red-300 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
+              >
+                Завершить турнир
+              </button>
+            )}
           </header>
         )}
 
@@ -575,7 +573,9 @@ export default function TournamentSessionPage() {
 
           <aside
             data-testid="tournament-management-sidebar"
-            className={isTvMode ? "hidden" : "hidden min-w-0 flex-col gap-3 lg:flex"}
+            className={
+              isTvMode ? "hidden" : "hidden min-w-0 flex-col gap-3 lg:flex"
+            }
           >
             <div
               data-testid="tournament-summary-stats"
