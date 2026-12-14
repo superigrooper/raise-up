@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { getTournamentRemainingSeconds } from "./tournamentTimer";
 
 describe("getTournamentRemainingSeconds", () => {
-  it.each([60, 300, 900, 1800, 3600])(
-    "does not add a second when the clock sample is slightly before the start (%i seconds)",
-    (duration) => {
+  it.each([
+    60, 300, 900, 1800, 3600,
+  ])("does not add a second when the clock sample is slightly before the start (%i seconds)", (duration) => {
       const startedAt = 1_000_000;
 
       expect(
@@ -19,9 +19,9 @@ describe("getTournamentRemainingSeconds", () => {
     expect(getTournamentRemainingSeconds(900, startedAt, startedAt + 999)).toBe(
       900,
     );
-    expect(getTournamentRemainingSeconds(900, startedAt, startedAt + 1000)).toBe(
-      899,
-    );
+    expect(
+      getTournamentRemainingSeconds(900, startedAt, startedAt + 1000),
+    ).toBe(899);
   });
 
   it("never returns a negative value", () => {
