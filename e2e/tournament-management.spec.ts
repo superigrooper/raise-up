@@ -4,6 +4,7 @@ async function createTournament(
   page: Page,
   addonLevel?: number,
   rebuyLevel?: number,
+  lateRegistrationThroughLevel?: number,
 ) {
   await page.goto("/tournaments/new");
 
@@ -28,6 +29,15 @@ async function createTournament(
     await page
       .getByLabel("Аддон в перерыве после уровня")
       .selectOption(String(addonLevel));
+  }
+
+  if (lateRegistrationThroughLevel !== undefined) {
+    await page
+      .getByRole("checkbox", { name: "Разрешить позднюю регистрацию" })
+      .check();
+    await page
+      .getByLabel("Регистрация открыта до уровня")
+      .selectOption(String(lateRegistrationThroughLevel));
   }
 
   await page.getByRole("button", { name: /Далее: Выплаты/ }).click();
@@ -249,6 +259,124 @@ test.describe("Экран запущенного турнира", () => {
 
     expect(sidebarBox.x).toBeGreaterThan(timerBox.x + timerBox.width - 1);
     expect(sidebarBox.width).toBeGreaterThan(500);
+  });
+
+
+  test("проходит полный сценарий турнира от регистрации до завершения", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await createTournament(page, 3, 3, 1);
+
+    const participants = page.getByTestId("tournament-participants-panel");
+    const playerRows = participants.locator("div.divide-y > div");
+    const annaRow = playerRows.filter({ hasText: "Анна" }).first();
+    const borisRow = playerRows.filter({ hasText: "Борис" }).first();
+
+    await page.getByLabel("Имя нового игрока").fill("Вера");
+    await page.getByLabel("Имя нового игрока").press("Enter");
+    await expect(participants).toContainText("3 зарегистрировано");
+    const veraRow = playerRows.filter({ hasText: "Вера" }).first();
+    await expect(veraRow).toContainText("В игре");
+
+    await annaRow.getByRole("button", { name: "+ Ребай" }).click();
+    await expect(annaRow).toContainText("Ребаи: 1 · Аддон: нет");
+
+    await borisRow.getByRole("button", { name: "Выбыл" }).click();
+    await expect(borisRow).toContainText("Выбыл · 3 место");
+    await borisRow.getByRole("button", { name: "Вернуть" }).click();
+    await expect(borisRow).toContainText("В игре");
+
+    // The active timer and player ledger must survive a full page reload.
+    await page.reload();
+    await expect(page.getByTestId("timer-card")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Пауза" })).toBeVisible();
+
+    const reloadedParticipants = page.getByTestId(
+      "tournament-participants-panel",
+    );
+    const reloadedRows = reloadedParticipants.locator("div.divide-y > div");
+    const reloadedAnna = reloadedRows.filter({ hasText: "Анна" }).first();
+    await expect(reloadedParticipants).toContainText("3 зарегистрировано");
+    await expect(reloadedAnna).toContainText("Ребаи: 1 · Аддон: нет");
+
+    await page.getByRole("button", { name: "Пауза" }).click();
+    await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
+    await page.getByRole("button", { name: "Старт" }).click();
+    await expect(page.getByRole("button", { name: "Пауза" })).toBeVisible();
+
+    const currentLevel = page.getByTestId("timer-level");
+    const nextLevelButton = page.getByRole("button", {
+      name: "Следующий уровень",
+    });
+    await nextLevelButton.click();
+    await expect(currentLevel).toContainText("Уровень 2");
+    await expect(page.getByLabel("Имя нового игрока")).toHaveCount(0);
+
+    for (let index = 0; index < 20; index += 1) {
+      if ((await currentLevel.textContent())?.includes("Уровень 3")) break;
+      await nextLevelButton.click();
+    }
+    await expect(currentLevel).toContainText("Уровень 3");
+    await nextLevelButton.click();
+    await expect(currentLevel).toContainText("СЕЙЧАС ПЕРЕРЫВ");
+
+    const addonButton = reloadedParticipants
+      .locator("div.divide-y > div")
+      .filter({ hasText: "Анна" })
+      .getByRole("button", { name: "+ Аддон" });
+    await expect(addonButton).toBeVisible();
+    await addonButton.click();
+    await expect(
+      reloadedParticipants
+        .locator("div.divide-y > div")
+        .filter({ hasText: "Анна" }),
+    ).toContainText("Ребаи: 1 · Аддон: да");
+
+    await nextLevelButton.click();
+    await expect(currentLevel).toContainText("Уровень 4");
+    await expect(page.getByTestId("timer-rebuy-status")).toContainText(
+      "РЕБАИ УЖЕ НЕДОСТУПНЫ · ДО УРОВНЯ 3",
+    );
+    await expect(page.getByLabel("Имя нового игрока")).toHaveCount(0);
+
+    const tournamentName = (await page.locator("h1").textContent())?.trim();
+    if (!tournamentName) throw new Error("У турнира должно быть название.");
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page
+      .getByRole("button", { name: "Завершить турнир", exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp("/tournaments$"));
+
+    const completedTournament = page
+      .getByRole("article")
+      .filter({ hasText: tournamentName });
+    await expect(completedTournament).toContainText("Завершён");
+    await expect(completedTournament).toContainText("Игроков: 3");
+    await completedTournament.getByRole("link", { name: "Открыть" }).click();
+
+    await expect(page.getByTestId("tournament-page-header")).toContainText(
+      "Турнир завершён",
+    );
+    await expect(
+      page.getByRole("button", {
+        name: "Завершить турнир",
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByTestId("tournament-participants-panel").getByRole("button", {
+        name: "+ Ребай",
+      }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByTestId("tournament-participants-panel").getByRole("button", {
+        name: "+ Аддон",
+      }),
+    ).toHaveCount(0);
   });
 
   test("не показывает валюту в настройке и управлении новым турниром", async ({
