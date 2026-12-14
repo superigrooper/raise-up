@@ -204,7 +204,7 @@ export function validateTournamentForStart(
       settings.addon.availableDuringBreakAfterLevel === null ||
       !Number.isSafeInteger(settings.addon.availableDuringBreakAfterLevel) ||
       settings.addon.availableDuringBreakAfterLevel < 1 ||
-      !settings.blindStructure.rows.some((row, index) =>
+      !settings.blindStructure.rows.some((_row, index) =>
         isBreakAfterLevel(
           settings.blindStructure.rows,
           index,

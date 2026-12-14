@@ -16,7 +16,8 @@ const statusLabels = {
 
 const statusClasses = {
   draft: "bg-amber-100 text-amber-800 navy:bg-amber-950/50 navy:text-amber-300",
-  running: "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300",
+  running:
+    "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300",
   completed: "bg-gray-100 text-gray-600 navy:bg-slate-800 navy:text-slate-300",
 } as const;
 
@@ -205,15 +206,19 @@ export default function TournamentsPage() {
                   <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
                     Бай-ин: {template.settings.buyIn.price}{" "}
                     {template.settings.currency} · Структура:{" "}
-                    {template.settings.blindStructure.rows.filter(
-                      (row) => !row.isBreak,
-                    ).length}{" "}
+                    {
+                      template.settings.blindStructure.rows.filter(
+                        (row) => !row.isBreak,
+                      ).length
+                    }{" "}
                     уровней
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => startFromTemplate(template.id, template.name)}
+                      onClick={() =>
+                        startFromTemplate(template.id, template.name)
+                      }
                       className="rounded-lg bg-[#e94560] px-3 py-2 text-xs font-bold text-white hover:bg-[#d63b55]"
                     >
                       Использовать
@@ -225,7 +230,8 @@ export default function TournamentsPage() {
                           "Новое название шаблона",
                           template.name,
                         );
-                        if (nextName?.trim()) renameTemplate(template.id, nextName);
+                        if (nextName?.trim())
+                          renameTemplate(template.id, nextName);
                       }}
                       className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
                     >
