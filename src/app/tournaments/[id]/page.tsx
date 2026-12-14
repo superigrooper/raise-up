@@ -905,6 +905,11 @@ export default function TournamentSessionPage() {
                         Внесено: {formatNumber(investment)} · Ребаи:{" "}
                         {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
                       </p>
+                      {player.finishPlace === null && (
+                        <p className="mt-0.5 text-[10px] font-semibold text-amber-700 navy:text-amber-300">
+                          Место не определено
+                        </p>
+                      )}
                     </div>
                     <div className="text-right">
                       <span className="block text-[10px] text-gray-500 navy:text-slate-400">
