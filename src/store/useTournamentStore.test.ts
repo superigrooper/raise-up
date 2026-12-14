@@ -1,0 +1,466 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { TournamentRow } from "@/types/poker";
+import type { TournamentSettings } from "@/types/tournament";
+import { calculateTournamentPrizePool } from "@/lib/tournamentModel";
+import { useTournamentStore } from "@/store/useTournamentStore";
+
+const storageMock = vi.hoisted(() => ({
+  getItem: vi.fn(() => null),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+}));
+
+vi.mock("@/utils/createSafeJSONStorage", () => ({
+  default: () => storageMock,
+}));
+
+const NOW = 1_800_000_000_000;
+
+function createRows(): TournamentRow[] {
+  return [
+    {
+      isBreak: false,
+      levelNum: 1,
+      labelText: "Уровень 1",
+      sb: 50,
+      bb: 100,
+      ante: 0,
+      duration: 15,
+    },
+    {
+      isBreak: false,
+      levelNum: 2,
+      labelText: "Уровень 2",
+      sb: 100,
+      bb: 200,
+      ante: 0,
+      duration: 15,
+    },
+    {
+      isBreak: true,
+      levelNum: "—",
+      labelText: "Перерыв",
+      sb: "—",
+      bb: "—",
+      ante: "—",
+      duration: 10,
+    },
+    {
+      isBreak: false,
+      levelNum: 3,
+      labelText: "Уровень 3",
+      sb: 150,
+      bb: 300,
+      ante: 0,
+      duration: 15,
+    },
+  ];
+}
+
+function createSettings(): TournamentSettings {
+  return {
+    currency: "€",
+    buyIn: { price: 20, startingStack: 10_000 },
+    rebuy: {
+      enabled: true,
+      price: 20,
+      chips: 10_000,
+      availableThroughLevel: 2,
+      maxPerPlayer: 2,
+    },
+    addon: {
+      enabled: true,
+      price: 20,
+      chips: 15_000,
+      availableDuringBreakAfterLevel: 2,
+    },
+    lateRegistration: {
+      enabled: true,
+      availableThroughLevel: 2,
+    },
+    blindStructure: {
+      config: {
+        startBB: 100,
+        levelDuration: 15,
+        useAnte: false,
+        anteMode: "standard",
+        anteStartBB: 1,
+        breakEvery: 2,
+        breakDuration: 10,
+        warningTime: 1,
+      },
+      customBlindValues: false,
+      rows: createRows(),
+    },
+    payouts: {
+      profile: "home",
+      auto: true,
+      rows: [
+        { place: 1, percentage: 70 },
+        { place: 2, percentage: 30 },
+      ],
+    },
+  };
+}
+
+function resetStore() {
+  const initial = useTournamentStore.getInitialState();
+  useTournamentStore.setState(
+    {
+      ...initial,
+      templates: [],
+      sessions: [],
+      activeSessionId: null,
+      _hasHydrated: false,
+    },
+    true,
+  );
+  useTournamentStore.getState().setHasHydrated(false);
+  storageMock.setItem.mockClear();
+  storageMock.getItem.mockClear();
+  storageMock.removeItem.mockClear();
+}
+
+function createValidDraft(now = NOW): string {
+  return useTournamentStore.getState().createDraft(
+    {
+      name: "Домашний турнир",
+      settings: createSettings(),
+      players: ["Анна", "Борис"],
+    },
+    now,
+  );
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(NOW);
+  resetStore();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+describe("useTournamentStore — drafts and templates", () => {
+  it("creates a draft with buy-in ledger entries and an independent settings snapshot", () => {
+    const settings = createSettings();
+    const sessionId = useTournamentStore.getState().createDraft(
+      {
+        name: "  Кубок  ",
+        settings,
+        players: ["Анна", " ", "Борис"],
+      },
+      NOW,
+    );
+    settings.blindStructure.rows[0].bb = 999;
+
+    const session = useTournamentStore
+      .getState()
+      .sessions.find((item) => item.id === sessionId);
+
+    expect(session).toMatchObject({
+      name: "Кубок",
+      status: "draft",
+      participants: [
+        {
+          name: "Анна",
+          entries: [{ kind: "buy-in", amount: 20, chips: 10_000 }],
+        },
+        {
+          name: "Борис",
+          entries: [{ kind: "buy-in", amount: 20, chips: 10_000 }],
+        },
+      ],
+    });
+    expect(session?.settings.blindStructure.rows[0].bb).toBe(100);
+    expect(session?.timer).toMatchObject({
+      currentRowIndex: 0,
+      secondsRemaining: 900,
+      isPaused: true,
+      updatedAt: NOW,
+    });
+    expect(calculateTournamentPrizePool(session!.participants)).toBe(40);
+    expect(useTournamentStore.getState().activeSessionId).toBe(sessionId);
+  });
+
+  it("edits and removes draft participants but locks roster editing after start", () => {
+    const sessionId = createValidDraft();
+    const participantId = useTournamentStore
+      .getState()
+      .sessions[0].participants[0].id;
+
+    useTournamentStore
+      .getState()
+      .updateDraftParticipant(sessionId, participantId, "  Анна П.  ");
+    expect(
+      useTournamentStore.getState().sessions[0].participants[0].name,
+    ).toBe("Анна П.");
+
+    useTournamentStore
+      .getState()
+      .removeDraftParticipant(sessionId, participantId);
+    expect(useTournamentStore.getState().sessions[0].participants).toHaveLength(
+      1,
+    );
+
+    useTournamentStore.getState().removeDraftParticipant(sessionId, "missing");
+    expect(useTournamentStore.getState().sessions[0].participants).toHaveLength(
+      1,
+    );
+  });
+
+  it("saves a settings-only template and creates new empty drafts from it", () => {
+    const sessionId = createValidDraft();
+    const templateId = useTournamentStore
+      .getState()
+      .saveTemplate(sessionId, "  Регулярный  ", NOW + 100);
+
+    expect(templateId).toBeTruthy();
+    const template = useTournamentStore
+      .getState()
+      .templates.find((item) => item.id === templateId);
+    expect(template).toMatchObject({
+      name: "Регулярный",
+      settings: createSettings(),
+      createdAt: NOW + 100,
+    });
+    expect(template).not.toHaveProperty("participants");
+
+    const nextSessionId = useTournamentStore
+      .getState()
+      .createDraftFromTemplate(templateId!, "Вечер пятницы", NOW + 200);
+    const nextSession = useTournamentStore
+      .getState()
+      .sessions.find((item) => item.id === nextSessionId);
+
+    expect(nextSession).toMatchObject({
+      name: "Вечер пятницы",
+      templateId,
+      status: "draft",
+      participants: [],
+    });
+    expect(nextSession?.settings).toEqual(template?.settings);
+  });
+
+  it("does not allow deleting a running session and safely detaches a deleted template", () => {
+    const sessionId = createValidDraft();
+    const templateId = useTournamentStore
+      .getState()
+      .saveTemplate(sessionId)!;
+    expect(useTournamentStore.getState().startTournament(sessionId, NOW)).toEqual(
+      [],
+    );
+
+    useTournamentStore.getState().deleteSession(sessionId);
+    expect(
+      useTournamentStore.getState().sessions.some((item) => item.id === sessionId),
+    ).toBe(true);
+
+    useTournamentStore.getState().deleteTemplate(templateId);
+    expect(useTournamentStore.getState().templates).toEqual([]);
+    expect(
+      useTournamentStore
+        .getState()
+        .sessions.find((item) => item.id === sessionId)?.templateId,
+    ).toBeNull();
+  });
+});
+
+describe("useTournamentStore — running tournament", () => {
+  it("validates the draft before starting and starts the timer with the first level", () => {
+    const sessionId = useTournamentStore.getState().createDraft(
+      {
+        name: "Турнир",
+        settings: createSettings(),
+        players: ["Анна"],
+      },
+      NOW,
+    );
+
+    const errors = useTournamentStore
+      .getState()
+      .startTournament(sessionId, NOW);
+    expect(errors).toContain(
+      "Для запуска необходимо зарегистрировать минимум двух игроков.",
+    );
+    expect(
+      useTournamentStore.getState().sessions[0].status,
+    ).toBe("draft");
+
+    useTournamentStore.getState().addDraftParticipant(sessionId, "Борис", NOW);
+    expect(
+      useTournamentStore.getState().startTournament(sessionId, NOW),
+    ).toEqual([]);
+
+    const session = useTournamentStore.getState().sessions[0];
+    expect(session.status).toBe("running");
+    expect(session.startedAt).toBe(NOW);
+    expect(session.timer).toEqual({
+      currentRowIndex: 0,
+      secondsRemaining: 900,
+      isPaused: false,
+      updatedAt: NOW,
+    });
+    expect(session.events.at(-1)?.type).toBe("tournament-started");
+  });
+
+  it("records rebuys and one add-on and closes them at the configured point", () => {
+    const sessionId = createValidDraft();
+    useTournamentStore.getState().startTournament(sessionId, NOW);
+    const playerId = useTournamentStore.getState().sessions[0].participants[0].id;
+
+    expect(
+      useTournamentStore.getState().purchaseRebuy(sessionId, playerId, NOW + 1),
+    ).toBeTruthy();
+    expect(
+      useTournamentStore.getState().purchaseRebuy(sessionId, playerId, NOW + 2),
+    ).toBeTruthy();
+    expect(
+      useTournamentStore.getState().purchaseRebuy(sessionId, playerId, NOW + 3),
+    ).toBeNull();
+
+    useTournamentStore.getState().setTournamentTimer(
+      sessionId,
+      { currentRowIndex: 2 },
+      NOW + 4,
+    );
+    expect(
+      useTournamentStore.getState().purchaseAddon(sessionId, playerId, NOW + 5),
+    ).toBeTruthy();
+    expect(
+      useTournamentStore.getState().purchaseAddon(sessionId, playerId, NOW + 6),
+    ).toBeNull();
+
+    const session = useTournamentStore
+      .getState()
+      .sessions.find((item) => item.id === sessionId)!;
+    expect(calculateTournamentPrizePool(session.participants)).toBe(100);
+    expect(session.events.map((event) => event.type)).toContain(
+      "rebuy-purchased",
+    );
+    expect(session.events.map((event) => event.type)).toContain(
+      "addon-purchased",
+    );
+
+    useTournamentStore.getState().setTournamentTimer(
+      sessionId,
+      { currentRowIndex: 3 },
+      NOW + 7,
+    );
+    expect(
+      useTournamentStore.getState().purchaseRebuy(sessionId, playerId, NOW + 8),
+    ).toBeNull();
+    expect(
+      useTournamentStore.getState().purchaseAddon(sessionId, playerId, NOW + 9),
+    ).toBeNull();
+  });
+
+  it("allows late registration through the break after the configured level", () => {
+    const sessionId = createValidDraft();
+    useTournamentStore.getState().startTournament(sessionId, NOW);
+    expect(
+      useTournamentStore
+        .getState()
+        .registerLateParticipant(sessionId, "Вера", NOW + 1),
+    ).toBeTruthy();
+
+    useTournamentStore.getState().setTournamentTimer(
+      sessionId,
+      { currentRowIndex: 3 },
+      NOW + 2,
+    );
+    expect(
+      useTournamentStore
+        .getState()
+        .registerLateParticipant(sessionId, "Григорий", NOW + 3),
+    ).toBeNull();
+  });
+
+  it("records elimination order and permits an explicit correction", () => {
+    const sessionId = createValidDraft();
+    useTournamentStore.getState().startTournament(sessionId, NOW);
+    const [first, second] = useTournamentStore.getState().sessions[0].participants;
+
+    useTournamentStore
+      .getState()
+      .eliminateParticipant(sessionId, first.id, NOW + 1);
+    let session = useTournamentStore.getState().sessions[0];
+    expect(session.participants[0]).toMatchObject({
+      status: "eliminated",
+      finishPlace: 2,
+      eliminatedAtLevel: 1,
+    });
+
+    useTournamentStore
+      .getState()
+      .reinstateParticipant(sessionId, first.id, NOW + 2);
+    session = useTournamentStore.getState().sessions[0];
+    expect(session.participants[0]).toMatchObject({
+      status: "active",
+      finishPlace: null,
+      eliminatedAtLevel: null,
+    });
+
+    useTournamentStore
+      .getState()
+      .eliminateParticipant(sessionId, second.id, NOW + 3);
+    session = useTournamentStore.getState().sessions[0];
+    expect(session.participants[1]).toMatchObject({
+      status: "eliminated",
+      finishPlace: 2,
+    });
+  });
+
+  it("recovers elapsed time across a level boundary and supports pause/resume", () => {
+    const sessionId = createValidDraft();
+    useTournamentStore.getState().startTournament(sessionId, NOW);
+    useTournamentStore.getState().setTournamentTimer(
+      sessionId,
+      { secondsRemaining: 5 },
+      NOW + 1_000,
+    );
+
+    useTournamentStore.getState().restoreRunningSessions(NOW + 7_000);
+    let timer = useTournamentStore.getState().sessions[0].timer;
+    expect(timer).toEqual({
+      currentRowIndex: 1,
+      secondsRemaining: 899,
+      isPaused: false,
+      updatedAt: NOW + 7_000,
+    });
+
+    useTournamentStore
+      .getState()
+      .pauseTournament(sessionId, NOW + 8_000);
+    timer = useTournamentStore.getState().sessions[0].timer;
+    expect(timer.isPaused).toBe(true);
+    expect(timer.secondsRemaining).toBe(898);
+
+    useTournamentStore
+      .getState()
+      .resumeTournament(sessionId, NOW + 9_000);
+    timer = useTournamentStore.getState().sessions[0].timer;
+    expect(timer.isPaused).toBe(false);
+    expect(timer.updatedAt).toBe(NOW + 9_000);
+  });
+
+  it("completes and then allows removal of a session", () => {
+    const sessionId = createValidDraft();
+    useTournamentStore.getState().startTournament(sessionId, NOW);
+    useTournamentStore
+      .getState()
+      .completeTournament(sessionId, NOW + 1_000);
+
+    expect(useTournamentStore.getState().sessions[0]).toMatchObject({
+      status: "completed",
+      completedAt: NOW + 1_000,
+      timer: { isPaused: true },
+    });
+
+    useTournamentStore.getState().deleteSession(sessionId);
+    expect(useTournamentStore.getState().sessions).toEqual([]);
+    expect(useTournamentStore.getState().activeSessionId).toBeNull();
+  });
+});

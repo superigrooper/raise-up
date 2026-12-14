@@ -1,0 +1,528 @@
+import type {
+  PayoutProfileId,
+  TournamentEntry,
+  TournamentEvent,
+  TournamentParticipant,
+  TournamentSession,
+  TournamentSettings,
+  TournamentStore,
+  TournamentTemplate,
+} from "@/types/tournament";
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import reindexGrid from "@/utils/reindexGrid";
+
+type PersistedTournamentState = Pick<
+  TournamentStore,
+  "templates" | "sessions" | "activeSessionId"
+>;
+
+type JsonRecord = Record<string, unknown>;
+
+const MAX_TEMPLATES = 100;
+const MAX_SESSIONS = 100;
+const MAX_PARTICIPANTS = 500;
+const MAX_ENTRIES_PER_PARTICIPANT = 500;
+const MAX_EVENTS_PER_SESSION = 20_000;
+const MAX_BLIND_ROWS = 200;
+
+function isRecord(value: unknown): value is JsonRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isIntegerInRange(
+  value: unknown,
+  min: number,
+  max = Number.MAX_SAFE_INTEGER,
+): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value >= min &&
+    value <= max
+  );
+}
+
+function isNullablePositiveInteger(value: unknown): value is number | null {
+  return value === null || isIntegerInRange(value, 1);
+}
+
+function isNullableTimestamp(value: unknown): value is number | null {
+  return value === null || (isFiniteNumber(value) && value >= 0);
+}
+
+function isPayoutProfile(value: unknown): value is PayoutProfileId {
+  return (
+    value === "home" ||
+    value === "standard" ||
+    value === "flat" ||
+    value === "top-heavy" ||
+    value === "custom"
+  );
+}
+
+function normalizeConfig(value: unknown): TournamentConfig | null {
+  if (
+    !isRecord(value) ||
+    !isIntegerInRange(value.startBB, 1) ||
+    !isIntegerInRange(value.levelDuration, 1) ||
+    typeof value.useAnte !== "boolean" ||
+    (value.anteMode !== "standard" && value.anteMode !== "bb") ||
+    !isIntegerInRange(value.anteStartBB, 1) ||
+    !isIntegerInRange(value.breakEvery, 0) ||
+    !isIntegerInRange(value.breakDuration, 1) ||
+    !isIntegerInRange(value.warningTime, 0)
+  ) {
+    return null;
+  }
+
+  return {
+    startBB: value.startBB,
+    levelDuration: value.levelDuration,
+    useAnte: value.useAnte,
+    anteMode: value.anteMode,
+    anteStartBB: value.anteStartBB,
+    breakEvery: value.breakEvery,
+    breakDuration: value.breakDuration,
+    warningTime: value.warningTime,
+  };
+}
+
+function normalizeRows(value: unknown): TournamentRow[] | null {
+  if (!Array.isArray(value) || value.length > MAX_BLIND_ROWS) return null;
+
+  const rows: TournamentRow[] = [];
+  for (const rawRow of value) {
+    if (
+      !isRecord(rawRow) ||
+      typeof rawRow.isBreak !== "boolean" ||
+      !isIntegerInRange(rawRow.duration, 1)
+    ) {
+      return null;
+    }
+
+    if (rawRow.isBreak) {
+      rows.push({
+        isBreak: true,
+        levelNum: "—",
+        labelText: "Перерыв",
+        sb: "—",
+        bb: "—",
+        ante: "—",
+        duration: rawRow.duration,
+      });
+      continue;
+    }
+
+    if (
+      !isFiniteNumber(rawRow.sb) ||
+      rawRow.sb <= 0 ||
+      !isFiniteNumber(rawRow.bb) ||
+      rawRow.bb <= 0 ||
+      !isFiniteNumber(rawRow.ante) ||
+      rawRow.ante < 0
+    ) {
+      return null;
+    }
+
+    rows.push({
+      isBreak: false,
+      levelNum: 1,
+      labelText: "Уровень 1",
+      sb: rawRow.sb,
+      bb: rawRow.bb,
+      ante: rawRow.ante,
+      duration: rawRow.duration,
+    });
+  }
+
+  return reindexGrid(rows);
+}
+
+function normalizeSettings(value: unknown): TournamentSettings | null {
+  if (!isRecord(value) || typeof value.currency !== "string") return null;
+
+  const buyIn = value.buyIn;
+  const rebuy = value.rebuy;
+  const addon = value.addon;
+  const lateRegistration = value.lateRegistration;
+  const blindStructure = value.blindStructure;
+  const payouts = value.payouts;
+
+  if (
+    !isRecord(buyIn) ||
+    !isFiniteNumber(buyIn.price) ||
+    buyIn.price < 0 ||
+    !isIntegerInRange(buyIn.startingStack, 1) ||
+    !isRecord(rebuy) ||
+    typeof rebuy.enabled !== "boolean" ||
+    !isFiniteNumber(rebuy.price) ||
+    rebuy.price < 0 ||
+    !isIntegerInRange(rebuy.chips, 1) ||
+    !isNullablePositiveInteger(rebuy.availableThroughLevel) ||
+    !isNullablePositiveInteger(rebuy.maxPerPlayer) ||
+    !isRecord(addon) ||
+    typeof addon.enabled !== "boolean" ||
+    !isFiniteNumber(addon.price) ||
+    addon.price < 0 ||
+    !isIntegerInRange(addon.chips, 1) ||
+    !isNullablePositiveInteger(addon.availableDuringBreakAfterLevel) ||
+    !isRecord(lateRegistration) ||
+    typeof lateRegistration.enabled !== "boolean" ||
+    !isNullablePositiveInteger(lateRegistration.availableThroughLevel) ||
+    !isRecord(blindStructure) ||
+    typeof blindStructure.customBlindValues !== "boolean" ||
+    !isRecord(payouts) ||
+    !isPayoutProfile(payouts.profile) ||
+    typeof payouts.auto !== "boolean" ||
+    !Array.isArray(payouts.rows)
+  ) {
+    return null;
+  }
+
+  const config = normalizeConfig(blindStructure.config);
+  const rows = normalizeRows(blindStructure.rows);
+  if (!config || !rows || payouts.rows.length > 10) return null;
+
+  const payoutRows = payouts.rows.flatMap((row, index) => {
+    if (
+      !isRecord(row) ||
+      !isFiniteNumber(row.percentage) ||
+      row.percentage < 0 ||
+      row.percentage > 100
+    ) {
+      return [];
+    }
+
+    return [{ place: index + 1, percentage: row.percentage }];
+  });
+  if (payoutRows.length !== payouts.rows.length) return null;
+
+  return {
+    currency: value.currency.trim().slice(0, 6),
+    buyIn: {
+      price: buyIn.price,
+      startingStack: buyIn.startingStack,
+    },
+    rebuy: {
+      enabled: rebuy.enabled,
+      price: rebuy.price,
+      chips: rebuy.chips,
+      availableThroughLevel: rebuy.availableThroughLevel,
+      maxPerPlayer: rebuy.maxPerPlayer,
+    },
+    addon: {
+      enabled: addon.enabled,
+      price: addon.price,
+      chips: addon.chips,
+      availableDuringBreakAfterLevel: addon.availableDuringBreakAfterLevel,
+    },
+    lateRegistration: {
+      enabled: lateRegistration.enabled,
+      availableThroughLevel: lateRegistration.availableThroughLevel,
+    },
+    blindStructure: {
+      config,
+      customBlindValues: blindStructure.customBlindValues,
+      rows,
+    },
+    payouts: {
+      profile: payouts.profile,
+      auto: payouts.auto,
+      rows: payoutRows,
+    },
+  };
+}
+
+function normalizeEntry(value: unknown): TournamentEntry | null {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    value.id.length === 0 ||
+    (value.kind !== "buy-in" &&
+      value.kind !== "rebuy" &&
+      value.kind !== "addon") ||
+    !isFiniteNumber(value.amount) ||
+    value.amount < 0 ||
+    !isIntegerInRange(value.chips, 1) ||
+    !isNullablePositiveInteger(value.levelNumber) ||
+    !isFiniteNumber(value.createdAt) ||
+    value.createdAt < 0
+  ) {
+    return null;
+  }
+
+  return {
+    id: value.id,
+    kind: value.kind,
+    amount: value.amount,
+    chips: value.chips,
+    levelNumber: value.levelNumber,
+    createdAt: value.createdAt,
+  };
+}
+
+function normalizeParticipant(value: unknown): TournamentParticipant | null {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    value.id.length === 0 ||
+    typeof value.name !== "string" ||
+    !value.name.trim() ||
+    (value.status !== "active" && value.status !== "eliminated") ||
+    !Array.isArray(value.entries) ||
+    value.entries.length > MAX_ENTRIES_PER_PARTICIPANT ||
+    !isFiniteNumber(value.registeredAt) ||
+    value.registeredAt < 0 ||
+    !isNullablePositiveInteger(value.eliminatedAtLevel) ||
+    !isNullablePositiveInteger(value.finishPlace)
+  ) {
+    return null;
+  }
+
+  const entries = value.entries.flatMap((entry) => {
+    const normalized = normalizeEntry(entry);
+    return normalized ? [normalized] : [];
+  });
+  if (entries.length !== value.entries.length) return null;
+
+  return {
+    id: value.id,
+    name: value.name.trim(),
+    status: value.status,
+    entries,
+    registeredAt: value.registeredAt,
+    eliminatedAtLevel: value.eliminatedAtLevel,
+    finishPlace: value.finishPlace,
+  };
+}
+
+function normalizeEvent(value: unknown): TournamentEvent | null {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    value.id.length === 0 ||
+    !isFiniteNumber(value.occurredAt) ||
+    value.occurredAt < 0 ||
+    typeof value.type !== "string"
+  ) {
+    return null;
+  }
+
+  if (
+    value.type === "tournament-started" ||
+    value.type === "tournament-completed"
+  ) {
+    return { id: value.id, type: value.type, occurredAt: value.occurredAt };
+  }
+
+  if (
+    value.type === "participant-registered" &&
+    typeof value.participantId === "string"
+  ) {
+    return {
+      id: value.id,
+      type: value.type,
+      occurredAt: value.occurredAt,
+      participantId: value.participantId,
+    };
+  }
+
+  if (
+    (value.type === "rebuy-purchased" || value.type === "addon-purchased") &&
+    typeof value.participantId === "string" &&
+    typeof value.entryId === "string" &&
+    isNullablePositiveInteger(value.levelNumber)
+  ) {
+    return {
+      id: value.id,
+      type: value.type,
+      occurredAt: value.occurredAt,
+      participantId: value.participantId,
+      entryId: value.entryId,
+      levelNumber: value.levelNumber,
+    };
+  }
+
+  if (
+    value.type === "participant-eliminated" &&
+    typeof value.participantId === "string" &&
+    isIntegerInRange(value.levelNumber, 1) &&
+    isNullablePositiveInteger(value.finishPlace)
+  ) {
+    return {
+      id: value.id,
+      type: value.type,
+      occurredAt: value.occurredAt,
+      participantId: value.participantId,
+      levelNumber: value.levelNumber,
+      finishPlace: value.finishPlace,
+    };
+  }
+
+  if (
+    value.type === "participant-reinstated" &&
+    typeof value.participantId === "string"
+  ) {
+    return {
+      id: value.id,
+      type: value.type,
+      occurredAt: value.occurredAt,
+      participantId: value.participantId,
+    };
+  }
+
+  return null;
+}
+
+function normalizeTimer(
+  value: unknown,
+  settings: TournamentSettings,
+): TournamentSession["timer"] | null {
+  if (
+    !isRecord(value) ||
+    !isIntegerInRange(value.currentRowIndex, 0) ||
+    !isIntegerInRange(value.secondsRemaining, 0) ||
+    typeof value.isPaused !== "boolean" ||
+    !isFiniteNumber(value.updatedAt) ||
+    value.updatedAt < 0
+  ) {
+    return null;
+  }
+
+  const maxIndex = Math.max(0, settings.blindStructure.rows.length - 1);
+  return {
+    currentRowIndex: Math.min(value.currentRowIndex, maxIndex),
+    secondsRemaining: value.secondsRemaining,
+    isPaused: value.isPaused,
+    updatedAt: value.updatedAt,
+  };
+}
+
+function normalizeTemplate(value: unknown): TournamentTemplate | null {
+  if (
+    !isRecord(value) ||
+    value.format !== "raise-up-tournament-template" ||
+    value.schemaVersion !== 1 ||
+    typeof value.id !== "string" ||
+    !value.id ||
+    typeof value.name !== "string" ||
+    !value.name.trim() ||
+    !isFiniteNumber(value.createdAt) ||
+    !isFiniteNumber(value.updatedAt)
+  ) {
+    return null;
+  }
+
+  const settings = normalizeSettings(value.settings);
+  if (!settings) return null;
+
+  return {
+    format: "raise-up-tournament-template",
+    schemaVersion: 1,
+    id: value.id,
+    name: value.name.trim().slice(0, 80),
+    settings,
+    createdAt: value.createdAt,
+    updatedAt: value.updatedAt,
+  };
+}
+
+function normalizeSession(value: unknown): TournamentSession | null {
+  if (
+    !isRecord(value) ||
+    value.format !== "raise-up-tournament-session" ||
+    value.schemaVersion !== 1 ||
+    typeof value.id !== "string" ||
+    !value.id ||
+    (value.templateId !== null && typeof value.templateId !== "string") ||
+    typeof value.name !== "string" ||
+    !value.name.trim() ||
+    (value.status !== "draft" &&
+      value.status !== "running" &&
+      value.status !== "completed") ||
+    !Array.isArray(value.participants) ||
+    value.participants.length > MAX_PARTICIPANTS ||
+    !Array.isArray(value.events) ||
+    value.events.length > MAX_EVENTS_PER_SESSION ||
+    !isFiniteNumber(value.createdAt) ||
+    !isFiniteNumber(value.updatedAt) ||
+    !isNullableTimestamp(value.startedAt) ||
+    !isNullableTimestamp(value.completedAt)
+  ) {
+    return null;
+  }
+
+  const settings = normalizeSettings(value.settings);
+  if (!settings) return null;
+
+  const participants = value.participants.flatMap((participant) => {
+    const normalized = normalizeParticipant(participant);
+    return normalized ? [normalized] : [];
+  });
+  const events = value.events.flatMap((event) => {
+    const normalized = normalizeEvent(event);
+    return normalized ? [normalized] : [];
+  });
+  const timer = normalizeTimer(value.timer, settings);
+  if (
+    participants.length !== value.participants.length ||
+    events.length !== value.events.length ||
+    !timer
+  ) {
+    return null;
+  }
+
+  return {
+    format: "raise-up-tournament-session",
+    schemaVersion: 1,
+    id: value.id,
+    templateId: value.templateId,
+    name: value.name.trim().slice(0, 80),
+    status: value.status,
+    settings,
+    participants,
+    timer: value.status === "completed" ? { ...timer, isPaused: true } : timer,
+    events,
+    createdAt: value.createdAt,
+    updatedAt: value.updatedAt,
+    startedAt: value.startedAt,
+    completedAt: value.completedAt,
+  };
+}
+
+export default function migrateTournamentStore(
+  persistedState: unknown,
+  version: number,
+): PersistedTournamentState {
+  if (version !== 1 || !isRecord(persistedState)) {
+    return { templates: [], sessions: [], activeSessionId: null };
+  }
+
+  const templates = Array.isArray(persistedState.templates)
+    ? persistedState.templates
+        .map(normalizeTemplate)
+        .filter((item): item is TournamentTemplate => item !== null)
+        .slice(0, MAX_TEMPLATES)
+    : [];
+  const sessions = Array.isArray(persistedState.sessions)
+    ? persistedState.sessions
+        .map(normalizeSession)
+        .filter((item): item is TournamentSession => item !== null)
+        .slice(0, MAX_SESSIONS)
+    : [];
+  const requestedActiveId =
+    typeof persistedState.activeSessionId === "string"
+      ? persistedState.activeSessionId
+      : null;
+  const activeSessionId = sessions.some(
+    (session) => session.id === requestedActiveId,
+  )
+    ? requestedActiveId
+    : (sessions[0]?.id ?? null);
+
+  return { templates, sessions, activeSessionId };
+}

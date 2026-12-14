@@ -183,3 +183,100 @@ export interface TournamentActionAvailability {
   canRebuy: boolean;
   canPurchaseAddon: boolean;
 }
+
+type WithoutEventMetadata<Event> = Event extends TournamentEvent
+  ? Omit<Event, "id" | "occurredAt">
+  : never;
+
+export type NewTournamentEvent = WithoutEventMetadata<TournamentEvent>;
+
+export interface CreateTournamentDraftInput {
+  name: string;
+  settings: TournamentSettings;
+  /** Initial roster. Each non-empty name receives one buy-in ledger entry. */
+  players?: string[];
+  templateId?: string | null;
+}
+
+export interface UpdateTournamentDraftInput {
+  name?: string;
+  settings?: TournamentSettings;
+}
+
+/** Central persisted state for reusable templates and concrete tournaments. */
+export interface TournamentStore {
+  templates: TournamentTemplate[];
+  sessions: TournamentSession[];
+  activeSessionId: string | null;
+  _hasHydrated: boolean;
+
+  createDraft: (input: CreateTournamentDraftInput, now?: number) => string;
+  createDraftFromTemplate: (
+    templateId: string,
+    name?: string,
+    now?: number,
+  ) => string | null;
+  updateDraft: (
+    sessionId: string,
+    updates: UpdateTournamentDraftInput,
+  ) => void;
+  addDraftParticipant: (
+    sessionId: string,
+    name: string,
+    now?: number,
+  ) => string | null;
+  updateDraftParticipant: (
+    sessionId: string,
+    participantId: string,
+    name: string,
+  ) => void;
+  removeDraftParticipant: (sessionId: string, participantId: string) => void;
+  saveTemplate: (
+    sessionId: string,
+    name?: string,
+    now?: number,
+  ) => string | null;
+  renameTemplate: (templateId: string, name: string) => void;
+  deleteTemplate: (templateId: string) => void;
+  deleteSession: (sessionId: string) => void;
+  setActiveSession: (sessionId: string | null) => void;
+
+  startTournament: (sessionId: string, now?: number) => string[];
+  registerLateParticipant: (
+    sessionId: string,
+    name: string,
+    now?: number,
+  ) => string | null;
+  purchaseRebuy: (
+    sessionId: string,
+    participantId: string,
+    now?: number,
+  ) => string | null;
+  purchaseAddon: (
+    sessionId: string,
+    participantId: string,
+    now?: number,
+  ) => string | null;
+  eliminateParticipant: (
+    sessionId: string,
+    participantId: string,
+    now?: number,
+  ) => void;
+  reinstateParticipant: (
+    sessionId: string,
+    participantId: string,
+    now?: number,
+  ) => void;
+  pauseTournament: (sessionId: string, now?: number) => void;
+  resumeTournament: (sessionId: string, now?: number) => void;
+  setTournamentTimer: (
+    sessionId: string,
+    updates: Partial<Pick<TournamentTimerState, "secondsRemaining" | "currentRowIndex">>,
+    now?: number,
+  ) => void;
+  advanceTournamentRow: (sessionId: string, now?: number) => void;
+  completeTournament: (sessionId: string, now?: number) => void;
+
+  restoreRunningSessions: (now?: number) => void;
+  setHasHydrated: (hydrated: boolean) => void;
+}

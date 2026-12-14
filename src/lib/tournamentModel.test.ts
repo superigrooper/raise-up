@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import type { TournamentRow } from "@/types/poker";
+import type {
+  TournamentParticipant,
+  TournamentSettings,
+} from "@/types/tournament";
 import {
   calculateTournamentPrizePool,
   canParticipantPurchaseAddon,
@@ -8,11 +13,6 @@ import {
   participantHasAddon,
   validateTournamentForStart,
 } from "@/lib/tournamentModel";
-import type { TournamentRow } from "@/types/poker";
-import type {
-  TournamentParticipant,
-  TournamentSettings,
-} from "@/types/tournament";
 
 const grid: TournamentRow[] = [
   {

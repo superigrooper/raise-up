@@ -1,0 +1,246 @@
+import { describe, expect, it } from "vitest";
+import type { TournamentRow } from "@/types/poker";
+import type {
+  TournamentSession,
+  TournamentSettings,
+  TournamentTemplate,
+} from "@/types/tournament";
+import migrateTournamentStore from "@/store/migrateTournamentStore";
+
+const rows: TournamentRow[] = [
+  {
+    isBreak: false,
+    levelNum: 1,
+    labelText: "Уровень 1",
+    sb: 5,
+    bb: 10,
+    ante: 0,
+    duration: 12,
+  },
+  {
+    isBreak: true,
+    levelNum: "—",
+    labelText: "Перерыв",
+    sb: "—",
+    bb: "—",
+    ante: "—",
+    duration: 5,
+  },
+  {
+    isBreak: false,
+    levelNum: 2,
+    labelText: "Уровень 2",
+    sb: 10,
+    bb: 20,
+    ante: 2,
+    duration: 12,
+  },
+];
+
+function createSettings(): TournamentSettings {
+  return {
+    currency: "€",
+    buyIn: { price: 10, startingStack: 5_000 },
+    rebuy: {
+      enabled: true,
+      price: 10,
+      chips: 5_000,
+      availableThroughLevel: 2,
+      maxPerPlayer: 2,
+    },
+    addon: {
+      enabled: true,
+      price: 10,
+      chips: 7_500,
+      availableDuringBreakAfterLevel: 2,
+    },
+    lateRegistration: {
+      enabled: true,
+      availableThroughLevel: 2,
+    },
+    blindStructure: {
+      config: {
+        startBB: 10,
+        levelDuration: 12,
+        useAnte: true,
+        anteMode: "standard",
+        anteStartBB: 2,
+        breakEvery: 2,
+        breakDuration: 5,
+        warningTime: 1,
+      },
+      customBlindValues: false,
+      rows,
+    },
+    payouts: {
+      profile: "home",
+      auto: true,
+      rows: [
+        { place: 1, percentage: 70 },
+        { place: 2, percentage: 30 },
+      ],
+    },
+  };
+}
+
+function createSession(): TournamentSession {
+  return {
+    format: "raise-up-tournament-session",
+    schemaVersion: 1,
+    id: "session-1",
+    templateId: "template-1",
+    name: "Домашний турнир",
+    status: "running",
+    settings: createSettings(),
+    participants: [
+      {
+        id: "player-1",
+        name: "Анна",
+        status: "active",
+        entries: [
+          {
+            id: "entry-1",
+            kind: "buy-in",
+            amount: 10,
+            chips: 5_000,
+            levelNumber: null,
+            createdAt: 100,
+          },
+        ],
+        registeredAt: 100,
+        eliminatedAtLevel: null,
+        finishPlace: null,
+      },
+    ],
+    timer: {
+      currentRowIndex: 1,
+      secondsRemaining: 150,
+      isPaused: false,
+      updatedAt: 200,
+    },
+    events: [
+      {
+        id: "event-1",
+        type: "participant-registered",
+        occurredAt: 100,
+        participantId: "player-1",
+      },
+      {
+        id: "event-2",
+        type: "tournament-started",
+        occurredAt: 200,
+      },
+    ],
+    createdAt: 50,
+    updatedAt: 200,
+    startedAt: 200,
+    completedAt: null,
+  };
+}
+
+function createTemplate(): TournamentTemplate {
+  return {
+    format: "raise-up-tournament-template",
+    schemaVersion: 1,
+    id: "template-1",
+    name: "Регулярный",
+    settings: createSettings(),
+    createdAt: 10,
+    updatedAt: 20,
+  };
+}
+
+describe("migrateTournamentStore", () => {
+  it("preserves valid templates, sessions, timer progress and event history", () => {
+    const template = createTemplate();
+    const session = createSession();
+
+    const migrated = migrateTournamentStore(
+      {
+        templates: [template],
+        sessions: [session],
+        activeSessionId: session.id,
+      },
+      1,
+    );
+
+    expect(migrated).toEqual({
+      templates: [template],
+      sessions: [session],
+      activeSessionId: session.id,
+    });
+  });
+
+  it("reindexes blind levels and keeps a valid active session when the requested one is missing", () => {
+    const session = createSession();
+    const migrated = migrateTournamentStore(
+      {
+        templates: [],
+        sessions: [
+          {
+            ...session,
+            id: "session-first",
+            settings: {
+              ...session.settings,
+              blindStructure: {
+                ...session.settings.blindStructure,
+                rows: [
+                  { ...rows[0], levelNum: 99, labelText: "wrong label" },
+                  rows[1],
+                  { ...rows[2], levelNum: 99, labelText: "also wrong" },
+                ],
+              },
+            },
+          },
+          { ...session, id: "session-second" },
+        ],
+        activeSessionId: "missing-session",
+      },
+      1,
+    );
+
+    expect(migrated.activeSessionId).toBe("session-first");
+    expect(migrated.sessions[0].settings.blindStructure.rows).toMatchObject([
+      { levelNum: 1, labelText: "Уровень 1" },
+      { levelNum: "—", labelText: "Перерыв" },
+      { levelNum: 2, labelText: "Уровень 2" },
+    ]);
+  });
+
+  it("drops malformed records without discarding other valid sessions", () => {
+    const session = createSession();
+    const migrated = migrateTournamentStore(
+      {
+        templates: [null, createTemplate(), { id: "broken" }],
+        sessions: [
+          null,
+          { ...session, id: "missing-settings", settings: null },
+          session,
+        ],
+        activeSessionId: "broken",
+      },
+      1,
+    );
+
+    expect(migrated.templates.map((template) => template.id)).toEqual([
+      "template-1",
+    ]);
+    expect(migrated.sessions.map((item) => item.id)).toEqual(["session-1"]);
+    expect(migrated.activeSessionId).toBe("session-1");
+  });
+
+  it("resets data from an unsupported version and tolerates null storage", () => {
+    expect(
+      migrateTournamentStore(
+        { templates: [createTemplate()], sessions: [createSession()] },
+        99,
+      ),
+    ).toEqual({ templates: [], sessions: [], activeSessionId: null });
+
+    expect(migrateTournamentStore(null, 1)).toEqual({
+      templates: [],
+      sessions: [],
+      activeSessionId: null,
+    });
+  });
+});

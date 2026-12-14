@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePokerStore } from "@/store/usePokerStore";
+import { useTournamentStore } from "@/store/useTournamentStore";
 import type { Theme } from "@/types/poker";
 
 declare global {
@@ -74,6 +75,15 @@ export function HydrationProvider({ children }: { children: React.ReactNode }) {
       } catch (error) {
         console.error(
           "[HydrationProvider] Не удалось восстановить настройки.",
+          error,
+        );
+      }
+
+      try {
+        await useTournamentStore.persist.rehydrate();
+      } catch (error) {
+        console.error(
+          "[HydrationProvider] Не удалось восстановить турниры.",
           error,
         );
       } finally {

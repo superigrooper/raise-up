@@ -1,0 +1,877 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import migrateTournamentStore from "@/store/migrateTournamentStore";
+import type {
+  CreateTournamentDraftInput,
+  NewTournamentEvent,
+  TournamentEntry,
+  TournamentEvent,
+  TournamentParticipant,
+  TournamentSession,
+  TournamentSettings,
+  TournamentStore,
+  TournamentTemplate,
+  UpdateTournamentDraftInput,
+} from "@/types/tournament";
+import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
+import {
+  calculateTournamentPrizePool,
+  canParticipantPurchaseAddon,
+  canParticipantRebuy,
+  getTournamentActionAvailability,
+  validateTournamentForStart,
+} from "@/lib/tournamentModel";
+
+const STORE_NAME = "raise-up-tournaments";
+const STORE_VERSION = 1;
+let persistenceReady = false;
+
+type PersistedTournamentState = Pick<
+  TournamentStore,
+  "templates" | "sessions" | "activeSessionId"
+>;
+
+function createId(prefix: string): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function cloneSettings(settings: TournamentSettings): TournamentSettings {
+  return {
+    currency: settings.currency,
+    buyIn: { ...settings.buyIn },
+    rebuy: { ...settings.rebuy },
+    addon: { ...settings.addon },
+    lateRegistration: { ...settings.lateRegistration },
+    blindStructure: {
+      config: { ...settings.blindStructure.config },
+      customBlindValues: settings.blindStructure.customBlindValues,
+      rows: settings.blindStructure.rows.map((row) => ({ ...row })),
+    },
+    payouts: {
+      profile: settings.payouts.profile,
+      auto: settings.payouts.auto,
+      rows: settings.payouts.rows.map((row) => ({ ...row })),
+    },
+  };
+}
+
+function getLevelNumberAtRow(
+  settings: TournamentSettings,
+  rowIndex: number,
+): number | null {
+  for (
+    let index = Math.min(rowIndex, settings.blindStructure.rows.length - 1);
+    index >= 0;
+    index -= 1
+  ) {
+    const row = settings.blindStructure.rows[index];
+    if (!row.isBreak && typeof row.levelNum === "number") {
+      return row.levelNum;
+    }
+  }
+
+  return null;
+}
+
+function createEntry(
+  kind: TournamentEntry["kind"],
+  amount: number,
+  chips: number,
+  levelNumber: number | null,
+  now: number,
+): TournamentEntry {
+  return {
+    id: createId("entry"),
+    kind,
+    amount,
+    chips,
+    levelNumber,
+    createdAt: now,
+  };
+}
+
+function createParticipant(
+  name: string,
+  settings: TournamentSettings,
+  now: number,
+): TournamentParticipant {
+  return {
+    id: createId("player"),
+    name: name.trim(),
+    status: "active",
+    entries: [
+      createEntry(
+        "buy-in",
+        settings.buyIn.price,
+        settings.buyIn.startingStack,
+        null,
+        now,
+      ),
+    ],
+    registeredAt: now,
+    eliminatedAtLevel: null,
+    finishPlace: null,
+  };
+}
+
+function createEvent(
+  event: NewTournamentEvent,
+  now: number,
+): TournamentEvent {
+  return { ...event, id: createId("event"), occurredAt: now } as TournamentEvent;
+}
+
+function getSession(
+  sessions: TournamentSession[],
+  sessionId: string,
+): TournamentSession | undefined {
+  return sessions.find((session) => session.id === sessionId);
+}
+
+function recoverSessionTimer(
+  session: TournamentSession,
+  now: number,
+): TournamentSession {
+  if (
+    session.status !== "running" ||
+    session.timer.isPaused ||
+    session.settings.blindStructure.rows.length === 0
+  ) {
+    return session;
+  }
+
+  let elapsed = Math.max(
+    0,
+    Math.floor((now - session.timer.updatedAt) / 1000),
+  );
+  let currentRowIndex = session.timer.currentRowIndex;
+  let secondsRemaining = session.timer.secondsRemaining - elapsed;
+  const rows = session.settings.blindStructure.rows;
+
+  while (secondsRemaining <= 0 && currentRowIndex < rows.length - 1) {
+    currentRowIndex += 1;
+    secondsRemaining += rows[currentRowIndex].duration * 60;
+  }
+
+  if (secondsRemaining <= 0) {
+    secondsRemaining = 0;
+  }
+
+  return {
+    ...session,
+    timer: {
+      currentRowIndex,
+      secondsRemaining,
+      isPaused: secondsRemaining === 0,
+      updatedAt: now,
+    },
+    updatedAt: now,
+  };
+}
+
+function updateSession(
+  sessions: TournamentSession[],
+  sessionId: string,
+  updater: (session: TournamentSession) => TournamentSession,
+): TournamentSession[] {
+  return sessions.map((session) =>
+    session.id === sessionId ? updater(session) : session,
+  );
+}
+
+function createInitialState() {
+  return {
+    templates: [],
+    sessions: [],
+    activeSessionId: null,
+    _hasHydrated: false,
+  };
+}
+
+export const useTournamentStore = create<TournamentStore>()(
+  persist(
+    (set, get) => ({
+      ...createInitialState(),
+
+      createDraft: (input: CreateTournamentDraftInput, now = Date.now()) => {
+        const name = input.name.trim().slice(0, 80) || "Новый турнир";
+        const settings = cloneSettings(input.settings);
+        const participants = (input.players ?? [])
+          .map((playerName) => playerName.trim())
+          .filter(Boolean)
+          .map((playerName) => createParticipant(playerName, settings, now));
+        const events = participants.map((participant) =>
+          createEvent(
+            {
+              type: "participant-registered",
+              participantId: participant.id,
+            },
+            now,
+          ),
+        );
+        const sessionId = createId("tournament");
+        const firstRow = settings.blindStructure.rows[0];
+
+        const session: TournamentSession = {
+          format: "raise-up-tournament-session",
+          schemaVersion: 1,
+          id: sessionId,
+          templateId: input.templateId ?? null,
+          name,
+          status: "draft",
+          settings,
+          participants,
+          timer: {
+            currentRowIndex: 0,
+            secondsRemaining: firstRow
+              ? firstRow.duration * 60
+              : settings.blindStructure.config.levelDuration * 60,
+            isPaused: true,
+            updatedAt: now,
+          },
+          events,
+          createdAt: now,
+          updatedAt: now,
+          startedAt: null,
+          completedAt: null,
+        };
+
+        set((state) => ({
+          sessions: [session, ...state.sessions],
+          activeSessionId: sessionId,
+        }));
+        return sessionId;
+      },
+
+      createDraftFromTemplate: (
+        templateId: string,
+        name,
+        now = Date.now(),
+      ) => {
+        const template = get().templates.find((item) => item.id === templateId);
+        if (!template) return null;
+
+        return get().createDraft(
+          {
+            name: name?.trim() || template.name,
+            settings: template.settings,
+            templateId: template.id,
+          },
+          now,
+        );
+      },
+
+      updateDraft: (
+        sessionId: string,
+        updates: UpdateTournamentDraftInput,
+      ) => {
+        const existing = getSession(get().sessions, sessionId);
+        if (!existing || existing.status !== "draft") return;
+
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (session) => ({
+            ...session,
+            ...(updates.name?.trim()
+              ? { name: updates.name.trim().slice(0, 80) }
+              : {}),
+            ...(updates.settings
+              ? { settings: cloneSettings(updates.settings) }
+              : {}),
+            updatedAt: Date.now(),
+          })),
+        }));
+      },
+
+      addDraftParticipant: (sessionId, name, now = Date.now()) => {
+        const normalizedName = name.trim();
+        const session = getSession(get().sessions, sessionId);
+        if (!session || session.status !== "draft" || !normalizedName) {
+          return null;
+        }
+
+        const participant = createParticipant(
+          normalizedName,
+          session.settings,
+          now,
+        );
+        const event = createEvent(
+          {
+            type: "participant-registered",
+            participantId: participant.id,
+          },
+          now,
+        );
+
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            participants: [...current.participants, participant],
+            events: [...current.events, event],
+            updatedAt: now,
+          })),
+        }));
+        return participant.id;
+      },
+
+      updateDraftParticipant: (sessionId, participantId, name) => {
+        const normalizedName = name.trim();
+        if (!normalizedName) return;
+
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (session) => {
+            if (session.status !== "draft") return session;
+            return {
+              ...session,
+              participants: session.participants.map((participant) =>
+                participant.id === participantId
+                  ? { ...participant, name: normalizedName }
+                  : participant,
+              ),
+              updatedAt: Date.now(),
+            };
+          }),
+        }));
+      },
+
+      removeDraftParticipant: (sessionId, participantId) => {
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (session) => {
+            if (session.status !== "draft") return session;
+            return {
+              ...session,
+              participants: session.participants.filter(
+                (participant) => participant.id !== participantId,
+              ),
+              events: session.events.filter(
+                (event) =>
+                  !("participantId" in event) ||
+                  event.participantId !== participantId,
+              ),
+              updatedAt: Date.now(),
+            };
+          }),
+        }));
+      },
+
+      saveTemplate: (sessionId, name, now = Date.now()) => {
+        const session = getSession(get().sessions, sessionId);
+        if (!session || session.status !== "draft") return null;
+
+        const templateName = name?.trim() || session.name;
+        if (!templateName) return null;
+
+        const templateId = createId("template");
+        const template: TournamentTemplate = {
+          format: "raise-up-tournament-template",
+          schemaVersion: 1,
+          id: templateId,
+          name: templateName.slice(0, 80),
+          settings: cloneSettings(session.settings),
+          createdAt: now,
+          updatedAt: now,
+        };
+
+        set((state) => ({ templates: [template, ...state.templates] }));
+        return templateId;
+      },
+
+      renameTemplate: (templateId, name) => {
+        const normalizedName = name.trim();
+        if (!normalizedName) return;
+
+        set((state) => ({
+          templates: state.templates.map((template) =>
+            template.id === templateId
+              ? {
+                  ...template,
+                  name: normalizedName.slice(0, 80),
+                  updatedAt: Date.now(),
+                }
+              : template,
+          ),
+        }));
+      },
+
+      deleteTemplate: (templateId) => {
+        set((state) => ({
+          templates: state.templates.filter(
+            (template) => template.id !== templateId,
+          ),
+          sessions: state.sessions.map((session) =>
+            session.templateId === templateId
+              ? { ...session, templateId: null }
+              : session,
+          ),
+        }));
+      },
+
+      deleteSession: (sessionId) => {
+        const session = getSession(get().sessions, sessionId);
+        if (!session || session.status === "running") return;
+
+        set((state) => {
+          const sessions = state.sessions.filter(
+            (item) => item.id !== sessionId,
+          );
+          return {
+            sessions,
+            activeSessionId:
+              state.activeSessionId === sessionId
+                ? (sessions[0]?.id ?? null)
+                : state.activeSessionId,
+          };
+        });
+      },
+
+      setActiveSession: (sessionId) => {
+        if (sessionId !== null && !get().sessions.some((s) => s.id === sessionId)) {
+          return;
+        }
+        set({ activeSessionId: sessionId });
+      },
+
+      startTournament: (sessionId, now = Date.now()) => {
+        const session = getSession(get().sessions, sessionId);
+        if (!session || session.status !== "draft") {
+          return ["Турнир не найден или уже был запущен."];
+        }
+
+        const errors = validateTournamentForStart(
+          session.name,
+          session.settings,
+          session.participants,
+        );
+        if (errors.length > 0) return errors;
+
+        const firstRow = session.settings.blindStructure.rows[0];
+        const event = createEvent({ type: "tournament-started" }, now);
+
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            status: "running",
+            timer: {
+              currentRowIndex: 0,
+              secondsRemaining: firstRow.duration * 60,
+              isPaused: false,
+              updatedAt: now,
+            },
+            events: [...current.events, event],
+            startedAt: now,
+            completedAt: null,
+            updatedAt: now,
+          })),
+          activeSessionId: sessionId,
+        }));
+        return [];
+      },
+
+      registerLateParticipant: (sessionId, name, now = Date.now()) => {
+        const normalizedName = name.trim();
+        const session = getSession(get().sessions, sessionId);
+        if (
+          !session ||
+          session.status !== "running" ||
+          !normalizedName ||
+          !getTournamentActionAvailability(
+            session.settings,
+            session.timer.currentRowIndex,
+          ).canRegisterLate
+        ) {
+          return null;
+        }
+
+        const participant = createParticipant(
+          normalizedName,
+          session.settings,
+          now,
+        );
+        const event = createEvent(
+          {
+            type: "participant-registered",
+            participantId: participant.id,
+          },
+          now,
+        );
+
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            participants: [...current.participants, participant],
+            events: [...current.events, event],
+            updatedAt: now,
+          })),
+        }));
+        return participant.id;
+      },
+
+      purchaseRebuy: (sessionId, participantId, now = Date.now()) => {
+        const session = getSession(get().sessions, sessionId);
+        const participant = session?.participants.find(
+          (item) => item.id === participantId,
+        );
+        if (
+          !session ||
+          session.status !== "running" ||
+          !participant ||
+          participant.status !== "active" ||
+          !canParticipantRebuy(
+            session.settings,
+            participant,
+            session.timer.currentRowIndex,
+          )
+        ) {
+          return null;
+        }
+
+        const levelNumber = getLevelNumberAtRow(
+          session.settings,
+          session.timer.currentRowIndex,
+        );
+        const entry = createEntry(
+          "rebuy",
+          session.settings.rebuy.price,
+          session.settings.rebuy.chips,
+          levelNumber,
+          now,
+        );
+        const event = createEvent(
+          {
+            type: "rebuy-purchased",
+            participantId,
+            entryId: entry.id,
+            levelNumber,
+          },
+          now,
+        );
+
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            participants: current.participants.map((item) =>
+              item.id === participantId
+                ? { ...item, entries: [...item.entries, entry] }
+                : item,
+            ),
+            events: [...current.events, event],
+            updatedAt: now,
+          })),
+        }));
+        return entry.id;
+      },
+
+      purchaseAddon: (sessionId, participantId, now = Date.now()) => {
+        const session = getSession(get().sessions, sessionId);
+        const participant = session?.participants.find(
+          (item) => item.id === participantId,
+        );
+        if (
+          !session ||
+          session.status !== "running" ||
+          !participant ||
+          participant.status !== "active" ||
+          !canParticipantPurchaseAddon(
+            session.settings,
+            participant,
+            session.timer.currentRowIndex,
+          )
+        ) {
+          return null;
+        }
+
+        const levelNumber = getLevelNumberAtRow(
+          session.settings,
+          session.timer.currentRowIndex,
+        );
+        const entry = createEntry(
+          "addon",
+          session.settings.addon.price,
+          session.settings.addon.chips,
+          levelNumber,
+          now,
+        );
+        const event = createEvent(
+          {
+            type: "addon-purchased",
+            participantId,
+            entryId: entry.id,
+            levelNumber,
+          },
+          now,
+        );
+
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            participants: current.participants.map((item) =>
+              item.id === participantId
+                ? { ...item, entries: [...item.entries, entry] }
+                : item,
+            ),
+            events: [...current.events, event],
+            updatedAt: now,
+          })),
+        }));
+        return entry.id;
+      },
+
+      eliminateParticipant: (sessionId, participantId, now = Date.now()) => {
+        const session = getSession(get().sessions, sessionId);
+        if (!session || session.status !== "running") return;
+
+        const activeParticipants = session.participants.filter(
+          (participant) => participant.status === "active",
+        );
+        const participant = activeParticipants.find(
+          (item) => item.id === participantId,
+        );
+        if (!participant || activeParticipants.length <= 1) return;
+
+        const levelNumber =
+          getLevelNumberAtRow(session.settings, session.timer.currentRowIndex) ??
+          1;
+        const finishPlace = activeParticipants.length;
+        const event = createEvent(
+          {
+            type: "participant-eliminated",
+            participantId,
+            levelNumber,
+            finishPlace,
+          },
+          now,
+        );
+
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            participants: current.participants.map((item) =>
+              item.id === participantId
+                ? {
+                    ...item,
+                    status: "eliminated",
+                    eliminatedAtLevel: levelNumber,
+                    finishPlace,
+                  }
+                : item,
+            ),
+            events: [...current.events, event],
+            updatedAt: now,
+          })),
+        }));
+      },
+
+      reinstateParticipant: (sessionId, participantId, now = Date.now()) => {
+        const session = getSession(get().sessions, sessionId);
+        if (!session || session.status !== "running") return;
+        const participant = session.participants.find(
+          (item) => item.id === participantId,
+        );
+        if (!participant || participant.status !== "eliminated") return;
+
+        const event = createEvent(
+          { type: "participant-reinstated", participantId },
+          now,
+        );
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            participants: current.participants.map((item) =>
+              item.id === participantId
+                ? {
+                    ...item,
+                    status: "active",
+                    eliminatedAtLevel: null,
+                    finishPlace: null,
+                  }
+                : item,
+            ),
+            events: [...current.events, event],
+            updatedAt: now,
+          })),
+        }));
+      },
+
+      pauseTournament: (sessionId, now = Date.now()) => {
+        const session = getSession(get().sessions, sessionId);
+        if (
+          !session ||
+          session.status !== "running" ||
+          session.timer.isPaused
+        ) {
+          return;
+        }
+
+        const recovered = recoverSessionTimer(session, now);
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            timer: { ...recovered.timer, isPaused: true, updatedAt: now },
+            updatedAt: now,
+          })),
+        }));
+      },
+
+      resumeTournament: (sessionId, now = Date.now()) => {
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (session) => {
+            if (
+              session.status !== "running" ||
+              !session.timer.isPaused ||
+              session.timer.secondsRemaining <= 0
+            ) {
+              return session;
+            }
+
+            return {
+              ...session,
+              timer: { ...session.timer, isPaused: false, updatedAt: now },
+              updatedAt: now,
+            };
+          }),
+        }));
+      },
+
+      setTournamentTimer: (sessionId, updates, now = Date.now()) => {
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (session) => {
+            if (session.status !== "running") return session;
+
+            const rowCount = session.settings.blindStructure.rows.length;
+            const currentRowIndex =
+              updates.currentRowIndex === undefined
+                ? session.timer.currentRowIndex
+                : updates.currentRowIndex;
+            const secondsRemaining =
+              updates.secondsRemaining === undefined
+                ? session.timer.secondsRemaining
+                : updates.secondsRemaining;
+
+            if (
+              !Number.isSafeInteger(currentRowIndex) ||
+              currentRowIndex < 0 ||
+              currentRowIndex >= rowCount ||
+              !Number.isSafeInteger(secondsRemaining) ||
+              secondsRemaining < 0
+            ) {
+              return session;
+            }
+
+            return {
+              ...session,
+              timer: {
+                ...session.timer,
+                currentRowIndex,
+                secondsRemaining,
+                updatedAt: now,
+              },
+              updatedAt: now,
+            };
+          }),
+        }));
+      },
+
+      advanceTournamentRow: (sessionId, now = Date.now()) => {
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (session) => {
+            if (session.status !== "running") return session;
+
+            const rows = session.settings.blindStructure.rows;
+            if (rows.length === 0) return session;
+            const nextIndex = session.timer.currentRowIndex + 1;
+            if (nextIndex >= rows.length) {
+              return {
+                ...session,
+                timer: {
+                  ...session.timer,
+                  secondsRemaining: 0,
+                  isPaused: true,
+                  updatedAt: now,
+                },
+                updatedAt: now,
+              };
+            }
+
+            return {
+              ...session,
+              timer: {
+                currentRowIndex: nextIndex,
+                secondsRemaining: rows[nextIndex].duration * 60,
+                isPaused: session.timer.isPaused,
+                updatedAt: now,
+              },
+              updatedAt: now,
+            };
+          }),
+        }));
+      },
+
+      completeTournament: (sessionId, now = Date.now()) => {
+        const session = getSession(get().sessions, sessionId);
+        if (!session || session.status !== "running") return;
+
+        const event = createEvent({ type: "tournament-completed" }, now);
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            status: "completed",
+            timer: { ...current.timer, isPaused: true, updatedAt: now },
+            events: [...current.events, event],
+            completedAt: now,
+            updatedAt: now,
+          })),
+        }));
+      },
+
+      restoreRunningSessions: (now = Date.now()) => {
+        set((state) => {
+          let changed = false;
+          const sessions = state.sessions.map((session) => {
+            const recovered = recoverSessionTimer(session, now);
+            if (recovered !== session) changed = true;
+            return recovered;
+          });
+          return changed ? { sessions } : state;
+        });
+      },
+
+      setHasHydrated: (hydrated) => {
+        persistenceReady = hydrated;
+        set({ _hasHydrated: hydrated });
+      },
+    }),
+    {
+      name: STORE_NAME,
+      version: STORE_VERSION,
+      storage: createSafeJSONStorage<PersistedTournamentState>(
+        () => persistenceReady,
+      ),
+      skipHydration: true,
+      partialize: (state) => ({
+        templates: state.templates,
+        sessions: state.sessions,
+        activeSessionId: state.activeSessionId,
+      }),
+      migrate: (persistedState, version) =>
+        migrateTournamentStore(persistedState, version),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...migrateTournamentStore(persistedState, STORE_VERSION),
+      }),
+      onRehydrateStorage: () => (state) => {
+        state?.restoreRunningSessions();
+        state?.setHasHydrated(true);
+      },
+    },
+  ),
+);
+
+export function getTournamentPrizePool(session: TournamentSession): number {
+  return calculateTournamentPrizePool(session.participants);
+}
