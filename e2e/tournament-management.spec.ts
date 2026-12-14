@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 async function createTournament(
   page: Page,
@@ -86,16 +86,16 @@ test.describe("Адаптивность турнирного менеджера"
       await addPlayer.click();
 
       await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
-      await expect(page.getByRole("heading", { name: "Блайнды" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Блайнды" }),
+      ).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Настроить сетку вручную" }),
       ).toBeVisible();
       await expectNoHorizontalOverflow(page, "создание турнира · блайнды");
 
       await page.getByRole("button", { name: /Далее: Ребаи и аддоны/ }).click();
-      await expect(
-        page.getByLabel("Ребаи доступны до уровня"),
-      ).toBeVisible();
+      await expect(page.getByLabel("Ребаи доступны до уровня")).toBeVisible();
       await expect(
         page.getByLabel("Аддон в перерыве после уровня"),
       ).toBeVisible();
@@ -105,7 +105,9 @@ test.describe("Адаптивность турнирного менеджера"
       const payoutInput = page.getByLabel("Процент 1 места");
       await expect(payoutInput).toBeVisible();
       await expectInsideViewport(page, payoutInput, width);
-      const payoutRow = payoutInput.locator("xpath=ancestor::div[contains(@class,'rounded-xl')][1]");
+      const payoutRow = payoutInput.locator(
+        "xpath=ancestor::div[contains(@class,'rounded-xl')][1]",
+      );
       const payoutRowDimensions = await payoutRow.evaluate((element) => ({
         clientWidth: element.clientWidth,
         scrollWidth: element.scrollWidth,
@@ -133,7 +135,9 @@ test.describe("Адаптивность турнирного менеджера"
       await expect(sidebar).toBeVisible();
       await expect(page.getByTestId("tournament-summary-stats")).toBeVisible();
       await expect(page.getByTestId("tournament-payouts-panel")).toBeVisible();
-      await expect(page.getByTestId("tournament-participants-panel")).toBeVisible();
+      await expect(
+        page.getByTestId("tournament-participants-panel"),
+      ).toBeVisible();
       await expectNoHorizontalOverflow(page, "управление турниром");
 
       const [timerBox, sidebarBox] = await Promise.all([
@@ -143,9 +147,7 @@ test.describe("Адаптивность турнирного менеджера"
       if (!timerBox || !sidebarBox) {
         throw new Error("Таймер и панель управления должны иметь размеры");
       }
-      expect(sidebarBox.y).toBeGreaterThan(
-        timerBox.y + timerBox.height - 1,
-      );
+      expect(sidebarBox.y).toBeGreaterThan(timerBox.y + timerBox.height - 1);
 
       const timerControls = page.getByTestId("timer-control-buttons");
       const pauseButton = timerControls.getByRole("button", {
@@ -191,7 +193,9 @@ test.describe("Экран запущенного турнира", () => {
     await expect(page.getByTestId("timer-wide-small-blind")).toBeHidden();
     await expect(sidebar).toBeVisible();
     await expect(page.getByTestId("tournament-payouts-panel")).toBeVisible();
-    await expect(page.getByTestId("tournament-participants-panel")).toBeVisible();
+    await expect(
+      page.getByTestId("tournament-participants-panel"),
+    ).toBeVisible();
 
     const mobileTimerBox = await timer.boundingBox();
     const mobileSidebarBox = await sidebar.boundingBox();
