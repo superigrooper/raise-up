@@ -44,7 +44,6 @@ function createId(prefix: string): string {
 
 function cloneSettings(settings: TournamentSettings): TournamentSettings {
   return {
-    currency: settings.currency,
     buyIn: { ...settings.buyIn },
     rebuy: { ...settings.rebuy },
     addon: { ...settings.addon },
