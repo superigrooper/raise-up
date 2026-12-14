@@ -169,7 +169,7 @@ export default function TournamentSessionPage() {
     <div
       className={`min-h-screen w-full px-3 py-4 md:px-6 md:py-6 ${getThemeClass(theme)}`}
     >
-      <main className="mx-auto flex w-full max-w-screen-2xl flex-col gap-4">
+      <main className="mx-auto flex w-full max-w-[1920px] flex-col gap-4">
         <header className="hidden items-center justify-between gap-4 lg:flex">
           <div className="min-w-0">
             <Link
@@ -196,13 +196,13 @@ export default function TournamentSessionPage() {
           )}
         </header>
 
-        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:gap-5">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:gap-5 2xl:grid-cols-[minmax(0,1.65fr)_minmax(480px,0.9fr)] 2xl:gap-6">
           <section
             data-testid="timer-card"
-            className="flex w-full min-w-0 flex-col items-center rounded-xl border border-gray-200 bg-white p-5 shadow-lg transition-all duration-300 navy:border-slate-800 navy:bg-[#121224] sm:p-6"
+            className="flex w-full min-w-0 flex-col items-center rounded-xl border border-gray-200 bg-white p-5 shadow-lg transition-all duration-300 navy:border-slate-800 navy:bg-[#121224] sm:p-6 2xl:min-h-[650px] 2xl:justify-between 2xl:p-8"
           >
-            <div className="mb-3 flex w-full flex-col items-center gap-1">
-              <div className="max-w-full truncate text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500">
+            <div className="mb-3 flex w-full flex-col items-center gap-1 2xl:flex-row 2xl:items-center 2xl:justify-between">
+              <div className="max-w-full truncate text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500 2xl:text-left">
                 {session.name}
               </div>
               <a
@@ -238,36 +238,86 @@ export default function TournamentSessionPage() {
                 : "СТРУКТУРА ЗАВЕРШЕНА"}
             </div>
 
-            <div className="my-4 text-center text-4xl font-extrabold leading-tight tracking-tight text-gray-900 navy:text-slate-100 sm:text-5xl">
-              {currentRow
-                ? currentRow.isBreak
-                  ? "ОТДЫХ"
-                  : `${formatNumber(Number(currentRow.sb))} / ${formatNumber(Number(currentRow.bb))}`
-                : "—"}
-            </div>
+            <div className="w-full 2xl:grid 2xl:min-h-[300px] 2xl:flex-1 2xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)_minmax(0,0.85fr)] 2xl:items-center 2xl:gap-5">
+              <div
+                data-testid="timer-wide-small-blind"
+                className="hidden min-w-0 flex-col items-center justify-center 2xl:flex"
+              >
+                <span className="text-sm font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400">
+                  Малый блайнд
+                </span>
+                <span className="mt-2 text-[clamp(3.5rem,4vw,6.5rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100">
+                  {currentRow && !currentRow.isBreak
+                    ? formatNumber(Number(currentRow.sb))
+                    : "—"}
+                </span>
+              </div>
 
-            <div className="mb-6 flex min-h-6 flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-base font-semibold">
-              <span className="text-yellow-600 navy:text-amber-500">
-                {currentRow
-                  ? currentRow.isBreak
-                    ? `Длительность: ${currentRow.duration} мин`
-                    : Number(currentRow.ante) > 0
-                      ? `Анте: ${formatNumber(Number(currentRow.ante))}`
-                      : "Без анте"
-                  : ""}
-              </span>
+              <div className="flex min-w-0 flex-col items-center justify-center text-center">
+                <div className="my-4 text-center text-4xl font-extrabold leading-tight tracking-tight text-gray-900 navy:text-slate-100 sm:text-5xl 2xl:hidden">
+                  {currentRow
+                    ? currentRow.isBreak
+                      ? "ОТДЫХ"
+                      : `${formatNumber(Number(currentRow.sb))} / ${formatNumber(Number(currentRow.bb))}`
+                    : "—"}
+                </div>
+
+                <div className="mb-6 flex min-h-6 flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-base font-semibold 2xl:mb-3">
+                  <span className="text-yellow-600 navy:text-amber-500 2xl:text-lg">
+                    {currentRow
+                      ? currentRow.isBreak
+                        ? `Длительность: ${currentRow.duration} мин`
+                        : Number(currentRow.ante) > 0
+                          ? `Анте: ${formatNumber(Number(currentRow.ante))}`
+                          : "Без анте"
+                      : ""}
+                  </span>
+                </div>
+
+                <div
+                  data-testid="timer-clock"
+                  className="mb-6 select-none whitespace-nowrap font-mono text-7xl font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] md:text-8xl 2xl:mb-0 2xl:text-[clamp(6rem,7vw,10rem)]"
+                >
+                  {formatTime(remainingSeconds)}
+                </div>
+              </div>
+
+              <div
+                data-testid="timer-wide-big-blind"
+                className="hidden min-w-0 flex-col items-center justify-center 2xl:flex"
+              >
+                <span className="text-sm font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400">
+                  Большой блайнд
+                </span>
+                <span className="mt-2 text-[clamp(3.5rem,4vw,6.5rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100">
+                  {currentRow && !currentRow.isBreak
+                    ? formatNumber(Number(currentRow.bb))
+                    : "—"}
+                </span>
+              </div>
             </div>
 
             <div
-              data-testid="timer-clock"
-              className="mb-6 select-none font-mono text-7xl font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] md:text-8xl"
+              data-testid="timer-next-level"
+              className="mt-8 w-full max-w-xl space-y-3 border-t border-gray-200 pt-5 text-sm text-gray-500 transition-all navy:border-slate-900/60 navy:text-slate-400 2xl:mt-5 2xl:max-w-none"
             >
-              {formatTime(remainingSeconds)}
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3 navy:border-slate-900/30 navy:bg-[#0b0b14]/40">
+                <span className="font-medium tracking-wide">
+                  Следующий уровень:
+                </span>
+                <span className="text-right text-xl font-extrabold text-gray-900 transition-all navy:text-slate-200">
+                  {nextRow
+                    ? nextRow.isBreak
+                      ? "ПЕРЕРЫВ"
+                      : `${formatNumber(Number(nextRow.sb))} / ${formatNumber(Number(nextRow.bb))}`
+                    : "Финальный раунд"}
+                </span>
+              </div>
             </div>
 
             <div
               data-testid="timer-control-buttons"
-              className="flex w-full max-w-xl gap-2 sm:gap-4"
+              className="flex w-full max-w-xl gap-2 sm:gap-4 2xl:max-w-3xl"
             >
               <button
                 type="button"
@@ -304,31 +354,16 @@ export default function TournamentSessionPage() {
                 След. Ур.
               </button>
             </div>
-
-            <div
-              data-testid="timer-next-level"
-              className="mt-8 w-full max-w-xl space-y-3 border-t border-gray-200 pt-5 text-sm text-gray-500 transition-all navy:border-slate-900/60 navy:text-slate-400"
-            >
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3 navy:border-slate-900/30 navy:bg-[#0b0b14]/40">
-                <span className="font-medium tracking-wide">
-                  Следующий уровень:
-                </span>
-                <span className="text-right text-xl font-extrabold text-gray-900 transition-all navy:text-slate-200">
-                  {nextRow
-                    ? nextRow.isBreak
-                      ? "ПЕРЕРЫВ"
-                      : `${formatNumber(Number(nextRow.sb))} / ${formatNumber(Number(nextRow.bb))}`
-                    : "Финальный раунд"}
-                </span>
-              </div>
-            </div>
           </section>
 
           <aside
             data-testid="tournament-management-sidebar"
             className="hidden min-w-0 flex-col gap-3 lg:flex"
           >
-            <div className="grid grid-cols-3 gap-2">
+            <div
+              data-testid="tournament-summary-stats"
+              className="grid grid-cols-3 gap-2 2xl:gap-3"
+            >
               <div className={panelClass}>
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
                   Призовой фонд
@@ -357,15 +392,29 @@ export default function TournamentSessionPage() {
               </div>
             </div>
 
-            {session.status === "running" && (
-              <button
-                type="button"
-                onClick={finish}
-                className="w-full rounded-xl border border-red-300 px-4 py-2.5 text-sm font-bold text-red-600 transition-colors hover:bg-red-50 navy:border-red-900 navy:text-red-300 navy:hover:bg-red-950/30"
-              >
-                Завершить турнир
-              </button>
-            )}
+            <section
+              data-testid="tournament-payouts-panel"
+              className={panelClass}
+            >
+              <h2 className="font-bold text-gray-900 navy:text-slate-100">
+                Призовые места
+              </h2>
+              <div className="mt-2 divide-y divide-gray-100 navy:divide-slate-800">
+                {session.settings.payouts.rows.map((row, index) => (
+                  <div
+                    key={row.place}
+                    className="flex items-center justify-between py-1.5 text-xs"
+                  >
+                    <span>
+                      {row.place} место · {row.percentage}%
+                    </span>
+                    <strong className="tabular-nums">
+                      {formatNumber(payoutAmounts[index] ?? 0)}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            </section>
 
             {availability.canRegisterLate && (
               <section className={panelClass}>
@@ -397,7 +446,10 @@ export default function TournamentSessionPage() {
               </section>
             )}
 
-            <section className={`${panelClass} min-h-0 flex-1`}>
+            <section
+              data-testid="tournament-participants-panel"
+              className={`${panelClass} min-h-0 flex-1`}
+            >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-bold text-gray-900 navy:text-slate-100">
                   Участники
@@ -507,27 +559,6 @@ export default function TournamentSessionPage() {
                     </div>
                   );
                 })}
-              </div>
-            </section>
-
-            <section className={panelClass}>
-              <h2 className="font-bold text-gray-900 navy:text-slate-100">
-                Призовые места
-              </h2>
-              <div className="mt-2 divide-y divide-gray-100 navy:divide-slate-800">
-                {session.settings.payouts.rows.map((row, index) => (
-                  <div
-                    key={row.place}
-                    className="flex items-center justify-between py-1.5 text-xs"
-                  >
-                    <span>
-                      {row.place} место · {row.percentage}%
-                    </span>
-                    <strong className="tabular-nums">
-                      {formatNumber(payoutAmounts[index] ?? 0)}
-                    </strong>
-                  </div>
-                ))}
               </div>
             </section>
 

@@ -45,11 +45,62 @@ test.describe("Экран запущенного турнира", () => {
     ).toBeHidden();
     await expect(page.getByTestId("timer-card")).toBeVisible();
     await expect(page.getByTestId("timer-clock")).toBeVisible();
+    await expect(page.getByTestId("timer-wide-small-blind")).toBeHidden();
 
     await page.setViewportSize({ width: 1024, height: 900 });
     await expect(
       page.getByTestId("tournament-management-sidebar"),
     ).toBeVisible();
+    await expect(page.getByTestId("timer-wide-small-blind")).toBeHidden();
+
+    await page.setViewportSize({ width: 1536, height: 900 });
+    await expect(page.getByTestId("timer-wide-small-blind")).toBeVisible();
+  });
+
+  test("на широком экране совмещает ТВ-компоновку таймера с информацией о турнире", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await createTournament(page);
+
+    await expect(page.getByTestId("timer-wide-small-blind")).toBeVisible();
+    await expect(page.getByTestId("timer-wide-big-blind")).toBeVisible();
+    await expect(page.getByTestId("timer-clock")).toBeVisible();
+
+    const sidebar = page.getByTestId("tournament-management-sidebar");
+    const summary = page.getByTestId("tournament-summary-stats");
+    const payouts = page.getByTestId("tournament-payouts-panel");
+    const participants = page.getByTestId("tournament-participants-panel");
+
+    await expect(summary).toBeVisible();
+    await expect(payouts).toBeVisible();
+    await expect(participants).toBeVisible();
+
+    const summaryBox = await summary.boundingBox();
+    const payoutsBox = await payouts.boundingBox();
+    const participantsBox = await participants.boundingBox();
+    if (!summaryBox || !payoutsBox || !participantsBox) {
+      throw new Error("Блоки турнирной информации должны иметь размеры");
+    }
+
+    expect(payoutsBox.y).toBeGreaterThan(
+      summaryBox.y + summaryBox.height - 1,
+    );
+    expect(participantsBox.y).toBeGreaterThan(
+      payoutsBox.y + payoutsBox.height - 1,
+    );
+    await expect(
+      sidebar.getByRole("button", {
+        name: "Завершить турнир",
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", {
+        name: "Завершить турнир",
+        exact: true,
+      }),
+    ).toHaveCount(1);
   });
 
   test("разрешает аддон после нечётного уровня и создаёт для него перерыв", async ({
