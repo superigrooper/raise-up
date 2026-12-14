@@ -584,7 +584,7 @@ export default function NewTournamentPage() {
 
         {activeStep === 1 && (
           <section className={panelClass}>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
               <label>
                 <span className={labelClass}>Готовая структура</span>
                 <select
@@ -625,7 +625,7 @@ export default function NewTournamentPage() {
                 </p>
               </div>
             </div>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-5 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <span className={labelClass}>Начальный большой блайнд</span>
                 <NumberStepper
@@ -738,7 +738,7 @@ export default function NewTournamentPage() {
                 Использовать анте
               </span>
             </label>
-            <div className="mt-5 overflow-hidden rounded-xl border border-gray-200 navy:border-slate-700">
+            <div className="mt-5 min-w-0 max-w-full overflow-hidden rounded-xl border border-gray-200 navy:border-slate-700">
               <div className="flex flex-wrap items-center justify-between gap-2 bg-gray-50 px-3 py-3 navy:bg-slate-900">
                 <h3 className="text-sm font-bold text-gray-800 navy:text-slate-100">
                   Предварительный просмотр структуры
@@ -748,8 +748,8 @@ export default function NewTournamentPage() {
                   {settings.blindStructure.rows.length} строк
                 </span>
               </div>
-              <div className="max-h-80 overflow-auto">
-                <table className="w-full text-left text-xs">
+              <div className="max-h-80 min-w-0 max-w-full overflow-x-auto overflow-y-auto">
+                <table className="w-full min-w-[360px] text-left text-xs">
                   <thead className="sticky top-0 bg-white text-gray-500 navy:bg-[#121224] navy:text-slate-400">
                     <tr>
                       <th className="px-3 py-2">Уровень</th>
@@ -1204,7 +1204,7 @@ export default function NewTournamentPage() {
                         ),
                       )
                     }
-                    className="col-span-2 col-start-1 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+                    wrapperClassName="col-span-2 col-start-1 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1"
                   />
                   <span className="col-start-2 row-start-1 whitespace-nowrap text-right text-sm font-semibold text-gray-700 navy:text-slate-200 sm:col-start-3">
                     {formatMoney(payoutAmounts[index] ?? 0)}

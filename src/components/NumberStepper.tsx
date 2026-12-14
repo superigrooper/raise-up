@@ -9,6 +9,7 @@ interface NumberStepperProps {
   step?: number;
   onChange: (value: string) => void;
   className?: string;
+  wrapperClassName?: string;
   disabled?: boolean;
 }
 
@@ -32,6 +33,7 @@ export default function NumberStepper({
   step = 1,
   onChange,
   className = "",
+  wrapperClassName = "",
   disabled = false,
 }: NumberStepperProps) {
   const numericValue = Number(value);
@@ -55,7 +57,7 @@ export default function NumberStepper({
   };
 
   return (
-    <div className="flex w-full min-w-0 items-stretch">
+    <div className={`flex w-full min-w-0 items-stretch ${wrapperClassName}`}>
       <button
         type="button"
         disabled={disabled || !hasValidValue || numericValue <= min}
