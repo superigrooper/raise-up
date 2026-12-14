@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 
 const mainRoutes = [
   {
+    path: "/tournaments",
+    heading: /Мои турниры/,
+  },
+  {
     path: "/timer",
     testId: "timer-level",
   },
@@ -65,8 +69,9 @@ test.describe("Навигация приложения", () => {
       const page = await context.newPage();
       await page.goto("/");
 
-      await expect(page.locator("main a[href]")).toHaveCount(7);
-      await expect(page.locator('main a[href="/timer"]')).toBeVisible();
+      await expect(page.locator("main a[href]")).toHaveCount(8);
+      await expect(page.locator('main a[href="/tournaments"]')).toBeVisible();
+    await expect(page.locator('main a[href="/timer"]')).toBeVisible();
       await expect(page.locator('main a[href="/horse"]')).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Темно: темная тема" }),
@@ -186,13 +191,13 @@ test.describe("Навигация приложения", () => {
     }
   });
 
-  test("главная страница показывает все семь основных разделов", async ({
+  test("главная страница показывает все восемь основных разделов", async ({
     page,
   }) => {
     await page.goto("/");
 
     const cards = page.locator("main a[href]");
-    await expect(cards).toHaveCount(7);
+    await expect(cards).toHaveCount(8);
 
     await expect(page.locator('main a[href="/timer"]')).toBeVisible();
     await expect(page.locator('main a[href="/registration"]')).toBeVisible();
@@ -231,6 +236,39 @@ test.describe("Навигация приложения", () => {
       await expect(page.locator('main a[href="/timer"]')).toBeVisible();
     });
   }
+
+
+  test("мастер настройки создаёт и запускает турнир из черновика", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.removeItem("raise-up-tournaments");
+    });
+    await page.goto("/tournaments");
+
+    await page.getByRole("link", { name: /Создать турнир/ }).first().click();
+    await expect(page).toHaveURL(/\/tournaments\/new/);
+    await expect(
+      page.getByRole("heading", { name: "Создание турнира" }),
+    ).toBeVisible();
+
+    await page.getByPlaceholder("Имя игрока").fill("Анна");
+    await page.getByRole("button", { name: "+ Добавить игрока" }).click();
+    await page.getByPlaceholder("Имя игрока").fill("Борис");
+    await page.getByRole("button", { name: "+ Добавить игрока" }).click();
+
+    await page.getByRole("button", { name: "Далее: Блайнды" }).click();
+    await page.getByRole("button", { name: "Далее: Ребаи и аддоны" }).click();
+    await page.getByRole("button", { name: "Далее: Выплаты" }).click();
+    await page.getByRole("button", { name: "Далее: Проверка" }).click();
+
+    await expect(page.getByText("Призовой фонд сейчас").first()).toBeVisible();
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+
+    await expect(page).toHaveURL(/\/tournaments\/tournament-/);
+    await expect(page.getByRole("heading", { name: "Новый турнир" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Участники" })).toBeVisible();
+    await expect(page.getByText("Анна")).toBeVisible();
+    await expect(page.getByText("Борис")).toBeVisible();
+  });
 
   test("верхняя панель открывает справку и возвращает на главную", async ({
     page,

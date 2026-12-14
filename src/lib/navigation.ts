@@ -2,8 +2,14 @@ import type { Navigation } from "@/types/poker";
 
 export const navigation: Navigation[] = [
   {
+    title: "🏆 Создать турнир",
+    desc: "Единая настройка турнира: игроки, блайнды, ребаи, аддоны и призовые выплаты.",
+    path: "/tournaments",
+    color: "hover:border-[#e94560]",
+  },
+  {
     title: "⏱️ Турнирный таймер",
-    desc: "Управление блайндами, анте и перерывами. Полноэкранный режим для ТВ-экранов.",
+    desc: "Отдельный таймер блайндов, анте и перерывов. Полноэкранный режим для ТВ-экранов.",
     path: "/timer",
     color: "hover:border-[#e94560]",
   },

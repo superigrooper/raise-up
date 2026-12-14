@@ -203,7 +203,14 @@ export function validateTournamentForStart(
       settings.addon.chips <= 0 ||
       settings.addon.availableDuringBreakAfterLevel === null ||
       !Number.isSafeInteger(settings.addon.availableDuringBreakAfterLevel) ||
-      settings.addon.availableDuringBreakAfterLevel < 1)
+      settings.addon.availableDuringBreakAfterLevel < 1 ||
+      !settings.blindStructure.rows.some((row, index) =>
+        isBreakAfterLevel(
+          settings.blindStructure.rows,
+          index,
+          settings.addon.availableDuringBreakAfterLevel,
+        ),
+      ))
   ) {
     errors.push("Проверьте настройки аддона и уровень его доступности.");
   }
@@ -211,7 +218,10 @@ export function validateTournamentForStart(
     settings.lateRegistration.enabled &&
     settings.lateRegistration.availableThroughLevel !== null &&
     (!Number.isSafeInteger(settings.lateRegistration.availableThroughLevel) ||
-      settings.lateRegistration.availableThroughLevel < 1)
+      settings.lateRegistration.availableThroughLevel < 1 ||
+      !gameLevels.some(
+        (level) => level === settings.lateRegistration.availableThroughLevel,
+      ))
   ) {
     errors.push(
       "Уровень закрытия поздней регистрации должен быть не меньше 1.",

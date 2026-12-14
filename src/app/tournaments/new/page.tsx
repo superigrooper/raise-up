@@ -1,0 +1,1189 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Footer from "@/components/Footer";
+import NumberStepper from "@/components/NumberStepper";
+import { defaultPresets } from "@/db/presets";
+import {
+  calculatePayoutAmounts,
+  getPayoutRows,
+  normalizePayoutRows,
+  payoutProfiles,
+  rebalancePayoutRows,
+} from "@/lib/tournamentPayouts";
+import { createDefaultTournamentSettings } from "@/lib/tournamentDefaults";
+import { usePokerStore } from "@/store/usePokerStore";
+import { useTournamentStore } from "@/store/useTournamentStore";
+import type {
+  PayoutProfileId,
+  TournamentSettings,
+} from "@/types/tournament";
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import generateBlindsGrid from "@/utils/generateBlindsGrid";
+import getThemeClass from "@/utils/getThemeClass";
+import { validateTournamentForStart } from "@/lib/tournamentModel";
+
+const steps = [
+  { title: "Игроки", subtitle: "Основная информация и регистрация" },
+  { title: "Блайнды", subtitle: "Выбор и настройка структуры" },
+  { title: "Ребаи и аддоны", subtitle: "Правила дополнительных покупок" },
+  { title: "Выплаты", subtitle: "Призовой фонд и призовые места" },
+  { title: "Проверка", subtitle: "Сводка и запуск турнира" },
+] as const;
+
+function formatNumber(value: number): string {
+  return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(
+    value,
+  );
+}
+
+function formatMoney(value: number, currency: string): string {
+  return `${formatNumber(value)} ${currency}`.trim();
+}
+
+function cloneSettings(settings: TournamentSettings): TournamentSettings {
+  return {
+    ...settings,
+    buyIn: { ...settings.buyIn },
+    rebuy: { ...settings.rebuy },
+    addon: { ...settings.addon },
+    lateRegistration: { ...settings.lateRegistration },
+    blindStructure: {
+      config: { ...settings.blindStructure.config },
+      customBlindValues: settings.blindStructure.customBlindValues,
+      rows: settings.blindStructure.rows.map((row) => ({ ...row })),
+    },
+    payouts: {
+      ...settings.payouts,
+      rows: settings.payouts.rows.map((row) => ({ ...row })),
+    },
+  };
+}
+
+function getGameLevels(rows: TournamentRow[]): number[] {
+  return rows.flatMap((row) =>
+    !row.isBreak && typeof row.levelNum === "number" ? [row.levelNum] : [],
+  );
+}
+
+function getLevelsWithFollowingBreak(rows: TournamentRow[]): number[] {
+  return rows.flatMap((row, index) => {
+    if (row.isBreak) return [];
+    const next = rows[index + 1];
+    return next?.isBreak && typeof row.levelNum === "number"
+      ? [row.levelNum]
+      : [];
+  });
+}
+
+function updateBlindConfig(
+  settings: TournamentSettings,
+  config: TournamentConfig,
+): TournamentSettings {
+  return {
+    ...settings,
+    blindStructure: {
+      config: { ...config },
+      customBlindValues: settings.blindStructure.customBlindValues,
+      rows: generateBlindsGrid(
+        config,
+        settings.blindStructure.customBlindValues,
+      ).tempGrid,
+    },
+  };
+}
+
+export default function NewTournamentPage() {
+  const router = useRouter();
+  const theme = usePokerStore((state) => state.theme);
+  const legacyCustomPresets = usePokerStore((state) => state.customPresets);
+  const hasHydrated = useTournamentStore((state) => state._hasHydrated);
+  const sessions = useTournamentStore((state) => state.sessions);
+  const createDraft = useTournamentStore((state) => state.createDraft);
+  const updateDraft = useTournamentStore((state) => state.updateDraft);
+  const addDraftParticipant = useTournamentStore(
+    (state) => state.addDraftParticipant,
+  );
+  const updateDraftParticipant = useTournamentStore(
+    (state) => state.updateDraftParticipant,
+  );
+  const removeDraftParticipant = useTournamentStore(
+    (state) => state.removeDraftParticipant,
+  );
+  const saveTemplate = useTournamentStore((state) => state.saveTemplate);
+  const startTournament = useTournamentStore((state) => state.startTournament);
+  const draftInitializedRef = useRef(false);
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [activeStep, setActiveStep] = useState(0);
+  const [newPlayerName, setNewPlayerName] = useState("");
+  const [errors, setErrors] = useState<string[]>([]);
+  const [feedback, setFeedback] = useState("");
+  const session = useTournamentStore((state) =>
+    draftId ? state.sessions.find((item) => item.id === draftId) : undefined,
+  );
+  const settings = session?.settings;
+  const players = session?.participants ?? [];
+
+  useEffect(() => {
+    if (!hasHydrated || draftInitializedRef.current) return;
+    draftInitializedRef.current = true;
+
+    const requestedDraftId = new URLSearchParams(window.location.search).get(
+      "draft",
+    );
+    const requestedDraft = requestedDraftId
+      ? useTournamentStore
+          .getState()
+          .sessions.find(
+            (item) =>
+              item.id === requestedDraftId && item.status === "draft",
+          )
+      : undefined;
+
+    if (requestedDraft) {
+      setDraftId(requestedDraft.id);
+      return;
+    }
+
+    const initialSettings = createDefaultTournamentSettings();
+    const id = createDraft(
+      { name: "Новый турнир", settings: initialSettings },
+      Date.now(),
+    );
+    setDraftId(id);
+  }, [createDraft, hasHydrated]);
+
+  const updateSettings = useCallback(
+    (updater: (current: TournamentSettings) => TournamentSettings) => {
+      if (!draftId) return;
+      const current = useTournamentStore
+        .getState()
+        .sessions.find((item) => item.id === draftId);
+      if (!current || current.status !== "draft") return;
+      updateDraft(draftId, { settings: updater(cloneSettings(current.settings)) });
+    },
+    [draftId, updateDraft],
+  );
+
+  useEffect(() => {
+    if (!draftId || !settings?.payouts.auto) return;
+    const nextRows = getPayoutRows(players.length, settings.payouts.profile as Exclude<PayoutProfileId, "custom">);
+    const currentRows = settings.payouts.rows;
+    if (JSON.stringify(nextRows) === JSON.stringify(currentRows)) return;
+    updateSettings((current) => ({
+      ...current,
+      payouts: { ...current.payouts, rows: nextRows },
+    }));
+  }, [draftId, players.length, settings?.payouts.auto, settings?.payouts.profile, settings?.payouts.rows, updateSettings]);
+
+  const prizePool = useMemo(
+    () =>
+      players.reduce(
+        (total, player) =>
+          total +
+          player.entries.reduce(
+            (sum, entry) => sum + Math.max(0, entry.amount),
+            0,
+          ),
+        0,
+      ),
+    [players],
+  );
+  const payoutAmounts = useMemo(
+    () => (settings ? calculatePayoutAmounts(prizePool, settings.payouts.rows) : []),
+    [prizePool, settings],
+  );
+  const gameLevels = useMemo(
+    () => getGameLevels(settings?.blindStructure.rows ?? []),
+    [settings?.blindStructure.rows],
+  );
+  const levelsWithBreak = useMemo(
+    () => getLevelsWithFollowingBreak(settings?.blindStructure.rows ?? []),
+    [settings?.blindStructure.rows],
+  );
+  const validationErrors = useMemo(
+    () =>
+      settings
+        ? validateTournamentForStart(session?.name ?? "", settings, players)
+        : [],
+    [players, session?.name, settings],
+  );
+
+  const updateName = (name: string) => {
+    if (draftId) updateDraft(draftId, { name });
+  };
+
+  const addPlayer = () => {
+    const name = newPlayerName.trim();
+    if (!name || !draftId) return;
+    addDraftParticipant(draftId, name);
+    setNewPlayerName("");
+  };
+
+  const chooseStandardStructure = (presetId: string) => {
+    const preset = defaultPresets.find((item) => item.id === presetId);
+    if (!preset) return;
+    updateSettings((current) => ({
+      ...updateBlindConfig(current, preset.config),
+      blindStructure: {
+        ...updateBlindConfig(current, preset.config).blindStructure,
+        customBlindValues: false,
+      },
+    }));
+  };
+
+  const chooseCustomStructure = (presetId: string) => {
+    const preset = legacyCustomPresets.find((item) => item.id === presetId);
+    if (!preset) return;
+    updateSettings((current) => ({
+      ...current,
+      blindStructure: {
+        config: { ...preset.config },
+        customBlindValues: preset.customBlindValues,
+        rows: preset.grid.map((row) => ({ ...row })),
+      },
+    }));
+  };
+
+  const changeBlindConfig = <K extends keyof TournamentConfig,>(
+    key: K,
+    value: TournamentConfig[K],
+  ) => {
+    updateSettings((current) => {
+      const config = { ...current.blindStructure.config, [key]: value };
+      return updateBlindConfig(current, config);
+    });
+  };
+
+  const changeProfile = (profile: Exclude<PayoutProfileId, "custom">) => {
+    updateSettings((current) => ({
+      ...current,
+      payouts: {
+        profile,
+        auto: true,
+        rows: getPayoutRows(players.length, profile),
+      },
+    }));
+  };
+
+  const changePercentage = (index: number, percentage: number) => {
+    updateSettings((current) => ({
+      ...current,
+      payouts: {
+        profile: "custom",
+        auto: false,
+        rows: rebalancePayoutRows(
+          current.payouts.rows,
+          index,
+          percentage,
+        ),
+      },
+    }));
+  };
+
+  const addPayoutPlace = () => {
+    if (!settings || settings.payouts.rows.length >= Math.min(10, players.length)) return;
+    const nextRows = [
+      ...settings.payouts.rows,
+      { place: settings.payouts.rows.length + 1, percentage: 0 },
+    ];
+    updateSettings((current) => ({
+      ...current,
+      payouts: { profile: "custom", auto: false, rows: normalizePayoutRows(nextRows) },
+    }));
+  };
+
+  const removePayoutPlace = (index: number) => {
+    if (!settings || settings.payouts.rows.length <= 1) return;
+    const nextRows = settings.payouts.rows.filter((_, rowIndex) => rowIndex !== index);
+    updateSettings((current) => ({
+      ...current,
+      payouts: { profile: "custom", auto: false, rows: normalizePayoutRows(nextRows) },
+    }));
+  };
+
+  const goNext = () => {
+    setErrors([]);
+    if (activeStep === 0 && !session?.name.trim()) {
+      setErrors(["Укажите название турнира."]);
+      return;
+    }
+    if (activeStep === 1 && gameLevels.length === 0) {
+      setErrors(["В структуре должен быть хотя бы один игровой уровень."]);
+      return;
+    }
+    setActiveStep((current) => Math.min(steps.length - 1, current + 1));
+  };
+
+  const handleStart = () => {
+    if (!draftId) return;
+    const result = startTournament(draftId);
+    if (result.length > 0) {
+      setErrors(result);
+      setActiveStep(4);
+      return;
+    }
+    router.push(`/tournaments/${encodeURIComponent(draftId)}`);
+  };
+
+  const currentStepTitle = steps[activeStep]?.title ?? "Настройка";
+
+  if (!hasHydrated || !session || !settings) {
+    return (
+      <main className={`min-h-[70vh] p-5 md:p-8 ${getThemeClass(theme)}`}>
+        <p className="mx-auto max-w-5xl text-sm text-gray-500 navy:text-slate-400">
+          Подготавливаем турнир…
+        </p>
+      </main>
+    );
+  }
+
+  const fieldClass =
+    "w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#e94560] focus:ring-2 focus:ring-[#e94560]/15 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100";
+  const labelClass =
+    "mb-1.5 block text-xs font-bold text-gray-600 navy:text-slate-300";
+  const panelClass =
+    "rounded-2xl border border-gray-200 bg-white p-4 shadow-sm navy:border-slate-800 navy:bg-[#121224] md:p-5";
+  const currency = settings.currency;
+  const remainingPercent = settings.payouts.rows.reduce(
+    (total, row) => total + row.percentage,
+    0,
+  );
+
+  return (
+    <div className={`min-h-screen w-full px-4 py-6 md:px-8 md:py-8 ${getThemeClass(theme)}`}>
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-5">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <Link
+              href="/tournaments"
+              className="text-xs font-bold text-gray-500 hover:text-[#e94560] navy:text-slate-400"
+            >
+              ← К списку турниров
+            </Link>
+            <h1 className="mt-2 text-2xl font-black text-gray-900 navy:text-slate-100 md:text-3xl">
+              Создание турнира
+            </h1>
+          </div>
+          <span className="rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300">
+            Черновик сохраняется автоматически
+          </span>
+        </header>
+
+        <nav aria-label="Этапы создания турнира" className="grid grid-cols-5 gap-1.5">
+          {steps.map((step, index) => (
+            <button
+              type="button"
+              key={step.title}
+              onClick={() => {
+                if (index <= activeStep) {
+                  setErrors([]);
+                  setActiveStep(index);
+                }
+              }}
+              disabled={index > activeStep}
+              aria-current={index === activeStep ? "step" : undefined}
+              className={`min-w-0 rounded-xl border px-1.5 py-2 text-left transition sm:px-3 ${index === activeStep ? "border-[#e94560] bg-[#e94560]/10 text-[#e94560]" : index < activeStep ? "border-emerald-300 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/40 navy:text-emerald-300" : "border-gray-200 bg-gray-50 text-gray-400 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-500"}`}
+            >
+              <span className="block text-[10px] font-black sm:text-xs">
+                {index + 1}
+              </span>
+              <span className="mt-0.5 block truncate text-[9px] font-bold sm:text-xs">
+                {step.title}
+              </span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#e94560]">
+              Этап {activeStep + 1} из {steps.length}
+            </p>
+            <h2 className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
+              {currentStepTitle}
+            </h2>
+            <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
+              {steps[activeStep]?.subtitle}
+            </p>
+          </div>
+          <span className="hidden rounded-xl bg-gray-100 px-3 py-2 text-xs font-bold text-gray-600 navy:bg-slate-900 navy:text-slate-300 sm:inline-flex">
+            {players.length} игроков
+          </span>
+        </div>
+
+        {activeStep === 0 && (
+          <section className={panelClass}>
+            <div className="grid gap-4 md:grid-cols-2">
+              <label>
+                <span className={labelClass}>Название турнира</span>
+                <input
+                  className={fieldClass}
+                  value={session.name}
+                  maxLength={80}
+                  onChange={(event) => updateName(event.target.value)}
+                  placeholder="Например, Friday Poker"
+                />
+              </label>
+              <label>
+                <span className={labelClass}>Валюта</span>
+                <select
+                  className={fieldClass}
+                  value={currency}
+                  onChange={(event) =>
+                    updateSettings((current) => ({
+                      ...current,
+                      currency: event.target.value,
+                    }))
+                  }
+                >
+                  {["₽", "€", "$", "£", "₴"].map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div>
+                <span className={labelClass}>Бай-ин</span>
+                <NumberStepper
+                  id="tournament-buy-in"
+                  label="Бай-ин"
+                  value={settings.buyIn.price}
+                  min={0}
+                  step={100}
+                  onChange={(value) =>
+                    updateSettings((current) => ({
+                      ...current,
+                      buyIn: { ...current.buyIn, price: Math.max(0, Number(value) || 0) },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <span className={labelClass}>Стартовый стек</span>
+                <NumberStepper
+                  id="tournament-starting-stack"
+                  label="Стартовый стек"
+                  value={settings.buyIn.startingStack}
+                  min={1}
+                  step={1000}
+                  onChange={(value) =>
+                    updateSettings((current) => ({
+                      ...current,
+                      buyIn: {
+                        ...current.buyIn,
+                        startingStack: Math.max(1, Math.floor(Number(value) || 1)),
+                      },
+                    }))
+                  }
+                />
+              </div>
+            </div>
+            <div className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-bold text-gray-900 navy:text-slate-100">
+                    Участники турнира
+                  </h3>
+                  <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                    Каждый добавленный игрок получает один стартовый бай-ин.
+                  </p>
+                </div>
+                <span className="rounded-lg bg-gray-100 px-2.5 py-1.5 text-xs font-bold text-gray-600 navy:bg-slate-900 navy:text-slate-300">
+                  {players.length} игроков
+                </span>
+              </div>
+              <form
+                className="mt-4 flex flex-col gap-2 sm:flex-row"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  addPlayer();
+                }}
+              >
+                <input
+                  className={`${fieldClass} flex-1`}
+                  value={newPlayerName}
+                  onChange={(event) => setNewPlayerName(event.target.value)}
+                  placeholder="Имя игрока"
+                  aria-label="Имя нового игрока"
+                />
+                <button
+                  type="submit"
+                  disabled={!newPlayerName.trim()}
+                  className="min-h-11 rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-gray-700 disabled:opacity-40 navy:bg-slate-700 navy:hover:bg-slate-600"
+                >
+                  + Добавить игрока
+                </button>
+              </form>
+              {players.length > 0 ? (
+                <div className="mt-4 divide-y divide-gray-100 navy:divide-slate-800">
+                  {players.map((player, index) => (
+                    <div
+                      key={player.id}
+                      className="flex items-center gap-2 py-2.5"
+                    >
+                      <span className="w-7 shrink-0 text-xs font-bold text-gray-400">
+                        {index + 1}.
+                      </span>
+                      <input
+                        className={`${fieldClass} flex-1`}
+                        value={player.name}
+                        aria-label={`Имя игрока ${index + 1}`}
+                        onChange={(event) =>
+                          updateDraftParticipant(
+                            draftId,
+                            player.id,
+                            event.target.value,
+                          )
+                        }
+                      />
+                      <span className="hidden shrink-0 text-xs text-gray-400 sm:inline">
+                        {formatMoney(settings.buyIn.price, currency)}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Удалить игрока ${player.name}`}
+                        onClick={() =>
+                          removeDraftParticipant(draftId, player.id)
+                        }
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-gray-200 text-gray-500 hover:border-red-300 hover:text-red-600 navy:border-slate-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 rounded-xl bg-gray-50 px-3 py-4 text-center text-sm text-gray-500 navy:bg-slate-900 navy:text-slate-400">
+                  Список пока пуст. Добавьте участников или продолжите настройку
+                  и вернитесь к регистрации позже.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {activeStep === 1 && (
+          <section className={panelClass}>
+            <div className="grid gap-4 md:grid-cols-2">
+              <label>
+                <span className={labelClass}>Готовая структура</span>
+                <select
+                  className={fieldClass}
+                  value=""
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    if (value.startsWith("custom:")) {
+                      chooseCustomStructure(value.slice(7));
+                    } else if (value) {
+                      chooseStandardStructure(value);
+                    }
+                  }}
+                >
+                  <option value="">Выбрать пресет…</option>
+                  <optgroup label="Стандартные">
+                    {defaultPresets.map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        {preset.name.trim()}
+                      </option>
+                    ))}
+                  </optgroup>
+                  {legacyCustomPresets.length > 0 && (
+                    <optgroup label="Мои структуры">
+                      {legacyCustomPresets.map((preset) => (
+                        <option
+                          key={preset.id}
+                          value={`custom:${preset.id}`}
+                        >
+                          {preset.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </select>
+              </label>
+              <div className="flex items-end">
+                <p className="rounded-xl bg-gray-50 px-3 py-2.5 text-xs leading-relaxed text-gray-500 navy:bg-slate-900 navy:text-slate-400">
+                  Сохранённые пользовательские структуры из редактора таймера
+                  можно перенести сюда без изменений.
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <span className={labelClass}>Начальный большой блайнд</span>
+                <NumberStepper
+                  id="tournament-start-bb"
+                  label="Начальный большой блайнд"
+                  value={settings.blindStructure.config.startBB}
+                  min={1}
+                  step={1}
+                  onChange={(value) =>
+                    changeBlindConfig("startBB", Math.max(1, Math.floor(Number(value) || 1)))
+                  }
+                />
+              </div>
+              <div>
+                <span className={labelClass}>Длительность уровня, мин.</span>
+                <NumberStepper
+                  id="tournament-level-duration"
+                  label="Длительность уровня"
+                  value={settings.blindStructure.config.levelDuration}
+                  min={1}
+                  max={180}
+                  onChange={(value) =>
+                    changeBlindConfig("levelDuration", Math.max(1, Math.min(180, Math.floor(Number(value) || 1))))
+                  }
+                />
+              </div>
+              <div>
+                <span className={labelClass}>Перерыв каждые N уровней</span>
+                <NumberStepper
+                  id="tournament-break-every"
+                  label="Перерыв каждые уровни"
+                  value={settings.blindStructure.config.breakEvery}
+                  min={0}
+                  max={20}
+                  onChange={(value) =>
+                    changeBlindConfig("breakEvery", Math.max(0, Math.min(20, Math.floor(Number(value) || 0))))
+                  }
+                />
+              </div>
+              <div>
+                <span className={labelClass}>Длительность перерыва, мин.</span>
+                <NumberStepper
+                  id="tournament-break-duration"
+                  label="Длительность перерыва"
+                  value={settings.blindStructure.config.breakDuration}
+                  min={1}
+                  max={60}
+                  onChange={(value) =>
+                    changeBlindConfig("breakDuration", Math.max(1, Math.min(60, Math.floor(Number(value) || 1))))
+                  }
+                />
+              </div>
+              <div>
+                <span className={labelClass}>Начало анте с BB</span>
+                <NumberStepper
+                  id="tournament-ante-start"
+                  label="Начало анте с BB"
+                  value={settings.blindStructure.config.anteStartBB}
+                  min={1}
+                  onChange={(value) =>
+                    changeBlindConfig("anteStartBB", Math.max(1, Math.floor(Number(value) || 1)))
+                  }
+                />
+              </div>
+              <div>
+                <span className={labelClass}>Тип анте</span>
+                <select
+                  className={fieldClass}
+                  value={settings.blindStructure.config.anteMode}
+                  onChange={(event) =>
+                    changeBlindConfig("anteMode", event.target.value as TournamentConfig["anteMode"])
+                  }
+                >
+                  <option value="standard">Стандартное</option>
+                  <option value="bb">Большой блайнд</option>
+                </select>
+              </div>
+            </div>
+            <label className="mt-4 flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-3 navy:border-slate-700">
+              <input
+                type="checkbox"
+                checked={settings.blindStructure.config.useAnte}
+                onChange={(event) =>
+                  changeBlindConfig("useAnte", event.target.checked)
+                }
+                className="h-4 w-4 accent-[#e94560]"
+              />
+              <span className="text-sm font-semibold text-gray-700 navy:text-slate-200">
+                Использовать анте
+              </span>
+            </label>
+            <div className="mt-5 overflow-hidden rounded-xl border border-gray-200 navy:border-slate-700">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-gray-50 px-3 py-3 navy:bg-slate-900">
+                <h3 className="text-sm font-bold text-gray-800 navy:text-slate-100">
+                  Предварительный просмотр структуры
+                </h3>
+                <span className="text-xs text-gray-500 navy:text-slate-400">
+                  {gameLevels.length} игровых уровней ·{" "}
+                  {settings.blindStructure.rows.length} строк
+                </span>
+              </div>
+              <div className="max-h-80 overflow-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="sticky top-0 bg-white text-gray-500 navy:bg-[#121224] navy:text-slate-400">
+                    <tr>
+                      <th className="px-3 py-2">Уровень</th>
+                      <th className="px-3 py-2">SB</th>
+                      <th className="px-3 py-2">BB</th>
+                      <th className="px-3 py-2">Анте</th>
+                      <th className="px-3 py-2 text-right">Мин.</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 navy:divide-slate-800">
+                    {settings.blindStructure.rows.slice(0, 14).map((row, index) => (
+                      <tr
+                        key={`${index}-${row.isBreak ? "break" : "level"}`}
+                        className={row.isBreak ? "bg-amber-50/80 navy:bg-amber-950/20" : ""}
+                      >
+                        <td className="px-3 py-2 font-semibold text-gray-800 navy:text-slate-200">
+                          {row.labelText}
+                        </td>
+                        <td className="px-3 py-2">{row.sb}</td>
+                        <td className="px-3 py-2">{row.bb}</td>
+                        <td className="px-3 py-2">{row.ante}</td>
+                        <td className="px-3 py-2 text-right">{row.duration}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {settings.blindStructure.rows.length > 14 && (
+                <p className="bg-gray-50 px-3 py-2 text-center text-[11px] text-gray-500 navy:bg-slate-900 navy:text-slate-400">
+                  Показаны первые 14 строк. Полная сетка сохранена в турнире.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {activeStep === 2 && (
+          <section className="grid gap-4">
+            <div className={panelClass}>
+              <label className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={settings.rebuy.enabled}
+                  onChange={(event) =>
+                    updateSettings((current) => ({
+                      ...current,
+                      rebuy: { ...current.rebuy, enabled: event.target.checked },
+                    }))
+                  }
+                  className="h-4 w-4 accent-[#e94560]"
+                />
+                <span className="font-bold text-gray-900 navy:text-slate-100">
+                  Разрешить ребаи
+                </span>
+              </label>
+              <div className={`mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${settings.rebuy.enabled ? "" : "opacity-45"}`}>
+                <div>
+                  <span className={labelClass}>Стоимость</span>
+                  <NumberStepper
+                    id="rebuy-price"
+                    label="Стоимость ребая"
+                    value={settings.rebuy.price}
+                    min={0}
+                    step={100}
+                    disabled={!settings.rebuy.enabled}
+                    onChange={(value) => updateSettings((current) => ({
+                      ...current,
+                      rebuy: { ...current.rebuy, price: Math.max(0, Number(value) || 0) },
+                    }))}
+                  />
+                </div>
+                <div>
+                  <span className={labelClass}>Фишки за ребай</span>
+                  <NumberStepper
+                    id="rebuy-chips"
+                    label="Фишки за ребай"
+                    value={settings.rebuy.chips}
+                    min={1}
+                    step={1000}
+                    disabled={!settings.rebuy.enabled}
+                    onChange={(value) => updateSettings((current) => ({
+                      ...current,
+                      rebuy: { ...current.rebuy, chips: Math.max(1, Math.floor(Number(value) || 1)) },
+                    }))}
+                  />
+                </div>
+                <label>
+                  <span className={labelClass}>Ребаи доступны до уровня</span>
+                  <select
+                    className={fieldClass}
+                    disabled={!settings.rebuy.enabled}
+                    value={settings.rebuy.availableThroughLevel ?? ""}
+                    onChange={(event) => updateSettings((current) => ({
+                      ...current,
+                      rebuy: {
+                        ...current.rebuy,
+                        availableThroughLevel: event.target.value ? Number(event.target.value) : null,
+                      },
+                    }))}
+                  >
+                    {gameLevels.map((level) => <option key={level} value={level}>{level}</option>)}
+                  </select>
+                </label>
+                <label>
+                  <span className={labelClass}>Максимум на игрока</span>
+                  <select
+                    className={fieldClass}
+                    disabled={!settings.rebuy.enabled}
+                    value={settings.rebuy.maxPerPlayer ?? "unlimited"}
+                    onChange={(event) => updateSettings((current) => ({
+                      ...current,
+                      rebuy: {
+                        ...current.rebuy,
+                        maxPerPlayer: event.target.value === "unlimited" ? null : Number(event.target.value),
+                      },
+                    }))}
+                  >
+                    <option value="unlimited">Без ограничений</option>
+                    {[1, 2, 3, 4, 5, 10].map((count) => <option key={count} value={count}>{count}</option>)}
+                  </select>
+                </label>
+              </div>
+              {settings.rebuy.enabled && (
+                <p className="mt-3 text-xs text-gray-500 navy:text-slate-400">
+                  Ребаи разрешены до завершения уровня {settings.rebuy.availableThroughLevel}. Они будут закрыты при начале следующего уровня.
+                </p>
+              )}
+            </div>
+
+            <div className={panelClass}>
+              <label className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={settings.addon.enabled}
+                  onChange={(event) => updateSettings((current) => ({
+                    ...current,
+                    addon: { ...current.addon, enabled: event.target.checked },
+                  }))}
+                  className="h-4 w-4 accent-[#e94560]"
+                />
+                <span className="font-bold text-gray-900 navy:text-slate-100">
+                  Разрешить аддон
+                </span>
+              </label>
+              <div className={`mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${settings.addon.enabled ? "" : "opacity-45"}`}>
+                <div>
+                  <span className={labelClass}>Стоимость</span>
+                  <NumberStepper
+                    id="addon-price"
+                    label="Стоимость аддона"
+                    value={settings.addon.price}
+                    min={0}
+                    step={100}
+                    disabled={!settings.addon.enabled}
+                    onChange={(value) => updateSettings((current) => ({
+                      ...current,
+                      addon: { ...current.addon, price: Math.max(0, Number(value) || 0) },
+                    }))}
+                  />
+                </div>
+                <div>
+                  <span className={labelClass}>Фишки за аддон</span>
+                  <NumberStepper
+                    id="addon-chips"
+                    label="Фишки за аддон"
+                    value={settings.addon.chips}
+                    min={1}
+                    step={1000}
+                    disabled={!settings.addon.enabled}
+                    onChange={(value) => updateSettings((current) => ({
+                      ...current,
+                      addon: { ...current.addon, chips: Math.max(1, Math.floor(Number(value) || 1)) },
+                    }))}
+                  />
+                </div>
+                <label>
+                  <span className={labelClass}>Аддон в перерыве после уровня</span>
+                  <select
+                    className={fieldClass}
+                    disabled={!settings.addon.enabled || levelsWithBreak.length === 0}
+                    value={settings.addon.availableDuringBreakAfterLevel ?? ""}
+                    onChange={(event) => updateSettings((current) => ({
+                      ...current,
+                      addon: {
+                        ...current.addon,
+                        availableDuringBreakAfterLevel: event.target.value ? Number(event.target.value) : null,
+                      },
+                    }))}
+                  >
+                    {levelsWithBreak.map((level) => <option key={level} value={level}>{level}</option>)}
+                  </select>
+                </label>
+              </div>
+              {settings.addon.enabled && (
+                <p className="mt-3 text-xs text-gray-500 navy:text-slate-400">
+                  Аддон можно будет приобрести только в перерыве сразу после выбранного уровня. Один аддон на игрока.
+                </p>
+              )}
+            </div>
+
+            <div className={panelClass}>
+              <label className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={settings.lateRegistration.enabled}
+                  onChange={(event) => updateSettings((current) => ({
+                    ...current,
+                    lateRegistration: {
+                      ...current.lateRegistration,
+                      enabled: event.target.checked,
+                    },
+                  }))}
+                  className="h-4 w-4 accent-[#e94560]"
+                />
+                <span className="font-bold text-gray-900 navy:text-slate-100">
+                  Разрешить позднюю регистрацию
+                </span>
+              </label>
+              <label className={`mt-4 block max-w-sm ${settings.lateRegistration.enabled ? "" : "opacity-45"}`}>
+                <span className={labelClass}>Регистрация открыта до уровня</span>
+                <select
+                  className={fieldClass}
+                  disabled={!settings.lateRegistration.enabled}
+                  value={settings.lateRegistration.availableThroughLevel ?? ""}
+                  onChange={(event) => updateSettings((current) => ({
+                    ...current,
+                    lateRegistration: {
+                      ...current.lateRegistration,
+                      availableThroughLevel: event.target.value ? Number(event.target.value) : null,
+                    },
+                  }))}
+                >
+                  {gameLevels.map((level) => <option key={level} value={level}>{level}</option>)}
+                </select>
+              </label>
+              <p className="mt-3 text-xs text-gray-500 navy:text-slate-400">
+                Поздняя регистрация позволяет добавить нового участника. Это не то же самое, что ребай.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {activeStep === 3 && (
+          <section className={panelClass}>
+            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(240px,0.8fr)]">
+              <label>
+                <span className={labelClass}>Схема выплат</span>
+                <select
+                  className={fieldClass}
+                  value={settings.payouts.profile}
+                  onChange={(event) => {
+                    if (event.target.value !== "custom") {
+                      changeProfile(event.target.value as Exclude<PayoutProfileId, "custom">);
+                    }
+                  }}
+                >
+                  {payoutProfiles.map((profile) => (
+                    <option key={profile.id} value={profile.id}>{profile.label}</option>
+                  ))}
+                  {settings.payouts.profile === "custom" && (
+                    <option value="custom">Пользовательская</option>
+                  )}
+                </select>
+                <span className="mt-1 block text-[11px] text-gray-500 navy:text-slate-400">
+                  {settings.payouts.auto ? "Проценты рассчитываются по числу игроков." : "Распределение можно изменить вручную."}
+                </span>
+              </label>
+              <div className="rounded-xl bg-gray-50 px-4 py-3 navy:bg-slate-900">
+                <p className="text-xs text-gray-500 navy:text-slate-400">Текущий призовой фонд</p>
+                <p className="mt-1 text-2xl font-black text-gray-900 navy:text-slate-100">
+                  {formatMoney(prizePool, currency)}
+                </p>
+                <p className="mt-1 text-[11px] text-gray-500 navy:text-slate-400">
+                  Бай-ины участников. Ребаи и аддоны будут добавляться по ходу турнира.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-4 navy:border-slate-800">
+              <h3 className="font-bold text-gray-900 navy:text-slate-100">Призовые места</h3>
+              <span className={`text-xs font-bold ${Math.abs(remainingPercent - 100) < 0.001 ? "text-emerald-600" : "text-amber-600"}`}>
+                Распределено: {remainingPercent}%
+              </span>
+            </div>
+
+            <div className="mt-3 grid gap-2">
+              {settings.payouts.rows.map((row, index) => (
+                <div key={row.place} className="grid grid-cols-[minmax(0,1fr)_100px_minmax(0,1fr)_40px] items-center gap-2 rounded-xl bg-gray-50 p-2 navy:bg-slate-900">
+                  <span className="text-sm font-bold text-gray-700 navy:text-slate-200">{row.place} место</span>
+                  <NumberStepper
+                    id={`payout-${row.place}`}
+                    label={`Процент ${row.place} места`}
+                    value={row.percentage}
+                    min={0}
+                    max={100}
+                    onChange={(value) => changePercentage(index, Math.min(100, Math.max(0, Math.floor(Number(value) || 0))))}
+                  />
+                  <span className="text-right text-sm font-semibold text-gray-700 navy:text-slate-200">
+                    {formatMoney(payoutAmounts[index] ?? 0, currency)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={settings.payouts.rows.length <= 1}
+                    onClick={() => removePayoutPlace(index)}
+                    aria-label={`Удалить ${row.place} место из выплат`}
+                    className="h-9 w-9 rounded-lg border border-gray-200 text-gray-500 hover:text-red-600 disabled:opacity-30 navy:border-slate-700"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                disabled={settings.payouts.rows.length >= Math.min(10, players.length)}
+                onClick={addPayoutPlace}
+                className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-600 hover:border-[#e94560] hover:text-[#e94560] disabled:opacity-40 navy:border-slate-700 navy:text-slate-300"
+              >
+                + Добавить призовое место
+              </button>
+              <button
+                type="button"
+                onClick={() => changeProfile("home")}
+                className="text-xs font-bold text-[#e94560] hover:underline"
+              >
+                Вернуть автоматическое распределение
+              </button>
+            </div>
+          </section>
+        )}
+
+        {activeStep === 4 && (
+          <section className="grid gap-4">
+            <div className={panelClass}>
+              <h3 className="font-bold text-gray-900 navy:text-slate-100">Основные параметры</h3>
+              <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div><dt className="text-xs text-gray-500">Название</dt><dd className="font-semibold">{session.name}</dd></div>
+                <div><dt className="text-xs text-gray-500">Игроки</dt><dd className="font-semibold">{players.length}</dd></div>
+                <div><dt className="text-xs text-gray-500">Бай-ин / стартовый стек</dt><dd className="font-semibold">{formatMoney(settings.buyIn.price, currency)} / {formatNumber(settings.buyIn.startingStack)}</dd></div>
+                <div><dt className="text-xs text-gray-500">Призовой фонд сейчас</dt><dd className="font-semibold">{formatMoney(prizePool, currency)}</dd></div>
+              </dl>
+            </div>
+            <div className={panelClass}>
+              <h3 className="font-bold text-gray-900 navy:text-slate-100">Структура блайндов</h3>
+              <p className="mt-2 text-sm text-gray-600 navy:text-slate-300">
+                {gameLevels.length} уровней, {settings.blindStructure.rows.filter((row) => row.isBreak).length} перерывов. Первый уровень: {settings.blindStructure.rows[0]?.sb}/{settings.blindStructure.rows[0]?.bb}.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                <span className="rounded-lg bg-gray-100 px-2 py-1 navy:bg-slate-900">Длительность {settings.blindStructure.config.levelDuration} мин.</span>
+                <span className="rounded-lg bg-gray-100 px-2 py-1 navy:bg-slate-900">Анте {settings.blindStructure.config.useAnte ? "включено" : "выключено"}</span>
+              </div>
+            </div>
+            <div className={panelClass}>
+              <h3 className="font-bold text-gray-900 navy:text-slate-100">Дополнительные покупки</h3>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <div><p className="text-xs text-gray-500">Ребаи</p><p className="font-semibold">{settings.rebuy.enabled ? `До уровня ${settings.rebuy.availableThroughLevel}` : "Не разрешены"}</p></div>
+                <div><p className="text-xs text-gray-500">Аддон</p><p className="font-semibold">{settings.addon.enabled ? `В перерыве после ${settings.addon.availableDuringBreakAfterLevel}` : "Не разрешён"}</p></div>
+                <div><p className="text-xs text-gray-500">Поздняя регистрация</p><p className="font-semibold">{settings.lateRegistration.enabled ? `До уровня ${settings.lateRegistration.availableThroughLevel}` : "Закрыта"}</p></div>
+              </div>
+            </div>
+            <div className={panelClass}>
+              <h3 className="font-bold text-gray-900 navy:text-slate-100">Распределение призовых</h3>
+              <div className="mt-3 divide-y divide-gray-100 navy:divide-slate-800">
+                {settings.payouts.rows.map((row, index) => (
+                  <div key={row.place} className="flex items-center justify-between py-2 text-sm">
+                    <span>{row.place} место · {row.percentage}%</span>
+                    <strong>{formatMoney(payoutAmounts[index] ?? 0, currency)}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className={panelClass}>
+              <h3 className="font-bold text-gray-900 navy:text-slate-100">Состав участников</h3>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {players.map((player, index) => (
+                  <div key={player.id} className="rounded-lg bg-gray-50 px-3 py-2 text-sm navy:bg-slate-900">
+                    {index + 1}. {player.name || "Имя не указано"}
+                  </div>
+                ))}
+                {players.length === 0 && <p className="text-sm text-gray-500">Игроки ещё не добавлены.</p>}
+              </div>
+            </div>
+            {validationErrors.length > 0 && (
+              <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-4 navy:border-amber-900 navy:bg-amber-950/30">
+                <h3 className="font-bold text-amber-900 navy:text-amber-200">Перед запуском нужно исправить</h3>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-amber-800 navy:text-amber-300">
+                  {validationErrors.map((error) => <li key={error}>{error}</li>)}
+                </ul>
+                <button
+                  type="button"
+                  onClick={() => setActiveStep(validationErrors.some((error) => /игрок|бай-ин|название/i.test(error)) ? 0 : validationErrors.some((error) => /блайнд|уровень/i.test(error)) ? 1 : validationErrors.some((error) => /реба|аддон|регистрац/i.test(error)) ? 2 : 3)}
+                  className="mt-3 text-xs font-bold text-[#e94560] underline"
+                >
+                  Вернуться к настройкам
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {(errors.length > 0 || feedback) && (
+          <div
+            role={errors.length > 0 ? "alert" : "status"}
+            className={`rounded-xl border p-3 text-sm ${errors.length > 0 ? "border-red-300 bg-red-50 text-red-800 navy:border-red-900 navy:bg-red-950/30 navy:text-red-300" : "border-emerald-300 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-300"}`}
+          >
+            {errors.length > 0 ? (
+              <ul className="list-disc space-y-1 pl-5">
+                {errors.map((error) => <li key={error}>{error}</li>)}
+              </ul>
+            ) : feedback}
+          </div>
+        )}
+
+        <footer className="flex flex-col-reverse justify-between gap-2 border-t border-gray-200 pt-4 navy:border-slate-800 sm:flex-row">
+          <div className="flex flex-wrap gap-2">
+            {activeStep > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setErrors([]);
+                  setActiveStep((current) => Math.max(0, current - 1));
+                }}
+                className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-600 hover:border-gray-400 navy:border-slate-700 navy:text-slate-300"
+              >
+                ← Назад
+              </button>
+            ) : (
+              <Link
+                href="/tournaments"
+                className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-600 hover:border-gray-400 navy:border-slate-700 navy:text-slate-300"
+              >
+                Сохранить и выйти
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                const templateId = saveTemplate(draftId, session.name);
+                setFeedback(templateId ? "Шаблон настроек сохранён." : "Не удалось сохранить шаблон.");
+                setErrors([]);
+              }}
+              className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-600 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300"
+            >
+              Сохранить шаблон
+            </button>
+          </div>
+          {activeStep < steps.length - 1 ? (
+            <button
+              type="button"
+              onClick={goNext}
+              className="rounded-xl bg-[#e94560] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#d63b55]"
+            >
+              Далее: {steps[activeStep + 1]?.title} →
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleStart}
+              disabled={validationErrors.length > 0}
+              className="rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Начать турнир
+            </button>
+          )}
+        </footer>
+        <Footer />
+      </main>
+    </div>
+  );
+}
