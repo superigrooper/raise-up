@@ -54,6 +54,36 @@ async function createTournament(
   await expect(page.getByTestId("timer-clock")).toHaveText(/^\d{2}:\d{2}$/);
 }
 
+async function expectNoHorizontalOverflow(page: Page, routeName: string) {
+  const dimensions = await page.evaluate(() => ({
+    viewportWidth: document.documentElement.clientWidth,
+    documentWidth: Math.max(
+      document.documentElement.scrollWidth,
+      document.body.scrollWidth,
+    ),
+  }));
+
+  expect(
+    dimensions.documentWidth,
+    `Горизонтальное переполнение на странице ${routeName}: документ ${dimensions.documentWidth}px, окно ${dimensions.viewportWidth}px`,
+  ).toBeLessThanOrEqual(dimensions.viewportWidth + 1);
+}
+
+async function expectInsideViewport(
+  page: Page,
+  locator: Locator,
+  viewportWidth: number,
+) {
+  const bounds = await locator.boundingBox();
+
+  if (!bounds) {
+    throw new Error("Элемент должен иметь видимую область");
+  }
+
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewportWidth + 1);
+}
+
 test.describe("Адаптивность турнирного менеджера", () => {
   for (const width of [320, 375, 768]) {
     test(`мастер создания турнира удобен на экране ${width}px`, async ({

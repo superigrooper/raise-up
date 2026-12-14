@@ -764,7 +764,7 @@ export default function TournamentSessionPage() {
                                   : "Аддон недоступен.",
                               )
                             }
-                            className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                            className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
                           >
                             + Аддон
                           </button>
