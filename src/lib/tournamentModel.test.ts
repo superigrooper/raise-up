@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateTournamentPrizePool,
-  ensureBreakAfterLevel,
   canParticipantPurchaseAddon,
   canParticipantRebuy,
+  ensureBreakAfterLevel,
   getParticipantRebuyCount,
   getTournamentActionAvailability,
   participantHasAddon,
@@ -234,8 +234,9 @@ describe("tournament domain model", () => {
       addon: { ...settings.addon, availableDuringBreakAfterLevel: 1 },
       blindStructure: { ...settings.blindStructure, rows },
     };
-    expect(getTournamentActionAvailability(addonSettings, 1).canPurchaseAddon)
-      .toBe(true);
+    expect(
+      getTournamentActionAvailability(addonSettings, 1).canPurchaseAddon,
+    ).toBe(true);
   });
 
   it("only offers add-ons in the break immediately after the configured level", () => {

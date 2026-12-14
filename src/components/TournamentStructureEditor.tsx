@@ -205,19 +205,16 @@ export default function TournamentStructureEditor({
 
   const resetDraftGrid = () => {
     pendingEditorFocusRef.current = { kind: "bigBlind", index: 0 };
-    setDraftGrid(generateBlindsGrid(draftConfig, draftCustomBlindValues).tempGrid);
+    setDraftGrid(
+      generateBlindsGrid(draftConfig, draftCustomBlindValues).tempGrid,
+    );
   };
 
   const handleSaveUserPreset = () => {
     const trimmedName = presetName.trim();
     if (!trimmedName) return;
 
-    saveUserPreset(
-      trimmedName,
-      draftGrid,
-      draftConfig,
-      draftCustomBlindValues,
-    );
+    saveUserPreset(trimmedName, draftGrid, draftConfig, draftCustomBlindValues);
     setSavedPresetName(trimmedName);
     setPresetName("");
   };
@@ -389,7 +386,10 @@ export default function TournamentStructureEditor({
   };
 
   return (
-    <section data-testid="tournament-structure-editor" className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-900/50">
+    <section
+      data-testid="tournament-structure-editor"
+      className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-900/50"
+    >
       <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div>
           <h4 className="text-sm font-bold text-gray-800 navy:text-slate-100">
@@ -428,7 +428,11 @@ export default function TournamentStructureEditor({
             {draftGrid.length}
           </strong>
         </span>
-        <span>{draftCustomBlindValues ? "Нестандартные значения" : "Стандартная сетка"}</span>
+        <span>
+          {draftCustomBlindValues
+            ? "Нестандартные значения"
+            : "Стандартная сетка"}
+        </span>
       </div>
 
       <div

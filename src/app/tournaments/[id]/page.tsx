@@ -41,7 +41,9 @@ export default function TournamentSessionPage() {
     state.sessions.find((item) => item.id === sessionId),
   );
   const pauseTournament = useTournamentStore((state) => state.pauseTournament);
-  const resumeTournament = useTournamentStore((state) => state.resumeTournament);
+  const resumeTournament = useTournamentStore(
+    (state) => state.resumeTournament,
+  );
   const advanceTournamentRow = useTournamentStore(
     (state) => state.advanceTournamentRow,
   );
@@ -481,7 +483,9 @@ export default function TournamentSessionPage() {
                           activePlayers.length > 1 && (
                             <button
                               type="button"
-                              onClick={() => eliminateParticipant(session.id, player.id)}
+                              onClick={() =>
+                                eliminateParticipant(session.id, player.id)
+                              }
                               className="rounded-lg border border-red-200 px-2.5 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
                             >
                               Выбыл
@@ -491,7 +495,9 @@ export default function TournamentSessionPage() {
                           player.status === "eliminated" && (
                             <button
                               type="button"
-                              onClick={() => reinstateParticipant(session.id, player.id)}
+                              onClick={() =>
+                                reinstateParticipant(session.id, player.id)
+                              }
                               className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
                             >
                               Вернуть

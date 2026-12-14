@@ -8,7 +8,10 @@ import NumberStepper from "@/components/NumberStepper";
 import TournamentStructureEditor from "@/components/TournamentStructureEditor";
 import { defaultPresets } from "@/db/presets";
 import { createDefaultTournamentSettings } from "@/lib/tournamentDefaults";
-import { ensureBreakAfterLevel, validateTournamentForStart } from "@/lib/tournamentModel";
+import {
+  ensureBreakAfterLevel,
+  validateTournamentForStart,
+} from "@/lib/tournamentModel";
 import {
   calculatePayoutAmounts,
   getPayoutRows,
@@ -616,8 +619,8 @@ export default function NewTournamentPage() {
               </label>
               <div className="flex items-end">
                 <p className="rounded-xl bg-gray-50 px-3 py-2.5 text-xs leading-relaxed text-gray-500 navy:bg-slate-900 navy:text-slate-400">
-                  Здесь доступны ранее сохранённые пользовательские структуры; новые
-                  можно сохранить в редакторе ниже.
+                  Здесь доступны ранее сохранённые пользовательские структуры;
+                  новые можно сохранить в редакторе ниже.
                 </p>
               </div>
             </div>
@@ -793,7 +796,8 @@ export default function NewTournamentPage() {
                   Собственная сетка турнира
                 </h3>
                 <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-                  Добавляй уровни и перерывы вручную или загружай готовую структуру JSON.
+                  Добавляй уровни и перерывы вручную или загружай готовую
+                  структуру JSON.
                 </p>
               </div>
               <button
@@ -803,7 +807,9 @@ export default function NewTournamentPage() {
                 onClick={() => setIsStructureEditorOpen((open) => !open)}
                 className="rounded-xl border border-[#e94560] px-4 py-2.5 text-xs font-bold text-[#e94560] transition-colors hover:bg-[#e94560] hover:text-white"
               >
-                {isStructureEditorOpen ? "Скрыть редактор сетки" : "Настроить сетку вручную"}
+                {isStructureEditorOpen
+                  ? "Скрыть редактор сетки"
+                  : "Настроить сетку вручную"}
               </button>
             </div>
             {isStructureEditorOpen && (
@@ -1263,9 +1269,7 @@ export default function NewTournamentPage() {
                   <dt className="text-xs text-gray-500">
                     Призовой фонд сейчас
                   </dt>
-                  <dd className="font-semibold">
-                    {formatMoney(prizePool)}
-                  </dd>
+                  <dd className="font-semibold">{formatMoney(prizePool)}</dd>
                 </div>
               </dl>
             </div>
@@ -1339,9 +1343,7 @@ export default function NewTournamentPage() {
                     <span>
                       {row.place} место · {row.percentage}%
                     </span>
-                    <strong>
-                      {formatMoney(payoutAmounts[index] ?? 0)}
-                    </strong>
+                    <strong>{formatMoney(payoutAmounts[index] ?? 0)}</strong>
                   </div>
                 ))}
               </div>

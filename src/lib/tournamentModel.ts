@@ -1,10 +1,10 @@
 import type { TournamentRow } from "@/types/poker";
-import reindexGrid from "@/utils/reindexGrid";
 import type {
   TournamentActionAvailability,
   TournamentParticipant,
   TournamentSettings,
 } from "@/types/tournament";
+import reindexGrid from "@/utils/reindexGrid";
 
 function getLastLevelNumber(
   rows: TournamentRow[],

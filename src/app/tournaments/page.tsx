@@ -204,8 +204,7 @@ export default function TournamentsPage() {
                     {template.name}
                   </h3>
                   <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-                    Бай-ин: {template.settings.buyIn.price}{" "}
-                    Структура:{" "}
+                    Бай-ин: {template.settings.buyIn.price} Структура:{" "}
                     {
                       template.settings.blindStructure.rows.filter(
                         (row) => !row.isBreak,
