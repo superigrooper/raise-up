@@ -83,9 +83,7 @@ test.describe("Экран запущенного турнира", () => {
       throw new Error("Блоки турнирной информации должны иметь размеры");
     }
 
-    expect(payoutsBox.y).toBeGreaterThan(
-      summaryBox.y + summaryBox.height - 1,
-    );
+    expect(payoutsBox.y).toBeGreaterThan(summaryBox.y + summaryBox.height - 1);
     expect(participantsBox.y).toBeGreaterThan(
       payoutsBox.y + payoutsBox.height - 1,
     );
