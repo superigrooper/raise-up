@@ -1,6 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
-async function createTournament(page: Page, addonLevel?: number) {
+async function createTournament(
+  page: Page,
+  addonLevel?: number,
+  rebuyLevel?: number,
+) {
   await page.goto("/tournaments/new");
 
   const addPlayer = page.getByRole("button", { name: /Добавить игрока/ });
@@ -11,6 +15,13 @@ async function createTournament(page: Page, addonLevel?: number) {
 
   await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
   await page.getByRole("button", { name: /Далее: Ребаи и аддоны/ }).click();
+
+  if (rebuyLevel !== undefined) {
+    await page.getByRole("checkbox", { name: "Разрешить ребаи" }).check();
+    await page
+      .getByLabel("Ребаи доступны до уровня")
+      .selectOption(String(rebuyLevel));
+  }
 
   if (addonLevel !== undefined) {
     await page.getByRole("checkbox", { name: "Разрешить аддон" }).check();
@@ -101,11 +112,18 @@ test.describe("Экран запущенного турнира", () => {
     ).toHaveCount(1);
   });
 
-  test("разрешает аддон после нечётного уровня и создаёт для него перерыв", async ({
+  test("показывает статусы ребаев и аддона и закрывает их после установленного уровня", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await createTournament(page, 3);
+    await createTournament(page, 3, 3);
+
+    await expect(page.getByTestId("timer-rebuy-status")).toContainText(
+      "РЕБАИ ДОСТУПНЫ",
+    );
+    await expect(page.getByTestId("timer-addon-status")).toContainText(
+      "АДДОН В ПЕРЕРЫВЕ ПОСЛЕ УРОВНЯ 3",
+    );
 
     const currentLevel = page.getByTestId("timer-level");
     const nextLevelButton = page.getByRole("button", {
@@ -120,6 +138,9 @@ test.describe("Экран запущенного турнира", () => {
 
     await nextLevelButton.click();
     await expect(currentLevel).toContainText("СЕЙЧАС ПЕРЕРЫВ");
+    await expect(page.getByTestId("timer-addon-status")).toContainText(
+      "АДДОН ДОСТУПЕН",
+    );
     const addonButton = page
       .getByTestId("tournament-management-sidebar")
       .getByRole("button", { name: "+ Аддон" })
@@ -129,6 +150,58 @@ test.describe("Экран запущенного турнира", () => {
     await expect(
       page.getByTestId("tournament-management-sidebar").getByText("Аддон: да"),
     ).toBeVisible();
+
+    await nextLevelButton.click();
+    await expect(currentLevel).toContainText("Уровень 4");
+    await expect(page.getByTestId("timer-rebuy-status")).toContainText(
+      "РЕБАИ УЖЕ НЕДОСТУПНЫ",
+    );
+    await expect(page.getByTestId("timer-addon-status")).toContainText(
+      "АДДОН УЖЕ НЕДОСТУПЕН",
+    );
+  });
+
+  test("открывает полноэкранный ТВ-режим и скрывает панель управления", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await createTournament(page);
+
+    await page.getByRole("button", { name: "Режим для телевизора" }).click();
+
+    await expect
+      .poll(() =>
+        page.getByTestId("tournament-page").evaluate((element) => {
+          return element === document.fullscreenElement;
+        }),
+      )
+      .toBe(true);
+
+    await expect(page.getByTestId("timer-card")).toHaveAttribute(
+      "data-tv-mode",
+      "true",
+    );
+    await expect(page.getByTestId("tournament-management-sidebar")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Выйти из ТВ-режима" })).toBeVisible();
+    await expect(page.getByTestId("timer-clock")).toBeVisible();
+    await expect(page.getByTestId("timer-next-level")).toBeVisible();
+    await expect
+      .poll(async () => (await page.getByTestId("timer-card").boundingBox())?.height ?? 0)
+      .toBeGreaterThan(950);
+
+    await page.getByRole("button", { name: "Выйти из ТВ-режима" }).click();
+    await expect(page.getByTestId("timer-card")).toHaveAttribute(
+      "data-tv-mode",
+      "false",
+    );
+    await expect(page.getByTestId("tournament-management-sidebar")).toBeVisible();
+    await expect
+      .poll(() =>
+        page.getByTestId("tournament-page").evaluate((element) => {
+          return element === document.fullscreenElement;
+        }),
+      )
+      .toBe(false);
   });
 
   test("не показывает валюту в настройке и управлении новым турниром", async ({
