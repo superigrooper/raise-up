@@ -89,6 +89,8 @@ test.describe("Экран запущенного турнира", () => {
     await expect(page.getByText("Валюта", { exact: true })).toHaveCount(0);
     await createTournament(page);
     await expect(page.getByText("₽", { exact: true })).toHaveCount(0);
-    await expect(page.getByTestId("tournament-management-sidebar")).toBeVisible();
+    await expect(
+      page.getByTestId("tournament-management-sidebar"),
+    ).toBeVisible();
   });
 });

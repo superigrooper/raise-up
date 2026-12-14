@@ -95,15 +95,14 @@ test.describe("Импорт и экспорт кастомной структу�
     ).toContainText("некорректный JSON");
     await expect(firstBigBlind).toHaveValue(originalValue);
   });
-  
+
   test("не показывает редактор ручной сетки в классическом таймере", async ({
     page,
   }) => {
     await page.goto("/timer");
     await page.getByRole("button", { name: /Настройки/ }).click();
-    await expect(
-      page.getByTestId("tournament-structure-editor"),
-    ).toHaveCount(0);
+    await expect(page.getByTestId("tournament-structure-editor")).toHaveCount(
+      0,
+    );
   });
-
 });
