@@ -176,7 +176,9 @@ export default function TournamentsPage() {
                             )?.name ?? "не определён"}
                             {" · "}Призовой фонд:{" "}
                             {formatNumber(
-                              calculateTournamentPrizePool(session.participants),
+                              calculateTournamentPrizePool(
+                                session.participants,
+                              ),
                             )}
                           </>
                         )}
