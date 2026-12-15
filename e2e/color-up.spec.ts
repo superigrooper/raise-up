@@ -19,15 +19,15 @@ test.describe("Color-up", () => {
     await page.getByLabel("Количество фишек 100 у игрока 2").fill("2");
     await page.getByLabel("Количество фишек 500 у игрока 2").fill("1");
 
-    await expect(
-      page.getByTestId("color-up-new-chips-player-1"),
-    ).toHaveText("0");
-    await expect(
-      page.getByTestId("color-up-new-chips-player-2"),
-    ).toHaveText("1");
-    await expect(
-      page.getByTestId("color-up-total-race-remainder"),
-    ).toHaveText("75");
+    await expect(page.getByTestId("color-up-new-chips-player-1")).toHaveText(
+      "0",
+    );
+    await expect(page.getByTestId("color-up-new-chips-player-2")).toHaveText(
+      "1",
+    );
+    await expect(page.getByTestId("color-up-total-race-remainder")).toHaveText(
+      "75",
+    );
   });
 
   test("supports changing the denomination to remove", async ({ page }) => {
