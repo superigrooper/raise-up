@@ -545,7 +545,9 @@ describe("useTournamentStore — running tournament", () => {
         .settleTournamentByIcm(sessionId, NOW + 5_000),
     ).toBe(false);
     expect(useTournamentStore.getState().sessions[0].status).toBe("running");
-    expect(useTournamentStore.getState().sessions[0].icmSettlement).toBeUndefined();
+    expect(
+      useTournamentStore.getState().sessions[0].icmSettlement,
+    ).toBeUndefined();
   });
 
   it("recovers elapsed time across a level boundary and supports pause/resume", () => {
