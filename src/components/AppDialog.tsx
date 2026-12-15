@@ -1,5 +1,12 @@
 "use client";
 
+interface AppDialogAction {
+  label: string;
+  onClick: () => void;
+  variant?: "primary" | "secondary" | "danger";
+  disabled?: boolean;
+}
+
 interface AppDialogProps {
   title: string;
   description: string;
@@ -12,6 +19,7 @@ interface AppDialogProps {
   inputLabel?: string;
   inputPlaceholder?: string;
   onInputChange?: (value: string) => void;
+  actions?: AppDialogAction[];
 }
 
 export default function AppDialog({
@@ -26,6 +34,7 @@ export default function AppDialog({
   inputLabel,
   inputPlaceholder,
   onInputChange,
+  actions,
 }: AppDialogProps) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4">
@@ -59,29 +68,51 @@ export default function AppDialog({
             />
           </label>
         )}
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          {cancelLabel && (
+        {actions ? (
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+            {actions.map((action) => (
+              <button
+                key={action.label}
+                type="button"
+                onClick={action.onClick}
+                disabled={action.disabled}
+                className={`min-h-10 flex-1 rounded-lg px-3 py-2 text-sm font-bold leading-snug disabled:cursor-not-allowed disabled:opacity-40 ${
+                  action.variant === "secondary"
+                    ? "border border-gray-300 text-gray-700 hover:bg-gray-50 navy:border-slate-700 navy:text-slate-200 navy:hover:bg-slate-800"
+                    : action.variant === "danger"
+                      ? "bg-red-600 text-white hover:bg-red-500"
+                      : "bg-[#e94560] text-white hover:bg-[#d63b55]"
+                }`}
+              >
+                {action.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-5 flex flex-wrap justify-end gap-2">
+            {cancelLabel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="min-h-10 rounded-lg border border-gray-300 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-50 navy:border-slate-700 navy:text-slate-200 navy:hover:bg-slate-800"
+              >
+                {cancelLabel}
+              </button>
+            )}
             <button
               type="button"
-              onClick={onCancel}
-              className="min-h-10 rounded-lg border border-gray-300 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-50 navy:border-slate-700 navy:text-slate-200 navy:hover:bg-slate-800"
+              onClick={onConfirm}
+              disabled={inputValue !== undefined && !inputValue.trim()}
+              className={`min-h-10 rounded-lg px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40 ${
+                danger
+                  ? "bg-red-600 hover:bg-red-500"
+                  : "bg-[#e94560] hover:bg-[#d63b55]"
+              }`}
             >
-              {cancelLabel}
+              {confirmLabel}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={inputValue !== undefined && !inputValue.trim()}
-            className={`min-h-10 rounded-lg px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40 ${
-              danger
-                ? "bg-red-600 hover:bg-red-500"
-                : "bg-[#e94560] hover:bg-[#d63b55]"
-            }`}
-          >
-            {confirmLabel}
-          </button>
-        </div>
+          </div>
+        )}
       </section>
     </div>
   );
