@@ -1089,9 +1089,7 @@ export default function TournamentSessionPage({
                       playerMRatio,
                       playersAtTable,
                     );
-                  const playerMZone = getTournamentMZone(
-                    playerEffectiveMRatio,
-                  );
+                  const playerMZone = getTournamentMZone(playerEffectiveMRatio);
                   const playerMZoneDetails = getMZoneDetails(playerMZone);
                   const stackToAverage =
                     typeof player.currentStack === "number" &&
