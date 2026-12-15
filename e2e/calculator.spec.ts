@@ -30,15 +30,15 @@ test.describe("ICM-калькулятор", () => {
   }) => {
     await page.goto("/calculator");
 
+    await expect(
+      page.getByText("Активных турниров пока нет. Можно заполнить данные вручную."),
+    ).toBeVisible();
     await expect(page.getByTestId("icm-error")).toContainText(
       "положительным целым числом",
     );
 
     await page.getByLabel("Стек игрока 1").fill("1000");
     await page.getByLabel("Стек игрока 2").fill("1000");
-    await page.getByLabel("Приз за 1-е место").fill("0");
-    await page.getByLabel("Приз за 2-е место").fill("0");
-
     await expect(page.getByTestId("icm-error")).toContainText("больше нуля");
   });
 });
