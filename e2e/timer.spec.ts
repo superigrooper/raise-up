@@ -167,6 +167,31 @@ test.describe("Классический таймер", () => {
     await expect(page.getByTestId("timer-tv-card")).toHaveCount(0);
   });
 
+  test("масштабирует часы и блайнды с учётом высоты ТВ-экрана", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.getByRole("button", { name: "Режим для телевизора" }).click();
+
+    const clock = page.getByTestId("timer-tv-clock");
+    const smallBlind = page.getByTestId("timer-tv-small-blind");
+    const readSizes = async () =>
+      Promise.all(
+        [clock, smallBlind].map((element) =>
+          element.evaluate((node) =>
+            Number.parseFloat(window.getComputedStyle(node).fontSize),
+          ),
+        ),
+      );
+
+    const sizesAt1080p = await readSizes();
+    await page.setViewportSize({ width: 1920, height: 720 });
+    const sizesAt720p = await readSizes();
+
+    expect(sizesAt1080p[0]).toBeGreaterThan(sizesAt720p[0]);
+    expect(sizesAt1080p[1]).toBeGreaterThan(sizesAt720p[1]);
+  });
+
   test("не сдвигает содержимое ТВ-экрана при появлении и исчезновении Wake Lock", async ({
     page,
   }) => {
