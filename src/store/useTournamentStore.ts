@@ -7,6 +7,7 @@ import {
   getTournamentActionAvailability,
   validateTournamentForStart,
 } from "@/lib/tournamentModel";
+import { getTournamentIcmSettlementPreview } from "@/lib/tournamentIcmSettlement";
 import migrateTournamentStore from "@/store/migrateTournamentStore";
 import type {
   CreateTournamentDraftInput,
@@ -914,6 +915,54 @@ export const useTournamentStore = create<TournamentStore>()(
             events: [...current.events, event],
             completedAt: now,
             updatedAt: now,
+          })),
+        }));
+        return true;
+      },
+
+      settleTournamentByIcm: (sessionId, now = Date.now()) => {
+        const session = getSession(get().sessions, sessionId);
+        if (!session || session.status !== "running") return false;
+
+        const preview = getTournamentIcmSettlementPreview(session);
+        if (preview.error || preview.rows.length < 2) return false;
+
+        const recovered = recoverSessionTimer(session, now);
+        const settledParticipantIds = new Set(
+          preview.rows.map((row) => row.participantId),
+        );
+        const event = createEvent({ type: "tournament-completed" }, now);
+
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            status: "completed",
+            participants: current.participants.map((participant) =>
+              settledParticipantIds.has(participant.id)
+                ? {
+                    ...participant,
+                    status: "eliminated",
+                    eliminatedAtLevel: getLevelNumberAtRow(
+                      current.settings,
+                      recovered.timer.currentRowIndex,
+                    ),
+                    finishPlace: null,
+                  }
+                : participant,
+            ),
+            timer: { ...recovered.timer, isPaused: true, updatedAt: now },
+            events: [...current.events, event],
+            completedAt: now,
+            updatedAt: now,
+            icmSettlement: {
+              type: "icm",
+              settledAt: now,
+              totalPayout: preview.totalPayout,
+              payouts: preview.rows.map((row) => ({
+                participantId: row.participantId,
+                amount: row.payout,
+              })),
+            },
           })),
         }));
         return true;
