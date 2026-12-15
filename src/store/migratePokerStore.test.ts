@@ -56,6 +56,12 @@ describe("migratePokerStore", () => {
       config,
       grid,
       customBlindValues: true,
+      generationRule: {
+        mode: "standard",
+        levelCount: 46,
+        value: 50,
+        roundTo: 1,
+      },
     };
 
     const migrated = migratePokerStore(
