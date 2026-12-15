@@ -547,7 +547,10 @@ test.describe("Экран запущенного турнира", () => {
     await page.getByRole("button", { name: "Режим для телевизора" }).click();
 
     const clock = page.getByTestId("timer-clock");
-    const smallBlind = page.getByTestId("timer-wide-small-blind").locator("span").nth(1);
+    const smallBlind = page
+      .getByTestId("timer-wide-small-blind")
+      .locator("span")
+      .nth(1);
     const readSizes = async () =>
       Promise.all(
         [clock, smallBlind].map((element) =>
