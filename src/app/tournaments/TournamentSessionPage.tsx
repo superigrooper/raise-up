@@ -1189,9 +1189,21 @@ export default function TournamentSessionPage({
             onCancel={() => setFinishDialog(false)}
             onConfirm={() => setFinishDialog(false)}
             actions={[
-              { label: "Вернуться в игру", variant: "secondary", onClick: () => setFinishDialog(false) },
-              { label: "Пауза и выйти в меню турниров", variant: "secondary", onClick: pauseAndExit },
-              { label: "Рассчитать выигрыш по ICM", variant: "primary", onClick: openIcmCalculator },
+              {
+                label: "Вернуться в игру",
+                variant: "secondary",
+                onClick: () => setFinishDialog(false),
+              },
+              {
+                label: "Пауза и выйти в меню турниров",
+                variant: "secondary",
+                onClick: pauseAndExit,
+              },
+              {
+                label: "Рассчитать выигрыш по ICM",
+                variant: "primary",
+                onClick: openIcmCalculator,
+              },
             ]}
           />
         )}
