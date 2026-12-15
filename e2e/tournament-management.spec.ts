@@ -348,18 +348,24 @@ test.describe("Сортировка списка участников", () => {
 });
 
 test.describe("Поправка M для короткого стола", () => {
-  test("пересчитывает эффективное M при изменении числа игроков за столом", async ({
+  test("автоматически пересчитывает M при сокращении числа игроков", async ({
     page,
   }) => {
     await createTournament(page, undefined, undefined, undefined, 1);
 
-    const tableSize = page.getByLabel("Игроков за столом для поправки M");
-    await expect(tableSize).toHaveValue("3");
+    const averageM = page.getByTestId("tournament-average-m-ratio");
+    const initialValue = await averageM.innerText();
+    const participants = page.getByTestId("tournament-participants-panel");
+    const annaRow = participants
+      .getByTestId("tournament-participant-row")
+      .filter({ has: page.getByText("Анна", { exact: true }) });
 
-    const effectiveM = page.getByTestId("tournament-average-effective-m");
-    const initialValue = await effectiveM.innerText();
-    await tableSize.selectOption("2");
-    await expect(effectiveM).not.toHaveText(initialValue);
+    await annaRow.getByRole("button", { name: "Выбыл" }).click();
+
+    await expect(averageM).not.toHaveText(initialValue);
+    await expect(page.getByTestId("tournament-average-m-card")).toHaveClass(
+      /bg-(emerald|amber|orange|rose)-50/,
+    );
   });
 });
 
