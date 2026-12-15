@@ -222,11 +222,7 @@ export default function CalculatorPage() {
   );
 
   useEffect(() => {
-    if (
-      !hasHydrated ||
-      !requestedTournamentId ||
-      autoImportAttempted.current
-    )
+    if (!hasHydrated || !requestedTournamentId || autoImportAttempted.current)
       return;
     autoImportAttempted.current = true;
     const session = sessions.find((item) => item.id === requestedTournamentId);
