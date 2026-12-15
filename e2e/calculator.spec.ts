@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("ICM-калькулятор", () => {
+  test("рассчитывает сделку для двух игроков и резерв победителю", async ({
+    page,
+  }) => {
+    await page.goto("/calculator");
+
+    await expect(
+      page.getByRole("heading", { name: "ICM-калькулятор" }),
+    ).toBeVisible();
+
+    await page.getByLabel("Стек игрока 1").fill("3000");
+    await page.getByLabel("Стек игрока 2").fill("1000");
+    await page.getByLabel("Приз за 1-е место").fill("80");
+    await page.getByLabel("Приз за 2-е место").fill("20");
+
+    await expect(page.getByTestId("icm-result-player-1")).toHaveText("65,00");
+    await expect(page.getByTestId("icm-result-player-2")).toHaveText("35,00");
+
+    await page.getByLabel("Резерв победителю").fill("10");
+
+    const dealCells = page.locator("tbody tr td:last-child");
+    await expect(dealCells.nth(0)).toHaveText("58,50");
+    await expect(dealCells.nth(1)).toHaveText("31,50");
+  });
+
+  test("не показывает расчёт для пустых или нулевых данных", async ({
+    page,
+  }) => {
+    await page.goto("/calculator");
+
+    await expect(page.getByTestId("icm-error")).toContainText(
+      "положительным целым числом",
+    );
+
+    await page.getByLabel("Стек игрока 1").fill("1000");
+    await page.getByLabel("Стек игрока 2").fill("1000");
+    await page.getByLabel("Приз за 1-е место").fill("0");
+    await page.getByLabel("Приз за 2-е место").fill("0");
+
+    await expect(page.getByTestId("icm-error")).toContainText("больше нуля");
+  });
+});
