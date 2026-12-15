@@ -12,7 +12,6 @@ declare global {
   }
 }
 
-
 const PERSISTENCE_REQUEST_KEY = "raise-up-persistence-requested-v1";
 let persistenceRequestInFlight = false;
 
