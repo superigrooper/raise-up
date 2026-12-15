@@ -181,7 +181,7 @@ export default function TournamentsPage() {
                       </Link>
                     ) : (
                       <Link
-                        href={`/tournaments/${encodeURIComponent(session.id)}`}
+                        href={`/tournaments/session?id=${encodeURIComponent(session.id)}`}
                         className="rounded-lg bg-[#e94560] px-3 py-2 text-xs font-bold text-white hover:bg-[#d63b55]"
                       >
                         {session.status === "completed"

@@ -521,7 +521,7 @@ export default function NewTournamentPage() {
       setActiveStep(4);
       return;
     }
-    router.push(`/tournaments/${encodeURIComponent(draftId)}`);
+    router.push(`/tournaments/session?id=${encodeURIComponent(draftId)}`);
   };
 
   const currentStepTitle = steps[activeStep]?.title ?? "Настройка";
