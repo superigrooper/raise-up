@@ -7,6 +7,7 @@ import {
   parseAppBackup,
   restoreAppBackup,
 } from "@/lib/appBackup";
+import AppDialog from "@/components/AppDialog";
 import downloadBlob from "@/utils/downloadBlob";
 
 type PersistenceStatus =
@@ -35,6 +36,7 @@ export default function BackupPage() {
   const [persistenceStatus, setPersistenceStatus] =
     useState<PersistenceStatus>("checking");
   const [isRequestingPersistence, setIsRequestingPersistence] = useState(false);
+  const [isRestoreDialogOpen, setIsRestoreDialogOpen] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -109,18 +111,18 @@ export default function BackupPage() {
 
   const handleRestore = () => {
     if (!backupPreview) return;
+    setIsRestoreDialogOpen(true);
+  };
 
-    const confirmed = window.confirm(
-      "Восстановить данные из файла «" +
-        backupFileName +
-        "»? Текущие турниры, настройки, прогресс H.O.R.S.E. и списки игроков будут заменены содержимым резервной копии.",
-    );
-    if (!confirmed) return;
+  const handleConfirmRestore = () => {
+    if (!backupPreview) return;
 
     try {
       restoreAppBackup(window.localStorage, backupPreview);
+      setIsRestoreDialogOpen(false);
       window.location.reload();
     } catch (error) {
+      setIsRestoreDialogOpen(false);
       setMessage(getErrorMessage(error));
     }
   };
@@ -292,6 +294,17 @@ export default function BackupPage() {
           </output>
         )}
       </div>
+      {isRestoreDialogOpen && backupPreview && (
+        <AppDialog
+          title="Восстановить резервную копию?"
+          description={`Восстановить данные из файла «${backupFileName}»? Текущие турниры, настройки, прогресс H.O.R.S.E. и списки игроков будут заменены содержимым резервной копии.`}
+          confirmLabel="Восстановить"
+          cancelLabel="Отмена"
+          danger
+          onConfirm={handleConfirmRestore}
+          onCancel={() => setIsRestoreDialogOpen(false)}
+        />
+      )}
     </main>
   );
 }
