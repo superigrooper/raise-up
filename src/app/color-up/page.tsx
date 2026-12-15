@@ -174,7 +174,8 @@ export default function ColorUpPage() {
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500 navy:text-slate-400">
               Рассчитайте обмен всех номиналов ниже выбранного на фишки
-              следующего номинала. Остатки для chip race будут показаны отдельно.
+              следующего номинала. Остатки для chip race будут показаны
+              отдельно.
             </p>
           </div>
           <Link
@@ -312,7 +313,10 @@ export default function ColorUpPage() {
                             " у игрока ",
                             String(index + 1),
                           ].join("")}
-                          className={[inputClass, "text-right tabular-nums"].join(" ")}
+                          className={[
+                            inputClass,
+                            "text-right tabular-nums",
+                          ].join(" ")}
                           type="number"
                           min="0"
                           step="1"
@@ -330,7 +334,9 @@ export default function ColorUpPage() {
                     <td className="px-2 py-2">
                       <button
                         type="button"
-                        aria-label={["Удалить игрока ", String(index + 1)].join("")}
+                        aria-label={["Удалить игрока ", String(index + 1)].join(
+                          "",
+                        )}
                         disabled={players.length <= 1}
                         onClick={() => removePlayer(player.id)}
                         className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-lg font-bold text-gray-500 transition hover:border-red-300 hover:text-red-600 disabled:opacity-30 navy:border-slate-700 navy:text-slate-300"
