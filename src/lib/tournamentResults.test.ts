@@ -133,7 +133,7 @@ describe("tournament results export", () => {
     ]);
 
     expect(buildTournamentResultsCsv(session)).toContain(
-      '"Домашний турнир";"2026-12-14T18:00:00.000Z";"100";"1";"'=HYPERLINK(""https://example.com"")";"1"',
+      `"Домашний турнир";"2026-12-14T18:00:00.000Z";"100";"1";"'=HYPERLINK(""https://example.com"")";"1"`,
     );
   });
 
