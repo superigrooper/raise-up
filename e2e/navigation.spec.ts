@@ -64,6 +64,8 @@ test.describe("Резервная копия данных", () => {
     page,
   }) => {
     await page.addInitScript(() => {
+      if (sessionStorage.getItem("backup-test-seeded") === "true") return;
+      sessionStorage.setItem("backup-test-seeded", "true");
       localStorage.setItem(
         "poker-timer",
         JSON.stringify({ state: { theme: "navy" }, version: 13 }),
