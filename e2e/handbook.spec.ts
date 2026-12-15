@@ -121,7 +121,7 @@ test.describe("Справочник игрока", () => {
     await expect(
       page.getByText(/не учитывает разницу в навыках игроков/),
     ).toBeVisible();
-    await expect(page.getByText(/жёлтая зона — 10 ≤ M < 20/)).toBeVisible();
+    await expect(page.getByText(/жёлтая зона — 10 ≤ M < 20/i)).toBeVisible();
     const effectiveMTerm = page.getByRole("heading", {
       name: "Эффективное M",
       exact: true,
