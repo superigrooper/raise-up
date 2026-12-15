@@ -125,6 +125,18 @@ describe("tournament results export", () => {
     );
   });
 
+  it("escapes cells that could be interpreted as spreadsheet formulas", () => {
+    const session = createSession([
+      createParticipant("p1", '=HYPERLINK("https://example.com")', 1, [
+        { kind: "buy-in", amount: 100 },
+      ]),
+    ]);
+
+    expect(buildTournamentResultsCsv(session)).toContain(
+      '"Домашний турнир";"2026-12-14T18:00:00.000Z";"100";"1";"'=HYPERLINK(""https://example.com"")";"1"',
+    );
+  });
+
   it("creates a safe descriptive filename", () => {
     expect(getTournamentResultsFilename('Кубок / "Пятница"')).toBe(
       "Кубок-Пятница-results.csv",

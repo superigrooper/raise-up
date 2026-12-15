@@ -874,28 +874,33 @@ export default function TournamentSessionPage() {
                     const url = window.URL.createObjectURL(blob);
                     const anchor = document.createElement("a");
                     anchor.href = url;
-                    anchor.download = getTournamentResultsFilename(session.name);
+                    anchor.download = getTournamentResultsFilename(
+                      session.name,
+                    );
                     document.body.appendChild(anchor);
                     anchor.click();
                     anchor.remove();
-                    window.setTimeout(() => window.URL.revokeObjectURL(url), 1_000);
+                    window.setTimeout(
+                      () => window.URL.revokeObjectURL(url),
+                      1_000,
+                    );
                   }}
                   className="inline-flex min-h-10 items-center rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 transition hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
                 >
                   Скачать CSV
                 </button>
                 {winner && (
-                <div
-                  data-testid="tournament-winner"
-                  className="rounded-xl bg-emerald-50 px-3 py-2 text-sm navy:bg-emerald-950/40"
-                >
-                  <span className="block text-[10px] font-bold uppercase tracking-wide text-emerald-700 navy:text-emerald-400">
-                    Победитель
-                  </span>
-                  <strong className="text-emerald-900 navy:text-emerald-200">
-                    {winner.name}
-                  </strong>
-                </div>
+                  <div
+                    data-testid="tournament-winner"
+                    className="rounded-xl bg-emerald-50 px-3 py-2 text-sm navy:bg-emerald-950/40"
+                  >
+                    <span className="block text-[10px] font-bold uppercase tracking-wide text-emerald-700 navy:text-emerald-400">
+                      Победитель
+                    </span>
+                    <strong className="text-emerald-900 navy:text-emerald-200">
+                      {winner.name}
+                    </strong>
+                  </div>
                 )}
               </div>
             </div>

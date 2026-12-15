@@ -425,7 +425,9 @@ describe("useTournamentStore — running tournament", () => {
       status: "eliminated",
       finishPlace: 2,
     });
-    expect(session.participants[2]).toMatchObject({
+    expect(
+      session.participants.find((participant) => participant.id === third.id),
+    ).toMatchObject({
       status: "active",
       finishPlace: 1,
     });

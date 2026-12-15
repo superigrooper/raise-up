@@ -23,7 +23,9 @@ const statusClasses = {
 } as const;
 
 function formatNumber(value: number): string {
-  return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(
+    value,
+  );
 }
 
 function formatDate(timestamp: number): string {
@@ -154,7 +156,9 @@ export default function TournamentsPage() {
                           (participant) => participant.finishPlace === 1,
                         )?.name ?? "не определён"}
                         {" · "}Призовой фонд:{" "}
-                        {formatNumber(calculateTournamentPrizePool(session.participants))}
+                        {formatNumber(
+                          calculateTournamentPrizePool(session.participants),
+                        )}
                       </p>
                     )}
                     <p className="mt-1 text-xs text-gray-400 navy:text-slate-500">
@@ -174,7 +178,9 @@ export default function TournamentsPage() {
                         href={`/tournaments/${encodeURIComponent(session.id)}`}
                         className="rounded-lg bg-[#e94560] px-3 py-2 text-xs font-bold text-white hover:bg-[#d63b55]"
                       >
-                        {session.status === "completed" ? "Результаты" : "Открыть"}
+                        {session.status === "completed"
+                          ? "Результаты"
+                          : "Открыть"}
                       </Link>
                     )}
                     {session.status !== "running" && (
