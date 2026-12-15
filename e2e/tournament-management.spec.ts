@@ -346,24 +346,30 @@ test.describe("Сортировка списка участников", () => {
 });
 
 test.describe("Поправка M для короткого стола", () => {
-  test("автоматически пересчитывает M при сокращении числа игроков", async ({
+  test("меняет цвет M игрока при сокращении числа участников за столом", async ({
     page,
   }) => {
     await createTournament(page, undefined, undefined, undefined, 1);
 
-    const averageM = page.getByTestId("tournament-average-m-ratio");
-    const initialValue = await averageM.innerText();
     const participants = page.getByTestId("tournament-participants-panel");
-    const annaRow = participants
-      .getByTestId("tournament-participant-row")
-      .filter({ has: page.getByText("Анна", { exact: true }) });
+    const findRow = (name: string) =>
+      participants
+        .getByTestId("tournament-participant-row")
+        .filter({ has: page.getByText(name, { exact: true }) });
+    const annaRow = findRow("Анна");
 
-    await annaRow.getByRole("button", { name: "Выбыл" }).click();
+    await annaRow
+      .getByRole("button", { name: "Изменить стек Анна" })
+      .click();
+    await page.getByLabel("Стек игрока Анна").fill("200");
+    await annaRow.getByRole("button", { name: "Сохранить стек" }).click();
 
-    await expect(averageM).not.toHaveText(initialValue);
-    await expect(page.getByTestId("tournament-average-m-card")).toHaveClass(
-      /bg-(emerald|amber|orange|rose)-50/,
-    );
+    const annaM = annaRow.locator('[data-testid^="participant-m-stats-"]');
+    await expect(annaM).toHaveClass(/bg-emerald-50/);
+
+    await findRow("Борис").getByRole("button", { name: "Выбыл" }).click();
+
+    await expect(annaM).toHaveClass(/bg-amber-50/);
   });
 });
 
