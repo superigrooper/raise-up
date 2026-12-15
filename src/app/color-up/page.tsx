@@ -379,20 +379,20 @@ export default function ColorUpPage() {
                     <tr className="border-b border-gray-200 text-xs text-gray-500 navy:border-slate-700 navy:text-slate-400">
                       <th className="px-2 py-3 font-semibold">Игрок</th>
                       <th className="px-2 py-3 text-right font-semibold">
-                          Стек до
-                        </th>
+                        Стек до
+                      </th>
                       <th className="px-2 py-3 text-right font-semibold">
-                          Стоимость снятых
-                        </th>
+                        Стоимость снятых
+                      </th>
                       <th className="px-2 py-3 text-right font-semibold">
                         Выдать фишек {formatNumber(targetDenomination)}
                       </th>
                       <th className="px-2 py-3 text-right font-semibold">
-                          Остаток для race
-                        </th>
+                        Остаток для race
+                      </th>
                       <th className="px-2 py-3 text-right font-semibold">
-                          Стек после обмена
-                        </th>
+                        Стек после обмена
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -431,7 +431,9 @@ export default function ColorUpPage() {
                         Всего
                       </th>
                       <td className="px-2 py-3 text-right font-bold tabular-nums">
-                        {formatNumber(calculation.result.totalOriginalStackValue)}
+                        {formatNumber(
+                          calculation.result.totalOriginalStackValue,
+                        )}
                       </td>
                       <td className="px-2 py-3 text-right font-bold tabular-nums">
                         {formatNumber(calculation.result.totalRemovedChipValue)}
