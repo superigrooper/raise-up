@@ -24,7 +24,7 @@ import type {
 import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
 
 const STORE_NAME = "raise-up-tournaments";
-const STORE_VERSION = 1;
+const STORE_VERSION = 2;
 let persistenceReady = false;
 
 type PersistedTournamentState = Pick<

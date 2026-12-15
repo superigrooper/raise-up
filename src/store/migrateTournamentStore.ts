@@ -535,7 +535,7 @@ export default function migrateTournamentStore(
   persistedState: unknown,
   version: number,
 ): PersistedTournamentState {
-  if (version !== 1 || !isRecord(persistedState)) {
+  if ((version !== 1 && version !== 2) || !isRecord(persistedState)) {
     return { templates: [], sessions: [], activeSessionId: null };
   }
 
