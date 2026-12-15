@@ -167,9 +167,7 @@ test.describe("Адаптивность турнирного менеджера"
       await addPlayer.click();
 
       await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
-      await expect(
-        page.getByRole("heading", { name: "Блайнды" }),
-      ).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Блайнды" })).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Настроить сетку вручную" }),
       ).toBeVisible();
