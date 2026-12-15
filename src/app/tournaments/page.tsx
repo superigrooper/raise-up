@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
 import { calculateTournamentPrizePool } from "@/lib/tournamentModel";
 import { usePokerStore } from "@/store/usePokerStore";
@@ -50,6 +51,11 @@ export default function TournamentsPage() {
   const deleteSession = useTournamentStore((state) => state.deleteSession);
   const renameTemplate = useTournamentStore((state) => state.renameTemplate);
   const deleteTemplate = useTournamentStore((state) => state.deleteTemplate);
+  const [dialog, setDialog] = useState<{
+    kind: "delete-session" | "delete-template" | "rename-template";
+    id: string;
+  } | null>(null);
+  const [templateName, setTemplateName] = useState("");
 
   const sortedSessions = useMemo(
     () => [...sessions].sort((a, b) => b.updatedAt - a.updatedAt),
@@ -186,11 +192,9 @@ export default function TournamentsPage() {
                     {session.status !== "running" && (
                       <button
                         type="button"
-                        onClick={() => {
-                          if (window.confirm("Удалить этот турнир?")) {
-                            deleteSession(session.id);
-                          }
-                        }}
+                        onClick={() =>
+                          setDialog({ kind: "delete-session", id: session.id })
+                        }
                         className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-bold text-gray-600 hover:border-red-400 hover:text-red-600 navy:border-slate-700 navy:text-slate-300"
                       >
                         Удалить
@@ -249,12 +253,8 @@ export default function TournamentsPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        const nextName = window.prompt(
-                          "Новое название шаблона",
-                          template.name,
-                        );
-                        if (nextName?.trim())
-                          renameTemplate(template.id, nextName);
+                        setTemplateName(template.name);
+                        setDialog({ kind: "rename-template", id: template.id });
                       }}
                       className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
                     >
@@ -262,11 +262,9 @@ export default function TournamentsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        if (window.confirm("Удалить шаблон?")) {
-                          deleteTemplate(template.id);
-                        }
-                      }}
+                      onClick={() =>
+                        setDialog({ kind: "delete-template", id: template.id })
+                      }
                       className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-bold text-gray-600 hover:text-red-600 navy:border-slate-700 navy:text-slate-300"
                     >
                       Удалить
@@ -279,6 +277,40 @@ export default function TournamentsPage() {
         </section>
         <Footer />
       </main>
+      {dialog && (
+        <AppDialog
+          title={
+            dialog.kind === "delete-session"
+              ? "Удалить турнир?"
+              : dialog.kind === "delete-template"
+                ? "Удалить шаблон?"
+                : "Переименовать шаблон"
+          }
+          description={
+            dialog.kind === "delete-session"
+              ? "Турнир и все связанные с ним результаты будут удалены без возможности восстановления."
+              : dialog.kind === "delete-template"
+                ? "Сохранённый шаблон будет удалён. Уже созданные турниры не изменятся."
+                : "Укажите новое название сохранённого шаблона."
+          }
+          confirmLabel={dialog.kind === "rename-template" ? "Сохранить" : "Удалить"}
+          cancelLabel="Отмена"
+          danger={dialog.kind !== "rename-template"}
+          inputValue={dialog.kind === "rename-template" ? templateName : undefined}
+          inputLabel="Название шаблона"
+          inputPlaceholder="Название шаблона"
+          onInputChange={setTemplateName}
+          onCancel={() => setDialog(null)}
+          onConfirm={() => {
+            if (dialog.kind === "delete-session") deleteSession(dialog.id);
+            if (dialog.kind === "delete-template") deleteTemplate(dialog.id);
+            if (dialog.kind === "rename-template" && templateName.trim()) {
+              renameTemplate(dialog.id, templateName.trim());
+            }
+            setDialog(null);
+          }}
+        />
+      )}
     </div>
   );
 }

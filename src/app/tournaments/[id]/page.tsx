@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import {
@@ -72,6 +73,7 @@ export default function TournamentSessionPage() {
   const [now, setNow] = useState(0);
   const [latePlayerName, setLatePlayerName] = useState("");
   const [message, setMessage] = useState("");
+  const [finishDialog, setFinishDialog] = useState<"blocked" | "confirm" | null>(null);
   const [isTvMode, setIsTvMode] = useState(false);
   const timerPageRef = useRef<HTMLDivElement>(null);
 
@@ -244,14 +246,15 @@ export default function TournamentSessionPage() {
   };
 
   const finish = () => {
-    if (
-      !window.confirm(
-        "Завершить турнир? Текущая сессия будет сохранена как завершённая.",
-      )
-    ) {
+    setFinishDialog(hasUnassignedResults ? "blocked" : "confirm");
+  };
+
+  const confirmFinish = () => {
+    if (!completeTournament(session.id)) {
+      setFinishDialog("blocked");
       return;
     }
-    completeTournament(session.id);
+    setFinishDialog(null);
     router.push("/tournaments");
   };
 
@@ -963,6 +966,30 @@ export default function TournamentSessionPage() {
               </p>
             )}
           </section>
+        )}
+
+        {finishDialog && (
+          <AppDialog
+            title={
+              finishDialog === "blocked"
+                ? "Нельзя завершить турнир"
+                : "Завершить турнир?"
+            }
+            description={
+              finishDialog === "blocked"
+                ? "Места всех участников ещё не определены. Турнир можно приостановить, но завершить его получится только после определения всех мест. Когда останется один игрок, турнир завершится автоматически."
+                : "Все места участников определены. Завершить турнир и сохранить результаты?"
+            }
+            confirmLabel={finishDialog === "blocked" ? "Понятно" : "Завершить"}
+            cancelLabel={finishDialog === "blocked" ? undefined : "Отмена"}
+            danger={finishDialog === "confirm"}
+            onCancel={() => setFinishDialog(null)}
+            onConfirm={
+              finishDialog === "blocked"
+                ? () => setFinishDialog(null)
+                : confirmFinish
+            }
+          />
         )}
 
         {!isTvMode && (

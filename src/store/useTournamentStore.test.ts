@@ -474,16 +474,20 @@ describe("useTournamentStore — running tournament", () => {
     });
   });
 
-  it("completes and then allows removal of a session", () => {
+  it("does not complete a tournament while any participant place is undefined", () => {
     const sessionId = createValidDraft();
     useTournamentStore.getState().startTournament(sessionId, NOW);
-    useTournamentStore.getState().completeTournament(sessionId, NOW + 1_000);
+    const [first] = useTournamentStore.getState().sessions[0].participants;
 
-    expect(useTournamentStore.getState().sessions[0]).toMatchObject({
-      status: "completed",
-      completedAt: NOW + 1_000,
-      timer: { isPaused: true },
-    });
+    expect(
+      useTournamentStore.getState().completeTournament(sessionId, NOW + 1_000),
+    ).toBe(false);
+    expect(useTournamentStore.getState().sessions[0].status).toBe("running");
+
+    useTournamentStore
+      .getState()
+      .eliminateParticipant(sessionId, first.id, NOW + 2_000);
+    expect(useTournamentStore.getState().sessions[0].status).toBe("completed");
 
     useTournamentStore.getState().deleteSession(sessionId);
     expect(useTournamentStore.getState().sessions).toEqual([]);

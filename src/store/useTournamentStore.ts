@@ -852,7 +852,16 @@ export const useTournamentStore = create<TournamentStore>()(
 
       completeTournament: (sessionId, now = Date.now()) => {
         const session = getSession(get().sessions, sessionId);
-        if (!session || session.status !== "running") return;
+        if (
+          !session ||
+          session.status !== "running" ||
+          session.participants.length === 0 ||
+          session.participants.some(
+            (participant) => participant.finishPlace === null,
+          )
+        ) {
+          return false;
+        }
 
         const event = createEvent({ type: "tournament-completed" }, now);
         set((state) => ({
@@ -865,6 +874,7 @@ export const useTournamentStore = create<TournamentStore>()(
             updatedAt: now,
           })),
         }));
+        return true;
       },
 
       restoreRunningSessions: (now = Date.now()) => {

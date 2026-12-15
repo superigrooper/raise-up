@@ -274,7 +274,7 @@ export interface TournamentStore {
   ) => void;
   advanceTournamentRow: (sessionId: string, now?: number) => void;
   previousTournamentRow: (sessionId: string, now?: number) => void;
-  completeTournament: (sessionId: string, now?: number) => void;
+  completeTournament: (sessionId: string, now?: number) => boolean;
 
   restoreRunningSessions: (now?: number) => void;
   setHasHydrated: (hydrated: boolean) => void;

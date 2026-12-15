@@ -520,26 +520,41 @@ test.describe("Экран запущенного турнира", () => {
     const tournamentName = (await page.locator("h1").textContent())?.trim();
     if (!tournamentName) throw new Error("У турнира должно быть название.");
 
-    page.once("dialog", (dialog) => dialog.accept());
     await page
       .getByRole("button", { name: "Завершить турнир", exact: true })
       .click();
-    await expect(page).toHaveURL(/\/tournaments$/);
+    await expect(page.getByRole("dialog")).toContainText(
+      "Места всех участников ещё не определены",
+    );
+    await page.getByRole("button", { name: "Понятно" }).click();
+    await expect(page.getByTestId("tournament-page-header")).toContainText(
+      "Турнир идёт",
+    );
+
+    await page.getByRole("button", { name: "Пауза", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Старт", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Старт", exact: true }).click();
+
+    const veraRow = reloadedRows.filter({ hasText: "Вера" }).first();
+    await reloadedAnna.getByRole("button", { name: "Выбыл", exact: true }).click();
+    await veraRow.getByRole("button", { name: "Выбыл", exact: true }).click();
+    await expect(page.getByTestId("tournament-page-header")).toContainText(
+      "Турнир завершён",
+    );
+    await expect(page.getByTestId("tournament-winner")).toContainText("Борис");
+    await page.goto("/tournaments");
 
     const completedTournament = page
       .getByRole("article")
       .filter({ hasText: tournamentName });
     await expect(completedTournament).toContainText("Завершён");
     await expect(completedTournament).toContainText("Игроков: 3");
-    await completedTournament.getByRole("link", { name: "Открыть" }).click();
+    await completedTournament.getByRole("link", { name: "Результаты" }).click();
 
     await expect(page.getByTestId("tournament-page-header")).toContainText(
       "Турнир завершён",
     );
-    await expect(page.getByTestId("tournament-results-panel")).toContainText(
-      "Турнир завершён досрочно",
-    );
-    await expect(page.getByTestId("tournament-results-panel")).toContainText(
+    await expect(page.getByTestId("tournament-results-panel")).not.toContainText(
       "Место не определено",
     );
     await expect(
