@@ -424,7 +424,16 @@ export default function TournamentStructureEditor({
             value={draftGenerationRule.mode}
             onChange={(event) => {
               const mode = event.target.value as BlindGenerationRule["mode"];
-              setDraftGenerationRule((current) => ({ ...current, mode }));
+              setDraftGenerationRule((current) => ({
+                ...current,
+                mode,
+                value:
+                  mode === "multiplier"
+                    ? 1.5
+                    : mode === "increment" || mode === "percentage"
+                      ? 50
+                      : current.value,
+              }));
               if (mode !== "standard") setDraftCustomBlindValues(true);
             }}
             className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
