@@ -30,7 +30,7 @@ import {
 import { usePokerStore } from "@/store/usePokerStore";
 import { useTournamentStore } from "@/store/useTournamentStore";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
-import type { BlindGenerationRule, TournamentConfig, TournamentRow } from "@/types/poker";
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
 import type { PayoutProfileId, TournamentSettings } from "@/types/tournament";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import getThemeClass from "@/utils/getThemeClass";
@@ -416,10 +416,16 @@ export default function NewTournamentPage() {
     const preset = defaultPresets.find((item) => item.id === presetId);
     if (!preset) return;
     updateSettings((current) => ({
-      ...updateBlindConfig(current, preset.config),
+      ...current,
       blindStructure: {
-        ...updateBlindConfig(current, preset.config).blindStructure,
+        config: { ...preset.config },
         customBlindValues: false,
+        generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
+        rows: generateBlindsGrid(
+          preset.config,
+          false,
+          DEFAULT_BLIND_GENERATION_RULE,
+        ).tempGrid,
       },
     }));
   };
