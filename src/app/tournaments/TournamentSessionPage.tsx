@@ -917,7 +917,9 @@ export default function TournamentSessionPage({
                                   setEditingStackParticipantId(null);
                                   setStackDraft("");
                                 } else {
-                                  setMessage("Не удалось обновить стек игрока.");
+                                  setMessage(
+                                    "Не удалось обновить стек игрока.",
+                                  );
                                 }
                               }}
                             >
