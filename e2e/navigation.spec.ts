@@ -298,7 +298,7 @@ test.describe("Навигация приложения", () => {
     await page.goto("/");
 
     const cards = page.locator("main a[href]");
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(9);
 
     await expect(page.locator('main a[href="/timer"]')).toBeVisible();
     await expect(page.locator('main a[href="/horse"]')).toBeVisible();
