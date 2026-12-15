@@ -170,7 +170,7 @@ test.describe("Навигация приложения", () => {
       const page = await context.newPage();
       await page.goto("/");
 
-      await expect(page.locator("main a[href]")).toHaveCount(8);
+      await expect(page.locator("main a[href]")).toHaveCount(9);
       await expect(page.locator('main a[href="/tournaments"]')).toBeVisible();
       await expect(page.locator('main a[href="/timer"]')).toBeVisible();
       await expect(page.locator('main a[href="/horse"]')).toBeVisible();
@@ -292,13 +292,13 @@ test.describe("Навигация приложения", () => {
     }
   });
 
-  test("главная страница показывает восемь основных разделов", async ({
+  test("главная страница показывает девять основных разделов", async ({
     page,
   }) => {
     await page.goto("/");
 
     const cards = page.locator("main a[href]");
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(9);
 
     await expect(page.locator('main a[href="/timer"]')).toBeVisible();
     await expect(page.locator('main a[href="/horse"]')).toBeVisible();

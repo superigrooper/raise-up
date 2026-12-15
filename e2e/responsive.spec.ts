@@ -86,8 +86,8 @@ test.describe("Адаптивность интерфейса", () => {
 
       await page.goto("/");
       const mainCards = page.locator("main a[href]");
-      await expect(mainCards).toHaveCount(8);
-      for (let index = 0; index < 8; index += 1) {
+      await expect(mainCards).toHaveCount(9);
+      for (let index = 0; index < 9; index += 1) {
         await expectInsideViewport(mainCards.nth(index), viewport.width);
       }
 
