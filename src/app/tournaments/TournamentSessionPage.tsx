@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
 import { useWakeLock } from "@/hooks/useWakeLock";
+import { getTournamentIcmSettlementPreview } from "@/lib/tournamentIcmSettlement";
 import {
   calculateTournamentAverageStack,
   calculateTournamentChipTotal,
@@ -16,7 +17,6 @@ import {
   getTournamentActionAvailability,
   participantHasAddon,
 } from "@/lib/tournamentModel";
-import { getTournamentIcmSettlementPreview } from "@/lib/tournamentIcmSettlement";
 import { calculatePayoutAmounts } from "@/lib/tournamentPayouts";
 import {
   buildTournamentResultsCsv,
@@ -89,9 +89,9 @@ export default function TournamentSessionPage({
   >(null);
   const [stackDraft, setStackDraft] = useState("");
   const [message, setMessage] = useState("");
-  const [finishDialog, setFinishDialog] = useState<
-    "choices" | "icm" | null
-  >(null);
+  const [finishDialog, setFinishDialog] = useState<"choices" | "icm" | null>(
+    null,
+  );
   const [isTvMode, setIsTvMode] = useState(false);
   const timerPageRef = useRef<HTMLDivElement>(null);
 
