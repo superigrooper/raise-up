@@ -207,6 +207,28 @@ test.describe("Адаптивность турнирного менеджера"
   }
 });
 
+test.describe("Статистика турнира и учёт стеков", () => {
+  test("показывает базовые показатели и позволяет обновить стек игрока", async ({ page }) => {
+    await createTournament(page);
+
+    const stats = page.getByTestId("tournament-summary-stats");
+    await expect(stats).toContainText("Осталось игроков");
+    await expect(stats).toContainText("Средний стек");
+    await expect(stats).toContainText("20 000");
+    await expect(stats).toContainText("Оплачивается мест");
+    await expect(page.getByTestId("tournament-final-table-indicator")).toBeVisible();
+
+    const participants = page.getByTestId("tournament-participants-panel");
+    const annaRow = participants.locator("div.divide-y > div").filter({ hasText: "Анна" });
+    await expect(annaRow).toContainText("Стек: 10 000");
+    await annaRow.getByRole("button", { name: "Изменить стек Анна" }).click();
+    await page.getByLabel("Стек игрока Анна").fill("12500");
+    await annaRow.getByRole("button", { name: "Сохранить стек" }).click();
+    await expect(annaRow).toContainText("Стек: 12 500");
+    await expect(stats).toContainText("11 250");
+  });
+});
+
 test.describe("Экран запущенного турнира", () => {
   test("располагает панель управления под таймером на мобильных экранах и справа на десктопе", async ({
     page,
