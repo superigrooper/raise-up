@@ -56,7 +56,10 @@ if (routes.length === 0) {
 const template = await readFile(templatePath, "utf8");
 const generated = template
   .replace('"__APP_VERSION__"', JSON.stringify(packageJson.version))
-  .replace("__APP_ROUTES__", JSON.stringify(routes, null, 2));
+  .replace(
+    "__APP_ROUTES__",
+    JSON.stringify(routes, null, 2).replace(/\n\]$/, ",\n]"),
+  );
 
 if (generated.includes("__APP_")) {
   throw new Error("Не все плейсхолдеры Service Worker были заменены.");

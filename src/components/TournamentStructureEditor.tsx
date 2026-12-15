@@ -5,12 +5,12 @@ import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentConfig, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
+import downloadBlob from "@/utils/downloadBlob";
 import generateBlindsGrid, {
   getNearestStandardBigBlind,
   getNextStandardBigBlind,
 } from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
-import downloadBlob from "@/utils/downloadBlob";
 import {
   createTournamentStructureJson,
   parseTournamentStructureJson,

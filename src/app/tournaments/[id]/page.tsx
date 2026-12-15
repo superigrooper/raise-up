@@ -5,7 +5,5 @@ import TournamentSessionPage from "../TournamentSessionPage";
 
 export default function LegacyTournamentSessionPage() {
   const params = useParams<{ id: string }>();
-  return (
-    <TournamentSessionPage sessionId={decodeURIComponent(params.id)} />
-  );
+  return <TournamentSessionPage sessionId={decodeURIComponent(params.id)} />;
 }

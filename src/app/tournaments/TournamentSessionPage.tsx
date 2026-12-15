@@ -38,7 +38,11 @@ function formatTime(seconds: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
 }
 
-export default function TournamentSessionPage({ sessionId }: { sessionId: string }) {
+export default function TournamentSessionPage({
+  sessionId,
+}: {
+  sessionId: string;
+}) {
   const router = useRouter();
   const theme = usePokerStore((state) => state.theme);
   const hasHydrated = useTournamentStore((state) => state._hasHydrated);
@@ -165,7 +169,10 @@ export default function TournamentSessionPage({ sessionId }: { sessionId: string
           <p className="text-sm text-gray-600 navy:text-slate-300">
             Турнир не найден или был удалён.
           </p>
-          <Link href="/tournaments" className="mt-3 inline-block text-sm font-bold text-[#e94560]">
+          <Link
+            href="/tournaments"
+            className="mt-3 inline-block text-sm font-bold text-[#e94560]"
+          >
             ← К списку турниров
           </Link>
         </div>
@@ -911,7 +918,10 @@ export default function TournamentSessionPage({ sessionId }: { sessionId: string
                     const blob = new Blob([csv], {
                       type: "text/csv;charset=utf-8",
                     });
-                    downloadBlob(blob, getTournamentResultsFilename(session.name));
+                    downloadBlob(
+                      blob,
+                      getTournamentResultsFilename(session.name),
+                    );
                   }}
                   className="inline-flex min-h-10 items-center rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 transition hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
                 >
