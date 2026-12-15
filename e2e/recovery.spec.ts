@@ -631,4 +631,51 @@ test.describe("Восстановление после закрытия брау
       await reopenedContext.close();
     }
   });
+  test("подтверждает восстановление резервной копии через AppDialog", async ({
+    page,
+  }) => {
+    await page.goto("/backup");
+    await page.evaluate(() => {
+      window.localStorage.setItem("restore-dialog-test", "keep");
+    });
+
+    const backup = {
+      app: "raise-up",
+      schemaVersion: 1,
+      createdAt: new Date().toISOString(),
+      data: {
+        "poker-timer": null,
+        "horse-mode": null,
+        "raise-up-tournaments": null,
+        "raise-up-saved-player-lists-v1": null,
+      },
+    };
+
+    await page.getByTestId("backup-file-input").setInputFiles({
+      name: "test-backup.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(backup)),
+    });
+    await expect(page.getByTestId("backup-preview")).toBeVisible();
+
+    await page.getByRole("button", { name: "Восстановить из файла" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(
+      dialog.getByRole("heading", {
+        name: "Восстановить резервную копию?",
+      }),
+    ).toBeVisible();
+    await expect(dialog).toContainText("test-backup.json");
+
+    await dialog.getByRole("button", { name: "Отмена" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          window.localStorage.getItem("restore-dialog-test"),
+        ),
+      )
+      .toBe("keep");
+  });
+
 });
