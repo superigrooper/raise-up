@@ -10,6 +10,7 @@ import generateBlindsGrid, {
   getNextStandardBigBlind,
 } from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
+import downloadBlob from "@/utils/downloadBlob";
 import {
   createTournamentStructureJson,
   parseTournamentStructureJson,
@@ -232,21 +233,13 @@ export default function TournamentStructureEditor({
       const blob = new Blob([json], {
         type: "application/json;charset=utf-8",
       });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
       const safeName =
         file.name
           .toLowerCase()
           .replace(/[^a-zа-яё0-9]+/gi, "-")
           .replace(/^-|-$/g, "") || "structure";
       const exportDate = new Date().toISOString().slice(0, 10);
-
-      link.href = url;
-      link.download = `raise-up-${safeName}-${exportDate}.json`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      downloadBlob(blob, `raise-up-${safeName}-${exportDate}.json`);
 
       setStructureFileMessage({
         kind: "success",

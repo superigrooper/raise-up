@@ -461,6 +461,19 @@ describe("useTournamentStore — running tournament", () => {
     expect(timer.updatedAt).toBe(NOW + 9_000);
   });
 
+  it("catches up across multiple levels and a break after a long suspension", () => {
+    const sessionId = createValidDraft();
+    useTournamentStore.getState().startTournament(sessionId, NOW);
+    const resumedAt = NOW + 40 * 60 * 1000 + 13 * 1000;
+    useTournamentStore.getState().restoreRunningSessions(resumedAt);
+    expect(useTournamentStore.getState().sessions[0].timer).toEqual({
+      currentRowIndex: 3,
+      secondsRemaining: 887,
+      isPaused: false,
+      updatedAt: resumedAt,
+    });
+  });
+
   it("moves back one row and restores its full duration", () => {
     const sessionId = createValidDraft();
     useTournamentStore.getState().startTournament(sessionId, NOW);
