@@ -1,3 +1,4 @@
+import { STANDARD_BLIND_LADDER } from "@/db/blindLadders";
 import type {
   BlindGenerationRule,
   BlindLadder,
@@ -5,7 +6,6 @@ import type {
   TournamentRow,
 } from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
-import { STANDARD_BLIND_LADDER } from "@/db/blindLadders";
 import {
   calculateAnte,
   calculateSmallBlind,
@@ -24,8 +24,7 @@ export function getBlindLadderValueAt(
     return ladder.referenceBB * ladder.steps[index];
   }
 
-  const lastBB =
-    ladder.referenceBB * ladder.steps[ladder.steps.length - 1];
+  const lastBB = ladder.referenceBB * ladder.steps[ladder.steps.length - 1];
   if (!ladder.continuation) return lastBB;
 
   const stepsOut = index - (ladder.steps.length - 1);
@@ -118,7 +117,9 @@ export function getNextBlindValue(
   rule: BlindGenerationRule,
   ladder: BlindLadder = STANDARD_BLIND_LADDER,
 ): number {
-  if (rule.mode === "standard") return getNextBlindLadderValue(currentBB, ladder);
+  if (rule.mode === "standard") {
+    return getNextBlindLadderValue(currentBB, ladder);
+  }
   const raw =
     rule.mode === "increment"
       ? currentBB + rule.value

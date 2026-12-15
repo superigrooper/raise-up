@@ -1,4 +1,8 @@
-import type { BlindRules, SmallBlindRule, TournamentConfig } from "@/types/poker";
+import type {
+  BlindRules,
+  SmallBlindRule,
+  TournamentConfig,
+} from "@/types/poker";
 
 /**
  * Адаптер для существующего TournamentConfig.
@@ -8,12 +12,11 @@ import type { BlindRules, SmallBlindRule, TournamentConfig } from "@/types/poker
 export function getBlindRulesFromTournamentConfig(
   config: TournamentConfig,
 ): BlindRules {
-  const ante =
-    !config.useAnte
-      ? ({ mode: "none" } as const)
-      : config.anteMode === "bb"
-        ? ({ mode: "bb" } as const)
-        : ({ mode: "percent", value: 10 } as const);
+  const ante = !config.useAnte
+    ? ({ mode: "none" } as const)
+    : config.anteMode === "bb"
+      ? ({ mode: "bb" } as const)
+      : ({ mode: "percent", value: 10 } as const);
 
   return {
     sb: {
@@ -41,5 +44,5 @@ export function calculateAnte(bigBlind: number, rules: BlindRules): number {
 
   if (rules.ante.mode === "bb") return bigBlind;
 
-  return Math.max(1, Math.round((bigBlind * rules.ante.value) / 100));
+  return Math.max(1, Math.round(bigBlind * (rules.ante.value / 100)));
 }
