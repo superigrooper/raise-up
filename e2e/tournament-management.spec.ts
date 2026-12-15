@@ -683,7 +683,7 @@ test.describe("Экран запущенного турнира", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 3840, height: 2160 });
-    await createTournament(page);
+    await createTournament(page, undefined, undefined, undefined, 7);
 
     await page.getByRole("button", { name: "Режим для телевизора" }).click();
 
@@ -698,6 +698,15 @@ test.describe("Экран запущенного турнира", () => {
     await expect(
       page.getByTestId("tournament-participants-panel"),
     ).toBeVisible();
+
+    const participantList = page.getByTestId("tournament-participants-list");
+    await expect(
+      participantList.getByTestId("tournament-participant-row"),
+    ).toHaveCount(9);
+    const participantListHeight = await participantList.evaluate(
+      (element) => element.clientHeight,
+    );
+    expect(participantListHeight).toBeGreaterThan(2160 * 0.42);
 
     const timerBox = await page.getByTestId("timer-card").boundingBox();
     const sidebarBox = await sidebar.boundingBox();
