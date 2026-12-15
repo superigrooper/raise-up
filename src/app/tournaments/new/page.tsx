@@ -628,6 +628,7 @@ export default function NewTournamentPage() {
                   value={session.name}
                   maxLength={80}
                   onChange={(event) => updateName(event.target.value)}
+                  onBlur={(event) => updateName(event.currentTarget.value.trim())}
                   placeholder="Например, Friday Poker"
                 />
               </label>
