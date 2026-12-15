@@ -80,6 +80,61 @@ async function expectInsideViewport(locator: Locator, viewportWidth: number) {
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewportWidth + 1);
 }
 
+test.describe("Редактирование названия турнира", () => {
+  test("позволяет менять первую букву слова и полностью очищать название", async ({
+    page,
+  }) => {
+    await page.goto("/tournaments/new");
+
+    const nameInput = page.getByLabel("Название турнира");
+    await expect(nameInput).toHaveValue("Новый турнир");
+    await nameInput.fill("Домашний турнир на вылет");
+
+    await nameInput.evaluate((element) => {
+      const input = element as HTMLInputElement;
+      const wordStart = input.value.indexOf("турнир");
+      input.setSelectionRange(wordStart, wordStart + 1);
+    });
+    await nameInput.press("Backspace");
+    await expect(nameInput).toHaveValue("Домашний урнир на вылет");
+    await expect
+      .poll(() =>
+        nameInput.evaluate((element) =>
+          (element as HTMLInputElement).selectionStart,
+        ),
+      )
+      .toBe("Домашний ".length);
+
+    await nameInput.pressSequentially("т");
+    await expect(nameInput).toHaveValue("Домашний турнир на вылет");
+
+    await nameInput.press("Control+A");
+    await nameInput.press("Backspace");
+    await expect(nameInput).toHaveValue("");
+
+    await nameInput.fill("Пятничный турнир");
+    await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
+    await expect(
+      page.getByRole("heading", { name: "Блайнды" }),
+    ).toBeVisible();
+
+    const savedName = await page.evaluate(() => {
+      const serialized = localStorage.getItem("raise-up-tournaments");
+      if (!serialized) return null;
+      const persisted = JSON.parse(serialized) as {
+        state?: {
+          sessions?: Array<{ status: string; name: string }>;
+        };
+      };
+      return (
+        persisted.state?.sessions?.find((session) => session.status === "draft")
+          ?.name ?? null
+      );
+    });
+    expect(savedName).toBe("Пятничный турнир");
+  });
+});
+
 test.describe("Адаптивность турнирного менеджера", () => {
   for (const width of [320, 375, 768]) {
     test(`мастер создания турнира удобен на экране ${width}px`, async ({
