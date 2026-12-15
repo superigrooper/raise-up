@@ -264,7 +264,7 @@ export default function migratePokerStore(
 
   // Version 12 contains the current classic timer state. Keep valid values
   // while filling missing or malformed fields with safe defaults.
-  if (version === 12) {
+  if (version === 12 || version === 13) {
     return normalizeCurrentState(persisted, defaultTheme, now);
   }
 

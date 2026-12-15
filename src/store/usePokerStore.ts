@@ -16,7 +16,7 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 13;
+const STORE_VERSION = 14;
 const DEFAULT_THEME: Theme = "light";
 let persistenceReady = false;
 
