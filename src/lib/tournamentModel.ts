@@ -142,7 +142,11 @@ export function getTournamentStatsBlindRow(
     if (!rows[index].isBreak) return rows[index];
   }
 
-  for (let index = Math.max(0, currentRowIndex + 1); index < rows.length; index += 1) {
+  for (
+    let index = Math.max(0, currentRowIndex + 1);
+    index < rows.length;
+    index += 1
+  ) {
     if (!rows[index].isBreak) return rows[index];
   }
 
