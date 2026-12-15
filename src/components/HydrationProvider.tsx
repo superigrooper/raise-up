@@ -12,6 +12,44 @@ declare global {
   }
 }
 
+
+const PERSISTENCE_REQUEST_KEY = "raise-up-persistence-requested-v1";
+let persistenceRequestInFlight = false;
+
+async function requestPersistentStorage(): Promise<void> {
+  if (persistenceRequestInFlight || typeof navigator === "undefined") return;
+
+  const storageManager = navigator.storage;
+  if (
+    !storageManager ||
+    typeof storageManager.persisted !== "function" ||
+    typeof storageManager.persist !== "function"
+  ) {
+    return;
+  }
+
+  persistenceRequestInFlight = true;
+  try {
+    if (await storageManager.persisted()) return;
+
+    try {
+      if (window.localStorage.getItem(PERSISTENCE_REQUEST_KEY) === "1") {
+        return;
+      }
+      window.localStorage.setItem(PERSISTENCE_REQUEST_KEY, "1");
+    } catch {
+      // Storage persistence may still be requested when the marker cannot be saved.
+    }
+
+    await storageManager.persist();
+  } catch {
+    // The backup page keeps a manual retry path when the browser declines or
+    // cannot complete the automatic request.
+  } finally {
+    persistenceRequestInFlight = false;
+  }
+}
+
 function hasStoredThemePreference(): boolean {
   try {
     const serialized = localStorage.getItem("poker-timer");
@@ -109,6 +147,9 @@ export function HydrationProvider({ children }: { children: React.ReactNode }) {
         ) {
           state.setTheme(getSystemTheme());
         }
+
+        // Request persistent storage once so browsers can protect local tournament data.
+        void requestPersistentStorage();
       }
     };
 
