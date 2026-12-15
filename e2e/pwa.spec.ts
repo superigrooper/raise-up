@@ -91,6 +91,9 @@ test.describe("PWA resources", () => {
       /const CACHE_NAME = `\$\{CACHE_PREFIX\}\$\{CACHE_SCHEMA_VERSION\}-\$\{APP_VERSION\}`;/,
     );
     expect(worker).toContain("3500");
+    expect(worker).toContain("const PRECACHE_MAX_ATTEMPTS = 3;");
+    expect(worker).toContain("async function fetchForPrecache");
+    expect(worker).toContain("async function cacheAppRoutes");
     expect(worker).toContain(
       'cacheStaticAsset(cache, "/early-init.js", visitedAssets)',
     );
@@ -98,6 +101,7 @@ test.describe("PWA resources", () => {
       "/timer/constructor",
       "/tournaments",
       "/tournaments/new",
+      "/tournaments/session",
       "/rules/holdem",
       "/rules/omaha",
       "/rules/stud",
@@ -150,6 +154,43 @@ test.describe("PWA resources", () => {
       page.getByRole("heading", { name: "Создание турнира" }),
     ).toBeVisible();
     await expect(page).toHaveURL(/\/tournaments\/new$/);
+  });
+  test("reopens an active tournament session offline through the static URL", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+      )
+      .toBe(true);
+
+    await page.goto("/tournaments/new");
+    const addPlayer = page.getByRole("button", { name: /Добавить игрока/ });
+    await page.getByLabel("Имя нового игрока").fill("Анна");
+    await addPlayer.click();
+    await page.getByLabel("Имя нового игрока").fill("Борис");
+    await addPlayer.click();
+    await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
+    await page.getByRole("button", { name: /Далее: Ребаи и аддоны/ }).click();
+    await page.getByRole("button", { name: /Далее: Выплаты/ }).click();
+    await page.getByRole("button", { name: /Далее: Проверка/ }).click();
+    await page.getByRole("button", { name: "Начать турнир" }).click();
+
+    await expect(page).toHaveURL(/\/tournaments\/session\?id=/);
+    const sessionUrl = page.url();
+    await expect(page.getByTestId("timer-card")).toBeVisible();
+
+    await context.setOffline(true);
+    await page.goto(sessionUrl, { waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("timer-card")).toBeVisible();
+    await expect(page.getByTestId("tournament-participants-panel")).toContainText(
+      "2 зарегистрировано",
+    );
   });
 });
 
