@@ -161,7 +161,6 @@ describe("generateBlindsGrid", () => {
   });
 });
 
-
 describe("rule-based blind generation", () => {
   const baseRule = {
     mode: "standard" as const,

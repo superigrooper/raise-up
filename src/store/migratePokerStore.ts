@@ -1,5 +1,4 @@
 import { defaultPresets } from "@/db/presets";
-import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type {
   PokerState,
   SavedTournamentPreset,
@@ -7,6 +6,7 @@ import type {
   TournamentConfig,
   TournamentRow,
 } from "@/types/poker";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 
 type MigratedPokerState = Pick<
   PokerState,
