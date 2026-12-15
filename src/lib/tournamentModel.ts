@@ -172,19 +172,20 @@ export function calculateTournamentAverageStackInBigBlinds(
 }
 
 /**
- * Average M-ratio: average stack divided by the chips required to play one
- * orbit. A standard ante is paid by every active player; a BB ante is paid once.
+ * M-ratio for one stack: chips divided by the cost of one full orbit.
+ * With a standard ante, each seat posts it once per hand; with BB Ante,
+ * the big blind posts one ante per hand.
  */
-export function calculateTournamentAverageMRatio(
-  averageStack: number | null,
+export function calculateTournamentMRatio(
+  stack: number | null,
   blindRow: TournamentRow | null,
-  activePlayersCount: number,
+  playersAtTable: number,
   anteMode: AnteMode,
 ): number | null {
   if (
-    averageStack === null ||
-    !Number.isFinite(averageStack) ||
-    averageStack < 0 ||
+    stack === null ||
+    !Number.isFinite(stack) ||
+    stack < 0 ||
     !blindRow ||
     blindRow.isBreak ||
     typeof blindRow.sb !== "number" ||
@@ -193,17 +194,72 @@ export function calculateTournamentAverageMRatio(
     blindRow.sb < 0 ||
     blindRow.bb <= 0 ||
     blindRow.ante < 0 ||
-    !Number.isSafeInteger(activePlayersCount) ||
-    activePlayersCount <= 0
+    !Number.isSafeInteger(playersAtTable) ||
+    playersAtTable < 1 ||
+    playersAtTable > 9
   ) {
     return null;
   }
 
   const antePerOrbit =
-    anteMode === "bb" ? blindRow.ante : blindRow.ante * activePlayersCount;
+    anteMode === "bb" ? blindRow.ante : blindRow.ante * playersAtTable;
   const orbitCost = blindRow.sb + blindRow.bb + antePerOrbit;
 
-  return orbitCost > 0 ? averageStack / orbitCost : null;
+  return orbitCost > 0 ? stack / orbitCost : null;
+}
+
+/** Average M-ratio for the tournament's average stack. */
+export function calculateTournamentAverageMRatio(
+  averageStack: number | null,
+  blindRow: TournamentRow | null,
+  playersAtTable: number,
+  anteMode: AnteMode,
+): number | null {
+  return calculateTournamentMRatio(
+    averageStack,
+    blindRow,
+    playersAtTable,
+    anteMode,
+  );
+}
+
+export type TournamentMZone = "green" | "yellow" | "orange" | "red";
+
+/** Adjusts M for the speed of blind rotation on a short-handed table. */
+export function calculateEffectiveTournamentMRatio(
+  mRatio: number | null,
+  playersAtTable: number,
+): number | null {
+  if (
+    mRatio === null ||
+    !Number.isFinite(mRatio) ||
+    mRatio < 0 ||
+    !Number.isSafeInteger(playersAtTable) ||
+    playersAtTable < 1 ||
+    playersAtTable > 9
+  ) {
+    return null;
+  }
+
+  return mRatio * (playersAtTable / 9);
+}
+
+/** Returns Harrington's M-zone using the effective M-ratio. */
+export function getTournamentMZone(
+  effectiveMRatio: number | null,
+): TournamentMZone | null {
+  if (
+    effectiveMRatio === null ||
+    !Number.isFinite(effectiveMRatio) ||
+    effectiveMRatio < 0
+  ) {
+    return null;
+  }
+
+  if (effectiveMRatio >= 20) return "green";
+  if (effectiveMRatio >= 10) return "yellow";
+  if (effectiveMRatio >= 6) return "orange";
+  return "red";
 }
 
 /**
