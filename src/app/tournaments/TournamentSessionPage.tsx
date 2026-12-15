@@ -6,9 +6,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
 import { useWakeLock } from "@/hooks/useWakeLock";
+import type { TournamentMZone } from "@/lib/tournamentModel";
 import {
+  calculateEffectiveTournamentMRatio,
   calculateTournamentAverageMRatio,
   calculateTournamentAverageStack,
+  calculateTournamentMRatio,
   calculateTournamentAverageStackInBigBlinds,
   calculateTournamentChipTotal,
   calculateTournamentPrizePool,
@@ -17,6 +20,7 @@ import {
   getParticipantRebuyCount,
   getTournamentActionAvailability,
   getTournamentStatsBlindRow,
+  getTournamentMZone,
   participantHasAddon,
 } from "@/lib/tournamentModel";
 import { calculatePayoutAmounts } from "@/lib/tournamentPayouts";
@@ -41,6 +45,54 @@ function formatRatio(value: number): string {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   }).format(value);
+}
+
+function formatMultiplier(value: number): string {
+  return new Intl.NumberFormat("ru-RU", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+const mZoneDetails: Record<
+  TournamentMZone,
+  { label: string; bbHint: string; description: string; className: string }
+> = {
+  green: {
+    label: "Зелёная зона",
+    bbHint: "ориентир: 50+ BB",
+    description:
+      "Полная свобода действий: можно играть постфлоп и разыгрывать спекулятивные руки.",
+    className:
+      "border-emerald-300 bg-emerald-50 text-emerald-900 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-200",
+  },
+  yellow: {
+    label: "Жёлтая зона",
+    bbHint: "ориентир: 25–49 BB",
+    description:
+      "Сужайте диапазоны колд-коллов и чаще выбирайте 3-бет или рестил.",
+    className:
+      "border-amber-300 bg-amber-50 text-amber-900 navy:border-amber-900 navy:bg-amber-950/30 navy:text-amber-200",
+  },
+  orange: {
+    label: "Оранжевая зона",
+    bbHint: "ориентир: 15–24 BB",
+    description:
+      "Постфлоп становится дорогим: основной фокус — кража блайндов и олл-ины.",
+    className:
+      "border-orange-300 bg-orange-50 text-orange-900 navy:border-orange-900 navy:bg-orange-950/30 navy:text-orange-200",
+  },
+  red: {
+    label: "Красная зона",
+    bbHint: "ориентир: менее 15 BB",
+    description: "Режим пуш-фолд: либо олл-ин, либо пас.",
+    className:
+      "border-rose-300 bg-rose-50 text-rose-900 navy:border-rose-900 navy:bg-rose-950/30 navy:text-rose-200",
+  },
+};
+
+function getMZoneDetails(zone: TournamentMZone | null) {
+  return zone ? mZoneDetails[zone] : null;
 }
 
 function formatTime(seconds: number): string {
@@ -97,6 +149,9 @@ export default function TournamentSessionPage({
   const [message, setMessage] = useState("");
   const [finishDialog, setFinishDialog] = useState(false);
   const [isTvMode, setIsTvMode] = useState(false);
+  const [playersAtTableOverride, setPlayersAtTableOverride] = useState<
+    number | null
+  >(null);
   const timerPageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -215,12 +270,24 @@ export default function TournamentSessionPage({
     averageStack,
     statsBigBlind,
   );
+  const maxPlayersAtTable = Math.min(9, Math.max(2, activePlayers.length));
+  const playersAtTable = Math.min(
+    playersAtTableOverride ?? maxPlayersAtTable,
+    maxPlayersAtTable,
+  );
+  const anteMode = session.settings.blindStructure.config.anteMode;
   const averageMRatio = calculateTournamentAverageMRatio(
     averageStack,
     statsBlindRow,
-    activePlayers.length,
-    session.settings.blindStructure.config.anteMode,
+    playersAtTable,
+    anteMode,
   );
+  const effectiveAverageMRatio = calculateEffectiveTournamentMRatio(
+    averageMRatio,
+    playersAtTable,
+  );
+  const averageMZone = getTournamentMZone(effectiveAverageMRatio);
+  const averageMZoneDetails = getMZoneDetails(averageMZone);
   const paidPlaces = session.settings.payouts.rows.length;
   const isBubble = paidPlaces > 0 && activePlayers.length === paidPlaces + 1;
   const isInTheMoney =
@@ -778,7 +845,17 @@ export default function TournamentSessionPage({
                   data-testid="tournament-average-m-ratio"
                   className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100"
                 >
-                  {averageMRatio === null ? "—" : formatRatio(averageMRatio)}
+                  {averageMRatio === null
+                    ? "—"
+                    : `M ${formatRatio(averageMRatio)}`}
+                </p>
+                <p
+                  data-testid="tournament-average-effective-m"
+                  className="mt-1 text-xs font-semibold text-gray-600 navy:text-slate-300"
+                >
+                  {effectiveAverageMRatio === null
+                    ? "Эффективное M: —"
+                    : `Mэфф. ${formatRatio(effectiveAverageMRatio)}`}
                 </p>
               </div>
               <div className={panelClass}>
@@ -817,6 +894,63 @@ export default function TournamentSessionPage({
                 )}
               </div>
             </div>
+
+            <section
+              data-testid="tournament-m-guidance"
+              className={`rounded-2xl border p-4 ${averageMZoneDetails?.className ?? panelClass}`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wide opacity-75">
+                    Среднее M по турниру
+                  </p>
+                  <p
+                    data-testid="tournament-m-zone"
+                    className="mt-1 text-lg font-black"
+                  >
+                    {averageMZoneDetails?.label ?? "Зона M не определена"}
+                  </p>
+                  <p className="mt-1 text-sm leading-5">
+                    {averageMZoneDetails?.description ??
+                      "Недостаточно данных для оценки M-ratio."}
+                  </p>
+                  {averageMZoneDetails && (
+                    <p className="mt-1 text-xs font-semibold opacity-80">
+                      {averageMZoneDetails.bbHint} · зона определяется по
+                      эффективному M
+                    </p>
+                  )}
+                </div>
+                {activePlayers.length > 1 && (
+                  <label className="flex flex-col gap-1 text-xs font-semibold">
+                    Игроков за столом для поправки M
+                    <select
+                      aria-label="Игроков за столом для поправки M"
+                      data-testid="tournament-m-table-size"
+                      value={playersAtTable}
+                      onChange={(event) =>
+                        setPlayersAtTableOverride(Number(event.target.value))
+                      }
+                      className="min-h-10 rounded-lg border border-current/30 bg-white/80 px-3 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:bg-slate-950/80 navy:text-slate-100"
+                    >
+                      {Array.from(
+                        { length: maxPlayersAtTable - 1 },
+                        (_, index) => index + 2,
+                      ).map((count) => (
+                        <option key={count} value={count}>
+                          {count}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+              <p className="mt-3 border-t border-current/15 pt-2 text-[11px] leading-5 opacity-75">
+                Mэфф. = M × (игроков за столом / 9). При нескольких столах укажите
+                число игроков именно за своим столом. Пересчёт поправляет базовый
+                M; эквивалент в BB — приблизительный и зависит от анте.
+              </p>
+            </section>
 
             <section
               data-testid="tournament-payouts-panel"
@@ -921,6 +1055,30 @@ export default function TournamentSessionPage({
                       player,
                       session.timer.currentRowIndex,
                     );
+                  const playerMRatio =
+                    typeof player.currentStack === "number"
+                      ? calculateTournamentMRatio(
+                          player.currentStack,
+                          statsBlindRow,
+                          playersAtTable,
+                          anteMode,
+                        )
+                      : null;
+                  const playerEffectiveMRatio =
+                    calculateEffectiveTournamentMRatio(
+                      playerMRatio,
+                      playersAtTable,
+                    );
+                  const playerMZone = getTournamentMZone(
+                    playerEffectiveMRatio,
+                  );
+                  const playerMZoneDetails = getMZoneDetails(playerMZone);
+                  const stackToAverage =
+                    typeof player.currentStack === "number" &&
+                    averageStack !== null &&
+                    averageStack > 0
+                      ? player.currentStack / averageStack
+                      : null;
                   return (
                     <div key={player.id} className="flex flex-col gap-2 py-2.5">
                       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
@@ -1040,6 +1198,32 @@ export default function TournamentSessionPage({
                             </button>
                           ))}
                       </div>
+                      {isInPlay && playerEffectiveMRatio !== null && (
+                        <div
+                          data-testid={`participant-m-stats-${player.id}`}
+                          className="flex flex-wrap items-center gap-1.5 text-[11px]"
+                        >
+                          {playerMZoneDetails && (
+                            <span
+                              className={`rounded-full border px-2 py-1 font-bold ${playerMZoneDetails.className}`}
+                            >
+                              M {formatRatio(playerMRatio ?? 0)} · Mэфф.{" "}
+                              {formatRatio(playerEffectiveMRatio)} ·{" "}
+                              {playerMZoneDetails.label.toLowerCase()}
+                            </span>
+                          )}
+                          {stackToAverage !== null && (
+                            <span className="font-semibold text-gray-600 navy:text-slate-300">
+                              {stackToAverage < 1
+                                ? "Короче среднего"
+                                : stackToAverage > 1
+                                  ? "Выше среднего"
+                                  : "На уровне среднего"}{" "}
+                              · {formatMultiplier(stackToAverage)}× среднего M
+                            </span>
+                          )}
+                        </div>
+                      )}
                       <div className="flex flex-wrap gap-1.5">
                         {canRebuy && (
                           <button
