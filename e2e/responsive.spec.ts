@@ -12,6 +12,7 @@ const routes = [
   { path: "/registration", ready: "h1" },
   { path: "/horse", ready: "h1" },
   { path: "/handbook", ready: "h1" },
+  { path: "/backup", ready: "h1" },
   { path: "/guide", ready: "h1" },
   { path: "/rules", ready: "h1" },
   { path: "/rules/horse", ready: "h1" },
