@@ -157,13 +157,22 @@ export default function TournamentsPage() {
                         data-testid="completed-tournament-summary"
                         className="mt-1 text-xs font-semibold text-gray-700 navy:text-slate-300"
                       >
-                        Победитель:{" "}
-                        {session.participants.find(
-                          (participant) => participant.finishPlace === 1,
-                        )?.name ?? "не определён"}
-                        {" · "}Призовой фонд:{" "}
-                        {formatNumber(
-                          calculateTournamentPrizePool(session.participants),
+                        {session.icmSettlement ? (
+                          <>
+                            Завершён по ICM · Выплачено:{" "}
+                            {formatNumber(session.icmSettlement.totalPayout)}
+                          </>
+                        ) : (
+                          <>
+                            Победитель:{" "}
+                            {session.participants.find(
+                              (participant) => participant.finishPlace === 1,
+                            )?.name ?? "не определён"}
+                            {" · "}Призовой фонд:{" "}
+                            {formatNumber(
+                              calculateTournamentPrizePool(session.participants),
+                            )}
+                          </>
                         )}
                       </p>
                     )}
