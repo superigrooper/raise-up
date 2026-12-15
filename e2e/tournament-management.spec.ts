@@ -375,6 +375,67 @@ test.describe("Экран запущенного турнира", () => {
     ).toBeVisible();
   });
 
+  test("догоняет пропущенные уровни после пробуждения страницы", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-15T10:00:00.000Z") });
+    await createTournament(page);
+
+    const sleepDuration = 40 * 60 * 1000;
+    const expectedTimer = await page.evaluate((duration) => {
+      const serialized = localStorage.getItem("raise-up-tournaments");
+      if (!serialized) throw new Error("Хранилище турниров не найдено.");
+      const persisted = JSON.parse(serialized) as {
+        state?: {
+          sessions?: Array<{
+            status: string;
+            timer: { currentRowIndex: number; secondsRemaining: number; updatedAt: number };
+            settings: { blindStructure: { rows: Array<{ duration: number }> } };
+          }>;
+        };
+      };
+      const session = persisted.state?.sessions?.find((item) => item.status === "running");
+      if (!session) throw new Error("Активная сессия не найдена.");
+
+      const rows = session.settings.blindStructure.rows;
+      let currentRowIndex = session.timer.currentRowIndex;
+      let secondsRemaining = session.timer.secondsRemaining - Math.floor(
+        (Date.now() + duration - session.timer.updatedAt) / 1000,
+      );
+      while (secondsRemaining <= 0 && currentRowIndex < rows.length - 1) {
+        currentRowIndex += 1;
+        secondsRemaining += rows[currentRowIndex].duration * 60;
+      }
+      if (secondsRemaining <= 0) secondsRemaining = 0;
+      return { currentRowIndex, secondsRemaining };
+    }, sleepDuration);
+
+    await page.clock.fastForward(sleepDuration);
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("focus"));
+    });
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const serialized = localStorage.getItem("raise-up-tournaments");
+          if (!serialized) return null;
+          const persisted = JSON.parse(serialized) as {
+            state?: {
+              sessions?: Array<{
+                status: string;
+                timer: { currentRowIndex: number; secondsRemaining: number };
+              }>;
+            };
+          };
+          const session = persisted.state?.sessions?.find((item) => item.status === "running");
+          return session
+            ? { currentRowIndex: session.timer.currentRowIndex, secondsRemaining: session.timer.secondsRemaining }
+            : null;
+        }),
+      )
+      .toEqual(expectedTimer);
+  });
+
   test("не двигает часы при изменении цифр", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await createTournament(page);
@@ -629,7 +690,12 @@ test.describe("Экран запущенного турнира", () => {
     const downloadPromise = page.waitForEvent("download");
     await page.getByTestId("tournament-results-export").click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(/-results\.csv$/);
+    await expect(page.locator('[data-file-download="true"]')).toHaveAttribute(
+      "download",
+      /-results\.csv$/,
+    );
+    // Legacy Chromium may report a generic suggested name; the link attribute above is authoritative.
+    expect(download.suggestedFilename()).toMatch(/-results\.csv$|^download$/);
 
     await page.goto("/tournaments");
     const completedCard = page
