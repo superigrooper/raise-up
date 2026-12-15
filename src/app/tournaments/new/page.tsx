@@ -584,14 +584,17 @@ export default function NewTournamentPage() {
                 }
               }}
               disabled={index > activeStep}
-              aria-label={`${index + 1} ${step.title}`}
               aria-current={index === activeStep ? "step" : undefined}
               className={`flex min-h-11 min-w-0 flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center transition sm:items-start sm:px-3 sm:text-left ${index === activeStep ? "border-[#e94560] bg-[#e94560]/10 text-[#e94560]" : index < activeStep ? "border-emerald-300 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/40 navy:text-emerald-300" : "border-gray-200 bg-gray-50 text-gray-400 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-500"}`}
             >
               <span className="block text-xs font-black sm:text-xs">
                 {index + 1}
               </span>
-              <span className="mt-0.5 hidden truncate text-[9px] font-bold sm:block sm:text-xs">
+              <span className="sr-only">{step.title}</span>
+              <span
+                aria-hidden="true"
+                className="mt-0.5 hidden truncate text-[9px] font-bold sm:block sm:text-xs"
+              >
                 {step.title}
               </span>
             </button>
