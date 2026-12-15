@@ -7,13 +7,16 @@ import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import {
+  calculateTournamentAverageMRatio,
   calculateTournamentAverageStack,
+  calculateTournamentAverageStackInBigBlinds,
   calculateTournamentChipTotal,
   calculateTournamentPrizePool,
   canParticipantPurchaseAddon,
   canParticipantRebuy,
   getParticipantRebuyCount,
   getTournamentActionAvailability,
+  getTournamentStatsBlindRow,
   participantHasAddon,
 } from "@/lib/tournamentModel";
 import { calculatePayoutAmounts } from "@/lib/tournamentPayouts";
@@ -31,6 +34,13 @@ function formatNumber(value: number): string {
   return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(
     value,
   );
+}
+
+function formatRatio(value: number): string {
+  return new Intl.NumberFormat("ru-RU", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value);
 }
 
 function formatTime(seconds: number): string {
@@ -193,6 +203,25 @@ export default function TournamentSessionPage({
   );
   const totalChips = calculateTournamentChipTotal(session.participants);
   const averageStack = calculateTournamentAverageStack(session.participants);
+  const statsBlindRow = getTournamentStatsBlindRow(
+    rows,
+    session.timer.currentRowIndex,
+  );
+  const statsBigBlind =
+    statsBlindRow && typeof statsBlindRow.bb === "number"
+      ? statsBlindRow.bb
+      : 0;
+  const averageStackInBigBlinds =
+    calculateTournamentAverageStackInBigBlinds(
+      averageStack,
+      statsBigBlind,
+    );
+  const averageMRatio = calculateTournamentAverageMRatio(
+    averageStack,
+    statsBlindRow,
+    activePlayers.length,
+    session.settings.blindStructure.config.anteMode,
+  );
   const paidPlaces = session.settings.payouts.rows.length;
   const isBubble = paidPlaces > 0 && activePlayers.length === paidPlaces + 1;
   const isInTheMoney =
@@ -727,6 +756,30 @@ export default function TournamentSessionPage({
                 </p>
                 <p className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
                   {averageStack === null ? "—" : formatNumber(averageStack)}
+                </p>
+              </div>
+              <div className={panelClass}>
+                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                  Средний стек, BB
+                </p>
+                <p
+                  data-testid="tournament-average-stack-bb"
+                  className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100"
+                >
+                  {averageStackInBigBlinds === null
+                    ? "—"
+                    : `${formatRatio(averageStackInBigBlinds)} BB`}
+                </p>
+              </div>
+              <div className={panelClass}>
+                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                  Средний M-ratio
+                </p>
+                <p
+                  data-testid="tournament-average-m-ratio"
+                  className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100"
+                >
+                  {averageMRatio === null ? "—" : formatRatio(averageMRatio)}
                 </p>
               </div>
               <div className={panelClass}>
