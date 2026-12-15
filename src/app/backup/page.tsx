@@ -1,12 +1,12 @@
 "use client";
 
+import { type ChangeEvent, useEffect, useState } from "react";
 import {
   type AppBackup,
   createAppBackup,
   parseAppBackup,
   restoreAppBackup,
 } from "@/lib/appBackup";
-import { useEffect, useState, type ChangeEvent } from "react";
 import downloadBlob from "@/utils/downloadBlob";
 
 type PersistenceStatus =
@@ -283,8 +283,8 @@ export default function BackupPage() {
 
         <p className="px-1 text-xs leading-5 text-gray-500 navy:text-slate-400">
           Постоянное хранилище не является гарантией сохранности данных и может
-          быть недоступно в некоторых браузерах. Храните резервные копии отдельно
-          от устройства, на котором проводится турнир.
+          быть недоступно в некоторых браузерах. Храните резервные копии
+          отдельно от устройства, на котором проводится турнир.
         </p>
 
         {message && (
