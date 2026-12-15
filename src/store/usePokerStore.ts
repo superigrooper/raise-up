@@ -2,14 +2,13 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { defaultPresets } from "@/db/presets";
 import migratePokerStore from "@/store/migratePokerStore";
-import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type {
-  BlindGenerationRule,
   PokerState,
   SavedTournamentPreset,
   Theme,
   TournamentRow,
 } from "@/types/poker";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
@@ -76,7 +75,13 @@ export const usePokerStore = create<PokerState>()(
         get().buildTournament();
       },
 
-      saveUserPreset: (name, grid, presetConfig, presetCustomBlindValues, presetGenerationRule) => {
+      saveUserPreset: (
+        name,
+        grid,
+        presetConfig,
+        presetCustomBlindValues,
+        presetGenerationRule,
+      ) => {
         const trimmedName = name.trim();
         if (!trimmedName) return;
 
@@ -86,7 +91,9 @@ export const usePokerStore = create<PokerState>()(
           config: { ...(presetConfig ?? get().config) },
           grid: reindexGrid(grid.map((row) => ({ ...row }))),
           customBlindValues: presetCustomBlindValues ?? get().customBlindValues,
-          generationRule: { ...(presetGenerationRule ?? DEFAULT_BLIND_GENERATION_RULE) },
+          generationRule: {
+            ...(presetGenerationRule ?? DEFAULT_BLIND_GENERATION_RULE),
+          },
         };
 
         set((state) => ({

@@ -76,6 +76,12 @@ function createSavedPreset(
     config: createConfig({ startBB: 10, levelDuration: 4 }),
     grid: createGrid(),
     customBlindValues: true,
+    generationRule: {
+      mode: "standard",
+      levelCount: 46,
+      value: 50,
+      roundTo: 1,
+    },
     ...overrides,
   };
 }
