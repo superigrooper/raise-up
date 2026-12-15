@@ -670,12 +670,7 @@ test.describe("Восстановление после закрытия брау
     await dialog.getByRole("button", { name: "Отмена" }).click();
     await expect(dialog).toHaveCount(0);
     await expect
-      .poll(() =>
-        page.evaluate(() =>
-          window.localStorage.getItem("restore-dialog-test"),
-        ),
-      )
+      .poll(() => page.evaluate(() => window.localStorage.getItem("restore-dialog-test")))
       .toBe("keep");
   });
-
 });
