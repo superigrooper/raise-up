@@ -121,9 +121,7 @@ test.describe("Справочник игрока", () => {
     await expect(
       page.getByText(/не учитывает разницу в навыках игроков/),
     ).toBeVisible();
-    await expect(
-      page.getByText(/жёлтая зона — 10 ≤ M < 20/),
-    ).toBeVisible();
+    await expect(page.getByText(/жёлтая зона — 10 ≤ M < 20/)).toBeVisible();
     await expect(
       page.getByText(/Эффективное M = M × \(число игроков за столом \/ 9\)/),
     ).toBeVisible();
