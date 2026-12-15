@@ -864,8 +864,7 @@ export default function TournamentSessionPage({
                     session.status === "completed" && player.finishPlace === 1;
                   const isInPlay =
                     session.status === "running" && player.status === "active";
-                  const isIcmSettled =
-                    icmPayoutByParticipant.has(player.id);
+                  const isIcmSettled = icmPayoutByParticipant.has(player.id);
                   const participantStatusLabel =
                     session.status === "completed"
                       ? isIcmSettled
