@@ -378,13 +378,21 @@ export default function ColorUpPage() {
                   <thead>
                     <tr className="border-b border-gray-200 text-xs text-gray-500 navy:border-slate-700 navy:text-slate-400">
                       <th className="px-2 py-3 font-semibold">Игрок</th>
-                      <th className="px-2 py-3 text-right font-semibold">Стек до</th>
-                      <th className="px-2 py-3 text-right font-semibold">Стоимость снятых</th>
+                      <th className="px-2 py-3 text-right font-semibold">
+                          Стек до
+                        </th>
+                      <th className="px-2 py-3 text-right font-semibold">
+                          Стоимость снятых
+                        </th>
                       <th className="px-2 py-3 text-right font-semibold">
                         Выдать фишек {formatNumber(targetDenomination)}
                       </th>
-                      <th className="px-2 py-3 text-right font-semibold">Остаток для race</th>
-                      <th className="px-2 py-3 text-right font-semibold">Стек после обмена</th>
+                      <th className="px-2 py-3 text-right font-semibold">
+                          Остаток для race
+                        </th>
+                      <th className="px-2 py-3 text-right font-semibold">
+                          Стек после обмена
+                        </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -438,7 +446,9 @@ export default function ColorUpPage() {
                         {formatNumber(calculation.result.totalRaceRemainder)}
                       </td>
                       <td className="px-2 py-3 text-right font-bold tabular-nums">
-                        {formatNumber(calculation.result.totalStackValueAfterExchange)}
+                        {formatNumber(
+                          calculation.result.totalStackValueAfterExchange,
+                        )}
                       </td>
                     </tr>
                   </tfoot>
