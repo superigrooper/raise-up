@@ -1,7 +1,7 @@
 import {
   calculateIcmResults,
-  MAX_ICM_PLAYERS,
   type IcmPlayer,
+  MAX_ICM_PLAYERS,
 } from "@/lib/icmCalculator";
 import { calculateTournamentPrizePool } from "@/lib/tournamentModel";
 import { calculatePayoutAmounts } from "@/lib/tournamentPayouts";
@@ -21,10 +21,7 @@ export interface TournamentIcmSettlementPreview {
   error: string | null;
 }
 
-function roundIcmEquities(
-  equities: number[],
-  totalPayout: number,
-): number[] {
+function roundIcmEquities(equities: number[], totalPayout: number): number[] {
   const rounded = equities.map((equity) => Math.floor(equity));
   const remainder =
     totalPayout - rounded.reduce((total, amount) => total + amount, 0);
@@ -38,7 +35,11 @@ function roundIcmEquities(
         right.fraction - left.fraction || left.index - right.index,
     );
 
-  if (!Number.isSafeInteger(remainder) || remainder < 0 || remainder > order.length) {
+  if (
+    !Number.isSafeInteger(remainder) ||
+    remainder < 0 ||
+    remainder > order.length
+  ) {
     throw new Error("Не удалось точно округлить выплаты по ICM.");
   }
 
@@ -65,7 +66,9 @@ export function getTournamentIcmSettlementPreview(
   );
 
   if (activeParticipants.length < 2) {
-    return errorPreview("Для расчёта ICM должно оставаться не менее двух игроков.");
+    return errorPreview(
+      "Для расчёта ICM должно оставаться не менее двух игроков.",
+    );
   }
 
   if (activeParticipants.length > MAX_ICM_PLAYERS) {
@@ -97,21 +100,20 @@ export function getTournamentIcmSettlementPreview(
   );
   const alreadyAssignedPlaces = new Set(
     session.participants.flatMap((participant) =>
-      participant.status === "eliminated" &&
-      participant.finishPlace !== null
+      participant.status === "eliminated" && participant.finishPlace !== null
         ? [participant.finishPlace]
         : [],
     ),
   );
   const remainingPayouts = session.settings.payouts.rows.flatMap(
     (row, index) =>
-      alreadyAssignedPlaces.has(row.place)
-        ? []
-        : [payoutAmounts[index] ?? 0],
+      alreadyAssignedPlaces.has(row.place) ? [] : [payoutAmounts[index] ?? 0],
   );
 
   if (remainingPayouts.length === 0) {
-    return errorPreview("В настройках турнира не осталось призовых мест для ICM.");
+    return errorPreview(
+      "В настройках турнира не осталось призовых мест для ICM.",
+    );
   }
 
   if (remainingPayouts.length > activeParticipants.length) {
@@ -125,7 +127,9 @@ export function getTournamentIcmSettlementPreview(
     0,
   );
   if (!Number.isSafeInteger(totalPayout) || totalPayout <= 0) {
-    return errorPreview("Оставшаяся к распределению призовая сумма равна нулю.");
+    return errorPreview(
+      "Оставшаяся к распределению призовая сумма равна нулю.",
+    );
   }
 
   const players: IcmPlayer[] = activeParticipants.map((participant) => ({
@@ -151,7 +155,9 @@ export function getTournamentIcmSettlementPreview(
     if (
       rows.reduce((total, row) => total + row.payout, 0) !== totalPayout
     ) {
-      return errorPreview("Сумма рассчитанных выплат не совпала с призовым фондом.");
+      return errorPreview(
+      "Сумма рассчитанных выплат не совпала с призовым фондом.",
+    );
     }
 
     return { rows, totalPayout, error: null };
