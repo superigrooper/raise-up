@@ -485,7 +485,9 @@ describe("useTournamentStore — running tournament", () => {
     useTournamentStore.getState().startTournament(sessionId, NOW);
 
     expect(
-      useTournamentStore.getState().settleTournamentByIcm(sessionId, NOW + 5_000),
+      useTournamentStore
+        .getState()
+        .settleTournamentByIcm(sessionId, NOW + 5_000),
     ).toBe(true);
 
     const session = useTournamentStore.getState().sessions[0];
@@ -510,7 +512,9 @@ describe("useTournamentStore — running tournament", () => {
     ).toBe(true);
     expect(session.events.at(-1)?.type).toBe("tournament-completed");
     expect(
-      useTournamentStore.getState().settleTournamentByIcm(sessionId, NOW + 6_000),
+      useTournamentStore
+        .getState()
+        .settleTournamentByIcm(sessionId, NOW + 6_000),
     ).toBe(false);
   });
 
@@ -536,7 +540,9 @@ describe("useTournamentStore — running tournament", () => {
     }));
 
     expect(
-      useTournamentStore.getState().settleTournamentByIcm(sessionId, NOW + 5_000),
+      useTournamentStore
+        .getState()
+        .settleTournamentByIcm(sessionId, NOW + 5_000),
     ).toBe(false);
     expect(useTournamentStore.getState().sessions[0].status).toBe("running");
     expect(useTournamentStore.getState().sessions[0].icmSettlement).toBeUndefined();
