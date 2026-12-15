@@ -18,7 +18,7 @@ export interface BlindGenerationRule {
 
 export const DEFAULT_BLIND_GENERATION_RULE: BlindGenerationRule = {
   mode: "standard",
-  levelCount: 46,
+  levelCount: 45,
   value: 50,
   roundTo: 1,
 };

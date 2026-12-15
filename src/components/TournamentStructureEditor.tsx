@@ -507,9 +507,9 @@ export default function TournamentStructureEditor({
               setDraftGenerationRule((current) => ({
                 ...current,
                 roundTo: Math.max(
-                    1,
-                    Math.floor(Number(event.target.value) || 1),
-                  ),
+                  1,
+                  Math.floor(Number(event.target.value) || 1),
+                ),
               }))
             }
             className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
