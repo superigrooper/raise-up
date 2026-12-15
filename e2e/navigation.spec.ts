@@ -65,7 +65,7 @@ test.describe("Навигация приложения", () => {
       const page = await context.newPage();
       await page.goto("/");
 
-      await expect(page.locator("main a[href]")).toHaveCount(8);
+      await expect(page.locator("main a[href]")).toHaveCount(7);
       await expect(page.locator('main a[href="/tournaments"]')).toBeVisible();
       await expect(page.locator('main a[href="/timer"]')).toBeVisible();
       await expect(page.locator('main a[href="/horse"]')).toBeVisible();

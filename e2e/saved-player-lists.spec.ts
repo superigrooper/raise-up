@@ -25,7 +25,7 @@ test.describe("Сохранённые списки игроков", () => {
       .getByRole("button", { name: "Сохранить список игроков" })
       .click();
     await page.getByLabel("Название списка игроков").fill("Пятничная игра");
-    await page.getByRole("button", { name: "Сохранить список" }).click();
+    await page.getByRole("button", { name: "Сохранить список", exact: true }).click();
 
     const savedCard = page.getByTestId("saved-player-list-card");
     await expect(savedCard).toHaveCount(1);
@@ -57,7 +57,7 @@ test.describe("Сохранённые списки игроков", () => {
       .getByRole("button", { name: "Сохранить список игроков" })
       .click();
     await page.getByLabel("Название списка игроков").fill("Пятничная игра");
-    await page.getByRole("button", { name: "Сохранить список" }).click();
+    await page.getByRole("button", { name: "Сохранить список", exact: true }).click();
 
     await page
       .getByRole("button", { name: "Редактировать «Пятничная игра»" })
