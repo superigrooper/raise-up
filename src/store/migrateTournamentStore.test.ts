@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import migrateTournamentStore from "@/store/migrateTournamentStore";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type { TournamentRow } from "@/types/poker";
 import type {
   TournamentSession,
@@ -69,6 +70,7 @@ function createSettings(): TournamentSettings {
         warningTime: 1,
       },
       customBlindValues: false,
+      generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
       rows,
     },
     payouts: {

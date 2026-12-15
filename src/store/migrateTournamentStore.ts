@@ -1,5 +1,9 @@
+import type {
+  BlindGenerationRule,
+  TournamentConfig,
+  TournamentRow,
+} from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
-import type { BlindGenerationRule, TournamentConfig, TournamentRow } from "@/types/poker";
 import type {
   PayoutProfileId,
   TournamentEntry,
@@ -95,11 +99,28 @@ function normalizeConfig(value: unknown): TournamentConfig | null {
 function normalizeGenerationRule(value: unknown): BlindGenerationRule {
   if (!isRecord(value)) return { ...DEFAULT_BLIND_GENERATION_RULE };
   const mode = value.mode;
-  if ((mode !== "standard" && mode !== "increment" && mode !== "percentage" && mode !== "multiplier") ||
-    !isIntegerInRange(value.levelCount, 1, 100) || !isFiniteNumber(value.value) || value.value <= 0 || !isIntegerInRange(value.roundTo, 1)) {
+  if (
+    mode !== "standard" &&
+    mode !== "increment" &&
+    mode !== "percentage" &&
+    mode !== "multiplier"
+  ) {
     return { ...DEFAULT_BLIND_GENERATION_RULE };
   }
-  return { mode, levelCount: value.levelCount, value: value.value, roundTo: value.roundTo };
+  if (
+    !isIntegerInRange(value.levelCount, 1, 100) ||
+    !isFiniteNumber(value.value) ||
+    value.value <= 0 ||
+    !isIntegerInRange(value.roundTo, 1)
+  ) {
+    return { ...DEFAULT_BLIND_GENERATION_RULE };
+  }
+  return {
+    mode,
+    levelCount: value.levelCount,
+    value: value.value,
+    roundTo: value.roundTo,
+  };
 }
 
 function normalizeRows(value: unknown): TournamentRow[] | null {
