@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import Footer from "@/components/Footer";
+import { calculateTournamentPrizePool } from "@/lib/tournamentModel";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useTournamentStore } from "@/store/useTournamentStore";
 import getThemeClass from "@/utils/getThemeClass";
@@ -20,6 +21,10 @@ const statusClasses = {
     "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300",
   completed: "bg-gray-100 text-gray-600 navy:bg-slate-800 navy:text-slate-300",
 } as const;
+
+function formatNumber(value: number): string {
+  return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(value);
+}
 
 function formatDate(timestamp: number): string {
   return new Intl.DateTimeFormat("ru-RU", {
@@ -139,6 +144,19 @@ export default function TournamentsPage() {
                       Игроков: {session.participants.length} · Бай-ин:{" "}
                       {session.settings.buyIn.price}
                     </p>
+                    {session.status === "completed" && (
+                      <p
+                        data-testid="completed-tournament-summary"
+                        className="mt-1 text-xs font-semibold text-gray-700 navy:text-slate-300"
+                      >
+                        Победитель:{" "}
+                        {session.participants.find(
+                          (participant) => participant.finishPlace === 1,
+                        )?.name ?? "не определён"}
+                        {" · "}Призовой фонд:{" "}
+                        {formatNumber(calculateTournamentPrizePool(session.participants))}
+                      </p>
+                    )}
                     <p className="mt-1 text-xs text-gray-400 navy:text-slate-500">
                       Изменён: {formatDate(session.updatedAt)}
                     </p>
@@ -156,7 +174,7 @@ export default function TournamentsPage() {
                         href={`/tournaments/${encodeURIComponent(session.id)}`}
                         className="rounded-lg bg-[#e94560] px-3 py-2 text-xs font-bold text-white hover:bg-[#d63b55]"
                       >
-                        Открыть
+                        {session.status === "completed" ? "Результаты" : "Открыть"}
                       </Link>
                     )}
                     {session.status !== "running" && (

@@ -602,6 +602,19 @@ test.describe("Экран запущенного турнира", () => {
     await page.reload();
     await expect(page.getByTestId("tournament-results-panel")).toBeVisible();
     await expect(page.getByTestId("tournament-winner")).toContainText("Борис");
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByTestId("tournament-results-export").click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/-results\\.csv$/);
+
+    await page.goto("/tournaments");
+    const completedCard = page
+      .getByRole("article")
+      .filter({ hasText: "Победитель: Борис" });
+    await expect(completedCard).toContainText("Призовой фонд: 2 000");
+    await completedCard.getByRole("link", { name: "Результаты" }).click();
+    await expect(page.getByTestId("tournament-winner")).toContainText("Борис");
   });
 
   test("не показывает валюту в настройке и управлении новым турниром", async ({

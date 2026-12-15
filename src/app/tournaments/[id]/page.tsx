@@ -14,6 +14,10 @@ import {
   participantHasAddon,
 } from "@/lib/tournamentModel";
 import { calculatePayoutAmounts } from "@/lib/tournamentPayouts";
+import {
+  buildTournamentResultsCsv,
+  getTournamentResultsFilename,
+} from "@/lib/tournamentResults";
 import { getTournamentRemainingSeconds } from "@/lib/tournamentTimer";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useTournamentStore } from "@/store/useTournamentStore";
@@ -858,7 +862,29 @@ export default function TournamentSessionPage() {
                   Призовой фонд: {formatNumber(exactPrizePool)}
                 </p>
               </div>
-              {winner && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="tournament-results-export"
+                  onClick={() => {
+                    const csv = buildTournamentResultsCsv(session);
+                    const blob = new Blob([csv], {
+                      type: "text/csv;charset=utf-8",
+                    });
+                    const url = window.URL.createObjectURL(blob);
+                    const anchor = document.createElement("a");
+                    anchor.href = url;
+                    anchor.download = getTournamentResultsFilename(session.name);
+                    document.body.appendChild(anchor);
+                    anchor.click();
+                    anchor.remove();
+                    window.setTimeout(() => window.URL.revokeObjectURL(url), 1_000);
+                  }}
+                  className="inline-flex min-h-10 items-center rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 transition hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                >
+                  Скачать CSV
+                </button>
+                {winner && (
                 <div
                   data-testid="tournament-winner"
                   className="rounded-xl bg-emerald-50 px-3 py-2 text-sm navy:bg-emerald-950/40"
@@ -870,7 +896,8 @@ export default function TournamentSessionPage() {
                     {winner.name}
                   </strong>
                 </div>
-              )}
+                )}
+              </div>
             </div>
 
             <div className="mt-4 divide-y divide-gray-100 navy:divide-slate-800">
