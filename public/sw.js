@@ -27,7 +27,7 @@ const APP_ROUTES = [
   "/timer",
   "/timer/constructor",
   "/tournaments",
-  "/tournaments/new"
+  "/tournaments/new",
 ];
 const STATIC_PREFIX = "/_next/static/";
 const REQUEST_TIMEOUT_MS = 3500;

@@ -8,7 +8,6 @@ import Footer from "@/components/Footer";
 import NumberStepper from "@/components/NumberStepper";
 import TournamentStructureEditor from "@/components/TournamentStructureEditor";
 import { defaultPresets } from "@/db/presets";
-import { createDefaultTournamentSettings } from "@/lib/tournamentDefaults";
 import {
   createSavedPlayerEntries,
   createSavedPlayerId,
@@ -16,6 +15,7 @@ import {
   SAVED_PLAYER_LISTS_STORAGE_KEY,
   type SavedPlayerList,
 } from "@/lib/savedPlayerLists";
+import { createDefaultTournamentSettings } from "@/lib/tournamentDefaults";
 import {
   ensureBreakAfterLevel,
   validateTournamentForStart,
@@ -119,11 +119,16 @@ export default function NewTournamentPage() {
   const [errors, setErrors] = useState<string[]>([]);
   const [feedback, setFeedback] = useState("");
   const [isStructureEditorOpen, setIsStructureEditorOpen] = useState(false);
-  const [savedPlayerLists, setSavedPlayerLists] = useState<SavedPlayerList[]>([]);
-  const [hasLoadedSavedPlayerLists, setHasLoadedSavedPlayerLists] = useState(false);
+  const [savedPlayerLists, setSavedPlayerLists] = useState<SavedPlayerList[]>(
+    [],
+  );
+  const [hasLoadedSavedPlayerLists, setHasLoadedSavedPlayerLists] =
+    useState(false);
   const [isSavingPlayerList, setIsSavingPlayerList] = useState(false);
   const [newPlayerListName, setNewPlayerListName] = useState("");
-  const [activeSavedListId, setActiveSavedListId] = useState<string | null>(null);
+  const [activeSavedListId, setActiveSavedListId] = useState<string | null>(
+    null,
+  );
   const [editingSavedPlayerList, setEditingSavedPlayerList] =
     useState<SavedPlayerList | null>(null);
   const [savedPlayerListToDelete, setSavedPlayerListToDelete] =
@@ -279,11 +284,14 @@ export default function NewTournamentPage() {
 
   const saveCurrentPlayerList = () => {
     const name = newPlayerListName.trim();
-    const entries = createSavedPlayerEntries(players.map((player) => player.name));
+    const entries = createSavedPlayerEntries(
+      players.map((player) => player.name),
+    );
     if (!name || entries.length === 0) return;
 
     const existing = savedPlayerLists.find(
-      (list) => list.name.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"),
+      (list) =>
+        list.name.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"),
     );
     if (existing) {
       setSavedPlayerLists((current) =>
@@ -311,7 +319,9 @@ export default function NewTournamentPage() {
 
   const updateActivePlayerList = () => {
     if (!activeSavedListId) return;
-    const entries = createSavedPlayerEntries(players.map((player) => player.name));
+    const entries = createSavedPlayerEntries(
+      players.map((player) => player.name),
+    );
     if (entries.length === 0) return;
 
     setSavedPlayerLists((current) =>
@@ -333,8 +343,12 @@ export default function NewTournamentPage() {
 
   const loadSavedPlayerList = (list: SavedPlayerList) => {
     if (!draftId) return;
-    players.forEach((player) => removeDraftParticipant(draftId, player.id));
-    list.players.forEach((player) => addDraftParticipant(draftId, player.name));
+    players.forEach((player) => {
+      removeDraftParticipant(draftId, player.id);
+    });
+    list.players.forEach((player) => {
+      addDraftParticipant(draftId, player.name);
+    });
     setActiveSavedListId(list.id);
     setEditingSavedPlayerList(null);
     setPlayerListFeedback(
@@ -748,7 +762,8 @@ export default function NewTournamentPage() {
                     Сохранённые списки игроков
                   </h3>
                   <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-                    Сохраняются только имена. Список можно загрузить в новый турнир и изменить.
+                    Сохраняются только имена. Список можно загрузить в новый
+                    турнир и изменить.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -788,7 +803,9 @@ export default function NewTournamentPage() {
                   <input
                     className={fieldClass}
                     value={newPlayerListName}
-                    onChange={(event) => setNewPlayerListName(event.target.value)}
+                    onChange={(event) =>
+                      setNewPlayerListName(event.target.value)
+                    }
                     aria-label="Название списка игроков"
                     placeholder="Например, Пятничная игра"
                     maxLength={60}
@@ -814,12 +831,9 @@ export default function NewTournamentPage() {
               )}
 
               {playerListFeedback && (
-                <p
-                  role="status"
-                  className="mt-3 text-xs font-semibold text-emerald-700 navy:text-emerald-300"
-                >
+                <output className="mt-3 text-xs font-semibold text-emerald-700 navy:text-emerald-300">
                   {playerListFeedback}
-                </p>
+                </output>
               )}
 
               {savedPlayerLists.length > 0 ? (
@@ -835,7 +849,9 @@ export default function NewTournamentPage() {
                           {list.name}
                         </h4>
                         <p className="mt-1 break-words text-xs text-gray-500 navy:text-slate-400">
-                          {list.players.map((player) => player.name).join(" · ")}
+                          {list.players
+                            .map((player) => player.name)
+                            .join(" · ")}
                         </p>
                         {activeSavedListId === list.id && (
                           <p className="mt-1 text-[10px] font-bold text-emerald-700 navy:text-emerald-300">
@@ -893,7 +909,9 @@ export default function NewTournamentPage() {
                       value={editingSavedPlayerList.name}
                       onChange={(event) =>
                         setEditingSavedPlayerList((current) =>
-                          current ? { ...current, name: event.target.value } : current,
+                          current
+                            ? { ...current, name: event.target.value }
+                            : current,
                         )
                       }
                       aria-label="Название списка игроков для редактирования"
@@ -902,7 +920,10 @@ export default function NewTournamentPage() {
                   </label>
                   <div className="mt-3 divide-y divide-gray-200 navy:divide-slate-700">
                     {editingSavedPlayerList.players.map((player, index) => (
-                      <div key={player.id} className="flex items-center gap-2 py-2">
+                      <div
+                        key={player.id}
+                        className="flex items-center gap-2 py-2"
+                      >
                         <input
                           className={fieldClass}
                           value={player.name}
