@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  calculateEffectiveTournamentMRatio,
   calculateTournamentAverageMRatio,
   calculateTournamentAverageStack,
+  calculateTournamentMRatio,
   calculateTournamentAverageStackInBigBlinds,
   calculateTournamentChipTotal,
   calculateTournamentPrizePool,
@@ -11,6 +13,7 @@ import {
   getParticipantRebuyCount,
   getTournamentActionAvailability,
   getTournamentStatsBlindRow,
+  getTournamentMZone,
   participantHasAddon,
   validateTournamentForStart,
 } from "@/lib/tournamentModel";
@@ -231,6 +234,37 @@ describe("tournament domain model", () => {
     expect(
       calculateTournamentAverageMRatio(20_000, null, 5, "standard"),
     ).toBeNull();
+  });
+
+  it("calculates M-ratio from the cost of a full orbit at the table", () => {
+    const row = { ...grid[0], ante: 10 };
+
+    expect(calculateTournamentMRatio(20_000, row, 9, "standard")).toBe(
+      20_000 / 240,
+    );
+    expect(calculateTournamentMRatio(20_000, row, 6, "standard")).toBe(
+      20_000 / 210,
+    );
+    expect(calculateTournamentMRatio(20_000, row, 9, "bb")).toBe(125);
+  });
+
+  it("adjusts M for a short-handed table", () => {
+    expect(calculateEffectiveTournamentMRatio(18, 6)).toBe(12);
+    expect(calculateEffectiveTournamentMRatio(18, 9)).toBe(18);
+    expect(calculateEffectiveTournamentMRatio(null, 6)).toBeNull();
+    expect(calculateEffectiveTournamentMRatio(18, 10)).toBeNull();
+  });
+
+  it("classifies effective M into Harrington zones at the correct thresholds", () => {
+    expect(getTournamentMZone(20)).toBe("green");
+    expect(getTournamentMZone(19.99)).toBe("yellow");
+    expect(getTournamentMZone(10)).toBe("yellow");
+    expect(getTournamentMZone(9.99)).toBe("orange");
+    expect(getTournamentMZone(6)).toBe("orange");
+    expect(getTournamentMZone(5.99)).toBe("red");
+    expect(getTournamentMZone(1)).toBe("red");
+    expect(getTournamentMZone(0)).toBe("red");
+    expect(getTournamentMZone(null)).toBeNull();
   });
 
   it("uses the previous blind level for statistics during a break", () => {
