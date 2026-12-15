@@ -73,9 +73,7 @@ export default function TournamentSessionPage() {
   const [now, setNow] = useState(0);
   const [latePlayerName, setLatePlayerName] = useState("");
   const [message, setMessage] = useState("");
-  const [finishDialog, setFinishDialog] = useState<
-    "blocked" | "confirm" | null
-  >(null);
+  const [finishDialog, setFinishDialog] = useState<"blocked" | "confirm" | null>(null);
   const [isTvMode, setIsTvMode] = useState(false);
   const timerPageRef = useRef<HTMLDivElement>(null);
 
@@ -982,10 +980,8 @@ export default function TournamentSessionPage() {
                 ? "Места всех участников ещё не определены. Турнир можно приостановить, но завершить его получится только после определения всех мест. Когда останется один игрок, турнир завершится автоматически."
                 : "Все места участников определены. Завершить турнир и сохранить результаты?"
             }
-            confirmLabel={
-              finishDialog === "blocked" ? "Понятно" : "Завершить"
-            }
-            cancelLabel={finishDialog === "blocked" ? "" : "Отмена"}
+            confirmLabel={finishDialog === "blocked" ? "Понятно" : "Завершить"}
+            cancelLabel={finishDialog === "blocked" ? undefined : "Отмена"}
             danger={finishDialog === "confirm"}
             onCancel={() => setFinishDialog(null)}
             onConfirm={

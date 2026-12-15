@@ -293,14 +293,10 @@ export default function TournamentsPage() {
                 ? "Сохранённый шаблон будет удалён. Уже созданные турниры не изменятся."
                 : "Укажите новое название сохранённого шаблона."
           }
-          confirmLabel={
-            dialog.kind === "rename-template" ? "Сохранить" : "Удалить"
-          }
+          confirmLabel={dialog.kind === "rename-template" ? "Сохранить" : "Удалить"}
           cancelLabel="Отмена"
           danger={dialog.kind !== "rename-template"}
-          inputValue={
-            dialog.kind === "rename-template" ? templateName : undefined
-          }
+          inputValue={dialog.kind === "rename-template" ? templateName : undefined}
           inputLabel="Название шаблона"
           inputPlaceholder="Название шаблона"
           onInputChange={setTemplateName}

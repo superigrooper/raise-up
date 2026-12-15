@@ -537,7 +537,9 @@ test.describe("Экран запущенного турнира", () => {
     ).toBeVisible();
     await page.getByRole("button", { name: "Старт", exact: true }).click();
 
-    const lateRegisteredVeraRow = reloadedRows.filter({ hasText: "Вера" }).first();
+    const lateRegisteredVeraRow = reloadedRows
+      .filter({ hasText: "Вера" })
+      .first();
     await reloadedAnna
       .getByRole("button", { name: "Выбыл", exact: true })
       .click();
@@ -560,9 +562,9 @@ test.describe("Экран запущенного турнира", () => {
     await expect(page.getByTestId("tournament-page-header")).toContainText(
       "Турнир завершён",
     );
-    await expect(page.getByTestId("tournament-results-panel")).not.toContainText(
-      "Место не определено",
-    );
+    await expect(
+      page.getByTestId("tournament-results-panel"),
+    ).not.toContainText("Место не определено");
     await expect(
       page.getByRole("button", {
         name: "Завершить турнир",
