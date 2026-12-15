@@ -591,6 +591,112 @@ test.describe("Экран запущенного турнира", () => {
     expect(sidebarBox.width).toBeGreaterThan(500);
   });
 
+  test("возвращает к игре из окна завершения турнира", async ({ page }) => {
+    await createTournament(page);
+
+    await page
+      .getByRole("button", { name: "Завершить турнир", exact: true })
+      .click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button")).toHaveCount(3);
+    await expect(
+      dialog.getByRole("button", { name: "Вернуться в игру" }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", {
+        name: "Пауза и выйти в меню турниров",
+      }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Рассчитать выигрыш по ICM" }),
+    ).toBeVisible();
+
+    await dialog.getByRole("button", { name: "Вернуться в игру" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Пауза" })).toBeVisible();
+  });
+
+  test("ставит турнир на паузу и возвращает в меню турниров", async ({
+    page,
+  }) => {
+    await createTournament(page);
+
+    await page
+      .getByRole("button", { name: "Завершить турнир", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Пауза и выйти в меню турниров" })
+      .click();
+
+    await expect(page).toHaveURL(/\\/tournaments$/);
+    const tournamentCard = page.getByRole("article").first();
+    await expect(tournamentCard).toContainText("На паузе");
+
+    const persistedSession = await page.evaluate(() => {
+      const serialized = localStorage.getItem("raise-up-tournaments");
+      if (!serialized) return null;
+      const persisted = JSON.parse(serialized) as {
+        state?: {
+          sessions?: Array<{
+            status: string;
+            timer: { isPaused: boolean };
+          }>;
+        };
+      };
+      return persisted.state?.sessions?.[0] ?? null;
+    });
+    expect(persistedSession).toMatchObject({
+      status: "running",
+      timer: { isPaused: true },
+    });
+
+    await tournamentCard.getByRole("link", { name: "Открыть" }).click();
+    await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
+  });
+
+  test("рассчитывает и сохраняет выплаты по ICM всем оставшимся игрокам", async ({
+    page,
+  }) => {
+    await createTournament(page);
+
+    await page
+      .getByRole("button", { name: "Завершить турнир", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Рассчитать выигрыш по ICM" })
+      .click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(
+      dialog.getByRole("heading", { name: "Расчёт выигрыша по ICM" }),
+    ).toBeVisible();
+    await expect(dialog.getByTestId("tournament-icm-total")).toHaveText("2 000");
+    const icmRows = dialog.getByTestId("tournament-icm-row");
+    await expect(icmRows).toHaveCount(2);
+    await expect(icmRows.nth(0)).toContainText("1 000");
+    await expect(icmRows.nth(1)).toContainText("1 000");
+
+    await dialog.getByRole("button", { name: "Подтвердить ICM-сделку" }).click();
+    await expect(page).toHaveURL(/\\/tournaments$/);
+
+    const tournamentCard = page.getByRole("article").first();
+    await expect(
+      tournamentCard.getByTestId("completed-tournament-summary"),
+    ).toContainText("Завершён по ICM");
+    await tournamentCard.getByRole("link", { name: "Результаты" }).click();
+
+    const results = page.getByTestId("tournament-results-panel");
+    await expect(results).toBeVisible();
+    await expect(results).toContainText("Сделка по ICM");
+    const resultRows = results.getByTestId("tournament-result-row");
+    await expect(resultRows).toHaveCount(2);
+    await expect(resultRows.filter({ hasText: "Анна" })).toContainText("ICM");
+    await expect(resultRows.filter({ hasText: "Анна" })).toContainText("1 000");
+    await expect(resultRows.filter({ hasText: "Борис" })).toContainText("ICM");
+    await expect(resultRows.filter({ hasText: "Борис" })).toContainText("1 000");
+  });
+
   test("проходит полный сценарий турнира от регистрации до завершения", async ({
     page,
   }) => {
@@ -680,10 +786,9 @@ test.describe("Экран запущенного турнира", () => {
     await page
       .getByRole("button", { name: "Завершить турнир", exact: true })
       .click();
-    await expect(page.getByRole("dialog")).toContainText(
-      "Места всех участников ещё не определены",
-    );
-    await page.getByRole("button", { name: "Понятно" }).click();
+    await expect(page.getByRole("dialog").getByRole("button")).toHaveCount(3);
+    await page.getByRole("button", { name: "Вернуться в игру" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByTestId("tournament-page-header")).toContainText(
       "Турнир идёт",
     );
