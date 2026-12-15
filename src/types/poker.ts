@@ -9,6 +9,35 @@ export type BlindProgressionMode =
   | "percentage"
   | "multiplier";
 
+export interface BlindLadderContinuation {
+  multiplier: number;
+  roundTo: number;
+}
+
+/** Шаги хранятся как коэффициенты относительно referenceBB. */
+export interface BlindLadder {
+  id: string;
+  name: string;
+  referenceBB: number;
+  steps: number[];
+  continuation?: BlindLadderContinuation;
+}
+
+export type SmallBlindRule =
+  | { mode: "half"; specialCases?: Record<number, number> }
+  | { mode: "ratio"; value: number; specialCases?: Record<number, number> };
+
+export type AnteRule =
+  | { mode: "none" }
+  | { mode: "bb" }
+  | { mode: "percent"; value: number };
+
+export interface BlindRules {
+  sb: SmallBlindRule;
+  ante: AnteRule;
+  anteStartBB: number;
+}
+
 export interface BlindGenerationRule {
   mode: BlindProgressionMode;
   levelCount: number;

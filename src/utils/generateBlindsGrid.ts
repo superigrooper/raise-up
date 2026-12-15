@@ -1,54 +1,92 @@
 import type {
   BlindGenerationRule,
+  BlindLadder,
   TournamentConfig,
   TournamentRow,
 } from "@/types/poker";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
+import { STANDARD_BLIND_LADDER } from "@/db/blindLadders";
+import {
+  calculateAnte,
+  calculateSmallBlind,
+  getBlindRulesFromTournamentConfig,
+} from "@/utils/blindRules";
 
-export const BIG_BLINDS_ARRAY: number[] = [
-  2, 5, 10, 20, 40, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200,
-  1400, 1600, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 12000, 15000,
-  20000, 25000, 30000, 40000, 50000, 60000, 80000, 100000, 120000, 150000,
-  200000, 300000, 400000, 500000, 600000, 800000, 1000000,
-];
+export const BIG_BLINDS_ARRAY: number[] = STANDARD_BLIND_LADDER.steps.map(
+  (step) => step * STANDARD_BLIND_LADDER.referenceBB,
+);
 
-export function getStandardBigBlindAt(index: number): number {
-  if (index < BIG_BLINDS_ARRAY.length) return BIG_BLINDS_ARRAY[index];
-  const lastBB = BIG_BLINDS_ARRAY[BIG_BLINDS_ARRAY.length - 1];
-  const stepsOut = index - (BIG_BLINDS_ARRAY.length - 1);
-  return Math.round((lastBB * 1.5 ** stepsOut) / 100000) * 100000;
+export function getBlindLadderValueAt(
+  ladder: BlindLadder,
+  index: number,
+): number {
+  if (index < ladder.steps.length) {
+    return ladder.referenceBB * ladder.steps[index];
+  }
+
+  const lastBB =
+    ladder.referenceBB * ladder.steps[ladder.steps.length - 1];
+  if (!ladder.continuation) return lastBB;
+
+  const stepsOut = index - (ladder.steps.length - 1);
+  return (
+    Math.round(
+      (lastBB * ladder.continuation.multiplier ** stepsOut) /
+        ladder.continuation.roundTo,
+    ) * ladder.continuation.roundTo
+  );
 }
 
-function findStandardBigBlindIndex(value: number): number {
-  for (let index = 0; index < BIG_BLINDS_ARRAY.length + 100; index++) {
-    const candidate = getStandardBigBlindAt(index);
+export function getStandardBigBlindAt(index: number): number {
+  return getBlindLadderValueAt(STANDARD_BLIND_LADDER, index);
+}
+
+function findLadderIndex(value: number, ladder: BlindLadder): number {
+  const searchLimit = ladder.continuation
+    ? ladder.steps.length + 100
+    : ladder.steps.length;
+
+  for (let index = 0; index < searchLimit; index += 1) {
+    const candidate = getBlindLadderValueAt(ladder, index);
     if (candidate === value) return index;
     if (candidate > value) break;
   }
   return -1;
 }
 
+function getNextBlindLadderValue(value: number, ladder: BlindLadder): number {
+  const exactIndex = findLadderIndex(value, ladder);
+  if (exactIndex !== -1) return getBlindLadderValueAt(ladder, exactIndex + 1);
+
+  const searchLimit = ladder.continuation
+    ? ladder.steps.length + 100
+    : ladder.steps.length;
+
+  for (let index = 0; index < searchLimit; index += 1) {
+    const candidate = getBlindLadderValueAt(ladder, index);
+    if (candidate > value) return candidate;
+  }
+
+  return getBlindLadderValueAt(ladder, searchLimit);
+}
+
 export function isStandardBigBlind(value: number): boolean {
-  return findStandardBigBlindIndex(value) !== -1;
+  return findLadderIndex(value, STANDARD_BLIND_LADDER) !== -1;
 }
 
 export function getNextStandardBigBlind(value: number): number {
-  const exactIndex = findStandardBigBlindIndex(value);
-  if (exactIndex !== -1) return getStandardBigBlindAt(exactIndex + 1);
-
-  for (let index = 0; index < BIG_BLINDS_ARRAY.length + 100; index++) {
-    const candidate = getStandardBigBlindAt(index);
-    if (candidate > value) return candidate;
-  }
-  return getStandardBigBlindAt(BIG_BLINDS_ARRAY.length + 100);
+  return getNextBlindLadderValue(value, STANDARD_BLIND_LADDER);
 }
 
 export function getPreviousStandardBigBlind(value: number): number {
-  const exactIndex = findStandardBigBlindIndex(value);
-  if (exactIndex !== -1)
+  const exactIndex = findLadderIndex(value, STANDARD_BLIND_LADDER);
+  if (exactIndex !== -1) {
     return getStandardBigBlindAt(Math.max(0, exactIndex - 1));
+  }
 
   let previous = getStandardBigBlindAt(0);
-  for (let index = 1; index < BIG_BLINDS_ARRAY.length + 100; index++) {
+  const searchLimit = STANDARD_BLIND_LADDER.steps.length + 100;
+  for (let index = 1; index < searchLimit; index += 1) {
     const candidate = getStandardBigBlindAt(index);
     if (candidate >= value) return previous;
     previous = candidate;
@@ -59,8 +97,9 @@ export function getPreviousStandardBigBlind(value: number): number {
 export function getNearestStandardBigBlind(value: number): number {
   let nearest = getStandardBigBlindAt(0);
   let nearestDistance = Math.abs(value - nearest);
+  const searchLimit = STANDARD_BLIND_LADDER.steps.length + 100;
 
-  for (let index = 1; index < BIG_BLINDS_ARRAY.length + 100; index++) {
+  for (let index = 1; index < searchLimit; index += 1) {
     const candidate = getStandardBigBlindAt(index);
     const distance = Math.abs(value - candidate);
     if (distance < nearestDistance) {
@@ -77,8 +116,9 @@ export function getNearestStandardBigBlind(value: number): number {
 export function getNextBlindValue(
   currentBB: number,
   rule: BlindGenerationRule,
+  ladder: BlindLadder = STANDARD_BLIND_LADDER,
 ): number {
-  if (rule.mode === "standard") return getNextStandardBigBlind(currentBB);
+  if (rule.mode === "standard") return getNextBlindLadderValue(currentBB, ladder);
   const raw =
     rule.mode === "increment"
       ? currentBB + rule.value
@@ -93,12 +133,8 @@ export function getNextBlindValue(
 export default function generateBlindsGrid(
   config: TournamentConfig,
   customBlindValues = false,
-  generationRule: BlindGenerationRule = {
-    mode: "standard",
-    levelCount: BIG_BLINDS_ARRAY.length - 1,
-    value: 50,
-    roundTo: 1,
-  },
+  generationRule: BlindGenerationRule = DEFAULT_BLIND_GENERATION_RULE,
+  ladder: BlindLadder = STANDARD_BLIND_LADDER,
 ): { tempGrid: TournamentRow[]; totalMinutes: number } {
   let totalMinutes = 0;
   const tempGrid: TournamentRow[] = [];
@@ -109,25 +145,30 @@ export default function generateBlindsGrid(
   let currentBB = config.startBB;
   if (!customBlindValues) {
     let index = 0;
-    while (getStandardBigBlindAt(index) < config.startBB) index += 1;
-    currentBB = getStandardBigBlindAt(index);
+    const maxIndex = ladder.continuation
+      ? ladder.steps.length + 100
+      : ladder.steps.length - 1;
+    while (
+      index < maxIndex &&
+      getBlindLadderValueAt(ladder, index) < config.startBB
+    ) {
+      index += 1;
+    }
+    currentBB = getBlindLadderValueAt(ladder, index);
   }
+
+  const blindRules = getBlindRulesFromTournamentConfig(config);
 
   for (let level = 1; level <= levelCount; level += 1) {
     if (level > 1) {
-      currentBB = getNextBlindValue(currentBB, generationRule);
+      currentBB = getNextBlindValue(currentBB, generationRule, ladder);
     }
-    const ante =
-      config.useAnte && currentBB >= config.anteStartBB
-        ? config.anteMode === "bb"
-          ? currentBB
-          : Math.max(1, Math.round(currentBB * 0.1))
-        : 0;
+    const ante = calculateAnte(currentBB, blindRules);
     tempGrid.push({
       isBreak: false,
       levelNum: level,
       labelText: `Уровень ${level}`,
-      sb: currentBB === 5 ? 2 : currentBB / 2,
+      sb: calculateSmallBlind(currentBB, blindRules.sb),
       bb: currentBB,
       ante,
       duration: config.levelDuration,

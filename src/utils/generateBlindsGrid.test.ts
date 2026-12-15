@@ -1,5 +1,8 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import { defaultPresets } from "@/db/presets";
+import { BUILT_IN_BLIND_LADDERS, STANDARD_BLIND_LADDER } from "@/db/blindLadders";
 import calcSbFromBb from "./calcSbFromBb";
 import generateBlindsGrid, {
   BIG_BLINDS_ARRAY,
@@ -29,6 +32,23 @@ function createConfig(
 function getGameLevels(rows: TournamentRow[]): TournamentRow[] {
   return rows.filter((row) => !row.isBreak);
 }
+
+describe("blind ladder data", () => {
+  it("stores the built-in standard ladder as relative steps", () => {
+    expect(BUILT_IN_BLIND_LADDERS).toContain(STANDARD_BLIND_LADDER);
+    expect(STANDARD_BLIND_LADDER.referenceBB).toBe(2);
+    expect(
+      STANDARD_BLIND_LADDER.steps.map(
+        (step) => step * STANDARD_BLIND_LADDER.referenceBB,
+      ),
+    ).toEqual([
+      2, 5, 10, 20, 40, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800,
+      1000, 1200, 1400, 1600, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000,
+      12000, 15000, 20000, 25000, 30000, 40000, 50000, 60000, 80000, 100000,
+      120000, 150000, 200000, 300000, 400000, 500000, 600000, 800000, 1000000,
+    ]);
+  });
+});
 
 describe("standard big blind ladder", () => {
   it("is strictly increasing and excludes the removed values", () => {
@@ -206,4 +226,26 @@ describe("rule-based blind generation", () => {
     expect(getGameLevels(result.tempGrid)).toHaveLength(4);
     expect(result.tempGrid.every((row) => !row.isBreak)).toBe(true);
   });
+});
+
+describe("built-in preset compatibility", () => {
+  const expectedGridHashes: Record<string, string> = {
+    regular: "b3a4d9390c632c151aa3f94626140afd8a14b7091bc5b81d63948e834c692e94",
+    turbo: "d21107209dadc1fd1af6957cc74659f107b81bd932684e1c3fb5ae40b5dca618",
+    hyper: "b0665644c734a04668be0065716ab85f4a1933e0e34b3b5029abc694de642f85",
+    "hyper-turbo": "8560a9b81971322904c339cd28454969ddd6960f5a48dac653edd4a5bc9832e3",
+    "demo-test": "c7286cc13efc154fa2a25d473f1bbc0ed01c19903b418ceb02b43566a6ce66f1",
+  };
+
+  it.each(defaultPresets)(
+    "preserves the full generated grid for the $id preset",
+    (preset) => {
+      const { tempGrid } = generateBlindsGrid(preset.config);
+      const hash = createHash("sha256")
+        .update(JSON.stringify(tempGrid))
+        .digest("hex");
+
+      expect(hash).toBe(expectedGridHashes[preset.id]);
+    },
+  );
 });
