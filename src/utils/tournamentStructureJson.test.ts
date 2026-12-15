@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type { TournamentConfig, TournamentRow } from "@/types/poker";
 import {
   createTournamentStructureJson,
@@ -57,6 +58,7 @@ function createFile(overrides: Record<string, unknown> = {}) {
     name: "Турнирная структура",
     config: { ...config },
     customBlindValues: true,
+    generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
     grid: grid.map((row) => ({ ...row })),
     ...overrides,
   };
@@ -68,6 +70,7 @@ describe("tournament structure JSON", () => {
       name: "  Тестовая структура  ",
       config,
       customBlindValues: true,
+      generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
       grid,
     });
 
@@ -94,6 +97,7 @@ describe("tournament structure JSON", () => {
     expect(imported.name).toBe("Тестовая структура");
     expect(imported.config).toEqual(config);
     expect(imported.customBlindValues).toBe(true);
+    expect(imported.generationRule).toEqual(DEFAULT_BLIND_GENERATION_RULE);
     expect(imported.grid.map((row) => row.labelText)).toEqual([
       "Уровень 1",
       "Перерыв",
@@ -152,6 +156,12 @@ describe("tournament structure JSON", () => {
     expect(parseTournamentStructureJson(JSON.stringify(file)).grid[0].bb).toBe(
       5,
     );
+  });
+
+  it("imports version 1 files with the default progression rule", () => {
+    const legacy = createFile({ version: 1 });
+    delete (legacy as Record<string, unknown>).generationRule;
+    expect(parseTournamentStructureJson(JSON.stringify(legacy)).generationRule).toEqual(DEFAULT_BLIND_GENERATION_RULE);
   });
 
   it("rejects malformed JSON and unexpected file formats", () => {

@@ -52,6 +52,7 @@ export interface SavedTournamentPreset {
   config: TournamentConfig;
   grid: TournamentRow[];
   customBlindValues: boolean;
+  generationRule: BlindGenerationRule;
 }
 
 export interface UseTimerOptions {
@@ -96,6 +97,7 @@ export interface PokerState {
     grid: TournamentRow[],
     config?: TournamentConfig,
     customBlindValues?: boolean,
+    generationRule?: BlindGenerationRule,
   ) => void;
   selectUserPreset: (presetId: string) => void;
   renameUserPreset: (presetId: string, name: string) => void;

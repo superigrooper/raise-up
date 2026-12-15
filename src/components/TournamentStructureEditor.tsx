@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
-import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import type { BlindGenerationRule, TournamentConfig, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import downloadBlob from "@/utils/downloadBlob";
 import generateBlindsGrid, {
   getNearestStandardBigBlind,
-  getNextStandardBigBlind,
+  getNextBlindValue,
 } from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
 import {
@@ -20,10 +20,12 @@ interface TournamentStructureEditorProps {
   rows: TournamentRow[];
   config: TournamentConfig;
   customBlindValues: boolean;
+  generationRule: BlindGenerationRule;
   onSave: (
     rows: TournamentRow[],
     config: TournamentConfig,
     customBlindValues: boolean,
+    generationRule: BlindGenerationRule,
   ) => void;
 }
 
@@ -31,6 +33,7 @@ export default function TournamentStructureEditor({
   rows,
   config,
   customBlindValues,
+  generationRule,
   onSave,
 }: TournamentStructureEditorProps) {
   const saveUserPreset = usePokerStore((state) => state.saveUserPreset);
@@ -38,6 +41,8 @@ export default function TournamentStructureEditor({
   const [draftConfig, setDraftConfig] = useState<TournamentConfig>(config);
   const [draftCustomBlindValues, setDraftCustomBlindValues] =
     useState(customBlindValues);
+  const [draftGenerationRule, setDraftGenerationRule] =
+    useState<BlindGenerationRule>({ ...generationRule });
   const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<
     number | null
   >(null);
@@ -70,7 +75,8 @@ export default function TournamentStructureEditor({
     setDraftGrid(rows.map((row) => ({ ...row })));
     setDraftConfig({ ...config });
     setDraftCustomBlindValues(customBlindValues);
-  }, [rows, config, customBlindValues]);
+    setDraftGenerationRule({ ...generationRule });
+  }, [rows, config, customBlindValues, generationRule]);
 
   useEffect(() => {
     if (activeMobileMenuIndex === null) return;
@@ -133,9 +139,7 @@ export default function TournamentStructureEditor({
       return current.map((row, rowIndex) => {
         if (rowIndex <= index || row.isBreak) return row;
 
-        const bb = draftCustomBlindValues
-          ? previousBB + 1
-          : getNextStandardBigBlind(previousBB);
+        const bb = getNextBlindValue(previousBB, draftGenerationRule);
         previousBB = bb;
 
         return {
@@ -207,7 +211,7 @@ export default function TournamentStructureEditor({
   const resetDraftGrid = () => {
     pendingEditorFocusRef.current = { kind: "bigBlind", index: 0 };
     setDraftGrid(
-      generateBlindsGrid(draftConfig, draftCustomBlindValues).tempGrid,
+      generateBlindsGrid(draftConfig, draftCustomBlindValues, draftGenerationRule).tempGrid,
     );
   };
 
@@ -215,7 +219,7 @@ export default function TournamentStructureEditor({
     const trimmedName = presetName.trim();
     if (!trimmedName) return;
 
-    saveUserPreset(trimmedName, draftGrid, draftConfig, draftCustomBlindValues);
+    saveUserPreset(trimmedName, draftGrid, draftConfig, draftCustomBlindValues, draftGenerationRule);
     setSavedPresetName(trimmedName);
     setPresetName("");
   };
@@ -226,6 +230,7 @@ export default function TournamentStructureEditor({
         name: presetName.trim() || "Моя структура",
         config: draftConfig,
         customBlindValues: draftCustomBlindValues,
+        generationRule: draftGenerationRule,
         grid: draftGrid,
       });
       const json = `${JSON.stringify(file, null, 2)}\n`;
@@ -275,6 +280,7 @@ export default function TournamentStructureEditor({
 
       setDraftConfig(imported.config);
       setDraftCustomBlindValues(imported.customBlindValues);
+      setDraftGenerationRule({ ...imported.generationRule });
       setDraftGrid(imported.grid.map((row) => ({ ...row })));
       setPresetName(imported.name);
       setSavedPresetName("");
@@ -402,6 +408,34 @@ export default function TournamentStructureEditor({
         >
           ↻ Сбросить к расчётной структуре
         </button>
+      </div>
+
+      <div className="mb-4 grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3 navy:border-slate-800 navy:bg-[#0b0b14] sm:grid-cols-2 lg:grid-cols-4">
+        <label className="min-w-0">
+          <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">Правило роста ББ</span>
+          <select value={draftGenerationRule.mode} onChange={(event) => setDraftGenerationRule((current) => ({ ...current, mode: event.target.value as BlindGenerationRule["mode"] }))} className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100">
+            <option value="standard">Стандартная лестница</option>
+            <option value="increment">Фиксированный шаг</option>
+            <option value="percentage">Рост в процентах</option>
+            <option value="multiplier">Множитель</option>
+          </select>
+        </label>
+        <label className="min-w-0">
+          <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">{draftGenerationRule.mode === "increment" ? "Добавлять к ББ" : draftGenerationRule.mode === "percentage" ? "Рост, %" : draftGenerationRule.mode === "multiplier" ? "Умножать на" : "Параметр роста"}</span>
+          <input type="number" min={draftGenerationRule.mode === "multiplier" ? 1.01 : 1} step={draftGenerationRule.mode === "multiplier" ? 0.05 : 1} disabled={draftGenerationRule.mode === "standard"} value={draftGenerationRule.value} onChange={(event) => setDraftGenerationRule((current) => ({ ...current, value: Math.max(current.mode === "multiplier" ? 1.01 : 1, Number(event.target.value) || 1) }))} className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 disabled:opacity-40 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100" />
+        </label>
+        <label className="min-w-0">
+          <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">Игровых уровней</span>
+          <input type="number" min={1} max={100} step={1} value={draftGenerationRule.levelCount} onChange={(event) => setDraftGenerationRule((current) => ({ ...current, levelCount: Math.max(1, Math.min(100, Math.floor(Number(event.target.value) || 1))) }))} className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100" />
+        </label>
+        <label className="min-w-0">
+          <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">Округлять до</span>
+          <input type="number" min={1} step={1} value={draftGenerationRule.roundTo} onChange={(event) => setDraftGenerationRule((current) => ({ ...current, roundTo: Math.max(1, Math.floor(Number(event.target.value) || 1)) }))} className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100" />
+        </label>
+        <div className="sm:col-span-2 lg:col-span-4">
+          <button type="button" onClick={resetDraftGrid} className="w-full rounded-lg bg-[#e94560] px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#d63b55]">Сформировать сетку по выбранному правилу</button>
+          <p className="mt-2 text-[11px] text-gray-500 navy:text-slate-400">Сетка пересоздаётся только по нажатию кнопки. Ручные изменения не пересчитываются автоматически.</p>
+        </div>
       </div>
 
       <label className="mb-3 flex cursor-pointer items-center gap-2 text-xs font-semibold text-gray-600 navy:text-slate-300">
@@ -712,7 +746,7 @@ export default function TournamentStructureEditor({
 
       <button
         type="button"
-        onClick={() => onSave(draftGrid, draftConfig, draftCustomBlindValues)}
+        onClick={() => onSave(draftGrid, draftConfig, draftCustomBlindValues, draftGenerationRule)}
         className="mt-4 w-full cursor-pointer rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-emerald-500"
       >
         💾 Сохранить сетку для турнира

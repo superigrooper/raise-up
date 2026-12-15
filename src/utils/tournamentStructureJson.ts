@@ -1,11 +1,12 @@
-import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
+import type { BlindGenerationRule, TournamentConfig, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import { isStandardBigBlind } from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
 
 export const TOURNAMENT_STRUCTURE_JSON_FORMAT =
   "raise-up-tournament-structure" as const;
-export const TOURNAMENT_STRUCTURE_JSON_VERSION = 1 as const;
+export const TOURNAMENT_STRUCTURE_JSON_VERSION = 2 as const;
 export const MAX_TOURNAMENT_STRUCTURE_ROWS = 200;
 export const MAX_TOURNAMENT_STRUCTURE_JSON_CHARACTERS = 512_000;
 
@@ -16,6 +17,7 @@ export interface TournamentStructureJsonFile {
   name: string;
   config: TournamentConfig;
   customBlindValues: boolean;
+  generationRule: BlindGenerationRule;
   grid: TournamentRow[];
 }
 
@@ -23,6 +25,7 @@ interface CreateTournamentStructureJsonInput {
   name: string;
   config: TournamentConfig;
   customBlindValues: boolean;
+  generationRule: BlindGenerationRule;
   grid: TournamentRow[];
 }
 
@@ -163,6 +166,7 @@ export function createTournamentStructureJson({
   name,
   config,
   customBlindValues,
+  generationRule,
   grid,
 }: CreateTournamentStructureJsonInput): TournamentStructureJsonFile {
   return {
@@ -172,6 +176,7 @@ export function createTournamentStructureJson({
     name: name.trim() || "Моя структура",
     config: { ...config },
     customBlindValues,
+    generationRule: { ...generationRule },
     grid: grid.map((row) => ({ ...row })),
   };
 }
@@ -196,9 +201,9 @@ export function parseTournamentStructureJson(
   if (parsed.format !== TOURNAMENT_STRUCTURE_JSON_FORMAT) {
     throw new Error("Это не JSON-файл структуры турнира RAISE-UP.");
   }
-  if (parsed.version !== TOURNAMENT_STRUCTURE_JSON_VERSION) {
+  if (parsed.version !== 1 && parsed.version !== TOURNAMENT_STRUCTURE_JSON_VERSION) {
     throw new Error(
-      `Версия JSON-файла не поддерживается. Поддерживается версия ${TOURNAMENT_STRUCTURE_JSON_VERSION}.`,
+      `Версия JSON-файла не поддерживается. Поддерживаются версии 1 и ${TOURNAMENT_STRUCTURE_JSON_VERSION}.`,
     );
   }
   if (
@@ -232,6 +237,21 @@ export function parseTournamentStructureJson(
     }
   }
 
+  const rawRule = parsed.version === 1 ? DEFAULT_BLIND_GENERATION_RULE : parsed.generationRule;
+  if (!isRecord(rawRule) ||
+    !["standard", "increment", "percentage", "multiplier"].includes(String(rawRule.mode)) ||
+    typeof rawRule.levelCount !== "number" || !Number.isSafeInteger(rawRule.levelCount) || rawRule.levelCount < 1 || rawRule.levelCount > 100 ||
+    typeof rawRule.value !== "number" || !Number.isFinite(rawRule.value) || rawRule.value <= 0 ||
+    typeof rawRule.roundTo !== "number" || !Number.isSafeInteger(rawRule.roundTo) || rawRule.roundTo < 1
+  ) {
+    throw new Error("В JSON указано некорректное правило генерации блайндов.");
+  }
+  const generationRule: BlindGenerationRule = {
+    mode: rawRule.mode as BlindGenerationRule["mode"],
+    levelCount: rawRule.levelCount,
+    value: rawRule.value,
+    roundTo: rawRule.roundTo,
+  };
   const grid = readGrid(parsed.grid, parsed.customBlindValues);
 
   return {
@@ -241,6 +261,7 @@ export function parseTournamentStructureJson(
     name: parsed.name.trim(),
     config,
     customBlindValues: parsed.customBlindValues,
+    generationRule,
     grid,
   };
 }

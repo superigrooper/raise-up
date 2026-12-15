@@ -29,7 +29,8 @@ import {
 } from "@/lib/tournamentPayouts";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useTournamentStore } from "@/store/useTournamentStore";
-import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
+import type { BlindGenerationRule, TournamentConfig, TournamentRow } from "@/types/poker";
 import type { PayoutProfileId, TournamentSettings } from "@/types/tournament";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import getThemeClass from "@/utils/getThemeClass";
@@ -62,6 +63,7 @@ function cloneSettings(settings: TournamentSettings): TournamentSettings {
     blindStructure: {
       config: { ...settings.blindStructure.config },
       customBlindValues: settings.blindStructure.customBlindValues,
+      generationRule: { ...settings.blindStructure.generationRule },
       rows: settings.blindStructure.rows.map((row) => ({ ...row })),
     },
     payouts: {
@@ -86,9 +88,11 @@ function updateBlindConfig(
     blindStructure: {
       config: { ...config },
       customBlindValues: settings.blindStructure.customBlindValues,
+      generationRule: { ...settings.blindStructure.generationRule },
       rows: generateBlindsGrid(
         config,
         settings.blindStructure.customBlindValues,
+        settings.blindStructure.generationRule,
       ).tempGrid,
     },
   };
@@ -428,6 +432,7 @@ export default function NewTournamentPage() {
       blindStructure: {
         config: { ...preset.config },
         customBlindValues: preset.customBlindValues,
+        generationRule: { ...preset.generationRule },
         rows: preset.grid.map((row) => ({ ...row })),
       },
     }));
@@ -1246,12 +1251,14 @@ export default function NewTournamentPage() {
                   rows={settings.blindStructure.rows}
                   config={settings.blindStructure.config}
                   customBlindValues={settings.blindStructure.customBlindValues}
-                  onSave={(rows, config, customBlindValues) => {
+                  generationRule={settings.blindStructure.generationRule}
+                  onSave={(rows, config, customBlindValues, generationRule) => {
                     updateSettings((current) => ({
                       ...current,
                       blindStructure: {
                         config: { ...config },
                         customBlindValues,
+                        generationRule: { ...generationRule },
                         rows: rows.map((row) => ({ ...row })),
                       },
                     }));

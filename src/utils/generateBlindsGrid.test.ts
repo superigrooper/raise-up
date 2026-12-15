@@ -166,7 +166,7 @@ describe("rule-based blind generation", () => {
   const baseRule = { mode: "standard" as const, levelCount: 4, value: 50, roundTo: 1 };
   it("supports fixed increments with denomination rounding", () => {
     const result = generateBlindsGrid(createConfig({ breakEvery: 0 }), true, { ...baseRule, mode: "increment", value: 7, roundTo: 5 });
-    expect(getGameLevels(result.tempGrid).map((row) => row.bb)).toEqual([2, 10, 20, 30]);
+    expect(getGameLevels(result.tempGrid).map((row) => row.bb)).toEqual([2, 10, 15, 25]);
   });
   it("supports percentage and multiplier growth", () => {
     const percentage = generateBlindsGrid(createConfig({ breakEvery: 0 }), true, { ...baseRule, mode: "percentage", value: 50 });

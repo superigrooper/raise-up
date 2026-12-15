@@ -1,4 +1,5 @@
 import { defaultPresets } from "@/db/presets";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type {
   PokerState,
   SavedTournamentPreset,
@@ -134,6 +135,17 @@ function normalizeGrid(value: unknown): TournamentRow[] {
     .filter((row): row is TournamentRow => row !== null);
 }
 
+function normalizeBlindGenerationRule(value: unknown) {
+  if (!isRecord(value)) return { ...DEFAULT_BLIND_GENERATION_RULE };
+  const mode = value.mode;
+  if ((mode !== "standard" && mode !== "increment" && mode !== "percentage" && mode !== "multiplier") ||
+    !isPositiveInteger(value.levelCount) || value.levelCount > 100 ||
+    !isFinitePositiveNumber(value.value) || !isPositiveInteger(value.roundTo)) {
+    return { ...DEFAULT_BLIND_GENERATION_RULE };
+  }
+  return { mode, levelCount: value.levelCount, value: value.value, roundTo: value.roundTo };
+}
+
 function normalizeSavedPreset(value: unknown): SavedTournamentPreset | null {
   if (
     !isRecord(value) ||
@@ -158,6 +170,7 @@ function normalizeSavedPreset(value: unknown): SavedTournamentPreset | null {
       typeof value.customBlindValues === "boolean"
         ? value.customBlindValues
         : false,
+    generationRule: normalizeBlindGenerationRule(value.generationRule),
   };
 }
 
