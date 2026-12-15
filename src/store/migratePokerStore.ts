@@ -136,9 +136,7 @@ function normalizeGrid(value: unknown): TournamentRow[] {
     .filter((row): row is TournamentRow => row !== null);
 }
 
-function normalizeBlindGenerationRule(
-  value: unknown,
-): BlindGenerationRule {
+function normalizeBlindGenerationRule(value: unknown): BlindGenerationRule {
   if (!isRecord(value)) return { ...DEFAULT_BLIND_GENERATION_RULE };
   const mode = value.mode;
   if (
