@@ -54,8 +54,7 @@ const mZoneClassNames: Record<TournamentMZone, string> = {
     "border-amber-300 bg-amber-50 text-amber-900 navy:border-amber-900 navy:bg-amber-950/30 navy:text-amber-200",
   orange:
     "border-orange-300 bg-orange-50 text-orange-900 navy:border-orange-900 navy:bg-orange-950/30 navy:text-orange-200",
-  red:
-    "border-rose-300 bg-rose-50 text-rose-900 navy:border-rose-900 navy:bg-rose-950/30 navy:text-rose-200",
+  red: "border-rose-300 bg-rose-50 text-rose-900 navy:border-rose-900 navy:bg-rose-950/30 navy:text-rose-200",
 };
 
 function formatTime(seconds: number): string {
@@ -237,7 +236,11 @@ export default function TournamentSessionPage({
 
       if (leftStack === null && rightStack !== null) return 1;
       if (leftStack !== null && rightStack === null) return -1;
-      if (leftStack !== null && rightStack !== null && leftStack !== rightStack) {
+      if (
+        leftStack !== null &&
+        rightStack !== null &&
+        leftStack !== rightStack
+      ) {
         return rightStack - leftStack;
       }
       return left.originalIndex - right.originalIndex;
@@ -806,7 +809,9 @@ export default function TournamentSessionPage({
                   Средний стек
                 </p>
                 <p className="mt-1 text-lg font-black text-gray-900 navy:text-slate-100">
-                  {averageStack === null ? "—" : `${formatNumber(averageStack)} фишек`}
+                  {averageStack === null
+                    ? "—"
+                    : `${formatNumber(averageStack)} фишек`}
                 </p>
                 <p
                   data-testid="tournament-average-stack-bb"
@@ -821,9 +826,7 @@ export default function TournamentSessionPage({
                 data-testid="tournament-average-m-card"
                 className={`rounded-xl border p-3 ${averageMZone ? mZoneClassNames[averageMZone] : panelClass}`}
               >
-                <p className="text-[11px] font-bold opacity-75">
-                  Среднее M
-                </p>
+                <p className="text-[11px] font-bold opacity-75">Среднее M</p>
                 <p
                   data-testid="tournament-average-m-ratio"
                   className="mt-1 text-xl font-black tabular-nums"
