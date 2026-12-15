@@ -375,7 +375,9 @@ test.describe("Экран запущенного турнира", () => {
     ).toBeVisible();
   });
 
-  test("догоняет пропущенные уровни после пробуждения страницы", async ({ page }) => {
+  test("догоняет пропущенные уровни после пробуждения страницы", async ({
+    page,
+  }) => {
     await page.clock.install({ time: new Date("2026-12-15T10:00:00.000Z") });
     await createTournament(page);
 
@@ -387,19 +389,27 @@ test.describe("Экран запущенного турнира", () => {
         state?: {
           sessions?: Array<{
             status: string;
-            timer: { currentRowIndex: number; secondsRemaining: number; updatedAt: number };
-            settings: { blindStructure: { rows: Array<{ duration: number }> } };
+            timer: {
+              currentRowIndex: number;
+              secondsRemaining: number;
+              updatedAt: number;
+            };
+            settings: {
+              blindStructure: { rows: Array<{ duration: number }> };
+            };
           }>;
         };
       };
-      const session = persisted.state?.sessions?.find((item) => item.status === "running");
+      const session = persisted.state?.sessions?.find(
+        (item) => item.status === "running",
+      );
       if (!session) throw new Error("Активная сессия не найдена.");
 
       const rows = session.settings.blindStructure.rows;
       let currentRowIndex = session.timer.currentRowIndex;
-      let secondsRemaining = session.timer.secondsRemaining - Math.floor(
-        (Date.now() + duration - session.timer.updatedAt) / 1000,
-      );
+      let secondsRemaining =
+        session.timer.secondsRemaining -
+        Math.floor((Date.now() + duration - session.timer.updatedAt) / 1000);
       while (secondsRemaining <= 0 && currentRowIndex < rows.length - 1) {
         currentRowIndex += 1;
         secondsRemaining += rows[currentRowIndex].duration * 60;
@@ -427,9 +437,14 @@ test.describe("Экран запущенного турнира", () => {
               }>;
             };
           };
-          const session = persisted.state?.sessions?.find((item) => item.status === "running");
+          const session = persisted.state?.sessions?.find(
+            (item) => item.status === "running",
+          );
           return session
-            ? { currentRowIndex: session.timer.currentRowIndex, secondsRemaining: session.timer.secondsRemaining }
+            ? {
+                currentRowIndex: session.timer.currentRowIndex,
+                secondsRemaining: session.timer.secondsRemaining,
+              }
             : null;
         }),
       )

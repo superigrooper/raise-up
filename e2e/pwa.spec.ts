@@ -188,9 +188,9 @@ test.describe("PWA resources", () => {
     await context.setOffline(true);
     await page.goto(sessionUrl, { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("timer-card")).toBeVisible();
-    await expect(page.getByTestId("tournament-participants-panel")).toContainText(
-      "2 зарегистрировано",
-    );
+    await expect(
+      page.getByTestId("tournament-participants-panel"),
+    ).toContainText("2 зарегистрировано");
   });
 });
 
