@@ -307,12 +307,12 @@ test.describe("Статистика турнира и учёт стеков", ()
     await annaRow.getByRole("button", { name: "Сохранить стек" }).click();
     await expect(annaRow).toContainText("Стек: 12 500");
     await expect(stats).toContainText("10 000");
-    await expect(annaRow.locator('[data-testid^="participant-m-stats-"]')).toContainText(
-      "Выше среднего",
-    );
-    await expect(annaRow.locator('[data-testid^="participant-m-stats-"]')).toContainText(
-      "среднего M",
-    );
+    await expect(
+      annaRow.locator('[data-testid^="participant-m-stats-"]'),
+    ).toContainText("Выше среднего");
+    await expect(
+      annaRow.locator('[data-testid^="participant-m-stats-"]'),
+    ).toContainText("среднего M");
   });
 });
 
