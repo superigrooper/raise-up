@@ -47,7 +47,9 @@ test.describe("Color-up", () => {
     await page.goto("/color-up");
     const targetSelect = page.getByLabel("Самый маленький остающийся номинал");
     await targetSelect.selectOption("25");
-    await page.getByRole("button", { name: "Удалить номинал 5", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Удалить номинал 5", exact: true })
+      .click();
 
     await expect(targetSelect).toHaveValue("100");
   });
