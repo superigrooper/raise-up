@@ -3,7 +3,11 @@ export type Tab = "combinations" | "charts" | "dictionary";
 
 export type AnteMode = "standard" | "bb";
 
-export type BlindProgressionMode = "standard" | "increment" | "percentage" | "multiplier";
+export type BlindProgressionMode =
+  | "standard"
+  | "increment"
+  | "percentage"
+  | "multiplier";
 
 export interface BlindGenerationRule {
   mode: BlindProgressionMode;

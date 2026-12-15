@@ -163,19 +163,47 @@ describe("generateBlindsGrid", () => {
 
 
 describe("rule-based blind generation", () => {
-  const baseRule = { mode: "standard" as const, levelCount: 4, value: 50, roundTo: 1 };
+  const baseRule = {
+    mode: "standard" as const,
+    levelCount: 4,
+    value: 50,
+    roundTo: 1,
+  };
   it("supports fixed increments with denomination rounding", () => {
-    const result = generateBlindsGrid(createConfig({ breakEvery: 0 }), true, { ...baseRule, mode: "increment", value: 7, roundTo: 5 });
-    expect(getGameLevels(result.tempGrid).map((row) => row.bb)).toEqual([2, 10, 15, 25]);
+    const result = generateBlindsGrid(createConfig({ breakEvery: 0 }), true, {
+      ...baseRule,
+      mode: "increment",
+      value: 7,
+      roundTo: 5,
+    });
+    expect(getGameLevels(result.tempGrid).map((row) => row.bb)).toEqual([
+      2, 10, 15, 25,
+    ]);
   });
   it("supports percentage and multiplier growth", () => {
-    const percentage = generateBlindsGrid(createConfig({ breakEvery: 0 }), true, { ...baseRule, mode: "percentage", value: 50 });
-    const multiplier = generateBlindsGrid(createConfig({ breakEvery: 0 }), true, { ...baseRule, mode: "multiplier", value: 2 });
-    expect(getGameLevels(percentage.tempGrid).map((row) => row.bb)).toEqual([2, 3, 5, 8]);
-    expect(getGameLevels(multiplier.tempGrid).map((row) => row.bb)).toEqual([2, 4, 8, 16]);
+    const percentage = generateBlindsGrid(
+      createConfig({ breakEvery: 0 }),
+      true,
+      { ...baseRule, mode: "percentage", value: 50 },
+    );
+    const multiplier = generateBlindsGrid(
+      createConfig({ breakEvery: 0 }),
+      true,
+      { ...baseRule, mode: "multiplier", value: 2 },
+    );
+    expect(getGameLevels(percentage.tempGrid).map((row) => row.bb)).toEqual([
+      2, 3, 5, 8,
+    ]);
+    expect(getGameLevels(multiplier.tempGrid).map((row) => row.bb)).toEqual([
+      2, 4, 8, 16,
+    ]);
   });
   it("respects the requested number of levels and permits disabling breaks", () => {
-    const result = generateBlindsGrid(createConfig({ breakEvery: 0 }), true, { ...baseRule, mode: "increment", value: 2 });
+    const result = generateBlindsGrid(createConfig({ breakEvery: 0 }), true, {
+      ...baseRule,
+      mode: "increment",
+      value: 2,
+    });
     expect(getGameLevels(result.tempGrid)).toHaveLength(4);
     expect(result.tempGrid.every((row) => !row.isBreak)).toBe(true);
   });
