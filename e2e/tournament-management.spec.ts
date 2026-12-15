@@ -655,38 +655,63 @@ test.describe("Экран запущенного турнира", () => {
     await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
   });
 
-  test("передаёт турнир в ICM-калькулятор и сохраняет согласованную сделку", async ({ page }) => {
+  test("передаёт турнир в ICM-калькулятор и сохраняет согласованную сделку", async ({
+    page,
+  }) => {
     await createTournament(page);
-    await page.getByRole("button", { name: "Завершить турнир", exact: true }).click();
-    await page.getByRole("button", { name: "Рассчитать выигрыш по ICM" }).click();
 
-    await expect(page).toHaveURL(/\/calculator\?tournamentId=/);
-    await expect(page.getByRole("heading", { name: "ICM-калькулятор" })).toBeVisible();
+    await page
+      .getByRole("button", { name: "Завершить турнир", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Рассчитать выигрыш по ICM" })
+      .click();
+
+    await expect(page).toHaveURL(/\\/calculator\\?tournamentId=/);
+    await expect(
+      page.getByRole("heading", { name: "ICM-калькулятор" }),
+    ).toBeVisible();
     await expect(page.getByLabel("Имя игрока 1")).toHaveValue("Анна");
     await expect(page.getByLabel("Имя игрока 2")).toHaveValue("Борис");
     await expect(page.getByLabel("Стек игрока 1")).toHaveValue("10000");
     await expect(page.getByLabel("Стек игрока 2")).toHaveValue("10000");
-    await expect(page.getByRole("link", { name: "Вернуться к турниру" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Вернуться к турниру" }),
+    ).toBeVisible();
 
     const pausedSession = await page.evaluate(() => {
       const serialized = localStorage.getItem("raise-up-tournaments");
       if (!serialized) return null;
       const persisted = JSON.parse(serialized) as {
-        state?: { sessions?: Array<{ status: string; timer: { isPaused: boolean }; icmSettlement?: unknown }> };
+        state?: {
+          sessions?: Array<{
+            status: string;
+            timer: { isPaused: boolean };
+            icmSettlement?: unknown;
+          }>;
+        };
       };
       const session = persisted.state?.sessions?.[0];
-      return session ? {
-        status: session.status,
-        isPaused: session.timer.isPaused,
-        hasSettlement: Boolean(session.icmSettlement),
-      } : null;
+      return session
+        ? {
+            status: session.status,
+            isPaused: session.timer.isPaused,
+            hasSettlement: Boolean(session.icmSettlement),
+          }
+        : null;
     });
-    expect(pausedSession).toEqual({ status: "running", isPaused: true, hasSettlement: false });
+    expect(pausedSession).toEqual({
+      status: "running",
+      isPaused: true,
+      hasSettlement: false,
+    });
 
     await page.getByTestId("icm-settle-tournament").click();
-    await expect(page).toHaveURL(/\/tournaments\/session\?id=/);
+    await expect(page).toHaveURL(/\\/tournaments\\/session\\?id=/);
     await expect(page.getByTestId("tournament-results-panel")).toBeVisible();
-    await expect(page.getByTestId("tournament-icm-settlement-summary")).toContainText("Сделка по ICM");
+    await expect(
+      page.getByTestId("tournament-icm-settlement-summary"),
+    ).toContainText("Сделка по ICM");
   });
 
   test("проходит полный сценарий турнира от регистрации до завершения", async ({
