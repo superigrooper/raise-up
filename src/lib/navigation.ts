@@ -43,4 +43,10 @@ export const navigation: Navigation[] = [
     path: "/handbook",
     color: "hover:border-indigo-500",
   },
+  {
+    title: "💾 Данные и резервные копии",
+    desc: "Сохранение всех настроек и турниров в один файл, восстановление и защита локальных данных.",
+    path: "/backup",
+    color: "hover:border-sky-500",
+  },
 ];

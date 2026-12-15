@@ -30,6 +30,10 @@ const mainRoutes = [
     path: "/handbook",
     heading: /Справочник игрока/,
   },
+  {
+    path: "/backup",
+    heading: /Данные и резервные копии/,
+  },
 ] as const;
 
 const rulePages = [
@@ -55,6 +59,79 @@ const rulePages = [
   },
 ] as const;
 
+
+test.describe("Резервная копия данных", () => {
+  test("восстанавливает данные и удаляет локальные записи, отсутствующие в файле", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "poker-timer",
+        JSON.stringify({ state: { theme: "navy" }, version: 13 }),
+      );
+      localStorage.setItem(
+        "horse-mode",
+        JSON.stringify({ state: { isStarted: true }, version: 5 }),
+      );
+      localStorage.setItem(
+        "raise-up-tournaments",
+        JSON.stringify({
+          state: { templates: [], sessions: [], activeSessionId: null },
+          version: 1,
+        }),
+      );
+      localStorage.setItem("raise-up-saved-player-lists-v1", "[]");
+    });
+    await page.goto("/backup");
+
+    const incomingBackup = {
+      app: "raise-up",
+      schemaVersion: 1,
+      createdAt: "2026-12-15T12:00:00.000Z",
+      data: {
+        "poker-timer": { state: { theme: "light" }, version: 13 },
+        "horse-mode": null,
+        "raise-up-tournaments": null,
+        "raise-up-saved-player-lists-v1": null,
+      },
+    };
+    await page.getByTestId("backup-file-input").setInputFiles({
+      name: "raise-up-backup-test.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(incomingBackup)),
+    });
+
+    await expect(page.getByTestId("backup-preview")).toContainText(
+      "raise-up-backup-test.json",
+    );
+    await expect(
+      page.getByRole("button", { name: "Восстановить из файла" }),
+    ).toBeEnabled();
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Восстановить из файла" }).click();
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const raw = localStorage.getItem("poker-timer");
+          if (!raw) return null;
+          return JSON.parse(raw).state.theme;
+        }),
+      )
+      .toBe("light");
+    await expect
+      .poll(() =>
+        page.evaluate(() => ({
+          horse: localStorage.getItem("horse-mode"),
+          tournaments: localStorage.getItem("raise-up-tournaments"),
+          playerLists: localStorage.getItem("raise-up-saved-player-lists-v1"),
+        })),
+      )
+      .toEqual({ horse: null, tournaments: null, playerLists: null });
+  });
+});
+
 test.describe("Навигация приложения", () => {
   test("главная страница показывает разделы без клиентского JavaScript", async ({
     browser,
@@ -65,7 +142,7 @@ test.describe("Навигация приложения", () => {
       const page = await context.newPage();
       await page.goto("/");
 
-      await expect(page.locator("main a[href]")).toHaveCount(7);
+      await expect(page.locator("main a[href]")).toHaveCount(8);
       await expect(page.locator('main a[href="/tournaments"]')).toBeVisible();
       await expect(page.locator('main a[href="/timer"]')).toBeVisible();
       await expect(page.locator('main a[href="/horse"]')).toBeVisible();
@@ -187,13 +264,13 @@ test.describe("Навигация приложения", () => {
     }
   });
 
-  test("главная страница показывает семь основных разделов", async ({
+  test("главная страница показывает восемь основных разделов", async ({
     page,
   }) => {
     await page.goto("/");
 
     const cards = page.locator("main a[href]");
-    await expect(cards).toHaveCount(7);
+    await expect(cards).toHaveCount(8);
 
     await expect(page.locator('main a[href="/timer"]')).toBeVisible();
     await expect(page.locator('main a[href="/horse"]')).toBeVisible();
