@@ -59,6 +59,45 @@ async function startHorseBreak(page: import("@playwright/test").Page) {
   await expect(page.getByRole("timer")).toHaveText("01:00");
 }
 
+test.describe("Постоянное хранилище браузера", () => {
+  test("запрашивает защиту хранилища при запуске и не повторяет запрос после отказа", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "storage", {
+        configurable: true,
+        value: {
+          persisted: async () => false,
+          persist: async () => {
+            const key = "test-persistence-request-count";
+            const count = Number(window.localStorage.getItem(key) ?? "0");
+            window.localStorage.setItem(key, String(count + 1));
+            return false;
+          },
+        },
+      });
+    });
+
+    await page.goto("/");
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          window.localStorage.getItem("test-persistence-request-count"),
+        ),
+      )
+      .toBe("1");
+
+    await page.reload();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          window.localStorage.getItem("test-persistence-request-count"),
+        ),
+      )
+      .toBe("1");
+  });
+});
+
 test.describe("Восстановление после закрытия браузерного сеанса", () => {
   test("запускает классический таймер с чистого состояния при повреждённом JSON", async ({
     page,
