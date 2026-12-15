@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  calculateTournamentAverageMRatio,
   calculateTournamentAverageStack,
+  calculateTournamentAverageStackInBigBlinds,
   calculateTournamentChipTotal,
   calculateTournamentPrizePool,
   canParticipantPurchaseAddon,
@@ -8,6 +10,7 @@ import {
   ensureBreakAfterLevel,
   getParticipantRebuyCount,
   getTournamentActionAvailability,
+  getTournamentStatsBlindRow,
   participantHasAddon,
   validateTournamentForStart,
 } from "@/lib/tournamentModel";
@@ -210,6 +213,30 @@ describe("tournament domain model", () => {
     expect(calculateTournamentChipTotal(participants)).toBe(35_000);
     expect(calculateTournamentAverageStack(participants)).toBe(17_500);
     expect(calculateTournamentAverageStack([])).toBeNull();
+  });
+
+  it("calculates average stack in big blinds", () => {
+    expect(calculateTournamentAverageStackInBigBlinds(20_000, 100)).toBe(200);
+    expect(calculateTournamentAverageStackInBigBlinds(null, 100)).toBeNull();
+    expect(calculateTournamentAverageStackInBigBlinds(20_000, 0)).toBeNull();
+  });
+
+  it("calculates average M-ratio with standard and big blind antes", () => {
+    const row = { ...grid[0], ante: 10 };
+
+    expect(calculateTournamentAverageMRatio(20_000, row, 5, "standard")).toBe(
+      100,
+    );
+    expect(calculateTournamentAverageMRatio(20_000, row, 5, "bb")).toBe(125);
+    expect(
+      calculateTournamentAverageMRatio(20_000, null, 5, "standard"),
+    ).toBeNull();
+  });
+
+  it("uses the previous blind level for statistics during a break", () => {
+    expect(getTournamentStatsBlindRow(grid, 2)).toEqual(grid[1]);
+    expect(getTournamentStatsBlindRow(grid, 0)).toEqual(grid[0]);
+    expect(getTournamentStatsBlindRow([], 0)).toBeNull();
   });
 
   it("counts rebuys and detects an add-on from the participant ledger", () => {

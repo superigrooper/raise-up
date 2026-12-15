@@ -1,4 +1,4 @@
-import type { TournamentRow } from "@/types/poker";
+import type { AnteMode, TournamentRow } from "@/types/poker";
 import type {
   TournamentActionAvailability,
   TournamentParticipant,
@@ -121,6 +121,89 @@ export function calculateTournamentAverageStack(
   ).length;
   if (activeCount === 0) return null;
   return Math.round(calculateTournamentChipTotal(participants) / activeCount);
+}
+
+/**
+ * Returns the blind level used for live statistics. During a break, the last
+ * completed level remains active until the next level starts.
+ */
+export function getTournamentStatsBlindRow(
+  rows: TournamentRow[],
+  currentRowIndex: number,
+): TournamentRow | null {
+  const currentRow = rows[currentRowIndex];
+  if (currentRow && !currentRow.isBreak) return currentRow;
+
+  for (
+    let index = Math.min(currentRowIndex - 1, rows.length - 1);
+    index >= 0;
+    index -= 1
+  ) {
+    if (!rows[index].isBreak) return rows[index];
+  }
+
+  for (
+    let index = Math.max(0, currentRowIndex + 1);
+    index < rows.length;
+    index += 1
+  ) {
+    if (!rows[index].isBreak) return rows[index];
+  }
+
+  return null;
+}
+
+/** Average stack expressed in big blinds at the supplied blind level. */
+export function calculateTournamentAverageStackInBigBlinds(
+  averageStack: number | null,
+  bigBlind: number,
+): number | null {
+  if (
+    averageStack === null ||
+    !Number.isFinite(averageStack) ||
+    averageStack < 0 ||
+    !Number.isFinite(bigBlind) ||
+    bigBlind <= 0
+  ) {
+    return null;
+  }
+
+  return averageStack / bigBlind;
+}
+
+/**
+ * Average M-ratio: average stack divided by the chips required to play one
+ * orbit. A standard ante is paid by every active player; a BB ante is paid once.
+ */
+export function calculateTournamentAverageMRatio(
+  averageStack: number | null,
+  blindRow: TournamentRow | null,
+  activePlayersCount: number,
+  anteMode: AnteMode,
+): number | null {
+  if (
+    averageStack === null ||
+    !Number.isFinite(averageStack) ||
+    averageStack < 0 ||
+    !blindRow ||
+    blindRow.isBreak ||
+    typeof blindRow.sb !== "number" ||
+    typeof blindRow.bb !== "number" ||
+    typeof blindRow.ante !== "number" ||
+    blindRow.sb < 0 ||
+    blindRow.bb <= 0 ||
+    blindRow.ante < 0 ||
+    !Number.isSafeInteger(activePlayersCount) ||
+    activePlayersCount <= 0
+  ) {
+    return null;
+  }
+
+  const antePerOrbit =
+    anteMode === "bb" ? blindRow.ante : blindRow.ante * activePlayersCount;
+  const orbitCost = blindRow.sb + blindRow.bb + antePerOrbit;
+
+  return orbitCost > 0 ? averageStack / orbitCost : null;
 }
 
 /**
