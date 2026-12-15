@@ -89,6 +89,12 @@ function createSettings(): TournamentSettings {
         warningTime: 1,
       },
       customBlindValues: false,
+      generationRule: {
+        mode: "standard",
+        levelCount: 45,
+        value: 50,
+        roundTo: 1,
+      },
       rows: createRows(),
     },
     payouts: {

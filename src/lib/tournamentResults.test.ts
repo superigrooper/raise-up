@@ -66,6 +66,12 @@ function createSession(
       blindStructure: {
         config: {} as TournamentSession["settings"]["blindStructure"]["config"],
         customBlindValues: false,
+        generationRule: {
+          mode: "standard",
+          levelCount: 45,
+          value: 50,
+          roundTo: 1,
+        },
         rows: [],
       },
       payouts: {
