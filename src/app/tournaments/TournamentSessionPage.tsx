@@ -409,7 +409,9 @@ export default function TournamentSessionPage({
               </h1>
               <p className="text-xs text-gray-500 navy:text-slate-400">
                 {session.status === "running"
-                  ? "Турнир идёт"
+                  ? session.timer.isPaused
+                    ? "Турнир на паузе"
+                    : "Турнир идёт"
                   : "Турнир завершён"}
               </p>
             </div>
