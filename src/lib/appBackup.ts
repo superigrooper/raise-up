@@ -98,7 +98,7 @@ function validateBackup(value: unknown): AppBackup {
     keys.length !== APP_BACKUP_STORAGE_KEYS.length ||
     APP_BACKUP_STORAGE_KEYS.some(
       (key) =>
-        !Object.prototype.hasOwnProperty.call(value.data, key) ||
+        !Object.hasOwn(value.data, key) ||
         !isStorageValue(key, value.data[key]),
     )
   ) {
@@ -120,11 +120,11 @@ function parseStoredValue(
   try {
     parsed = JSON.parse(rawValue);
   } catch {
-    throw new Error("Не удалось прочитать локальные данные: " + key + ".");
+    throw new Error(`Не удалось прочитать локальные данные: ${key}.`);
   }
 
   if (!isStorageValue(key, parsed)) {
-    throw new Error("Локальные данные имеют неизвестный формат: " + key + ".");
+    throw new Error(`Локальные данные имеют неизвестный формат: ${key}.`);
   }
 
   return parsed;

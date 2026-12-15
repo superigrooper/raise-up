@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
-import downloadBlob from "@/utils/downloadBlob";
 import {
+  type AppBackup,
   createAppBackup,
   parseAppBackup,
   restoreAppBackup,
-  type AppBackup,
 } from "@/lib/appBackup";
+import { useEffect, useState, type ChangeEvent } from "react";
+import downloadBlob from "@/utils/downloadBlob";
 
 type PersistenceStatus =
   | "checking"
@@ -23,7 +23,9 @@ const buttonClass =
   "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e94560] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#d83b55] disabled:cursor-not-allowed disabled:opacity-50";
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Произошла неизвестная ошибка.";
+  return error instanceof Error
+    ? error.message
+    : "Произошла неизвестная ошибка.";
 }
 
 export default function BackupPage() {
@@ -72,7 +74,7 @@ export default function BackupPage() {
       const date = new Date().toISOString().slice(0, 10);
       downloadBlob(
         new Blob([content], { type: "application/json;charset=utf-8" }),
-        "raise-up-backup-" + date + ".json",
+        `raise-up-backup-${date}.json`,
       );
       setMessage("Резервная копия подготовлена и загружается на устройство.");
     } catch (error) {
@@ -186,7 +188,7 @@ export default function BackupPage() {
           <button
             type="button"
             onClick={handleCreateBackup}
-            className={buttonClass + " mt-4"}
+            className={`${buttonClass} mt-4`}
           >
             Скачать резервную копию
           </button>
@@ -240,7 +242,7 @@ export default function BackupPage() {
             type="button"
             onClick={handleRestore}
             disabled={!backupPreview}
-            className={buttonClass + " mt-4"}
+            className={`${buttonClass} mt-4`}
           >
             Восстановить из файла
           </button>
@@ -286,13 +288,12 @@ export default function BackupPage() {
         </p>
 
         {message && (
-          <p
-            role="status"
+          <output
             aria-live="polite"
             className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
           >
             {message}
-          </p>
+          </output>
         )}
       </div>
     </main>

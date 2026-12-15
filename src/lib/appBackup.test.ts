@@ -145,7 +145,11 @@ describe("резервная копия приложения", () => {
       "poker-timer": JSON.stringify({ state: { theme: "navy" }, version: 13 }),
       "horse-mode": JSON.stringify({ state: { isStarted: true }, version: 5 }),
       "raise-up-tournaments": JSON.stringify({
-        state: { templates: [], sessions: [{ id: "old" }], activeSessionId: "old" },
+        state: {
+          templates: [],
+          sessions: [{ id: "old" }],
+          activeSessionId: "old",
+        },
         version: 1,
       }),
       "raise-up-saved-player-lists-v1": "[]",
@@ -187,7 +191,10 @@ describe("резервная копия приложения", () => {
     };
 
     expect(() =>
-      restoreAppBackup(storage, parseAppBackup(JSON.stringify(createValidBackup()))),
+      restoreAppBackup(
+        storage,
+        parseAppBackup(JSON.stringify(createValidBackup())),
+      ),
     ).toThrow("Исходные данные возвращены.");
     expect(storage.getItem("poker-timer")).toBe(initial["poker-timer"]);
     expect(storage.getItem("horse-mode")).toBe(initial["horse-mode"]);
