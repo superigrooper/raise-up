@@ -655,52 +655,38 @@ test.describe("Экран запущенного турнира", () => {
     await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
   });
 
-  test("рассчитывает и сохраняет выплаты по ICM всем оставшимся игрокам", async ({
-    page,
-  }) => {
+  test("передаёт турнир в ICM-калькулятор и сохраняет согласованную сделку", async ({ page }) => {
     await createTournament(page);
+    await page.getByRole("button", { name: "Завершить турнир", exact: true }).click();
+    await page.getByRole("button", { name: "Рассчитать выигрыш по ICM" }).click();
 
-    await page
-      .getByRole("button", { name: "Завершить турнир", exact: true })
-      .click();
-    await page
-      .getByRole("button", { name: "Рассчитать выигрыш по ICM" })
-      .click();
+    await expect(page).toHaveURL(/\/calculator\?tournamentId=/);
+    await expect(page.getByRole("heading", { name: "ICM-калькулятор" })).toBeVisible();
+    await expect(page.getByLabel("Имя игрока 1")).toHaveValue("Анна");
+    await expect(page.getByLabel("Имя игрока 2")).toHaveValue("Борис");
+    await expect(page.getByLabel("Стек игрока 1")).toHaveValue("10000");
+    await expect(page.getByLabel("Стек игрока 2")).toHaveValue("10000");
+    await expect(page.getByRole("link", { name: "Вернуться к турниру" })).toBeVisible();
 
-    const dialog = page.getByRole("dialog");
-    await expect(
-      dialog.getByRole("heading", { name: "Расчёт выигрыша по ICM" }),
-    ).toBeVisible();
-    await expect(dialog.getByTestId("tournament-icm-total")).toHaveText(
-      "2 000",
-    );
-    const icmRows = dialog.getByTestId("tournament-icm-row");
-    await expect(icmRows).toHaveCount(2);
-    await expect(icmRows.nth(0)).toContainText("1 000");
-    await expect(icmRows.nth(1)).toContainText("1 000");
+    const pausedSession = await page.evaluate(() => {
+      const serialized = localStorage.getItem("raise-up-tournaments");
+      if (!serialized) return null;
+      const persisted = JSON.parse(serialized) as {
+        state?: { sessions?: Array<{ status: string; timer: { isPaused: boolean }; icmSettlement?: unknown }> };
+      };
+      const session = persisted.state?.sessions?.[0];
+      return session ? {
+        status: session.status,
+        isPaused: session.timer.isPaused,
+        hasSettlement: Boolean(session.icmSettlement),
+      } : null;
+    });
+    expect(pausedSession).toEqual({ status: "running", isPaused: true, hasSettlement: false });
 
-    await dialog
-      .getByRole("button", { name: "Подтвердить ICM-сделку" })
-      .click();
-    await expect(page).toHaveURL(/\/tournaments$/);
-
-    const tournamentCard = page.getByRole("article").first();
-    await expect(
-      tournamentCard.getByTestId("completed-tournament-summary"),
-    ).toContainText("Завершён по ICM");
-    await tournamentCard.getByRole("link", { name: "Результаты" }).click();
-
-    const results = page.getByTestId("tournament-results-panel");
-    await expect(results).toBeVisible();
-    await expect(results).toContainText("Сделка по ICM");
-    const resultRows = results.getByTestId("tournament-result-row");
-    await expect(resultRows).toHaveCount(2);
-    await expect(resultRows.filter({ hasText: "Анна" })).toContainText("ICM");
-    await expect(resultRows.filter({ hasText: "Анна" })).toContainText("1 000");
-    await expect(resultRows.filter({ hasText: "Борис" })).toContainText("ICM");
-    await expect(resultRows.filter({ hasText: "Борис" })).toContainText(
-      "1 000",
-    );
+    await page.getByTestId("icm-settle-tournament").click();
+    await expect(page).toHaveURL(/\/tournaments\/session\?id=/);
+    await expect(page.getByTestId("tournament-results-panel")).toBeVisible();
+    await expect(page.getByTestId("tournament-icm-settlement-summary")).toContainText("Сделка по ICM");
   });
 
   test("проходит полный сценарий турнира от регистрации до завершения", async ({
