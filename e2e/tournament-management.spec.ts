@@ -539,6 +539,32 @@ test.describe("Экран запущенного турнира", () => {
     ).toBeVisible();
   });
 
+  test("масштабирует блайнды и часы в ТВ-режиме по высоте экрана", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await createTournament(page);
+    await page.getByRole("button", { name: "Режим для телевизора" }).click();
+
+    const clock = page.getByTestId("timer-clock");
+    const smallBlind = page.getByTestId("timer-wide-small-blind").locator("span").nth(1);
+    const readSizes = async () =>
+      Promise.all(
+        [clock, smallBlind].map((element) =>
+          element.evaluate((node) =>
+            Number.parseFloat(window.getComputedStyle(node).fontSize),
+          ),
+        ),
+      );
+
+    const sizesAt1080p = await readSizes();
+    await page.setViewportSize({ width: 1920, height: 720 });
+    const sizesAt720p = await readSizes();
+
+    expect(sizesAt1080p[0]).toBeGreaterThan(sizesAt720p[0]);
+    expect(sizesAt1080p[1]).toBeGreaterThan(sizesAt720p[1]);
+  });
+
   test("догоняет пропущенные уровни после пробуждения страницы", async ({
     page,
   }) => {
