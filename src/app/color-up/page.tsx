@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import Footer from "@/components/Footer";
-import { calculateColorUp, type ColorUpPlayer } from "@/lib/colorUp";
+import { type ColorUpPlayer, calculateColorUp } from "@/lib/colorUp";
 import { usePokerStore } from "@/store/usePokerStore";
 import getThemeClass from "@/utils/getThemeClass";
 
@@ -40,7 +40,7 @@ function createId(): string {
   return typeof crypto !== "undefined" &&
     typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
-    : "player-" + String(Date.now());
+    : `player-${String(Date.now())}`;
 }
 
 export default function ColorUpPage() {
@@ -81,7 +81,7 @@ export default function ColorUpPage() {
   const addPlayer = () => {
     setPlayers((current) => [
       ...current,
-      createPlayer(createId(), "Игрок " + String(current.length + 1)),
+      createPlayer(createId(), `Игрок ${String(current.length + 1)}`),
     ]);
   };
 
@@ -215,7 +215,7 @@ export default function ColorUpPage() {
                 {formatNumber(denomination)}
                 <button
                   type="button"
-                  aria-label={"Удалить номинал " + String(denomination)}
+                  aria-label={`Удалить номинал ${String(denomination)}`}
                   disabled={denominations.length <= 2}
                   onClick={() => removeDenomination(denomination)}
                   className="text-gray-400 transition hover:text-red-600 disabled:opacity-30 navy:text-slate-400"
@@ -412,7 +412,7 @@ export default function ColorUpPage() {
                         </td>
                         <td
                           className="px-2 py-3 text-right font-semibold tabular-nums text-gray-900 navy:text-slate-100"
-                          data-testid={"color-up-new-chips-" + player.id}
+                          data-testid={`color-up-new-chips-${player.id}`}
                         >
                           {formatNumber(player.newTargetChips)}
                         </td>
