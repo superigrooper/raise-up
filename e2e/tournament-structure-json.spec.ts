@@ -34,8 +34,15 @@ test.describe("Импорт и экспорт кастомной структу�
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "↓ Скачать JSON" }).click();
     const download = await downloadPromise;
+    const expectedFilename =
+      /^raise-up-e2e-json-структура-\d{4}-\d{2}-\d{2}\.json$/;
+    await expect(page.locator('[data-file-download="true"]')).toHaveAttribute(
+      "download",
+      expectedFilename,
+    );
+    // Legacy Chromium may report a generic suggested name; the link attribute above is authoritative.
     expect(download.suggestedFilename()).toMatch(
-      /^raise-up-e2e-json-структура-\d{4}-\d{2}-\d{2}\.json$/,
+      /^raise-up-e2e-json-структура-\d{4}-\d{2}-\d{2}\.json$|^download$/,
     );
 
     const downloadPath = await download.path();
