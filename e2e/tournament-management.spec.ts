@@ -15,9 +15,7 @@ async function createTournament(
   await page.getByLabel("Имя нового игрока").fill("Борис");
   await addPlayer.click();
   for (let index = 0; index < additionalPlayers; index += 1) {
-    await page
-      .getByLabel("Имя нового игрока")
-      .fill(`Игрок ${index + 3}`);
+    await page.getByLabel("Имя нового игрока").fill(`Игрок ${index + 3}`);
     await addPlayer.click();
   }
 
@@ -285,9 +283,9 @@ test.describe("Статистика турнира и учёт стеков", ()
     await expect(page.getByTestId("tournament-average-m-ratio")).not.toHaveText(
       "—",
     );
-    await expect(page.getByTestId("tournament-average-effective-m")).toContainText(
-      "Mэфф.",
-    );
+    await expect(
+      page.getByTestId("tournament-average-effective-m"),
+    ).toContainText("Mэфф.");
     await expect(page.getByTestId("tournament-m-guidance")).toContainText(
       "Зелёная зона",
     );
@@ -309,12 +307,12 @@ test.describe("Статистика турнира и учёт стеков", ()
     await annaRow.getByRole("button", { name: "Сохранить стек" }).click();
     await expect(annaRow).toContainText("Стек: 12 500");
     await expect(stats).toContainText("10 000");
-    await expect(
-      page.getByTestId("participant-m-stats-anna"),
-    ).toContainText("Выше среднего");
-    await expect(
-      page.getByTestId("participant-m-stats-anna"),
-    ).toContainText("среднего M");
+    await expect(page.getByTestId("participant-m-stats-anna")).toContainText(
+      "Выше среднего",
+    );
+    await expect(page.getByTestId("participant-m-stats-anna")).toContainText(
+      "среднего M",
+    );
   });
 });
 
