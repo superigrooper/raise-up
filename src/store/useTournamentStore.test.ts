@@ -480,6 +480,68 @@ describe("useTournamentStore — running tournament", () => {
     expect(session.events.at(-1)?.type).toBe("tournament-completed");
   });
 
+  it("settles the remaining players by ICM and records their payouts", () => {
+    const sessionId = createValidDraft();
+    useTournamentStore.getState().startTournament(sessionId, NOW);
+
+    expect(
+      useTournamentStore.getState().settleTournamentByIcm(sessionId, NOW + 5_000),
+    ).toBe(true);
+
+    const session = useTournamentStore.getState().sessions[0];
+    expect(session.status).toBe("completed");
+    expect(session.timer.isPaused).toBe(true);
+    expect(session.completedAt).toBe(NOW + 5_000);
+    expect(session.icmSettlement).toMatchObject({
+      type: "icm",
+      settledAt: NOW + 5_000,
+      totalPayout: 40,
+      payouts: [
+        { participantId: session.participants[0].id, amount: 20 },
+        { participantId: session.participants[1].id, amount: 20 },
+      ],
+    });
+    expect(
+      session.participants.every(
+        (participant) =>
+          participant.status === "eliminated" &&
+          participant.finishPlace === null,
+      ),
+    ).toBe(true);
+    expect(session.events.at(-1)?.type).toBe("tournament-completed");
+    expect(
+      useTournamentStore.getState().settleTournamentByIcm(sessionId, NOW + 6_000),
+    ).toBe(false);
+  });
+
+  it("does not settle an ICM deal while a remaining player has no current stack", () => {
+    const sessionId = createValidDraft();
+    useTournamentStore.getState().startTournament(sessionId, NOW);
+    const participantId =
+      useTournamentStore.getState().sessions[0].participants[0].id;
+
+    useTournamentStore.setState((state) => ({
+      sessions: state.sessions.map((session) =>
+        session.id === sessionId
+          ? {
+              ...session,
+              participants: session.participants.map((participant) =>
+                participant.id === participantId
+                  ? { ...participant, currentStack: undefined }
+                  : participant,
+              ),
+            }
+          : session,
+      ),
+    }));
+
+    expect(
+      useTournamentStore.getState().settleTournamentByIcm(sessionId, NOW + 5_000),
+    ).toBe(false);
+    expect(useTournamentStore.getState().sessions[0].status).toBe("running");
+    expect(useTournamentStore.getState().sessions[0].icmSettlement).toBeUndefined();
+  });
+
   it("recovers elapsed time across a level boundary and supports pause/resume", () => {
     const sessionId = createValidDraft();
     useTournamentStore.getState().startTournament(sessionId, NOW);
