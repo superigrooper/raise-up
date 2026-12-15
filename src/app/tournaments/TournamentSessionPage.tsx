@@ -571,7 +571,7 @@ export default function TournamentSessionPage({
               >
                 <span
                   className={`font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 ${
-                    isTvMode ? "text-[clamp(0.7rem,1.5vw,1.4rem)]" : "text-sm"
+                    isTvMode ? "text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)]" : "text-sm"
                   }`}
                 >
                   Малый блайнд
@@ -579,7 +579,7 @@ export default function TournamentSessionPage({
                 <span
                   className={`mt-2 font-black leading-none tracking-tight text-gray-900 navy:text-slate-100 ${
                     isTvMode
-                      ? "text-[clamp(3rem,8vw,9rem)]"
+                      ? "text-[clamp(3.5rem,min(10vw,22vh),20rem)]"
                       : "text-[clamp(3.5rem,4vw,6.5rem)]"
                   }`}
                 >
@@ -618,7 +618,7 @@ export default function TournamentSessionPage({
                   data-testid="timer-clock"
                   className={`w-[6ch] shrink-0 select-none whitespace-nowrap text-center font-mono tabular-nums font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] ${
                     isTvMode
-                      ? "text-[clamp(5rem,15vw,17rem)] tracking-[-0.06em]"
+                      ? "text-[clamp(5rem,min(18vw,32vh),32rem)] tracking-[-0.06em]"
                       : "mb-6 text-7xl md:text-8xl 2xl:mb-0 2xl:text-[clamp(6rem,7vw,10rem)]"
                   }`}
                 >
@@ -634,7 +634,7 @@ export default function TournamentSessionPage({
               >
                 <span
                   className={`font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 ${
-                    isTvMode ? "text-[clamp(0.7rem,1.5vw,1.4rem)]" : "text-sm"
+                    isTvMode ? "text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)]" : "text-sm"
                   }`}
                 >
                   Большой блайнд
@@ -642,7 +642,7 @@ export default function TournamentSessionPage({
                 <span
                   className={`mt-2 font-black leading-none tracking-tight text-gray-900 navy:text-slate-100 ${
                     isTvMode
-                      ? "text-[clamp(3rem,8vw,9rem)]"
+                      ? "text-[clamp(3.5rem,min(10vw,22vh),20rem)]"
                       : "text-[clamp(3.5rem,4vw,6.5rem)]"
                   }`}
                 >
