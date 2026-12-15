@@ -16,6 +16,7 @@ import {
   getTournamentActionAvailability,
   participantHasAddon,
 } from "@/lib/tournamentModel";
+import { getTournamentIcmSettlementPreview } from "@/lib/tournamentIcmSettlement";
 import { calculatePayoutAmounts } from "@/lib/tournamentPayouts";
 import {
   buildTournamentResultsCsv,
@@ -64,8 +65,8 @@ export default function TournamentSessionPage({
   const previousTournamentRow = useTournamentStore(
     (state) => state.previousTournamentRow,
   );
-  const completeTournament = useTournamentStore(
-    (state) => state.completeTournament,
+  const settleTournamentByIcm = useTournamentStore(
+    (state) => state.settleTournamentByIcm,
   );
   const registerLateParticipant = useTournamentStore(
     (state) => state.registerLateParticipant,
@@ -89,7 +90,7 @@ export default function TournamentSessionPage({
   const [stackDraft, setStackDraft] = useState("");
   const [message, setMessage] = useState("");
   const [finishDialog, setFinishDialog] = useState<
-    "blocked" | "confirm" | null
+    "choices" | "icm" | null
   >(null);
   const [isTvMode, setIsTvMode] = useState(false);
   const timerPageRef = useRef<HTMLDivElement>(null);
@@ -128,6 +129,18 @@ export default function TournamentSessionPage({
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
     };
   }, []);
+
+  const icmPreview = useMemo(
+    () =>
+      session
+        ? getTournamentIcmSettlementPreview(session)
+        : {
+            rows: [],
+            totalPayout: 0,
+            error: "Турнир не найден.",
+          },
+    [session],
+  );
 
   const timer = session?.timer;
   const remainingSeconds = useMemo(() => {
@@ -225,6 +238,12 @@ export default function TournamentSessionPage({
       (row, index) => [row.place, payoutAmounts[index] ?? 0] as const,
     ),
   );
+  const icmPayoutByParticipant = new Map(
+    session.icmSettlement?.payouts.map((payout) => [
+      payout.participantId,
+      payout.amount,
+    ]) ?? [],
+  );
   const resultParticipants = [...session.participants].sort(
     (left, right) =>
       (left.finishPlace ?? Number.MAX_SAFE_INTEGER) -
@@ -234,9 +253,9 @@ export default function TournamentSessionPage({
   const winner = resultParticipants.find(
     (participant) => participant.finishPlace === 1,
   );
-  const hasUnassignedResults = resultParticipants.some(
-    (participant) => participant.finishPlace === null,
-  );
+  const hasUnassignedResults =
+    !session.icmSettlement &&
+    resultParticipants.some((participant) => participant.finishPlace === null);
   const availability =
     session.status === "running"
       ? getTournamentActionAvailability(
@@ -318,12 +337,21 @@ export default function TournamentSessionPage({
   };
 
   const finish = () => {
-    setFinishDialog(hasUnassignedResults ? "blocked" : "confirm");
+    setFinishDialog("choices");
   };
 
-  const confirmFinish = () => {
-    if (!completeTournament(session.id)) {
-      setFinishDialog("blocked");
+  const pauseAndExit = () => {
+    pauseTournament(session.id, Date.now());
+    setFinishDialog(null);
+    router.push("/tournaments");
+  };
+
+  const confirmIcmSettlement = () => {
+    if (!settleTournamentByIcm(session.id, Date.now())) {
+      setMessage(
+        "Не удалось сохранить ICM-сделку. Проверьте стеки и повторите расчёт.",
+      );
+      setFinishDialog(null);
       return;
     }
     setFinishDialog(null);
@@ -834,13 +862,17 @@ export default function TournamentSessionPage({
                     session.status === "completed" && player.finishPlace === 1;
                   const isInPlay =
                     session.status === "running" && player.status === "active";
+                  const isIcmSettled =
+                    icmPayoutByParticipant.has(player.id);
                   const participantStatusLabel =
                     session.status === "completed"
-                      ? player.finishPlace === 1
-                        ? "Победитель · 1 место"
-                        : player.finishPlace !== null
-                          ? `Выбыл · ${player.finishPlace} место`
-                          : "Место не определено"
+                      ? isIcmSettled
+                        ? "Выплата по ICM"
+                        : player.finishPlace === 1
+                          ? "Победитель · 1 место"
+                          : player.finishPlace !== null
+                            ? `Выбыл · ${player.finishPlace} место`
+                            : "Место не определено"
                       : player.status === "active"
                         ? "В игре"
                         : `Выбыл · ${player.finishPlace ?? "—"} место`;
@@ -1063,6 +1095,15 @@ export default function TournamentSessionPage({
                 <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
                   Призовой фонд: {formatNumber(exactPrizePool)}
                 </p>
+                {session.icmSettlement && (
+                  <p
+                    data-testid="tournament-icm-settlement-summary"
+                    className="mt-1 text-xs font-semibold text-emerald-700 navy:text-emerald-300"
+                  >
+                    Сделка по ICM · распределено:{" "}
+                    {formatNumber(session.icmSettlement.totalPayout)}
+                  </p>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -1104,8 +1145,10 @@ export default function TournamentSessionPage({
                   (total, entry) => total + entry.amount,
                   0,
                 );
-                const payout =
-                  player.finishPlace === null
+                const hasIcmPayout = icmPayoutByParticipant.has(player.id);
+                const payout = hasIcmPayout
+                  ? (icmPayoutByParticipant.get(player.id) ?? 0)
+                  : player.finishPlace === null
                     ? null
                     : (payoutByPlace.get(player.finishPlace) ?? 0);
                 const rebuyCount = getParticipantRebuyCount(player);
@@ -1118,9 +1161,11 @@ export default function TournamentSessionPage({
                     className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-2 py-3"
                   >
                     <span className="text-xs font-bold text-gray-500 navy:text-slate-400">
-                      {player.finishPlace === null
-                        ? "—"
-                        : `${player.finishPlace} место`}
+                      {hasIcmPayout
+                        ? "ICM"
+                        : player.finishPlace === null
+                          ? "—"
+                          : `${player.finishPlace} место`}
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-gray-900 navy:text-slate-100">
@@ -1130,7 +1175,7 @@ export default function TournamentSessionPage({
                         Внесено: {formatNumber(investment)} · Ребаи:{" "}
                         {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
                       </p>
-                      {player.finishPlace === null && (
+                      {player.finishPlace === null && !hasIcmPayout && (
                         <p className="mt-0.5 text-[10px] font-semibold text-amber-700 navy:text-amber-300">
                           Место не определено
                         </p>
@@ -1161,25 +1206,111 @@ export default function TournamentSessionPage({
         {finishDialog && (
           <AppDialog
             title={
-              finishDialog === "blocked"
-                ? "Нельзя завершить турнир"
-                : "Завершить турнир?"
+              finishDialog === "choices"
+                ? "Завершить турнир?"
+                : "Расчёт выигрыша по ICM"
             }
             description={
-              finishDialog === "blocked"
-                ? "Места всех участников ещё не определены. Турнир можно приостановить, но завершить его получится только после определения всех мест. Когда останется один игрок, турнир завершится автоматически."
-                : "Все места участников определены. Завершить турнир и сохранить результаты?"
+              finishDialog === "choices"
+                ? "Вы можете вернуться к игре, поставить турнир на паузу и выйти в меню или рассчитать справедливое распределение оставшихся призовых по ICM."
+                : icmPreview.error
+                  ? "Не удалось рассчитать выплаты. Проверьте данные оставшихся игроков."
+                  : "Суммы рассчитаны по текущим стекам. Уже занятые призовые места учтены и повторно не распределяются. Подтвердите сделку, чтобы сохранить выплаты и завершить турнир."
             }
-            confirmLabel={finishDialog === "blocked" ? "Понятно" : "Завершить"}
-            cancelLabel={finishDialog === "blocked" ? undefined : "Отмена"}
-            danger={finishDialog === "confirm"}
+            confirmLabel=""
+            cancelLabel={undefined}
             onCancel={() => setFinishDialog(null)}
-            onConfirm={
-              finishDialog === "blocked"
-                ? () => setFinishDialog(null)
-                : confirmFinish
+            onConfirm={() => setFinishDialog(null)}
+            wide={finishDialog === "icm"}
+            actions={
+              finishDialog === "choices"
+                ? [
+                    {
+                      label: "Вернуться в игру",
+                      variant: "secondary",
+                      onClick: () => setFinishDialog(null),
+                    },
+                    {
+                      label: "Пауза и выйти в меню турниров",
+                      variant: "secondary",
+                      onClick: pauseAndExit,
+                    },
+                    {
+                      label: "Рассчитать выигрыш по ICM",
+                      variant: "primary",
+                      onClick: () => setFinishDialog("icm"),
+                    },
+                  ]
+                : [
+                    {
+                      label: "Назад",
+                      variant: "secondary",
+                      onClick: () => setFinishDialog("choices"),
+                    },
+                    {
+                      label: "Подтвердить ICM-сделку",
+                      variant: "primary",
+                      disabled: Boolean(icmPreview.error),
+                      onClick: confirmIcmSettlement,
+                    },
+                  ]
             }
-          />
+          >
+            {finishDialog === "icm" && (
+              <div className="mt-4">
+                {icmPreview.error ? (
+                  <p
+                    role="alert"
+                    className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 navy:bg-amber-950/30 navy:text-amber-200"
+                  >
+                    {icmPreview.error}
+                  </p>
+                ) : (
+                  <>
+                    <div className="mb-3 flex items-center justify-between gap-3 text-sm">
+                      <span className="text-gray-500 navy:text-slate-400">
+                        К распределению
+                      </span>
+                      <strong
+                        data-testid="tournament-icm-total"
+                        className="tabular-nums text-gray-900 navy:text-slate-100"
+                      >
+                        {formatNumber(icmPreview.totalPayout)}
+                      </strong>
+                    </div>
+                    <div className="max-h-64 overflow-y-auto rounded-xl border border-gray-200 navy:border-slate-700">
+                      <div className="grid grid-cols-[minmax(0,1fr)_5.5rem_6.5rem] gap-2 border-b border-gray-100 bg-gray-50 px-3 py-2 text-[10px] font-bold uppercase text-gray-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-400">
+                        <span>Игрок</span>
+                        <span className="text-right">Стек</span>
+                        <span className="text-right">Выплата</span>
+                      </div>
+                      {icmPreview.rows.map((row) => (
+                        <div
+                          key={row.participantId}
+                          data-testid="tournament-icm-row"
+                          className="grid grid-cols-[minmax(0,1fr)_5.5rem_6.5rem] items-center gap-2 border-b border-gray-100 px-3 py-2.5 last:border-0 navy:border-slate-800"
+                        >
+                          <span className="min-w-0 truncate text-xs font-semibold text-gray-800 navy:text-slate-200">
+                            {row.name}
+                          </span>
+                          <span className="text-right text-xs tabular-nums text-gray-500 navy:text-slate-400">
+                            {formatNumber(row.stack)}
+                          </span>
+                          <strong className="text-right text-xs tabular-nums text-gray-900 navy:text-slate-100">
+                            {formatNumber(row.payout)}
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-[11px] text-gray-500 navy:text-slate-400">
+                      Распределение рассчитано по модели ICM. Сумма всех выплат
+                      совпадает с оставшимся призовым фондом.
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+          </AppDialog>
         )}
 
         {!isTvMode && (
