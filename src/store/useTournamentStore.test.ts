@@ -184,6 +184,20 @@ describe("useTournamentStore — drafts and templates", () => {
     expect(useTournamentStore.getState().activeSessionId).toBe(sessionId);
   });
 
+  it("preserves draft title text while editing and allows clearing it", () => {
+    const sessionId = createValidDraft();
+
+    useTournamentStore.getState().updateDraft(sessionId, {
+      name: "  Домашний турнир  ",
+    });
+    expect(useTournamentStore.getState().sessions[0].name).toBe(
+      "  Домашний турнир  ",
+    );
+
+    useTournamentStore.getState().updateDraft(sessionId, { name: "" });
+    expect(useTournamentStore.getState().sessions[0].name).toBe("");
+  });
+
   it("edits and removes draft participants but locks roster editing after start", () => {
     const sessionId = createValidDraft();
     const participantId =
