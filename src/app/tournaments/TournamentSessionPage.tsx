@@ -778,7 +778,7 @@ export default function TournamentSessionPage({
             data-testid="tournament-management-sidebar"
             className={
               isTvMode
-                ? "hidden min-w-0 flex-col gap-3 min-[2560px]:flex"
+                ? "hidden h-full min-h-0 min-w-0 flex-col gap-3 min-[2560px]:flex"
                 : "flex min-w-0 flex-col gap-3"
             }
           >
@@ -921,7 +921,7 @@ export default function TournamentSessionPage({
 
             <section
               data-testid="tournament-participants-panel"
-              className={`${panelClass} min-h-0 flex-1`}
+              className={`${panelClass} min-h-0 flex-1 ${isTvMode ? "flex flex-col" : ""}`}
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-bold text-gray-900 navy:text-slate-100">
@@ -931,7 +931,10 @@ export default function TournamentSessionPage({
                   {session.participants.length} зарегистрировано
                 </span>
               </div>
-              <div className="mt-2 max-h-[42vh] divide-y divide-gray-100 overflow-y-auto navy:divide-slate-800">
+              <div
+                data-testid="tournament-participants-list"
+                className={`mt-2 min-w-0 divide-y divide-gray-100 overflow-y-auto navy:divide-slate-800 ${isTvMode ? "min-h-0 flex-1" : "max-h-[42vh]"}`}
+              >
                 {sortedParticipants.map((player) => {
                   const rebuyCount = getParticipantRebuyCount(player);
                   const hasAddon = participantHasAddon(player);
