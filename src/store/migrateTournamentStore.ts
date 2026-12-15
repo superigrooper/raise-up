@@ -1,4 +1,5 @@
-import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
+import type { BlindGenerationRule, TournamentConfig, TournamentRow } from "@/types/poker";
 import type {
   PayoutProfileId,
   TournamentEntry,
@@ -89,6 +90,16 @@ function normalizeConfig(value: unknown): TournamentConfig | null {
     breakDuration: value.breakDuration,
     warningTime: value.warningTime,
   };
+}
+
+function normalizeGenerationRule(value: unknown): BlindGenerationRule {
+  if (!isRecord(value)) return { ...DEFAULT_BLIND_GENERATION_RULE };
+  const mode = value.mode;
+  if ((mode !== "standard" && mode !== "increment" && mode !== "percentage" && mode !== "multiplier") ||
+    !isIntegerInRange(value.levelCount, 1, 100) || !isFiniteNumber(value.value) || value.value <= 0 || !isIntegerInRange(value.roundTo, 1)) {
+    return { ...DEFAULT_BLIND_GENERATION_RULE };
+  }
+  return { mode, levelCount: value.levelCount, value: value.value, roundTo: value.roundTo };
 }
 
 function normalizeRows(value: unknown): TournamentRow[] | null {
@@ -226,6 +237,7 @@ function normalizeSettings(value: unknown): TournamentSettings | null {
     blindStructure: {
       config,
       customBlindValues: blindStructure.customBlindValues,
+      generationRule: normalizeGenerationRule(blindStructure.generationRule),
       rows,
     },
     payouts: {

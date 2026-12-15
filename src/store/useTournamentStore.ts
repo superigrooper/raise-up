@@ -52,6 +52,7 @@ function cloneSettings(settings: TournamentSettings): TournamentSettings {
     blindStructure: {
       config: { ...settings.blindStructure.config },
       customBlindValues: settings.blindStructure.customBlindValues,
+      generationRule: { ...settings.blindStructure.generationRule },
       rows: settings.blindStructure.rows.map((row) => ({ ...row })),
     },
     payouts: {

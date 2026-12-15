@@ -1,4 +1,4 @@
-import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import type { BlindGenerationRule, TournamentConfig, TournamentRow } from "@/types/poker";
 
 export const BIG_BLINDS_ARRAY: number[] = [
   2, 5, 10, 20, 40, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200,
@@ -70,74 +70,57 @@ export function getNearestStandardBigBlind(value: number): number {
   return nearest;
 }
 
+export function getNextBlindValue(currentBB: number, rule: BlindGenerationRule): number {
+  if (rule.mode === "standard") return getNextStandardBigBlind(currentBB);
+  const raw = rule.mode === "increment"
+    ? currentBB + rule.value
+    : rule.mode === "percentage"
+      ? currentBB * (1 + rule.value / 100)
+      : currentBB * rule.value;
+  const denomination = Math.max(1, Math.floor(rule.roundTo));
+  const rounded = Math.round(raw / denomination) * denomination;
+  return Math.max(currentBB + denomination, rounded);
+}
+
 export default function generateBlindsGrid(
   config: TournamentConfig,
   customBlindValues = false,
-): {
-  tempGrid: TournamentRow[];
-  totalMinutes: number;
-} {
+  generationRule: BlindGenerationRule = {
+    mode: "standard", levelCount: BIG_BLINDS_ARRAY.length - 1, value: 50, roundTo: 1,
+  },
+): { tempGrid: TournamentRow[]; totalMinutes: number } {
   let totalMinutes = 0;
-  let gameLevelCounter = 1;
   const tempGrid: TournamentRow[] = [];
-
-  let blindsPointer = 0;
-  while (
-    customBlindValues
-      ? getStandardBigBlindAt(blindsPointer) <= config.startBB
-      : getStandardBigBlindAt(blindsPointer) < config.startBB
-  ) {
-    blindsPointer++;
+  const levelCount = Math.max(1, Math.min(100, Math.floor(generationRule.levelCount)));
+  let currentBB = config.startBB;
+  if (!customBlindValues) {
+    let index = 0;
+    while (getStandardBigBlindAt(index) < config.startBB) index += 1;
+    currentBB = getStandardBigBlindAt(index);
   }
-  if (customBlindValues) blindsPointer--;
 
-  let useCustomStartingBB = customBlindValues;
-  let blindLevelCounter = 1;
-
-  while (blindLevelCounter <= BIG_BLINDS_ARRAY.length - 1) {
-    const currentBB = useCustomStartingBB
-      ? config.startBB
-      : getStandardBigBlindAt(blindsPointer);
-    useCustomStartingBB = false;
-
-    const sb = currentBB === 5 ? 2 : currentBB / 2;
-    const bb = currentBB;
-    const ante =
-      config.useAnte && currentBB >= config.anteStartBB
-        ? config.anteMode === "bb"
-          ? currentBB
-          : Math.max(1, Math.round(currentBB * 0.1))
-        : 0;
-
+  for (let level = 1; level <= levelCount; level += 1) {
+    if (level > 1) currentBB = getNextBlindValue(currentBB, generationRule);
+    const ante = config.useAnte && currentBB >= config.anteStartBB
+      ? config.anteMode === "bb" ? currentBB : Math.max(1, Math.round(currentBB * 0.1))
+      : 0;
     tempGrid.push({
       isBreak: false,
-      levelNum: gameLevelCounter,
-      labelText: `Уровень ${gameLevelCounter}`,
-      sb,
-      bb,
+      levelNum: level,
+      labelText: `Уровень ${level}`,
+      sb: currentBB === 5 ? 2 : currentBB / 2,
+      bb: currentBB,
       ante,
       duration: config.levelDuration,
     });
     totalMinutes += config.levelDuration;
-    gameLevelCounter++;
-
-    blindsPointer++;
-
-    const breakEvery = Math.max(1, Math.floor(config.breakEvery));
-    if (blindLevelCounter % breakEvery === 0) {
+    if (config.breakEvery > 0 && level % config.breakEvery === 0) {
       tempGrid.push({
-        isBreak: true,
-        levelNum: "—",
-        labelText: "Перерыв",
-        sb: "—",
-        bb: "—",
-        ante: "—",
-        duration: config.breakDuration,
+        isBreak: true, levelNum: "—", labelText: "Перерыв",
+        sb: "—", bb: "—", ante: "—", duration: config.breakDuration,
       });
       totalMinutes += config.breakDuration;
     }
-
-    blindLevelCounter++;
   }
   return { tempGrid, totalMinutes };
 }

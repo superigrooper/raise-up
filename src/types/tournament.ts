@@ -1,4 +1,4 @@
-import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import type { BlindGenerationRule, TournamentConfig, TournamentRow } from "@/types/poker";
 
 export type PayoutProfileId =
   | "home"
@@ -73,6 +73,7 @@ export interface TournamentLateRegistrationRules {
 export interface TournamentBlindStructure {
   config: TournamentConfig;
   customBlindValues: boolean;
+  generationRule: BlindGenerationRule;
   rows: TournamentRow[];
 }
 

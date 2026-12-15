@@ -1,5 +1,6 @@
 import { defaultPresets } from "@/db/presets";
 import { getPayoutRows } from "@/lib/tournamentPayouts";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type { TournamentSettings } from "@/types/tournament";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 
@@ -32,6 +33,7 @@ export function createDefaultTournamentSettings(): TournamentSettings {
     blindStructure: {
       config,
       customBlindValues: false,
+      generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
       rows,
     },
     payouts: {

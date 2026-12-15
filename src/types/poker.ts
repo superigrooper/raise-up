@@ -3,6 +3,22 @@ export type Tab = "combinations" | "charts" | "dictionary";
 
 export type AnteMode = "standard" | "bb";
 
+export type BlindProgressionMode = "standard" | "increment" | "percentage" | "multiplier";
+
+export interface BlindGenerationRule {
+  mode: BlindProgressionMode;
+  levelCount: number;
+  value: number;
+  roundTo: number;
+}
+
+export const DEFAULT_BLIND_GENERATION_RULE: BlindGenerationRule = {
+  mode: "standard",
+  levelCount: 46,
+  value: 50,
+  roundTo: 1,
+};
+
 export interface TournamentConfig {
   startBB: number;
   levelDuration: number;
