@@ -307,12 +307,12 @@ export function TimerDisplay({
 
         <div className="grid min-h-0 flex-1 grid-cols-1 items-center gap-3 py-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)_minmax(0,1fr)] sm:gap-5 lg:gap-8">
           <div className="flex min-w-0 flex-col items-center justify-center">
-            <span className="text-[clamp(0.7rem,1.5vw,1.4rem)] font-bold tracking-[0.16em] text-gray-500 navy:text-slate-400">
+            <span className="text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)] font-bold tracking-[0.16em] text-gray-500 navy:text-slate-400">
               МАЛЫЙ БЛАЙНД
             </span>
             <span
               data-testid="timer-tv-small-blind"
-              className="mt-1 text-[clamp(3rem,8vw,9rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
+              className="mt-1 text-[clamp(3.5rem,min(10vw,22vh),20rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
             >
               {currentData.isBreak ? "—" : currentData.sb}
             </span>
@@ -321,7 +321,7 @@ export function TimerDisplay({
           <div className="flex min-w-0 flex-col items-center justify-center text-center">
             <div
               data-testid="timer-tv-clock"
-              className="select-none whitespace-nowrap font-mono text-[clamp(5rem,15vw,17rem)] font-black leading-none tracking-[-0.06em] text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.35)]"
+              className="select-none whitespace-nowrap font-mono text-[clamp(5rem,min(18vw,32vh),32rem)] font-black leading-none tracking-[-0.06em] text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.35)]"
             >
               {formatTime(secondsLeft)}
             </div>
@@ -337,12 +337,12 @@ export function TimerDisplay({
           </div>
 
           <div className="flex min-w-0 flex-col items-center justify-center">
-            <span className="text-[clamp(0.7rem,1.5vw,1.4rem)] font-bold tracking-[0.16em] text-gray-500 navy:text-slate-400">
+            <span className="text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)] font-bold tracking-[0.16em] text-gray-500 navy:text-slate-400">
               БОЛЬШОЙ БЛАЙНД
             </span>
             <span
               data-testid="timer-tv-big-blind"
-              className="mt-1 text-[clamp(3rem,8vw,9rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
+              className="mt-1 text-[clamp(3.5rem,min(10vw,22vh),20rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
             >
               {currentData.isBreak ? "—" : currentData.bb}
             </span>
