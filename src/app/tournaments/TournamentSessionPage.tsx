@@ -636,7 +636,9 @@ export default function TournamentSessionPage({
               >
                 <span
                   className={`font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 ${
-                    isTvMode ? "text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)]" : "text-sm"
+                    isTvMode
+                      ? "text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)]"
+                      : "text-sm"
                   }`}
                 >
                   Большой блайнд
