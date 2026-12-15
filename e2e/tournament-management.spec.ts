@@ -358,9 +358,7 @@ test.describe("Поправка M для короткого стола", () => {
         .filter({ has: page.getByText(name, { exact: true }) });
     const annaRow = findRow("Анна");
 
-    await annaRow
-      .getByRole("button", { name: "Изменить стек Анна" })
-      .click();
+    await annaRow.getByRole("button", { name: "Изменить стек Анна" }).click();
     await page.getByLabel("Стек игрока Анна").fill("200");
     await annaRow.getByRole("button", { name: "Сохранить стек" }).click();
 
