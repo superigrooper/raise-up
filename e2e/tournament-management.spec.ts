@@ -227,9 +227,7 @@ test.describe("Статистика турнира и учёт стеков", ()
       .locator("div.divide-y > div")
       .filter({ hasText: "Анна" });
     await expect(annaRow).toContainText("Стек: 10 000");
-    await annaRow
-      .getByRole("button", { name: "Изменить стек Анна" })
-      .click();
+    await annaRow.getByRole("button", { name: "Изменить стек Анна" }).click();
     await page.getByLabel("Стек игрока Анна").fill("12500");
     await annaRow.getByRole("button", { name: "Сохранить стек" }).click();
     await expect(annaRow).toContainText("Стек: 12 500");
