@@ -228,7 +228,9 @@ describe("tournament domain model", () => {
       100,
     );
     expect(calculateTournamentAverageMRatio(20_000, row, 5, "bb")).toBe(125);
-    expect(calculateTournamentAverageMRatio(20_000, null, 5, "standard")).toBeNull();
+    expect(
+      calculateTournamentAverageMRatio(20_000, null, 5, "standard"),
+    ).toBeNull();
   });
 
   it("uses the previous blind level for statistics during a break", () => {
