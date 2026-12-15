@@ -480,7 +480,9 @@ describe("useTournamentStore — running tournament", () => {
     const [first] = useTournamentStore.getState().sessions[0].participants;
 
     expect(
-      useTournamentStore.getState().completeTournament(sessionId, NOW + 1_000),
+      useTournamentStore
+        .getState()
+        .completeTournament(sessionId, NOW + 1_000),
     ).toBe(false);
     expect(useTournamentStore.getState().sessions[0].status).toBe("running");
 

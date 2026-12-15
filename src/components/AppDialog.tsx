@@ -18,7 +18,7 @@ export default function AppDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = "Отмена",
+  cancelLabel,
   danger = false,
   onConfirm,
   onCancel,

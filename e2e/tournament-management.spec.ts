@@ -532,12 +532,18 @@ test.describe("Экран запущенного турнира", () => {
     );
 
     await page.getByRole("button", { name: "Пауза", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Старт", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Старт", exact: true }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Старт", exact: true }).click();
 
-    const veraRow = reloadedRows.filter({ hasText: "Вера" }).first();
-    await reloadedAnna.getByRole("button", { name: "Выбыл", exact: true }).click();
-    await veraRow.getByRole("button", { name: "Выбыл", exact: true }).click();
+    const lateRegisteredVeraRow = reloadedRows.filter({ hasText: "Вера" }).first();
+    await reloadedAnna
+      .getByRole("button", { name: "Выбыл", exact: true })
+      .click();
+    await lateRegisteredVeraRow
+      .getByRole("button", { name: "Выбыл", exact: true })
+      .click();
     await expect(page.getByTestId("tournament-page-header")).toContainText(
       "Турнир завершён",
     );
