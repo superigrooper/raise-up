@@ -21,7 +21,9 @@ test.describe("Сохранённые списки игроков", () => {
     await addPlayer(page, "Анна");
     await addPlayer(page, "Борис");
 
-    await page.getByRole("button", { name: "Сохранить список игроков" }).click();
+    await page
+      .getByRole("button", { name: "Сохранить список игроков" })
+      .click();
     await page.getByLabel("Название списка игроков").fill("Пятничная игра");
     await page.getByRole("button", { name: "Сохранить список" }).click();
 
@@ -31,12 +33,16 @@ test.describe("Сохранённые списки игроков", () => {
     await expect(savedCard).toContainText("Анна · Борис");
 
     await page.goto("/tournaments/new");
-    await page.getByRole("button", { name: "Загрузить «Пятничная игра»" }).click();
+    await page
+      .getByRole("button", { name: "Загрузить «Пятничная игра»" })
+      .click();
 
     await expect(page.getByLabel("Имя игрока 1")).toHaveValue("Анна");
     await expect(page.getByLabel("Имя игрока 2")).toHaveValue("Борис");
     await expect(
-      page.getByText("Загружен список «Пятничная игра». Текущий состав заменён."),
+      page.getByText(
+        "Загружен список «Пятничная игра». Текущий состав заменён.",
+      ),
     ).toBeVisible();
   });
 
@@ -47,11 +53,15 @@ test.describe("Сохранённые списки игроков", () => {
     await addPlayer(page, "Анна");
     await addPlayer(page, "Борис");
 
-    await page.getByRole("button", { name: "Сохранить список игроков" }).click();
+    await page
+      .getByRole("button", { name: "Сохранить список игроков" })
+      .click();
     await page.getByLabel("Название списка игроков").fill("Пятничная игра");
     await page.getByRole("button", { name: "Сохранить список" }).click();
 
-    await page.getByRole("button", { name: "Редактировать «Пятничная игра»" }).click();
+    await page
+      .getByRole("button", { name: "Редактировать «Пятничная игра»" })
+      .click();
     await page
       .getByLabel("Название списка игроков для редактирования")
       .fill("Вечер пятницы");
