@@ -121,13 +121,36 @@ test.describe("Резервная копия данных", () => {
       .toBe("light");
     await expect
       .poll(() =>
-        page.evaluate(() => ({
-          horse: localStorage.getItem("horse-mode"),
-          tournaments: localStorage.getItem("raise-up-tournaments"),
-          playerLists: localStorage.getItem("raise-up-saved-player-lists-v1"),
-        })),
+        page.evaluate(() => {
+          const readState = (key: string) => {
+            const raw = localStorage.getItem(key);
+            if (!raw) return null;
+            return JSON.parse(raw).state as Record<string, unknown>;
+          };
+          const horse = readState("horse-mode");
+          const tournaments = readState("raise-up-tournaments");
+          return {
+            horseStarted: horse?.isStarted ?? false,
+            horseHistoryCount: Array.isArray(horse?.tournamentHistory)
+              ? horse.tournamentHistory.length
+              : 0,
+            tournamentSessionCount: Array.isArray(tournaments?.sessions)
+              ? tournaments.sessions.length
+              : 0,
+            tournamentTemplateCount: Array.isArray(tournaments?.templates)
+              ? tournaments.templates.length
+              : 0,
+            playerLists: localStorage.getItem("raise-up-saved-player-lists-v1"),
+          };
+        }),
       )
-      .toEqual({ horse: null, tournaments: null, playerLists: null });
+      .toEqual({
+        horseStarted: false,
+        horseHistoryCount: 0,
+        tournamentSessionCount: 0,
+        tournamentTemplateCount: 0,
+        playerLists: null,
+      });
   });
 });
 
