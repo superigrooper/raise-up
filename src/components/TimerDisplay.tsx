@@ -312,7 +312,7 @@ export function TimerDisplay({
             </span>
             <span
               data-testid="timer-tv-small-blind"
-              className="mt-1 text-[clamp(3.5rem,min(10vw,22vh),20rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
+              className="mt-1 text-[clamp(3rem,min(7.5vw,18vh),18rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
             >
               {currentData.isBreak ? "—" : currentData.sb}
             </span>
@@ -321,7 +321,7 @@ export function TimerDisplay({
           <div className="flex min-w-0 flex-col items-center justify-center text-center">
             <div
               data-testid="timer-tv-clock"
-              className="select-none whitespace-nowrap font-mono text-[clamp(5rem,min(18vw,32vh),32rem)] font-black leading-none tracking-[-0.06em] text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.35)]"
+              className="select-none whitespace-nowrap font-mono text-[clamp(5rem,min(13.1vw,24vh),36rem)] font-black leading-none tracking-[-0.06em] text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.35)]"
             >
               {formatTime(secondsLeft)}
             </div>
@@ -342,7 +342,7 @@ export function TimerDisplay({
             </span>
             <span
               data-testid="timer-tv-big-blind"
-              className="mt-1 text-[clamp(3.5rem,min(10vw,22vh),20rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
+              className="mt-1 text-[clamp(3rem,min(7.5vw,18vh),18rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
             >
               {currentData.isBreak ? "—" : currentData.bb}
             </span>
