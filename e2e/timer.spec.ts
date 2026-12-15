@@ -171,6 +171,12 @@ test.describe("Классический таймер", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.evaluate(() => {
+      Object.defineProperty(document, "fullscreenEnabled", {
+        configurable: true,
+        value: false,
+      });
+    });
     await page.getByRole("button", { name: "Режим для телевизора" }).click();
 
     const clock = page.getByTestId("timer-tv-clock");
