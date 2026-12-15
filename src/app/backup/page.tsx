@@ -1,13 +1,13 @@
 "use client";
 
 import { type ChangeEvent, useEffect, useState } from "react";
+import AppDialog from "@/components/AppDialog";
 import {
   type AppBackup,
   createAppBackup,
   parseAppBackup,
   restoreAppBackup,
 } from "@/lib/appBackup";
-import AppDialog from "@/components/AppDialog";
 import downloadBlob from "@/utils/downloadBlob";
 
 type PersistenceStatus =
