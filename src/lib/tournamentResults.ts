@@ -24,6 +24,12 @@ export function buildTournamentResultsCsv(session: TournamentSession): string {
       (row, index) => [row.place, payouts[index] ?? 0] as const,
     ),
   );
+  const icmPayoutByParticipant = new Map(
+    session.icmSettlement?.payouts.map((payout) => [
+      payout.participantId,
+      payout.amount,
+    ]) ?? [],
+  );
   const completedAt = new Date(
     session.completedAt ?? session.updatedAt,
   ).toISOString();
@@ -62,8 +68,10 @@ export function buildTournamentResultsCsv(session: TournamentSession): string {
         (total, entry) => total + entry.amount,
         0,
       );
-      const payout =
-        participant.finishPlace === null
+      const hasIcmPayout = icmPayoutByParticipant.has(participant.id);
+      const payout = hasIcmPayout
+        ? (icmPayoutByParticipant.get(participant.id) ?? 0)
+        : participant.finishPlace === null
           ? null
           : (payoutByPlace.get(participant.finishPlace) ?? 0);
 
@@ -71,7 +79,7 @@ export function buildTournamentResultsCsv(session: TournamentSession): string {
         session.name,
         completedAt,
         prizePool,
-        participant.finishPlace ?? "",
+        hasIcmPayout ? "ICM" : (participant.finishPlace ?? ""),
         participant.name,
         buyInCount,
         rebuyCount,
