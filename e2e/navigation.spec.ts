@@ -16,7 +16,7 @@ const mainRoutes = [
   },
   {
     path: "/calculator",
-    heading: /ICM-калькулятор/,
+    heading: /Покерный калькулятор|ICM-калькулятор/,
   },
   {
     path: "/rules",
