@@ -114,6 +114,7 @@ function createParticipant(
         now,
       ),
     ],
+    currentStack: settings.buyIn.startingStack,
     registeredAt: now,
     eliminatedAtLevel: null,
     finishPlace: null,
@@ -553,7 +554,13 @@ export const useTournamentStore = create<TournamentStore>()(
             ...current,
             participants: current.participants.map((item) =>
               item.id === participantId
-                ? { ...item, entries: [...item.entries, entry] }
+                ? {
+                    ...item,
+                    entries: [...item.entries, entry],
+                    ...(typeof item.currentStack === "number"
+                      ? { currentStack: item.currentStack + entry.chips }
+                      : {}),
+                  }
                 : item,
             ),
             events: [...current.events, event],
@@ -608,7 +615,13 @@ export const useTournamentStore = create<TournamentStore>()(
             ...current,
             participants: current.participants.map((item) =>
               item.id === participantId
-                ? { ...item, entries: [...item.entries, entry] }
+                ? {
+                    ...item,
+                    entries: [...item.entries, entry],
+                    ...(typeof item.currentStack === "number"
+                      ? { currentStack: item.currentStack + entry.chips }
+                      : {}),
+                  }
                 : item,
             ),
             events: [...current.events, event],
@@ -616,6 +629,35 @@ export const useTournamentStore = create<TournamentStore>()(
           })),
         }));
         return entry.id;
+      },
+
+      setParticipantStack: (
+        sessionId,
+        participantId,
+        stack,
+        now = Date.now(),
+      ) => {
+        if (!Number.isSafeInteger(stack) || stack < 0) return false;
+
+        const session = getSession(get().sessions, sessionId);
+        if (!session || session.status !== "running") return false;
+        const participant = session.participants.find(
+          (item) => item.id === participantId,
+        );
+        if (!participant || participant.status !== "active") return false;
+
+        set((state) => ({
+          sessions: updateSession(state.sessions, sessionId, (current) => ({
+            ...current,
+            participants: current.participants.map((item) =>
+              item.id === participantId
+                ? { ...item, currentStack: stack }
+                : item,
+            ),
+            updatedAt: now,
+          })),
+        }));
+        return true;
       },
 
       eliminateParticipant: (sessionId, participantId, now = Date.now()) => {

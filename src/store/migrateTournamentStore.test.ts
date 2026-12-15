@@ -206,6 +206,33 @@ describe("migrateTournamentStore", () => {
     ]);
   });
 
+  it("preserves known live stacks and leaves legacy stacks unknown", () => {
+    const session = createSession();
+    const migrated = migrateTournamentStore(
+      {
+        templates: [],
+        sessions: [
+          {
+            ...session,
+            participants: [{ ...session.participants[0], currentStack: 0 }],
+          },
+        ],
+        activeSessionId: session.id,
+      },
+      1,
+    );
+
+    expect(migrated.sessions[0].participants[0].currentStack).toBe(0);
+
+    const legacy = migrateTournamentStore(
+      { templates: [], sessions: [session], activeSessionId: session.id },
+      1,
+    );
+    expect(legacy.sessions[0].participants[0]).not.toHaveProperty(
+      "currentStack",
+    );
+  });
+
   it("drops malformed records without discarding other valid sessions", () => {
     const session = createSession();
     const migrated = migrateTournamentStore(

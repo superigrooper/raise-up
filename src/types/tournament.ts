@@ -33,6 +33,8 @@ export interface TournamentParticipant {
   name: string;
   status: TournamentParticipantStatus;
   entries: TournamentEntry[];
+  /** Last known live stack; absent on older sessions until entered manually. */
+  currentStack?: number;
   registeredAt: number;
   eliminatedAtLevel: number | null;
   finishPlace: number | null;
@@ -238,6 +240,12 @@ export interface TournamentStore {
     participantId: string,
     now?: number,
   ) => string | null;
+  setParticipantStack: (
+    sessionId: string,
+    participantId: string,
+    stack: number,
+    now?: number,
+  ) => boolean;
   eliminateParticipant: (
     sessionId: string,
     participantId: string,

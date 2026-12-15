@@ -26,6 +26,12 @@ export const navigation: Navigation[] = [
     color: "hover:border-emerald-500",
   },
   {
+    title: "🪙 Убрать мелкие фишки",
+    desc: "Рассчитайте обмен мелких номиналов и остатки для chip race.",
+    path: "/color-up",
+    color: "hover:border-amber-500",
+  },
+  {
     title: "📜 Правила игры",
     desc: "Официальный регламент TDA, правила кэш-игр и клубного покерного турнира.",
     path: "/rules",

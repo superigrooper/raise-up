@@ -277,7 +277,9 @@ function normalizeParticipant(value: unknown): TournamentParticipant | null {
     !isFiniteNumber(value.registeredAt) ||
     value.registeredAt < 0 ||
     !isNullablePositiveInteger(value.eliminatedAtLevel) ||
-    !isNullablePositiveInteger(value.finishPlace)
+    !isNullablePositiveInteger(value.finishPlace) ||
+    (value.currentStack !== undefined &&
+      !isIntegerInRange(value.currentStack, 0))
   ) {
     return null;
   }
@@ -293,6 +295,9 @@ function normalizeParticipant(value: unknown): TournamentParticipant | null {
     name: value.name.trim(),
     status: value.status,
     entries,
+    ...(isIntegerInRange(value.currentStack, 0)
+      ? { currentStack: value.currentStack }
+      : {}),
     registeredAt: value.registeredAt,
     eliminatedAtLevel: value.eliminatedAtLevel,
     finishPlace: value.finishPlace,
