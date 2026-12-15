@@ -272,8 +272,8 @@ export const useTournamentStore = create<TournamentStore>()(
         set((state) => ({
           sessions: updateSession(state.sessions, sessionId, (session) => ({
             ...session,
-            ...(updates.name?.trim()
-              ? { name: updates.name.trim().slice(0, 80) }
+            ...(updates.name !== undefined
+              ? { name: updates.name.slice(0, 80) }
               : {}),
             ...(updates.settings
               ? { settings: cloneSettings(updates.settings) }
