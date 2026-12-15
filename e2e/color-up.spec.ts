@@ -32,13 +32,27 @@ test.describe("Color-up", () => {
 
   test("supports changing the denomination to remove", async ({ page }) => {
     await page.goto("/color-up");
-    await page
-      .getByLabel("Самый маленький остающийся номинал")
-      .selectOption("500");
+    const targetSelect = page.getByLabel(
+      "Самый маленький остающийся номинал",
+    );
+    await targetSelect.selectOption("500");
 
     await expect(page.getByText("Все мелкие номиналы")).toBeVisible();
     await expect(page.getByRole("columnheader", { name: "100" })).toHaveClass(
       /text-amber-700/,
     );
+  });
+
+  test("updates the selected denomination when the smallest one is removed", async ({
+    page,
+  }) => {
+    await page.goto("/color-up");
+    const targetSelect = page.getByLabel(
+      "Самый маленький остающийся номинал",
+    );
+    await targetSelect.selectOption("25");
+    await page.getByRole("button", { name: "Удалить номинал 5" }).click();
+
+    await expect(targetSelect).toHaveValue("100");
   });
 });

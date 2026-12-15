@@ -144,7 +144,10 @@ export default function ColorUpPage() {
       }),
     );
 
-    if (targetDenomination === denomination) {
+    if (
+      !remaining.includes(targetDenomination) ||
+      targetDenomination <= remaining[0]
+    ) {
       setTargetDenomination(
         remaining.find((value) => value > remaining[0]) ?? remaining[0],
       );
