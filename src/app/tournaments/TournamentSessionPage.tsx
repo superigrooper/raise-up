@@ -47,14 +47,11 @@ function formatRatio(value: number): string {
   }).format(value);
 }
 
-const mZoneClassNames: Record<TournamentMZone, string> = {
-  green:
-    "border-emerald-300 bg-emerald-50 text-emerald-900 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-200",
-  yellow:
-    "border-amber-300 bg-amber-50 text-amber-900 navy:border-amber-900 navy:bg-amber-950/30 navy:text-amber-200",
-  orange:
-    "border-orange-300 bg-orange-50 text-orange-900 navy:border-orange-900 navy:bg-orange-950/30 navy:text-orange-200",
-  red: "border-rose-300 bg-rose-50 text-rose-900 navy:border-rose-900 navy:bg-rose-950/30 navy:text-rose-200",
+const mZoneTextColors: Record<TournamentMZone, string> = {
+  green: "text-emerald-700 navy:text-emerald-300",
+  yellow: "text-amber-700 navy:text-amber-300",
+  orange: "text-orange-700 navy:text-orange-300",
+  red: "text-rose-700 navy:text-rose-300",
 };
 
 function formatTime(seconds: number): string {
@@ -824,12 +821,12 @@ export default function TournamentSessionPage({
               </div>
               <div
                 data-testid="tournament-average-m-card"
-                className={`rounded-xl border p-3 ${averageMZone ? mZoneClassNames[averageMZone] : panelClass}`}
+                className={panelClass}
               >
                 <p className="text-[11px] font-bold opacity-75">Среднее M</p>
                 <p
                   data-testid="tournament-average-m-ratio"
-                  className="mt-1 text-xl font-black tabular-nums"
+                  className={`mt-1 text-xl font-black tabular-nums ${averageMZone ? mZoneTextColors[averageMZone] : "text-gray-900 navy:text-slate-100"}`}
                 >
                   {averageMRatio === null ? "—" : formatRatio(averageMRatio)}
                 </p>
@@ -1111,7 +1108,7 @@ export default function TournamentSessionPage({
                         playerMZone !== null && (
                           <span
                             data-testid={`participant-m-stats-${player.id}`}
-                            className={`inline-flex w-fit rounded-full border px-2 py-1 text-[11px] font-bold tabular-nums ${mZoneClassNames[playerMZone]}`}
+                            className={`text-xs font-bold tabular-nums ${mZoneTextColors[playerMZone]}`}
                           >
                             M {formatRatio(playerMRatio)}
                           </span>
