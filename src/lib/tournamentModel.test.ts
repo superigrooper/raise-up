@@ -165,11 +165,46 @@ describe("tournament domain model", () => {
   it("calculates chips in play from all entries and the average for remaining players", () => {
     const participants = [
       participant("p1", [
-        { id: "e1", kind: "buy-in", amount: 20, chips: 10_000, levelNumber: null, createdAt: 1 },
-        { id: "e2", kind: "rebuy", amount: 20, chips: 5_000, levelNumber: 2, createdAt: 2 },
+        {
+          id: "e1",
+          kind: "buy-in",
+          amount: 20,
+          chips: 10_000,
+          levelNumber: null,
+          createdAt: 1,
+        },
+        {
+          id: "e2",
+          kind: "rebuy",
+          amount: 20,
+          chips: 5_000,
+          levelNumber: 2,
+          createdAt: 2,
+        },
       ]),
-      { ...participant("p2", [{ id: "e3", kind: "buy-in", amount: 20, chips: 10_000, levelNumber: null, createdAt: 1 }]), status: "eliminated" as const },
-      participant("p3", [{ id: "e4", kind: "buy-in", amount: 20, chips: 10_000, levelNumber: null, createdAt: 1 }]),
+      {
+        ...participant("p2", [
+          {
+            id: "e3",
+            kind: "buy-in",
+            amount: 20,
+            chips: 10_000,
+            levelNumber: null,
+            createdAt: 1,
+          },
+        ]),
+        status: "eliminated" as const,
+      },
+      participant("p3", [
+        {
+          id: "e4",
+          kind: "buy-in",
+          amount: 20,
+          chips: 10_000,
+          levelNumber: null,
+          createdAt: 1,
+        },
+      ]),
     ];
 
     expect(calculateTournamentChipTotal(participants)).toBe(35_000);

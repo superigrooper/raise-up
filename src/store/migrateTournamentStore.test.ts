@@ -211,12 +211,12 @@ describe("migrateTournamentStore", () => {
     const migrated = migrateTournamentStore(
       {
         templates: [],
-        sessions: [{
-          ...session,
-          participants: [
-            { ...session.participants[0], currentStack: 0 },
-          ],
-        }],
+        sessions: [
+          {
+            ...session,
+            participants: [{ ...session.participants[0], currentStack: 0 }],
+          },
+        ],
         activeSessionId: session.id,
       },
       1,
@@ -228,7 +228,9 @@ describe("migrateTournamentStore", () => {
       { templates: [], sessions: [session], activeSessionId: session.id },
       1,
     );
-    expect(legacy.sessions[0].participants[0]).not.toHaveProperty("currentStack");
+    expect(legacy.sessions[0].participants[0]).not.toHaveProperty(
+      "currentStack",
+    );
   });
 
   it("drops malformed records without discarding other valid sessions", () => {

@@ -631,7 +631,12 @@ export const useTournamentStore = create<TournamentStore>()(
         return entry.id;
       },
 
-      setParticipantStack: (sessionId, participantId, stack, now = Date.now()) => {
+      setParticipantStack: (
+        sessionId,
+        participantId,
+        stack,
+        now = Date.now(),
+      ) => {
         if (!Number.isSafeInteger(stack) || stack < 0) return false;
 
         const session = getSession(get().sessions, sessionId);
@@ -645,7 +650,9 @@ export const useTournamentStore = create<TournamentStore>()(
           sessions: updateSession(state.sessions, sessionId, (current) => ({
             ...current,
             participants: current.participants.map((item) =>
-              item.id === participantId ? { ...item, currentStack: stack } : item,
+              item.id === participantId
+                ? { ...item, currentStack: stack }
+                : item,
             ),
             updatedAt: now,
           })),

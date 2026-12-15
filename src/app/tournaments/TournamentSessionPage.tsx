@@ -83,7 +83,9 @@ export default function TournamentSessionPage({
   );
   const [now, setNow] = useState(0);
   const [latePlayerName, setLatePlayerName] = useState("");
-  const [editingStackParticipantId, setEditingStackParticipantId] = useState<string | null>(null);
+  const [editingStackParticipantId, setEditingStackParticipantId] = useState<
+    string | null
+  >(null);
   const [stackDraft, setStackDraft] = useState("");
   const [message, setMessage] = useState("");
   const [finishDialog, setFinishDialog] = useState<
@@ -198,7 +200,10 @@ export default function TournamentSessionPage({
   const averageStack = calculateTournamentAverageStack(session.participants);
   const paidPlaces = session.settings.payouts.rows.length;
   const isBubble = paidPlaces > 0 && activePlayers.length === paidPlaces + 1;
-  const isInTheMoney = paidPlaces > 0 && activePlayers.length > 0 && activePlayers.length <= paidPlaces;
+  const isInTheMoney =
+    paidPlaces > 0 &&
+    activePlayers.length > 0 &&
+    activePlayers.length <= paidPlaces;
   const isFinalTable = activePlayers.length > 0 && activePlayers.length <= 9;
   const tournamentStageLabel =
     paidPlaces === 0
@@ -876,7 +881,10 @@ export default function TournamentSessionPage({
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs text-gray-600 navy:text-slate-300">
-                          Стек: {typeof player.currentStack === "number" ? formatNumber(player.currentStack) : "не указан"}
+                          Стек:{" "}
+                          {typeof player.currentStack === "number"
+                            ? formatNumber(player.currentStack)
+                            : "не указан"}
                         </span>
                         {isInPlay &&
                           (editingStackParticipantId === player.id ? (
@@ -886,12 +894,26 @@ export default function TournamentSessionPage({
                                 event.preventDefault();
                                 const normalized = stackDraft.trim();
                                 const stack = Number(normalized);
-                                if (!normalized || !Number.isSafeInteger(stack) || stack < 0) {
-                                  setMessage("Укажите целое неотрицательное количество фишек.");
+                                if (
+                                  !normalized ||
+                                  !Number.isSafeInteger(stack) ||
+                                  stack < 0
+                                ) {
+                                  setMessage(
+                                    "Укажите целое неотрицательное количество фишек.",
+                                  );
                                   return;
                                 }
-                                if (setParticipantStack(session.id, player.id, stack)) {
-                                  setMessage(`Стек игрока «${player.name}» обновлён.`);
+                                if (
+                                  setParticipantStack(
+                                    session.id,
+                                    player.id,
+                                    stack,
+                                  )
+                                ) {
+                                  setMessage(
+                                    `Стек игрока «${player.name}» обновлён.`,
+                                  );
                                   setEditingStackParticipantId(null);
                                   setStackDraft("");
                                 } else {
@@ -899,7 +921,10 @@ export default function TournamentSessionPage({
                                 }
                               }}
                             >
-                              <label className="sr-only" htmlFor={`stack-${player.id}`}>
+                              <label
+                                className="sr-only"
+                                htmlFor={`stack-${player.id}`}
+                              >
                                 Стек игрока {player.name}
                               </label>
                               <input
@@ -911,7 +936,9 @@ export default function TournamentSessionPage({
                                 step={1}
                                 required
                                 value={stackDraft}
-                                onChange={(event) => setStackDraft(event.target.value)}
+                                onChange={(event) =>
+                                  setStackDraft(event.target.value)
+                                }
                               />
                               <button
                                 type="submit"
@@ -936,11 +963,17 @@ export default function TournamentSessionPage({
                               aria-label={`${typeof player.currentStack === "number" ? "Изменить" : "Указать"} стек ${player.name}`}
                               onClick={() => {
                                 setEditingStackParticipantId(player.id);
-                                setStackDraft(typeof player.currentStack === "number" ? String(player.currentStack) : "");
+                                setStackDraft(
+                                  typeof player.currentStack === "number"
+                                    ? String(player.currentStack)
+                                    : "",
+                                );
                               }}
                               className="min-h-9 rounded-lg border border-gray-300 px-3 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
                             >
-                              {typeof player.currentStack === "number" ? "Изменить стек" : "Указать стек"}
+                              {typeof player.currentStack === "number"
+                                ? "Изменить стек"
+                                : "Указать стек"}
                             </button>
                           ))}
                       </div>

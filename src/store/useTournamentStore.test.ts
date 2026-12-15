@@ -359,13 +359,32 @@ describe("useTournamentStore — running tournament", () => {
   it("stores only valid live stacks for active participants", () => {
     const sessionId = createValidDraft();
     useTournamentStore.getState().startTournament(sessionId, NOW);
-    const playerId = useTournamentStore.getState().sessions[0].participants[0].id;
+    const playerId =
+      useTournamentStore.getState().sessions[0].participants[0].id;
 
-    expect(useTournamentStore.getState().setParticipantStack(sessionId, playerId, 12_500, NOW + 1)).toBe(true);
-    expect(useTournamentStore.getState().sessions[0].participants[0].currentStack).toBe(12_500);
-    expect(useTournamentStore.getState().setParticipantStack(sessionId, playerId, -1, NOW + 2)).toBe(false);
-    expect(useTournamentStore.getState().setParticipantStack(sessionId, playerId, 12.5, NOW + 3)).toBe(false);
-    expect(useTournamentStore.getState().setParticipantStack(sessionId, "missing", 100, NOW + 4)).toBe(false);
+    expect(
+      useTournamentStore
+        .getState()
+        .setParticipantStack(sessionId, playerId, 12_500, NOW + 1),
+    ).toBe(true);
+    expect(
+      useTournamentStore.getState().sessions[0].participants[0].currentStack,
+    ).toBe(12_500);
+    expect(
+      useTournamentStore
+        .getState()
+        .setParticipantStack(sessionId, playerId, -1, NOW + 2),
+    ).toBe(false);
+    expect(
+      useTournamentStore
+        .getState()
+        .setParticipantStack(sessionId, playerId, 12.5, NOW + 3),
+    ).toBe(false);
+    expect(
+      useTournamentStore
+        .getState()
+        .setParticipantStack(sessionId, "missing", 100, NOW + 4),
+    ).toBe(false);
   });
 
   it("allows late registration through the break after the configured level", () => {
