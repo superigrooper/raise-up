@@ -125,6 +125,31 @@ describe("tournament results export", () => {
     );
   });
 
+  it("exports ICM payouts without assigning fictional finishing places", () => {
+    const session = createSession([
+      createParticipant("p1", "Анна", null, [{ kind: "buy-in", amount: 100 }]),
+      createParticipant("p2", "Борис", null, [{ kind: "buy-in", amount: 100 }]),
+    ]);
+    session.icmSettlement = {
+      type: "icm",
+      settledAt: NOW,
+      totalPayout: 200,
+      payouts: [
+        { participantId: "p1", amount: 110 },
+        { participantId: "p2", amount: 90 },
+      ],
+    };
+
+    const csv = buildTournamentResultsCsv(session);
+
+    expect(csv).toContain(
+      '"Домашний турнир";"2026-12-14T18:00:00.000Z";"200";"ICM";"Анна";"1";"0";"0";"100";"110";"10"',
+    );
+    expect(csv).toContain(
+      '"Домашний турнир";"2026-12-14T18:00:00.000Z";"200";"ICM";"Борис";"1";"0";"0";"100";"90";"-10"',
+    );
+  });
+
   it("escapes cells that could be interpreted as spreadsheet formulas", () => {
     const session = createSession([
       createParticipant("p1", '=HYPERLINK("https://example.com")', 1, [
