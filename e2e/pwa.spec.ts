@@ -98,6 +98,7 @@ test.describe("PWA resources", () => {
       'cacheStaticAsset(cache, "/early-init.js", visitedAssets)',
     );
     for (const route of [
+      "/color-up",
       "/timer/constructor",
       "/tournaments",
       "/tournaments/new",
@@ -154,6 +155,13 @@ test.describe("PWA resources", () => {
       page.getByRole("heading", { name: "Создание турнира" }),
     ).toBeVisible();
     await expect(page).toHaveURL(/\/tournaments\/new$/);
+
+    // /color-up must also be available offline before it has been visited online.
+    await page.goto("/color-up", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { name: "Убрать мелкие фишки" }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/color-up$/);
   });
   test("reopens an active tournament session offline through the static URL", async ({
     page,

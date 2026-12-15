@@ -93,6 +93,37 @@ export function calculateTournamentPrizePool(
 }
 
 /**
+ * Total chips issued into the tournament. Eliminated players' entries remain
+ * included because their chips are still in circulation.
+ */
+export function calculateTournamentChipTotal(
+  participants: TournamentParticipant[],
+): number {
+  return participants.reduce(
+    (total, participant) =>
+      total +
+      participant.entries.reduce(
+        (participantTotal, entry) =>
+          participantTotal +
+          (Number.isSafeInteger(entry.chips) ? Math.max(0, entry.chips) : 0),
+        0,
+      ),
+    0,
+  );
+}
+
+/** Average stack from the conserved chip total and remaining player count. */
+export function calculateTournamentAverageStack(
+  participants: TournamentParticipant[],
+): number | null {
+  const activeCount = participants.filter(
+    (participant) => participant.status === "active",
+  ).length;
+  if (activeCount === 0) return null;
+  return Math.round(calculateTournamentChipTotal(participants) / activeCount);
+}
+
+/**
  * A level's following break remains eligible for level-limited registration
  * and rebuys. An add-on is available only in the break after its configured level.
  */

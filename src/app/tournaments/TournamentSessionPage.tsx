@@ -7,6 +7,8 @@ import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import {
+  calculateTournamentAverageStack,
+  calculateTournamentChipTotal,
   calculateTournamentPrizePool,
   canParticipantPurchaseAddon,
   canParticipantRebuy,
@@ -70,6 +72,9 @@ export default function TournamentSessionPage({
   );
   const purchaseRebuy = useTournamentStore((state) => state.purchaseRebuy);
   const purchaseAddon = useTournamentStore((state) => state.purchaseAddon);
+  const setParticipantStack = useTournamentStore(
+    (state) => state.setParticipantStack,
+  );
   const eliminateParticipant = useTournamentStore(
     (state) => state.eliminateParticipant,
   );
@@ -78,6 +83,10 @@ export default function TournamentSessionPage({
   );
   const [now, setNow] = useState(0);
   const [latePlayerName, setLatePlayerName] = useState("");
+  const [editingStackParticipantId, setEditingStackParticipantId] = useState<
+    string | null
+  >(null);
+  const [stackDraft, setStackDraft] = useState("");
   const [message, setMessage] = useState("");
   const [finishDialog, setFinishDialog] = useState<
     "blocked" | "confirm" | null
@@ -187,6 +196,25 @@ export default function TournamentSessionPage({
   const activePlayers = session.participants.filter(
     (player) => player.status === "active",
   );
+  const totalChips = calculateTournamentChipTotal(session.participants);
+  const averageStack = calculateTournamentAverageStack(session.participants);
+  const paidPlaces = session.settings.payouts.rows.length;
+  const isBubble = paidPlaces > 0 && activePlayers.length === paidPlaces + 1;
+  const isInTheMoney =
+    paidPlaces > 0 &&
+    activePlayers.length > 0 &&
+    activePlayers.length <= paidPlaces;
+  const isFinalTable = activePlayers.length > 0 && activePlayers.length <= 9;
+  const tournamentStageLabel =
+    paidPlaces === 0
+      ? "Призовые места не заданы"
+      : isBubble
+        ? "Баббл"
+        : isInTheMoney
+          ? "В призах"
+          : activePlayers.length > paidPlaces + 1
+            ? `${activePlayers.length - paidPlaces - 1} до баббла`
+            : "—";
   const exactPrizePool = calculateTournamentPrizePool(session.participants);
   const payoutAmounts = calculatePayoutAmounts(
     exactPrizePool,
@@ -681,27 +709,54 @@ export default function TournamentSessionPage({
               </div>
               <div className={panelClass}>
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
-                  {session.status === "running" ? "В игре" : "Участников"}
+                  Осталось игроков
                 </p>
                 <p className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
-                  {session.status === "running"
-                    ? `${activePlayers.length}/${session.participants.length}`
-                    : session.participants.length}
+                  {activePlayers.length}/{session.participants.length}
                 </p>
               </div>
               <div className={panelClass}>
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
-                  {session.status === "running"
-                    ? "Следующий уровень"
-                    : "Статус"}
+                  Средний стек
+                </p>
+                <p className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
+                  {averageStack === null ? "—" : formatNumber(averageStack)}
+                </p>
+              </div>
+              <div className={panelClass}>
+                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                  Фишек в турнире
+                </p>
+                <p className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
+                  {formatNumber(totalChips)}
+                </p>
+              </div>
+              <div className={panelClass}>
+                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                  Оплачивается мест
+                </p>
+                <p className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
+                  {paidPlaces}
+                </p>
+              </div>
+              <div
+                data-testid="tournament-stage-stat"
+                className={`${panelClass} ${isBubble ? "border-rose-300 bg-rose-50 navy:border-rose-900 navy:bg-rose-950/30" : isInTheMoney ? "border-emerald-300 bg-emerald-50 navy:border-emerald-900 navy:bg-emerald-950/30" : ""}`}
+              >
+                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                  Стадия турнира
                 </p>
                 <p className="mt-1 text-base font-black text-gray-900 navy:text-slate-100">
-                  {session.status === "running"
-                    ? nextRow && !nextRow.isBreak
-                      ? `${nextRow.sb}/${nextRow.bb}`
-                      : (nextRow?.labelText ?? "—")
-                    : "Завершён"}
+                  {tournamentStageLabel}
                 </p>
+                {isFinalTable && (
+                  <span
+                    data-testid="tournament-final-table-indicator"
+                    className="mt-1 inline-flex rounded-full bg-[#e94560]/10 px-2 py-0.5 text-[10px] font-bold text-[#e94560]"
+                  >
+                    Финальный стол · 9 игроков или меньше
+                  </span>
+                )}
               </div>
             </div>
 
@@ -824,6 +879,106 @@ export default function TournamentSessionPage({
                       <p className="text-[11px] text-gray-500 navy:text-slate-400">
                         Ребаи: {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
                       </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs text-gray-600 navy:text-slate-300">
+                          Стек:{" "}
+                          {typeof player.currentStack === "number"
+                            ? formatNumber(player.currentStack)
+                            : "не указан"}
+                        </span>
+                        {isInPlay &&
+                          (editingStackParticipantId === player.id ? (
+                            <form
+                              className="flex min-w-0 flex-wrap items-center gap-1.5"
+                              onSubmit={(event) => {
+                                event.preventDefault();
+                                const normalized = stackDraft.trim();
+                                const stack = Number(normalized);
+                                if (
+                                  !normalized ||
+                                  !Number.isSafeInteger(stack) ||
+                                  stack < 0
+                                ) {
+                                  setMessage(
+                                    "Укажите целое неотрицательное количество фишек.",
+                                  );
+                                  return;
+                                }
+                                if (
+                                  setParticipantStack(
+                                    session.id,
+                                    player.id,
+                                    stack,
+                                  )
+                                ) {
+                                  setMessage(
+                                    `Стек игрока «${player.name}» обновлён.`,
+                                  );
+                                  setEditingStackParticipantId(null);
+                                  setStackDraft("");
+                                } else {
+                                  setMessage(
+                                    "Не удалось обновить стек игрока.",
+                                  );
+                                }
+                              }}
+                            >
+                              <label
+                                className="sr-only"
+                                htmlFor={`stack-${player.id}`}
+                              >
+                                Стек игрока {player.name}
+                              </label>
+                              <input
+                                id={`stack-${player.id}`}
+                                className={`${fieldClass} w-28`}
+                                type="number"
+                                inputMode="numeric"
+                                min={0}
+                                step={1}
+                                required
+                                value={stackDraft}
+                                onChange={(event) =>
+                                  setStackDraft(event.target.value)
+                                }
+                              />
+                              <button
+                                type="submit"
+                                className="min-h-10 rounded-lg bg-gray-900 px-3 py-2 text-[11px] font-bold text-white navy:bg-slate-700"
+                              >
+                                Сохранить стек
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingStackParticipantId(null);
+                                  setStackDraft("");
+                                }}
+                                className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                              >
+                                Отмена
+                              </button>
+                            </form>
+                          ) : (
+                            <button
+                              type="button"
+                              aria-label={`${typeof player.currentStack === "number" ? "Изменить" : "Указать"} стек ${player.name}`}
+                              onClick={() => {
+                                setEditingStackParticipantId(player.id);
+                                setStackDraft(
+                                  typeof player.currentStack === "number"
+                                    ? String(player.currentStack)
+                                    : "",
+                                );
+                              }}
+                              className="min-h-9 rounded-lg border border-gray-300 px-3 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                            >
+                              {typeof player.currentStack === "number"
+                                ? "Изменить стек"
+                                : "Указать стек"}
+                            </button>
+                          ))}
+                      </div>
                       <div className="flex flex-wrap gap-1.5">
                         {canRebuy && (
                           <button
