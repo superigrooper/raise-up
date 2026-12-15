@@ -98,8 +98,7 @@ function validateBackup(value: unknown): AppBackup {
   if (
     keys.length !== APP_BACKUP_STORAGE_KEYS.length ||
     APP_BACKUP_STORAGE_KEYS.some(
-      (key) =>
-        !Object.hasOwn(data, key) || !isStorageValue(key, data[key]),
+      (key) => !Object.hasOwn(data, key) || !isStorageValue(key, data[key]),
     )
   ) {
     throw new Error(
