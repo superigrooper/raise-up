@@ -262,7 +262,7 @@ test.describe("Навигация приложения", () => {
     await expect(page.getByText("Призовой фонд сейчас").first()).toBeVisible();
     await page.getByRole("button", { name: "Начать турнир" }).click();
 
-    await expect(page).toHaveURL(/\/tournaments\/tournament-/);
+    await expect(page).toHaveURL(/\/tournaments\/session\?id=tournament-/);
     await expect(
       page.getByRole("heading", { name: "Новый турнир" }),
     ).toBeVisible();
