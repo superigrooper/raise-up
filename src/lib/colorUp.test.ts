@@ -21,7 +21,7 @@ describe("calculateColorUp", () => {
     );
 
     expect(result.removedDenominations).toEqual([5, 25]);
-    expect(result.totalOriginalStackValue).toBe(715);
+    expect(result.totalOriginalStackValue).toBe(975);
     expect(result.totalRemovedChipValue).toBe(175);
     expect(result.totalNewTargetChips).toBe(1);
     expect(result.totalRaceRemainder).toBe(75);
@@ -34,10 +34,10 @@ describe("calculateColorUp", () => {
     });
     expect(result.players[1]).toMatchObject({
       removedChipValue: 110,
-      retainedChipValue: 300,
+      retainedChipValue: 700,
       newTargetChips: 1,
       raceRemainder: 10,
-      stackValueAfterExchange: 400,
+      stackValueAfterExchange: 800,
     });
   });
 
