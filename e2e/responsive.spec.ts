@@ -12,6 +12,7 @@ const routes = [
   { path: "/registration", ready: "h1" },
   { path: "/horse", ready: "h1" },
   { path: "/handbook", ready: "h1" },
+  { path: "/backup", ready: "h1" },
   { path: "/guide", ready: "h1" },
   { path: "/rules", ready: "h1" },
   { path: "/rules/horse", ready: "h1" },
@@ -85,8 +86,8 @@ test.describe("Адаптивность интерфейса", () => {
 
       await page.goto("/");
       const mainCards = page.locator("main a[href]");
-      await expect(mainCards).toHaveCount(7);
-      for (let index = 0; index < 7; index += 1) {
+      await expect(mainCards).toHaveCount(8);
+      for (let index = 0; index < 8; index += 1) {
         await expectInsideViewport(mainCards.nth(index), viewport.width);
       }
 
