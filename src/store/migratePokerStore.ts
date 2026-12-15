@@ -138,12 +138,28 @@ function normalizeGrid(value: unknown): TournamentRow[] {
 function normalizeBlindGenerationRule(value: unknown) {
   if (!isRecord(value)) return { ...DEFAULT_BLIND_GENERATION_RULE };
   const mode = value.mode;
-  if ((mode !== "standard" && mode !== "increment" && mode !== "percentage" && mode !== "multiplier") ||
-    !isPositiveInteger(value.levelCount) || value.levelCount > 100 ||
-    !isFinitePositiveNumber(value.value) || !isPositiveInteger(value.roundTo)) {
+  if (
+    mode !== "standard" &&
+    mode !== "increment" &&
+    mode !== "percentage" &&
+    mode !== "multiplier"
+  ) {
     return { ...DEFAULT_BLIND_GENERATION_RULE };
   }
-  return { mode, levelCount: value.levelCount, value: value.value, roundTo: value.roundTo };
+  if (
+    !isPositiveInteger(value.levelCount) ||
+    value.levelCount > 100 ||
+    !isFinitePositiveNumber(value.value) ||
+    !isPositiveInteger(value.roundTo)
+  ) {
+    return { ...DEFAULT_BLIND_GENERATION_RULE };
+  }
+  return {
+    mode,
+    levelCount: value.levelCount,
+    value: value.value,
+    roundTo: value.roundTo,
+  };
 }
 
 function normalizeSavedPreset(value: unknown): SavedTournamentPreset | null {
