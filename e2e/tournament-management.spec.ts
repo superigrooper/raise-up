@@ -629,7 +629,7 @@ test.describe("Экран запущенного турнира", () => {
       .getByRole("button", { name: "Пауза и выйти в меню турниров" })
       .click();
 
-    await expect(page).toHaveURL(/\\/tournaments$/);
+    await expect(page).toHaveURL(/\/tournaments$/);
     const tournamentCard = page.getByRole("article").first();
     await expect(tournamentCard).toContainText("На паузе");
 
@@ -678,7 +678,7 @@ test.describe("Экран запущенного турнира", () => {
     await expect(icmRows.nth(1)).toContainText("1 000");
 
     await dialog.getByRole("button", { name: "Подтвердить ICM-сделку" }).click();
-    await expect(page).toHaveURL(/\\/tournaments$/);
+    await expect(page).toHaveURL(/\/tournaments$/);
 
     const tournamentCard = page.getByRole("article").first();
     await expect(
