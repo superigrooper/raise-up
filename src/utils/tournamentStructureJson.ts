@@ -1,5 +1,9 @@
+import type {
+  BlindGenerationRule,
+  TournamentConfig,
+  TournamentRow,
+} from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
-import type { BlindGenerationRule, TournamentConfig, TournamentRow } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import { isStandardBigBlind } from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
@@ -201,7 +205,10 @@ export function parseTournamentStructureJson(
   if (parsed.format !== TOURNAMENT_STRUCTURE_JSON_FORMAT) {
     throw new Error("Это не JSON-файл структуры турнира RAISE-UP.");
   }
-  if (parsed.version !== 1 && parsed.version !== TOURNAMENT_STRUCTURE_JSON_VERSION) {
+  if (
+    parsed.version !== 1 &&
+    parsed.version !== TOURNAMENT_STRUCTURE_JSON_VERSION
+  ) {
     throw new Error(
       `Версия JSON-файла не поддерживается. Поддерживаются версии 1 и ${TOURNAMENT_STRUCTURE_JSON_VERSION}.`,
     );
@@ -237,12 +244,25 @@ export function parseTournamentStructureJson(
     }
   }
 
-  const rawRule = parsed.version === 1 ? DEFAULT_BLIND_GENERATION_RULE : parsed.generationRule;
-  if (!isRecord(rawRule) ||
-    !["standard", "increment", "percentage", "multiplier"].includes(String(rawRule.mode)) ||
-    typeof rawRule.levelCount !== "number" || !Number.isSafeInteger(rawRule.levelCount) || rawRule.levelCount < 1 || rawRule.levelCount > 100 ||
-    typeof rawRule.value !== "number" || !Number.isFinite(rawRule.value) || rawRule.value <= 0 ||
-    typeof rawRule.roundTo !== "number" || !Number.isSafeInteger(rawRule.roundTo) || rawRule.roundTo < 1
+  const rawRule =
+    parsed.version === 1
+      ? DEFAULT_BLIND_GENERATION_RULE
+      : parsed.generationRule;
+  if (
+    !isRecord(rawRule) ||
+    !["standard", "increment", "percentage", "multiplier"].includes(
+      String(rawRule.mode),
+    ) ||
+    typeof rawRule.levelCount !== "number" ||
+    !Number.isSafeInteger(rawRule.levelCount) ||
+    rawRule.levelCount < 1 ||
+    rawRule.levelCount > 100 ||
+    typeof rawRule.value !== "number" ||
+    !Number.isFinite(rawRule.value) ||
+    rawRule.value <= 0 ||
+    typeof rawRule.roundTo !== "number" ||
+    !Number.isSafeInteger(rawRule.roundTo) ||
+    rawRule.roundTo < 1
   ) {
     throw new Error("В JSON указано некорректное правило генерации блайндов.");
   }

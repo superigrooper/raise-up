@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import {
   createTournamentStructureJson,
   MAX_TOURNAMENT_STRUCTURE_ROWS,
@@ -80,6 +80,7 @@ describe("tournament structure JSON", () => {
       name: "Тестовая структура",
       config,
       customBlindValues: true,
+      generationRule: DEFAULT_BLIND_GENERATION_RULE,
       grid,
     });
     expect(Number.isNaN(Date.parse(file.exportedAt))).toBe(false);
@@ -90,6 +91,7 @@ describe("tournament structure JSON", () => {
       name: "Тестовая структура",
       config,
       customBlindValues: true,
+      generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
       grid,
     });
     const imported = parseTournamentStructureJson(JSON.stringify(exported));
@@ -161,7 +163,9 @@ describe("tournament structure JSON", () => {
   it("imports version 1 files with the default progression rule", () => {
     const legacy = createFile({ version: 1 });
     delete (legacy as Record<string, unknown>).generationRule;
-    expect(parseTournamentStructureJson(JSON.stringify(legacy)).generationRule).toEqual(DEFAULT_BLIND_GENERATION_RULE);
+    expect(
+      parseTournamentStructureJson(JSON.stringify(legacy)).generationRule,
+    ).toEqual(DEFAULT_BLIND_GENERATION_RULE);
   });
 
   it("rejects malformed JSON and unexpected file formats", () => {
@@ -177,7 +181,7 @@ describe("tournament structure JSON", () => {
 
   it("rejects unsupported format versions", () => {
     expect(() =>
-      parseTournamentStructureJson(JSON.stringify(createFile({ version: 2 }))),
+      parseTournamentStructureJson(JSON.stringify(createFile({ version: 3 }))),
     ).toThrow("Версия JSON-файла не поддерживается");
   });
 
