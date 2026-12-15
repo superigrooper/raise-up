@@ -99,8 +99,8 @@ test.describe("Редактирование названия турнира", ()
     await expect(nameInput).toHaveValue("Домашний урнир на вылет");
     await expect
       .poll(() =>
-        nameInput.evaluate((element) =>
-          (element as HTMLInputElement).selectionStart,
+        nameInput.evaluate(
+          (element) => (element as HTMLInputElement).selectionStart,
         ),
       )
       .toBe("Домашний ".length);
@@ -114,9 +114,9 @@ test.describe("Редактирование названия турнира", ()
 
     await nameInput.fill("Пятничный турнир");
     await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
-    await expect(
-      page.getByRole("heading", { name: "Блайнды" }),
-    ).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Блайнды" }),
+      ).toBeVisible();
 
     const savedName = await page.evaluate(() => {
       const serialized = localStorage.getItem("raise-up-tournaments");
