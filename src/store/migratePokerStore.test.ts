@@ -58,7 +58,7 @@ describe("migratePokerStore", () => {
       customBlindValues: true,
       generationRule: {
         mode: "standard",
-        levelCount: 46,
+        levelCount: 45,
         value: 50,
         roundTo: 1,
       },
