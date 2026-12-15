@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import {
   calculateIcmResults,
   type IcmPlayer,
+  type IcmPlayerResult,
   MAX_ICM_PLAYERS,
 } from "@/lib/icmCalculator";
 import { calculateTournamentPrizePool } from "@/lib/tournamentModel";
@@ -40,6 +41,27 @@ function formatMoney(value: number): string {
 function readNumber(value: string): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
+}
+
+
+function getIcmCalculation(
+  players: IcmPlayer[],
+  payouts: number[],
+): { results: IcmPlayerResult[]; error: string | null } {
+  try {
+    return {
+      results: calculateIcmResults(players, payouts),
+      error: null,
+    };
+  } catch (error) {
+    return {
+      results: [],
+      error:
+        error instanceof Error
+          ? error.message
+          : "Не удалось выполнить расчёт ICM.",
+    };
+  }
 }
 
 function getSessionImportPreview(session: TournamentSession | undefined) {
@@ -150,22 +172,10 @@ export default function CalculatorPage() {
     [players],
   );
 
-  const calculation = useMemo(() => {
-    try {
-      return {
-        results: calculateIcmResults(players, payouts),
-        error: null as string | null,
-      };
-    } catch (error) {
-      return {
-        results: [],
-        error:
-          error instanceof Error
-            ? error.message
-            : "Не удалось выполнить расчёт ICM.",
-      };
-    }
-  }, [players, payouts]);
+  const calculation = useMemo(
+    () => getIcmCalculation(players, payouts),
+    [players, payouts],
+  );
 
   const reserveIsValid =
     Number.isFinite(reserveForWinner) &&
