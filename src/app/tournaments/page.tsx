@@ -143,9 +143,15 @@ export default function TournamentsPage() {
                         {session.name}
                       </h3>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${statusClasses[session.status]}`}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                          session.status === "running" && session.timer.isPaused
+                            ? "bg-amber-100 text-amber-800 navy:bg-amber-950/50 navy:text-amber-300"
+                            : statusClasses[session.status]
+                        }`}
                       >
-                        {statusLabels[session.status]}
+                        {session.status === "running" && session.timer.isPaused
+                          ? "На паузе"
+                          : statusLabels[session.status]}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
