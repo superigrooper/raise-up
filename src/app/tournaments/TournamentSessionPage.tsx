@@ -950,6 +950,11 @@ export default function TournamentSessionPage({
                 число игроков именно за своим столом. Пересчёт поправляет базовый
                 M; эквивалент в BB — приблизительный и зависит от анте.
               </p>
+              <p className="mt-2 text-[11px] leading-5 opacity-80">
+                Сравнивайте свой M со средним по турниру: если ваш показатель
+                заметно ниже, вы короткий стек относительно поля — избегайте
+                маргинальных столкновений с крупными стеками.
+              </p>
               <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] font-bold sm:grid-cols-4">
                 <span className="rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-emerald-900 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-200">
                   M ≥ 20 · 50+ BB
