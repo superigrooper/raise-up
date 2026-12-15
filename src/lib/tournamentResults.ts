@@ -85,6 +85,7 @@ export function getTournamentResultsFilename(name: string): string {
     .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "-")
     .trim()
     .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 

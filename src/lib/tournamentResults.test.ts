@@ -127,7 +127,7 @@ describe("tournament results export", () => {
 
   it("creates a safe descriptive filename", () => {
     expect(getTournamentResultsFilename('Кубок / "Пятница"')).toBe(
-      "Кубок---Пятница--results.csv",
+      "Кубок-Пятница-results.csv",
     );
     expect(getTournamentResultsFilename("   ")).toBe("tournament-results.csv");
   });
