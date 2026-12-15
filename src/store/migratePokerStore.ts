@@ -1,5 +1,6 @@
 import { defaultPresets } from "@/db/presets";
 import type {
+  BlindGenerationRule,
   PokerState,
   SavedTournamentPreset,
   Theme,
@@ -135,7 +136,9 @@ function normalizeGrid(value: unknown): TournamentRow[] {
     .filter((row): row is TournamentRow => row !== null);
 }
 
-function normalizeBlindGenerationRule(value: unknown) {
+function normalizeBlindGenerationRule(
+  value: unknown,
+): BlindGenerationRule {
   if (!isRecord(value)) return { ...DEFAULT_BLIND_GENERATION_RULE };
   const mode = value.mode;
   if (
@@ -155,7 +158,7 @@ function normalizeBlindGenerationRule(value: unknown) {
     return { ...DEFAULT_BLIND_GENERATION_RULE };
   }
   return {
-    mode,
+    mode: mode as BlindGenerationRule["mode"],
     levelCount: value.levelCount,
     value: value.value,
     roundTo: value.roundTo,
