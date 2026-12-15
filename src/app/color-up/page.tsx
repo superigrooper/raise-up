@@ -81,10 +81,7 @@ export default function ColorUpPage() {
   const addPlayer = () => {
     setPlayers((current) => [
       ...current,
-      createPlayer(
-        createId(),
-        "Игрок " + String(current.length + 1),
-      ),
+      createPlayer(createId(), "Игрок " + String(current.length + 1)),
     ]);
   };
 
@@ -161,7 +158,10 @@ export default function ColorUpPage() {
   return (
     <div
       data-testid="color-up-page"
-      className={["min-h-screen w-full px-4 py-6 md:px-8 md:py-8", getThemeClass(theme)].join(" ")}
+      className={[
+        "min-h-screen w-full px-4 py-6 md:px-8 md:py-8",
+        getThemeClass(theme),
+      ].join(" ")}
     >
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

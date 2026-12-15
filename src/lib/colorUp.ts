@@ -118,9 +118,7 @@ export function calculateColorUp(
       throw new Error("Сумма стека превышает безопасный диапазон чисел.");
     }
 
-    const newTargetChips = Math.floor(
-      removedChipValue / targetDenomination,
-    );
+    const newTargetChips = Math.floor(removedChipValue / targetDenomination);
     const raceRemainder = removedChipValue % targetDenomination;
     const stackValueAfterExchange =
       retainedChipValue + newTargetChips * targetDenomination;
