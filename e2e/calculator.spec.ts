@@ -31,7 +31,9 @@ test.describe("ICM-калькулятор", () => {
     await page.goto("/calculator");
 
     await expect(
-      page.getByText("Активных турниров пока нет. Можно заполнить данные вручную."),
+      page.getByText(
+        "Активных турниров пока нет. Можно заполнить данные вручную.",
+      ),
     ).toBeVisible();
     await expect(page.getByTestId("icm-error")).toContainText(
       "положительным целым числом",
