@@ -152,12 +152,10 @@ export function getTournamentIcmSettlementPreview(
       payout: roundedPayouts[index],
     }));
 
-    if (
-      rows.reduce((total, row) => total + row.payout, 0) !== totalPayout
-    ) {
+    if (rows.reduce((total, row) => total + row.payout, 0) !== totalPayout) {
       return errorPreview(
-      "Сумма рассчитанных выплат не совпала с призовым фондом.",
-    );
+        "Сумма рассчитанных выплат не совпала с призовым фондом.",
+      );
     }
 
     return { rows, totalPayout, error: null };
