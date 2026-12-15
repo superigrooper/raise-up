@@ -6,6 +6,9 @@ const CACHE_NAME = `${CACHE_PREFIX}${CACHE_SCHEMA_VERSION}-${APP_VERSION}`;
 const APP_ROUTES = __APP_ROUTES__;
 const STATIC_PREFIX = "/_next/static/";
 const REQUEST_TIMEOUT_MS = 3500;
+const PRECACHE_MAX_ATTEMPTS = 3;
+const PRECACHE_RETRY_BASE_DELAY_MS = 500;
+const PRECACHE_ROUTE_CONCURRENCY = 4;
 
 function makeCacheableHtml(html, response) {
   const headers = new Headers(response.headers);
@@ -36,6 +39,26 @@ async function fetchWithTimeout(resource, options = {}) {
   }
 }
 
+async function fetchForPrecache(resource, options = {}) {
+  for (let attempt = 0; attempt < PRECACHE_MAX_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetchWithTimeout(resource, options);
+      if (response.ok || (response.status < 500 && response.status !== 429)) {
+        return response;
+      }
+    } catch {
+      // Retry transient network errors and timeouts during installation.
+    }
+
+    if (attempt < PRECACHE_MAX_ATTEMPTS - 1) {
+      const delay = PRECACHE_RETRY_BASE_DELAY_MS * (attempt + 1);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+
+  return null;
+}
+
 function getLocalStaticPath(rawUrl, baseUrl) {
   try {
     const url = new URL(rawUrl, baseUrl);
@@ -54,8 +77,8 @@ async function cacheStaticAsset(cache, rawUrl, visited) {
   visited.add(cacheKey);
 
   try {
-    const response = await fetchWithTimeout(url.href, { cache: "reload" });
-    if (!response.ok) return;
+    const response = await fetchForPrecache(url.href, { cache: "reload" });
+    if (!response || !response.ok) return;
 
     if (url.pathname.endsWith(".css")) {
       const css = await response.clone().text();
@@ -84,11 +107,11 @@ async function cacheStaticAsset(cache, rawUrl, visited) {
 async function cachePage(cache, route, visitedAssets) {
   const routeUrl = new URL(route, self.location.origin);
   try {
-    const response = await fetchWithTimeout(routeUrl.href, {
+    const response = await fetchForPrecache(routeUrl.href, {
       cache: "reload",
       headers: { Accept: "text/html" },
     });
-    if (!response.ok) return;
+    if (!response || !response.ok) return;
 
     const contentType = response.headers.get("content-type") || "";
     if (!contentType.includes("text/html")) return;
@@ -113,6 +136,19 @@ async function cachePage(cache, route, visitedAssets) {
   }
 }
 
+async function cacheAppRoutes(cache, visitedAssets) {
+  let nextRouteIndex = 0;
+  const workerCount = Math.min(PRECACHE_ROUTE_CONCURRENCY, APP_ROUTES.length);
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (nextRouteIndex < APP_ROUTES.length) {
+      const route = APP_ROUTES[nextRouteIndex];
+      nextRouteIndex += 1;
+      await cachePage(cache, route, visitedAssets);
+    }
+  });
+  await Promise.all(workers);
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
@@ -129,9 +165,7 @@ self.addEventListener("install", (event) => {
         cacheStaticAsset(cache, "/icons/apple-touch-icon.png", visitedAssets),
       ]);
 
-      await Promise.all(
-        APP_ROUTES.map((route) => cachePage(cache, route, visitedAssets)),
-      );
+      await cacheAppRoutes(cache, visitedAssets);
 
       await self.skipWaiting();
     })(),
