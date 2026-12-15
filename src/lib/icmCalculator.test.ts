@@ -112,15 +112,15 @@ describe("calculateIcmResults", () => {
         [100],
       ),
     ).toThrow("положительным целым числом");
-    expect(() => calculateIcmResults(twoPlayers, [])).toThrow(
-      "Укажите призы",
-    );
+    expect(() => calculateIcmResults(twoPlayers, [])).toThrow("Укажите призы");
     expect(() => calculateIcmResults(twoPlayers, [100, 50, 25])).toThrow(
       "не больше числа игроков",
     );
     expect(() => calculateIcmResults(twoPlayers, [100, -1])).toThrow(
       "неотрицательным числом",
     );
-    expect(() => calculateIcmResults(twoPlayers, [0, 0])).toThrow("больше нуля");
+    expect(() => calculateIcmResults(twoPlayers, [0, 0])).toThrow(
+      "больше нуля",
+    );
   });
 });

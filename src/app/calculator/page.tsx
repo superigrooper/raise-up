@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import Footer from "@/components/Footer";
 import {
-  MAX_ICM_PLAYERS,
   calculateIcmResults,
   type IcmPlayer,
+  MAX_ICM_PLAYERS,
 } from "@/lib/icmCalculator";
 import { calculateTournamentPrizePool } from "@/lib/tournamentModel";
 import { calculatePayoutAmounts } from "@/lib/tournamentPayouts";
@@ -17,8 +17,6 @@ import getThemeClass from "@/utils/getThemeClass";
 
 const inputClass =
   "min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-[#e94560] focus:ring-2 focus:ring-[#e94560]/15 navy:border-slate-700 navy:bg-[#18182d] navy:text-slate-100";
-const primaryButtonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e94560] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#d63b55] disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButtonClass =
   "inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-50 navy:border-slate-700 navy:bg-[#18182d] navy:text-slate-200";
 const initialPlayers: IcmPlayer[] = [
@@ -197,12 +195,12 @@ export default function CalculatorPage() {
     const id =
       typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
         ? crypto.randomUUID()
-        : "player-" + String(Date.now());
+        : `player-${String(Date.now())}`;
     setPlayers((current) => [
       ...current,
       {
         id,
-        name: "Игрок " + String(current.length + 1),
+        name: `Игрок ${String(current.length + 1)}`,
         stack: 0,
       },
     ]);
@@ -244,9 +242,7 @@ export default function CalculatorPage() {
   return (
     <div
       data-testid="calculator-page"
-      className={
-        "min-h-screen w-full px-4 py-6 md:px-8 md:py-8 " + getThemeClass(theme)
-      }
+      className={`min-h-screen w-full px-4 py-6 md:px-8 md:py-8 ${getThemeClass(theme)}`}
     >
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -263,7 +259,7 @@ export default function CalculatorPage() {
               загрузить из активного турнира.
             </p>
           </div>
-          <Link href="/" className={secondaryButtonClass + " shrink-0"}>
+          <Link href="/" className={`${secondaryButtonClass} shrink-0`}>
             На главную
           </Link>
         </header>
@@ -360,17 +356,17 @@ export default function CalculatorPage() {
                   className="grid grid-cols-[minmax(0,1fr)_7rem_2.5rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_2.5rem]"
                 >
                   <input
-                    aria-label={"Имя игрока " + String(index + 1)}
+                    aria-label={`Имя игрока ${String(index + 1)}`}
                     className={inputClass}
                     value={player.name}
                     onChange={(event) =>
                       updatePlayer(player.id, { name: event.target.value })
                     }
-                    placeholder={"Игрок " + String(index + 1)}
+                    placeholder={`Игрок ${String(index + 1)}`}
                   />
                   <input
-                    aria-label={"Стек игрока " + String(index + 1)}
-                    className={inputClass + " text-right tabular-nums"}
+                    aria-label={`Стек игрока ${String(index + 1)}`}
+                    className={`${inputClass} text-right tabular-nums`}
                     type="number"
                     min="1"
                     step="1"
@@ -385,7 +381,7 @@ export default function CalculatorPage() {
                   <button
                     type="button"
                     className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-lg font-bold text-gray-500 transition hover:border-red-300 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-700 navy:text-slate-300"
-                    aria-label={"Удалить игрока " + String(index + 1)}
+                    aria-label={`Удалить игрока ${String(index + 1)}`}
                     disabled={players.length <= 2}
                     onClick={() => removePlayer(player.id)}
                   >
@@ -419,19 +415,19 @@ export default function CalculatorPage() {
             <div className="grid gap-3">
               {payouts.map((payout, index) => (
                 <div
-                  key={"payout-" + String(index)}
+                  key={`payout-${String(index)}`}
                   className="grid grid-cols-[minmax(0,1fr)_7rem_2.5rem] items-center gap-2"
                 >
                   <label
-                    htmlFor={"payout-" + String(index)}
+                    htmlFor={`payout-${String(index)}`}
                     className="text-sm font-medium text-gray-700 navy:text-slate-300"
                   >
                     {index + 1}-е место
                   </label>
                   <input
-                    id={"payout-" + String(index)}
-                    aria-label={"Приз за " + String(index + 1) + "-е место"}
-                    data-testid={"payout-input-" + String(index + 1)}
+                    id={`payout-${String(index)}`}
+                    aria-label={`Приз за ${String(index + 1)}-е место`}
+                    data-testid={`payout-input-${String(index + 1)}`}
                     className={inputClass + " text-right tabular-nums"}
                     type="number"
                     min="0"
@@ -445,7 +441,7 @@ export default function CalculatorPage() {
                   <button
                     type="button"
                     className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-lg font-bold text-gray-500 transition hover:border-red-300 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-700 navy:text-slate-300"
-                    aria-label={"Удалить призовое место " + String(index + 1)}
+                    aria-label={`Удалить призовое место ${String(index + 1)}`}
                     disabled={payouts.length <= 1}
                     onClick={() => removePayout(index)}
                   >
@@ -582,12 +578,14 @@ export default function CalculatorPage() {
                               </td>
                               <td
                                 className="px-3 py-3 text-right font-semibold tabular-nums text-gray-900 navy:text-slate-100"
-                                data-testid={"icm-result-" + result.id}
+                                data-testid={`icm-result-${result.id}`}
                               >
                                 {formatMoney(result.icmEquity)}
                               </td>
                               <td className="px-3 py-3 text-right tabular-nums text-gray-700 navy:text-slate-300">
-                                {formatMoney(totalPrizePool * result.stackShare)}
+                                {formatMoney(
+                                  totalPrizePool * result.stackShare,
+                                )}
                               </td>
                               <td className="px-3 py-3 text-right font-semibold tabular-nums text-emerald-700 navy:text-emerald-300">
                                 {formatMoney(dealAmount)}

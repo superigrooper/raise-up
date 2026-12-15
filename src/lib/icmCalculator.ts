@@ -72,8 +72,7 @@ export function calculateIcmResults(
     const playerIndex = 31 - Math.clz32(lowestBit);
     const previousMask = mask ^ lowestBit;
 
-    subsetStack[mask] =
-      subsetStack[previousMask] + players[playerIndex].stack;
+    subsetStack[mask] = subsetStack[previousMask] + players[playerIndex].stack;
     subsetSize[mask] = subsetSize[previousMask] + 1;
 
     let probability = 0;
@@ -105,7 +104,11 @@ export function calculateIcmResults(
       const probabilityOfPreviousPlaces = subsetProbability[mask];
       if (probabilityOfPreviousPlaces === 0 || chipsRemaining <= 0) continue;
 
-      for (let playerIndex = 0; playerIndex < players.length; playerIndex += 1) {
+      for (
+        let playerIndex = 0;
+        playerIndex < players.length;
+        playerIndex += 1
+      ) {
         const playerBit = 1 << playerIndex;
         if ((mask & playerBit) !== 0) continue;
 
