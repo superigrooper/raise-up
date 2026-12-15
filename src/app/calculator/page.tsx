@@ -43,7 +43,6 @@ function readNumber(value: string): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-
 function getIcmCalculation(
   players: IcmPlayer[],
   payouts: number[],
