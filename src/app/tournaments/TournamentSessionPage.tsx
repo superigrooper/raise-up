@@ -11,16 +11,16 @@ import {
   calculateEffectiveTournamentMRatio,
   calculateTournamentAverageMRatio,
   calculateTournamentAverageStack,
-  calculateTournamentMRatio,
   calculateTournamentAverageStackInBigBlinds,
   calculateTournamentChipTotal,
+  calculateTournamentMRatio,
   calculateTournamentPrizePool,
   canParticipantPurchaseAddon,
   canParticipantRebuy,
   getParticipantRebuyCount,
   getTournamentActionAvailability,
-  getTournamentStatsBlindRow,
   getTournamentMZone,
+  getTournamentStatsBlindRow,
   participantHasAddon,
 } from "@/lib/tournamentModel";
 import { calculatePayoutAmounts } from "@/lib/tournamentPayouts";
@@ -946,9 +946,10 @@ export default function TournamentSessionPage({
                 )}
               </div>
               <p className="mt-3 border-t border-current/15 pt-2 text-[11px] leading-5 opacity-75">
-                Mэфф. = M × (игроков за столом / 9). При нескольких столах укажите
-                число игроков именно за своим столом. Пересчёт поправляет базовый
-                M; эквивалент в BB — приблизительный и зависит от анте.
+                Mэфф. = M × (игроков за столом / 9). При нескольких столах
+                укажите число игроков именно за своим столом. Пересчёт
+                поправляет базовый M; эквивалент в BB — приблизительный и
+                зависит от анте.
               </p>
               <p className="mt-2 text-[11px] leading-5 opacity-80">
                 Сравнивайте свой M со средним по турниру: если ваш показатель
