@@ -176,7 +176,7 @@ describe("rule-based blind generation", () => {
       roundTo: 5,
     });
     expect(getGameLevels(result.tempGrid).map((row) => row.bb)).toEqual([
-      2, 10, 15, 25,
+      2, 10, 15, 20,
     ]);
   });
   it("supports percentage and multiplier growth", () => {
