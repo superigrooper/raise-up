@@ -671,13 +671,17 @@ test.describe("Экран запущенного турнира", () => {
     await expect(
       dialog.getByRole("heading", { name: "Расчёт выигрыша по ICM" }),
     ).toBeVisible();
-    await expect(dialog.getByTestId("tournament-icm-total")).toHaveText("2 000");
+    await expect(dialog.getByTestId("tournament-icm-total")).toHaveText(
+      "2 000",
+    );
     const icmRows = dialog.getByTestId("tournament-icm-row");
     await expect(icmRows).toHaveCount(2);
     await expect(icmRows.nth(0)).toContainText("1 000");
     await expect(icmRows.nth(1)).toContainText("1 000");
 
-    await dialog.getByRole("button", { name: "Подтвердить ICM-сделку" }).click();
+    await dialog
+      .getByRole("button", { name: "Подтвердить ICM-сделку" })
+      .click();
     await expect(page).toHaveURL(/\/tournaments$/);
 
     const tournamentCard = page.getByRole("article").first();
@@ -694,7 +698,9 @@ test.describe("Экран запущенного турнира", () => {
     await expect(resultRows.filter({ hasText: "Анна" })).toContainText("ICM");
     await expect(resultRows.filter({ hasText: "Анна" })).toContainText("1 000");
     await expect(resultRows.filter({ hasText: "Борис" })).toContainText("ICM");
-    await expect(resultRows.filter({ hasText: "Борис" })).toContainText("1 000");
+    await expect(resultRows.filter({ hasText: "Борис" })).toContainText(
+      "1 000",
+    );
   });
 
   test("проходит полный сценарий турнира от регистрации до завершения", async ({
