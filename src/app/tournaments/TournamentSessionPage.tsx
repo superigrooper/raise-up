@@ -950,6 +950,20 @@ export default function TournamentSessionPage({
                 число игроков именно за своим столом. Пересчёт поправляет базовый
                 M; эквивалент в BB — приблизительный и зависит от анте.
               </p>
+              <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] font-bold sm:grid-cols-4">
+                <span className="rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-emerald-900 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-200">
+                  M ≥ 20 · 50+ BB
+                </span>
+                <span className="rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-amber-900 navy:border-amber-900 navy:bg-amber-950/30 navy:text-amber-200">
+                  M 10–19 · 25–49 BB
+                </span>
+                <span className="rounded-lg border border-orange-300 bg-orange-50 px-2 py-1 text-orange-900 navy:border-orange-900 navy:bg-orange-950/30 navy:text-orange-200">
+                  M 6–9 · 15–24 BB
+                </span>
+                <span className="rounded-lg border border-rose-300 bg-rose-50 px-2 py-1 text-rose-900 navy:border-rose-900 navy:bg-rose-950/30 navy:text-rose-200">
+                  M 1–5 · менее 15 BB
+                </span>
+              </div>
             </section>
 
             <section
