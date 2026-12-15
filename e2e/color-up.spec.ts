@@ -32,9 +32,7 @@ test.describe("Color-up", () => {
 
   test("supports changing the denomination to remove", async ({ page }) => {
     await page.goto("/color-up");
-    const targetSelect = page.getByLabel(
-      "Самый маленький остающийся номинал",
-    );
+    const targetSelect = page.getByLabel("Самый маленький остающийся номинал");
     await targetSelect.selectOption("500");
 
     await expect(page.getByText("Все мелкие номиналы")).toBeVisible();
