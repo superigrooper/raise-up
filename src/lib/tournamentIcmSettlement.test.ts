@@ -90,9 +90,9 @@ describe("getTournamentIcmSettlementPreview", () => {
     expect(preview.error).toBeNull();
     expect(preview.totalPayout).toBe(320);
     expect(preview.rows).toHaveLength(3);
-    expect(
-      preview.rows.reduce((total, row) => total + row.payout, 0),
-    ).toBe(320);
+    expect(preview.rows.reduce((total, row) => total + row.payout, 0)).toBe(
+      320,
+    );
   });
 
   it("rounds whole-unit ICM payments without losing any of the prize pool", () => {
@@ -113,9 +113,9 @@ describe("getTournamentIcmSettlementPreview", () => {
     expect(preview.error).toBeNull();
     expect(preview.totalPayout).toBe(101);
     expect(preview.rows.map((row) => row.payout)).toEqual([34, 34, 33]);
-    expect(
-      preview.rows.reduce((total, row) => total + row.payout, 0),
-    ).toBe(preview.totalPayout);
+    expect(preview.rows.reduce((total, row) => total + row.payout, 0)).toBe(
+      preview.totalPayout,
+    );
   });
 
   it("requires a positive current stack for every remaining player", () => {
