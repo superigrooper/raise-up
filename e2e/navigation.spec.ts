@@ -113,8 +113,10 @@ test.describe("Резервная копия данных", () => {
       page.getByRole("button", { name: "Восстановить из файла" }),
     ).toBeEnabled();
 
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Восстановить из файла" }).click();
+    const restoreDialog = page.getByRole("dialog");
+    await expect(restoreDialog).toBeVisible();
+    await restoreDialog.getByRole("button", { name: "Восстановить" }).click();
 
     await expect
       .poll(() =>
