@@ -629,7 +629,7 @@ test.describe("Экран запущенного турнира", () => {
     const downloadPromise = page.waitForEvent("download");
     await page.getByTestId("tournament-results-export").click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(/-results\\.csv$/);
+    expect(download.suggestedFilename()).toMatch(/-results\.csv$/);
 
     await page.goto("/tournaments");
     const completedCard = page
