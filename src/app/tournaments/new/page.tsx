@@ -29,8 +29,8 @@ import {
 } from "@/lib/tournamentPayouts";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useTournamentStore } from "@/store/useTournamentStore";
-import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type { PayoutProfileId, TournamentSettings } from "@/types/tournament";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 import getThemeClass from "@/utils/getThemeClass";

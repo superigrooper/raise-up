@@ -135,8 +135,13 @@ export default function generateBlindsGrid(
     totalMinutes += config.levelDuration;
     if (config.breakEvery > 0 && level % config.breakEvery === 0) {
       tempGrid.push({
-        isBreak: true, levelNum: "—", labelText: "Перерыв",
-        sb: "—", bb: "—", ante: "—", duration: config.breakDuration,
+        isBreak: true,
+        levelNum: "—",
+        labelText: "Перерыв",
+        sb: "—",
+        bb: "—",
+        ante: "—",
+        duration: config.breakDuration,
       });
       totalMinutes += config.breakDuration;
     }
