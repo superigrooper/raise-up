@@ -93,13 +93,13 @@ function validateBackup(value: unknown): AppBackup {
     );
   }
 
-  const keys = Object.keys(value.data);
+  const data = value.data;
+  const keys = Object.keys(data);
   if (
     keys.length !== APP_BACKUP_STORAGE_KEYS.length ||
     APP_BACKUP_STORAGE_KEYS.some(
       (key) =>
-        !Object.hasOwn(value.data, key) ||
-        !isStorageValue(key, value.data[key]),
+        !Object.hasOwn(data, key) || !isStorageValue(key, data[key]),
     )
   ) {
     throw new Error(

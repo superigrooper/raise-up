@@ -266,11 +266,7 @@ export default function BackupPage() {
           <button
             type="button"
             onClick={handleRequestPersistence}
-            disabled={
-              !canRequestPersistence ||
-              isRequestingPersistence ||
-              persistenceStatus === "checking"
-            }
+            disabled={!canRequestPersistence || isRequestingPersistence}
             className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-50 navy:border-slate-700 navy:text-slate-200"
           >
             {isRequestingPersistence
