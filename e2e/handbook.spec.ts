@@ -122,9 +122,13 @@ test.describe("Справочник игрока", () => {
       page.getByText(/не учитывает разницу в навыках игроков/),
     ).toBeVisible();
     await expect(page.getByText(/жёлтая зона — 10 ≤ M < 20/)).toBeVisible();
-    await expect(
-      page.getByText(/Эффективное M = M × \(число игроков за столом \/ 9\)/),
-    ).toBeVisible();
+    const effectiveMTerm = page.getByRole("heading", {
+      name: "Эффективное M",
+      exact: true,
+    });
+    await expect(effectiveMTerm).toBeVisible();
+    const effectiveMCard = effectiveMTerm.locator("xpath=ancestor::article[1]");
+    await expect(effectiveMCard).toContainText("число игроков за столом / 9");
     await expect(
       page.getByText(/короткий стек относительно поля/),
     ).toBeVisible();
