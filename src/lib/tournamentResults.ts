@@ -117,5 +117,5 @@ export function getTournamentResultsFilename(name: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
-  return (safeName || "tournament") + "-results.csv";
+  return `${safeName || "tournament"}-results.csv`;
 }

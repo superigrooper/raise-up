@@ -73,7 +73,9 @@ export default function TournamentSessionPage() {
   const [now, setNow] = useState(0);
   const [latePlayerName, setLatePlayerName] = useState("");
   const [message, setMessage] = useState("");
-  const [finishDialog, setFinishDialog] = useState<"blocked" | "confirm" | null>(null);
+  const [finishDialog, setFinishDialog] = useState<
+    "blocked" | "confirm" | null
+  >(null);
   const [isTvMode, setIsTvMode] = useState(false);
   const timerPageRef = useRef<HTMLDivElement>(null);
 

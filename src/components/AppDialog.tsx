@@ -28,12 +28,7 @@ export default function AppDialog({
   onInputChange,
 }: AppDialogProps) {
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onCancel();
-      }}
-    >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4">
       <section
         role="dialog"
         aria-modal="true"
@@ -57,7 +52,6 @@ export default function AppDialog({
           <label className="mt-4 block text-sm font-semibold text-gray-700 navy:text-slate-200">
             {inputLabel}
             <input
-              autoFocus
               value={inputValue}
               onChange={(event) => onInputChange?.(event.target.value)}
               placeholder={inputPlaceholder}
