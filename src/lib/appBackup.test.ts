@@ -83,14 +83,19 @@ describe("резервная копия приложения", () => {
   });
 
   it("разбирает резервную копию и сохраняет старый формат списков playerNames", () => {
-    const backup = createValidBackup();
-    backup.data["raise-up-saved-player-lists-v1"] = [
-      {
-        id: "legacy-list",
-        name: "Старый список",
-        playerNames: ["Анна", "Борис"],
+    const backup = {
+      ...createValidBackup(),
+      data: {
+        ...createValidBackup().data,
+        "raise-up-saved-player-lists-v1": [
+          {
+            id: "legacy-list",
+            name: "Старый список",
+            playerNames: ["Анна", "Борис"],
+          },
+        ],
       },
-    ];
+    };
 
     const parsed = parseAppBackup(JSON.stringify(backup));
 
