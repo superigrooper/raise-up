@@ -100,6 +100,18 @@ export interface TournamentTimerState {
   updatedAt: number;
 }
 
+export interface TournamentIcmPayout {
+  participantId: string;
+  amount: number;
+}
+
+export interface TournamentIcmSettlement {
+  type: "icm";
+  settledAt: number;
+  totalPayout: number;
+  payouts: TournamentIcmPayout[];
+}
+
 export type TournamentEvent =
   | {
       id: string;
@@ -162,6 +174,8 @@ export interface TournamentSession {
   updatedAt: number;
   startedAt: number | null;
   completedAt: number | null;
+  /** Present when the remaining players agreed to settle the tournament by ICM. */
+  icmSettlement?: TournamentIcmSettlement;
 }
 
 export interface TournamentActionAvailability {
@@ -268,6 +282,7 @@ export interface TournamentStore {
   advanceTournamentRow: (sessionId: string, now?: number) => void;
   previousTournamentRow: (sessionId: string, now?: number) => void;
   completeTournament: (sessionId: string, now?: number) => boolean;
+  settleTournamentByIcm: (sessionId: string, now?: number) => boolean;
 
   restoreRunningSessions: (now?: number) => void;
   setHasHydrated: (hydrated: boolean) => void;
