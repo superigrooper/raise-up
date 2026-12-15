@@ -280,8 +280,8 @@ test.describe("Статистика турнира и учёт стеков", ()
     await expect(page.getByTestId("tournament-average-m-ratio")).not.toHaveText(
       "—",
     );
-    await expect(page.getByTestId("tournament-average-m-card")).toHaveClass(
-      /bg-(emerald|amber|orange|rose)-50/,
+    await expect(page.getByTestId("tournament-average-m-ratio")).toHaveClass(
+      /text-(emerald|amber|orange|rose)-700/,
     );
     await expect(page.getByTestId("tournament-m-guidance")).toHaveCount(0);
     await expect(
@@ -365,11 +365,11 @@ test.describe("Поправка M для короткого стола", () => {
     await annaRow.getByRole("button", { name: "Сохранить стек" }).click();
 
     const annaM = annaRow.locator('[data-testid^="participant-m-stats-"]');
-    await expect(annaM).toHaveClass(/bg-emerald-50/);
+    await expect(annaM).toHaveClass(/text-emerald-700/);
 
     await findRow("Борис").getByRole("button", { name: "Выбыл" }).click();
 
-    await expect(annaM).toHaveClass(/bg-amber-50/);
+    await expect(annaM).toHaveClass(/text-amber-700/);
   });
 });
 
