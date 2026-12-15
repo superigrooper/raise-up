@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import {
   calculateIcmResults,
@@ -84,6 +85,14 @@ function getSessionImportPreview(session: TournamentSession | undefined) {
     };
   }
 
+  if (activeParticipants.length > MAX_ICM_PLAYERS) {
+    return {
+      players: [] as IcmPlayer[],
+      payouts: [] as number[],
+      error: `Точный расчёт ICM поддерживает не более ${MAX_ICM_PLAYERS} игроков.`,
+    };
+  }
+
   const missingStack = activeParticipants.find(
     (participant) =>
       !Number.isSafeInteger(participant.currentStack) ||
@@ -102,16 +111,38 @@ function getSessionImportPreview(session: TournamentSession | undefined) {
   }
 
   const prizePool = calculateTournamentPrizePool(session.participants);
-  const payouts = calculatePayoutAmounts(
-    prizePool,
-    session.settings.payouts.rows,
-  ).slice(0, activeParticipants.length);
+  if (!Number.isSafeInteger(prizePool) || prizePool <= 0) {
+    return {
+      players: [] as IcmPlayer[],
+      payouts: [] as number[],
+      error: "В турнире нет положительного призового фонда.",
+    };
+  }
+  const payoutAmounts = calculatePayoutAmounts(prizePool, session.settings.payouts.rows);
+  const alreadyAssignedPlaces = new Set(
+    session.participants.flatMap((participant) =>
+      participant.status === "eliminated" && participant.finishPlace !== null
+        ? [participant.finishPlace]
+        : [],
+    ),
+  );
+  const payouts = session.settings.payouts.rows.flatMap((row, index) =>
+    alreadyAssignedPlaces.has(row.place) ? [] : [payoutAmounts[index] ?? 0],
+  );
 
   if (payouts.length === 0 || payouts.every((payout) => payout <= 0)) {
     return {
       players: [] as IcmPlayer[],
       payouts: [] as number[],
       error: "В настройках турнира нет положительных призовых выплат.",
+    };
+  }
+
+  if (payouts.length > activeParticipants.length) {
+    return {
+      players: [] as IcmPlayer[],
+      payouts: [] as number[],
+      error: "Оставшихся призовых мест больше, чем игроков. Проверьте уже назначенные места.",
     };
   }
 
@@ -127,7 +158,9 @@ function getSessionImportPreview(session: TournamentSession | undefined) {
 }
 
 export default function CalculatorPage() {
+  const router = useRouter();
   const theme = usePokerStore((state) => state.theme);
+  const settleTournamentByIcm = useTournamentStore((state) => state.settleTournamentByIcm);
   const sessions = useTournamentStore((state) => state.sessions);
   const activeSessionId = useTournamentStore((state) => state.activeSessionId);
   const hasHydrated = useTournamentStore((state) => state._hasHydrated);
@@ -136,6 +169,15 @@ export default function CalculatorPage() {
   const [players, setPlayers] = useState<IcmPlayer[]>(initialPlayers);
   const [payouts, setPayouts] = useState<number[]>([0, 0]);
   const [reserveForWinner, setReserveForWinner] = useState(0);
+  const [requestedTournamentId, setRequestedTournamentId] = useState<string | null>(null);
+  const [importedTournamentId, setImportedTournamentId] = useState<string | null>(null);
+  const [entryImportError, setEntryImportError] = useState("");
+  const autoImportAttempted = useRef(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setRequestedTournamentId(params.get("tournamentId"));
+  }, []);
 
   const availableSessions = useMemo(
     () =>
@@ -160,6 +202,43 @@ export default function CalculatorPage() {
     () => getSessionImportPreview(selectedSession),
     [selectedSession],
   );
+  const importedSession = useMemo(
+    () => sessions.find((session) => session.id === importedTournamentId),
+    [sessions, importedTournamentId],
+  );
+  const importedPreview = useMemo(
+    () => getSessionImportPreview(importedSession),
+    [importedSession],
+  );
+
+  useEffect(() => {
+    if (!hasHydrated || !requestedTournamentId || autoImportAttempted.current) return;
+    autoImportAttempted.current = true;
+    const session = sessions.find((item) => item.id === requestedTournamentId);
+    if (!session) {
+      setEntryImportError("Не удалось найти сохранённый турнир. Вернитесь к списку турниров и откройте его снова.");
+      return;
+    }
+    if (session.status !== "running") {
+      setEntryImportError("Этот турнир уже завершён и не может быть рассчитан повторно.");
+      return;
+    }
+    if (!session.timer.isPaused) {
+      setEntryImportError("Сначала поставьте турнир на паузу, затем откройте ICM-калькулятор.");
+      return;
+    }
+    const preview = getSessionImportPreview(session);
+    if (preview.error) {
+      setEntryImportError(preview.error);
+      return;
+    }
+    setSelectedSessionId(session.id);
+    setPlayers(preview.players);
+    setPayouts(preview.payouts);
+    setReserveForWinner(0);
+    setImportedTournamentId(session.id);
+    setEntryImportError("");
+  }, [hasHydrated, requestedTournamentId, sessions]);
 
   const totalPrizePool = useMemo(
     () => payouts.reduce((total, payout) => total + payout, 0),
@@ -183,12 +262,36 @@ export default function CalculatorPage() {
 
   const canCalculate =
     calculation.error === null && reserveIsValid && totalPrizePool > 0;
+  const importedDataIsUnchanged = Boolean(
+    importedSession &&
+      importedPreview.error === null &&
+      JSON.stringify(players) === JSON.stringify(importedPreview.players) &&
+      JSON.stringify(payouts) === JSON.stringify(importedPreview.payouts),
+  );
+  const canSettleImportedTournament = Boolean(
+    importedSession &&
+      importedSession.status === "running" &&
+      importedSession.timer.isPaused &&
+      importedDataIsUnchanged &&
+      reserveForWinner === 0 &&
+      canCalculate,
+  );
+  const confirmImportedTournamentSettlement = () => {
+    if (!importedTournamentId || !canSettleImportedTournament) return;
+    if (!settleTournamentByIcm(importedTournamentId, Date.now())) {
+      setEntryImportError("Не удалось сохранить ICM-сделку. Проверьте стеки и призовые выплаты турнира.");
+      return;
+    }
+    router.push(`/tournaments/session?id=${encodeURIComponent(importedTournamentId)}`);
+  };
 
   const importTournament = () => {
     if (importPreview.error || importPreview.players.length < 2) return;
     setPlayers(importPreview.players);
     setPayouts(importPreview.payouts);
     setReserveForWinner(0);
+    setImportedTournamentId(null);
+    setEntryImportError("");
   };
 
   const updatePlayer = (id: string, updates: Partial<IcmPlayer>) => {
@@ -263,14 +366,20 @@ export default function CalculatorPage() {
               ICM-калькулятор
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500 navy:text-slate-400">
-              Рассчитайте денежную долю каждого участника по текущим стекам и
-              распределению призовых мест. Данные можно ввести вручную или
-              загрузить из активного турнира.
+              {importedSession
+                ? `Данные турнира «${importedSession.name}» загружены автоматически. Таймер приостановлен. После расчёта можно сохранить ICM-сделку или вернуться к турниру.`
+                : "Рассчитайте денежную долю каждого участника по текущим стекам и распределению призовых мест. Данные можно ввести вручную или загрузить из активного турнира."}
             </p>
           </div>
-          <Link href="/" className={`${secondaryButtonClass} shrink-0`}>
-            На главную
-          </Link>
+          {importedTournamentId ? (
+            <Link href={`/tournaments/session?id=${encodeURIComponent(importedTournamentId)}`} className={`${secondaryButtonClass} shrink-0`}>
+              Вернуться к турниру
+            </Link>
+          ) : (
+            <Link href="/" className={`${secondaryButtonClass} shrink-0`}>
+              На главную
+            </Link>
+          )}
         </header>
 
         <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
@@ -290,7 +399,11 @@ export default function CalculatorPage() {
                 className={inputClass}
                 value={effectiveSessionId}
                 disabled={!hasHydrated || availableSessions.length === 0}
-                onChange={(event) => setSelectedSessionId(event.target.value)}
+                onChange={(event) => {
+                  setSelectedSessionId(event.target.value);
+                  setImportedTournamentId(null);
+                  setEntryImportError("");
+                }}
               >
                 {availableSessions.length === 0 ? (
                   <option value="">Нет активных турниров</option>
@@ -312,7 +425,11 @@ export default function CalculatorPage() {
               </button>
             </div>
           </div>
-          {!hasHydrated ? (
+          {entryImportError ? (
+            <p role="alert" className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 navy:bg-amber-950/30 navy:text-amber-200">
+              {entryImportError}
+            </p>
+          ) : !hasHydrated ? (
             <p className="mt-3 text-xs text-gray-500 navy:text-slate-400">
               Загружаем сохранённые турниры…
             </p>
@@ -326,7 +443,9 @@ export default function CalculatorPage() {
             </p>
           ) : (
             <p className="mt-3 text-xs text-emerald-700 navy:text-emerald-300">
-              {importPreview.players.length} игроков готовы к импорту.
+              {importedSession
+                ? `Загружено: ${importPreview.players.length} игроков. Данные можно проверить и при необходимости изменить.`
+                : `${importPreview.players.length} игроков готовы к импорту.`}
             </p>
           )}
         </section>
@@ -636,13 +755,36 @@ export default function CalculatorPage() {
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/tournaments" className={secondaryButtonClass}>
-            К турнирам
-          </Link>
+          <Link href="/tournaments" className={secondaryButtonClass}>К турнирам</Link>
           <span className="text-xs text-gray-400 navy:text-slate-500">
             Расчёт справочный; условия сделки согласуют сами участники.
           </span>
         </div>
+        {importedTournamentId && importedSession && (
+          <section
+            className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]"
+            data-testid="icm-tournament-settlement"
+          >
+            <h2 className="text-base font-bold text-gray-900 navy:text-slate-100">Завершение турнира по ICM</h2>
+            <p className="mt-1 text-sm leading-6 text-gray-500 navy:text-slate-400">
+              После подтверждения турнир будет завершён, а рассчитанные выплаты появятся в его итогах. Сохранить сделку можно только с исходными стеками и выплатами турнира, без резерва победителю.
+            </p>
+            {canSettleImportedTournament ? (
+              <button
+                type="button"
+                data-testid="icm-settle-tournament"
+                onClick={confirmImportedTournamentSettlement}
+                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e94560] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#d63853]"
+              >
+                Завершить турнир и сохранить ICM-выплаты
+              </button>
+            ) : (
+              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 navy:bg-amber-950/30 navy:text-amber-200">
+                Чтобы сохранить сделку, восстановите исходные стеки и призовые выплаты турнира и установите резерв победителю равным нулю.
+              </p>
+            )}
+          </section>
+        )}
       </main>
       <Footer />
     </div>
