@@ -211,11 +211,10 @@ export default function TournamentSessionPage({
     statsBlindRow && typeof statsBlindRow.bb === "number"
       ? statsBlindRow.bb
       : 0;
-  const averageStackInBigBlinds =
-    calculateTournamentAverageStackInBigBlinds(
-      averageStack,
-      statsBigBlind,
-    );
+  const averageStackInBigBlinds = calculateTournamentAverageStackInBigBlinds(
+    averageStack,
+    statsBigBlind,
+  );
   const averageMRatio = calculateTournamentAverageMRatio(
     averageStack,
     statsBlindRow,
