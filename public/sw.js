@@ -6,7 +6,6 @@ const CACHE_NAME = `${CACHE_PREFIX}${CACHE_SCHEMA_VERSION}-${APP_VERSION}`;
 const APP_ROUTES = [
   "/",
   "/calculator",
-  "/color-up",
   "/guide",
   "/handbook",
   "/handbook/flush",
