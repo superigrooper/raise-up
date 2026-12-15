@@ -271,13 +271,13 @@ test.describe("Статистика турнира и учёт стеков", ()
     await expect(stats).toContainText("Средний стек");
     await expect(stats).toContainText("20 000");
     await expect(stats).toContainText("Средний стек, BB");
-    await expect(
-      page.getByTestId("tournament-average-stack-bb"),
-    ).toContainText("BB");
+    await expect(page.getByTestId("tournament-average-stack-bb")).toContainText(
+      "BB",
+    );
     await expect(stats).toContainText("Средний M-ratio");
-    await expect(
-      page.getByTestId("tournament-average-m-ratio"),
-    ).not.toHaveText("—");
+    await expect(page.getByTestId("tournament-average-m-ratio")).not.toHaveText(
+      "—",
+    );
     await expect(stats).toContainText("Оплачивается мест");
     await expect(
       page.getByTestId("tournament-final-table-indicator"),
