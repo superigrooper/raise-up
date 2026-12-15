@@ -114,9 +114,7 @@ test.describe("Редактирование названия турнира", ()
 
     await nameInput.fill("Пятничный турнир");
     await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
-      await expect(
-        page.getByRole("heading", { name: "Блайнды" }),
-      ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Блайнды" })).toBeVisible();
 
     const savedName = await page.evaluate(() => {
       const serialized = localStorage.getItem("raise-up-tournaments");
@@ -167,7 +165,9 @@ test.describe("Адаптивность турнирного менеджера"
       await addPlayer.click();
 
       await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
-      await expect(page.getByRole("heading", { name: "Блайнды" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Блайнды" }),
+      ).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Настроить сетку вручную" }),
       ).toBeVisible();
