@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 interface AppDialogAction {
   label: string;
   onClick: () => void;
@@ -20,6 +22,8 @@ interface AppDialogProps {
   inputPlaceholder?: string;
   onInputChange?: (value: string) => void;
   actions?: AppDialogAction[];
+  children?: ReactNode;
+  wide?: boolean;
 }
 
 export default function AppDialog({
@@ -35,6 +39,8 @@ export default function AppDialog({
   inputPlaceholder,
   onInputChange,
   actions,
+  children,
+  wide = false,
 }: AppDialogProps) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4">
@@ -43,7 +49,7 @@ export default function AppDialog({
         aria-modal="true"
         aria-labelledby="app-dialog-title"
         aria-describedby="app-dialog-description"
-        className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl navy:border-slate-700 navy:bg-[#121224]"
+        className={`w-full ${wide ? "max-w-xl" : "max-w-md"} rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl navy:border-slate-700 navy:bg-[#121224]`}
       >
         <h2
           id="app-dialog-title"
@@ -57,6 +63,7 @@ export default function AppDialog({
         >
           {description}
         </p>
+        {children}
         {inputValue !== undefined && (
           <label className="mt-4 block text-sm font-semibold text-gray-700 navy:text-slate-200">
             {inputLabel}
