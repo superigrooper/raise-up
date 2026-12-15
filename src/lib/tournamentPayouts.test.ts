@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   calculatePayoutAmounts,
-  calculatePlayerInvestment,
-  calculatePrizePool,
   getDefaultPaidPlaces,
   getPayoutRows,
   normalizePayoutRows,
   rebalancePayoutRows,
-  type TournamentPlayer,
 } from "@/lib/tournamentPayouts";
 
 describe("tournament payout helpers", () => {
@@ -66,33 +63,6 @@ describe("tournament payout helpers", () => {
     ]);
 
     expect(rows.map((row) => row.percentage)).toEqual([60, 40]);
-  });
-
-  it("calculates a player's buy-in, multiple rebuys, and one add-on", () => {
-    const player: TournamentPlayer = {
-      id: "p1",
-      name: "Анна",
-      rebuys: 2,
-      hasAddon: true,
-    };
-    expect(
-      calculatePlayerInvestment(player, {
-        buyIn: 100,
-        rebuy: 50,
-        addon: 25,
-      }),
-    ).toBe(225);
-  });
-
-  it("totals all registered players into the prize pool", () => {
-    const players: TournamentPlayer[] = [
-      { id: "p1", name: "Анна", rebuys: 2, hasAddon: true },
-      { id: "p2", name: "Борис", rebuys: 0, hasAddon: false },
-      { id: "p3", name: "Вера", rebuys: 1, hasAddon: false },
-    ];
-    expect(
-      calculatePrizePool(players, { buyIn: 100, rebuy: 50, addon: 25 }),
-    ).toBe(475);
   });
 
   it("allocates rounding remainder to first place when the split is 100%", () => {

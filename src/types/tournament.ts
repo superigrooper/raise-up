@@ -12,21 +12,6 @@ export interface PayoutRow {
   percentage: number;
 }
 
-/** Legacy registration shape kept for compatibility with the current page. */
-export interface TournamentPlayer {
-  id: string;
-  name: string;
-  rebuys: number;
-  hasAddon: boolean;
-}
-
-/** Legacy entry prices kept for compatibility with the current page. */
-export interface EntryPrices {
-  buyIn: number;
-  rebuy: number;
-  addon: number;
-}
-
 export type TournamentStatus = "draft" | "running" | "completed";
 export type TournamentParticipantStatus = "active" | "eliminated";
 export type TournamentEntryKind = "buy-in" | "rebuy" | "addon";

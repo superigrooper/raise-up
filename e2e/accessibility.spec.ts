@@ -5,9 +5,9 @@ const axeRoutes = [
   { path: "/", label: "Главная" },
   { path: "/timer", label: "Таймер", openSettings: true },
   {
-    path: "/registration",
-    label: "Регистрация турнира",
-    openRegistration: true,
+    path: "/tournaments/new",
+    label: "Создание турнира",
+    waitForHydration: true,
   },
   { path: "/horse", label: "H.O.R.S.E." },
   { path: "/handbook", label: "Справочник", openDictionary: true },
@@ -54,7 +54,7 @@ type AxeWindow = Window & {
 const headingRoutes = [
   "/",
   "/timer",
-  "/registration",
+  "/tournaments/new",
   "/horse",
   "/handbook",
   "/guide",
@@ -233,7 +233,7 @@ test.describe("Доступность интерфейса", () => {
     for (const route of [
       "/",
       "/timer",
-      "/registration",
+      "/tournaments/new",
       "/horse",
       "/handbook",
       "/guide",
@@ -286,7 +286,7 @@ for (const theme of [
       const needsHydration =
         ("openSettings" in route && route.openSettings) ||
         ("openDictionary" in route && route.openDictionary) ||
-        ("openRegistration" in route && route.openRegistration);
+        ("waitForHydration" in route && route.waitForHydration);
 
       if (needsHydration) {
         await expect(page.locator("h1")).toHaveCount(1, {

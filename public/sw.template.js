@@ -1,6 +1,6 @@
 /* Generated from public/sw.template.js by scripts/generate-service-worker.mjs. */
 const CACHE_PREFIX = "raise-up-pwa-";
-const CACHE_SCHEMA_VERSION = "v5";
+const CACHE_SCHEMA_VERSION = "v6";
 const APP_VERSION = "__APP_VERSION__";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_SCHEMA_VERSION}-${APP_VERSION}`;
 const APP_ROUTES = __APP_ROUTES__;

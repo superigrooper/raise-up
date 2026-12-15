@@ -9,7 +9,7 @@ const inter = Inter({ subsets: ["latin", "cyrillic"] });
 export const metadata: Metadata = {
   title: "RAISE-UP",
   description:
-    "Турнирный таймер, регистрация игроков, призовой фонд, режим H.O.R.S.E. и справочник игрока.",
+    "Управление покерными турнирами, турнирный таймер, режим H.O.R.S.E. и справочник игрока.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

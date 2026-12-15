@@ -85,7 +85,7 @@ test.describe("PWA resources", () => {
 
     const worker = await serviceWorkerResponse.text();
     expect(worker).toContain("raise-up-pwa-");
-    expect(worker).toContain('const CACHE_SCHEMA_VERSION = "v5";');
+    expect(worker).toContain('const CACHE_SCHEMA_VERSION = "v6";');
     expect(worker).toMatch(/const APP_VERSION = "\d+\.\d+\.\d+";/);
     expect(worker).toMatch(
       /const CACHE_NAME = `\$\{CACHE_PREFIX\}\$\{CACHE_SCHEMA_VERSION\}-\$\{APP_VERSION\}`;/,
@@ -96,7 +96,8 @@ test.describe("PWA resources", () => {
     );
     for (const route of [
       "/timer/constructor",
-      "/registration",
+      "/tournaments",
+      "/tournaments/new",
       "/rules/holdem",
       "/rules/omaha",
       "/rules/stud",
@@ -143,12 +144,12 @@ test.describe("PWA resources", () => {
     ).toBeVisible();
     await expect(page).toHaveURL(/\/rules\/omaha$/);
 
-    // The registration tool must also be available without a previous online visit.
-    await page.goto("/registration", { waitUntil: "domcontentloaded" });
+    // The tournament setup wizard must also be available offline on first visit.
+    await page.goto("/tournaments/new", { waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("heading", { name: "Регистрация турнира" }),
+      page.getByRole("heading", { name: "Создание турнира" }),
     ).toBeVisible();
-    await expect(page).toHaveURL(/\/registration$/);
+    await expect(page).toHaveURL(/\/tournaments\/new$/);
   });
 });
 

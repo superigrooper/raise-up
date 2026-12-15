@@ -1,6 +1,6 @@
 /* Generated from public/sw.template.js by scripts/generate-service-worker.mjs. */
 const CACHE_PREFIX = "raise-up-pwa-";
-const CACHE_SCHEMA_VERSION = "v5";
+const CACHE_SCHEMA_VERSION = "v6";
 const APP_VERSION = "2.4.0";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_SCHEMA_VERSION}-${APP_VERSION}`;
 const APP_ROUTES = [
@@ -19,7 +19,6 @@ const APP_ROUTES = [
   "/handbook/three-of-a-kind",
   "/handbook/two-pair",
   "/horse",
-  "/registration",
   "/rules",
   "/rules/holdem",
   "/rules/horse",
@@ -27,6 +26,8 @@ const APP_ROUTES = [
   "/rules/stud",
   "/timer",
   "/timer/constructor",
+  "/tournaments",
+  "/tournaments/new"
 ];
 const STATIC_PREFIX = "/_next/static/";
 const REQUEST_TIMEOUT_MS = 3500;

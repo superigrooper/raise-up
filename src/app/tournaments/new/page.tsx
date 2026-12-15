@@ -3,11 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
 import NumberStepper from "@/components/NumberStepper";
 import TournamentStructureEditor from "@/components/TournamentStructureEditor";
 import { defaultPresets } from "@/db/presets";
 import { createDefaultTournamentSettings } from "@/lib/tournamentDefaults";
+import {
+  createSavedPlayerEntries,
+  createSavedPlayerId,
+  parseSavedPlayerLists,
+  SAVED_PLAYER_LISTS_STORAGE_KEY,
+  type SavedPlayerList,
+} from "@/lib/savedPlayerLists";
 import {
   ensureBreakAfterLevel,
   validateTournamentForStart,
@@ -111,6 +119,16 @@ export default function NewTournamentPage() {
   const [errors, setErrors] = useState<string[]>([]);
   const [feedback, setFeedback] = useState("");
   const [isStructureEditorOpen, setIsStructureEditorOpen] = useState(false);
+  const [savedPlayerLists, setSavedPlayerLists] = useState<SavedPlayerList[]>([]);
+  const [hasLoadedSavedPlayerLists, setHasLoadedSavedPlayerLists] = useState(false);
+  const [isSavingPlayerList, setIsSavingPlayerList] = useState(false);
+  const [newPlayerListName, setNewPlayerListName] = useState("");
+  const [activeSavedListId, setActiveSavedListId] = useState<string | null>(null);
+  const [editingSavedPlayerList, setEditingSavedPlayerList] =
+    useState<SavedPlayerList | null>(null);
+  const [savedPlayerListToDelete, setSavedPlayerListToDelete] =
+    useState<SavedPlayerList | null>(null);
+  const [playerListFeedback, setPlayerListFeedback] = useState("");
   const session = useTournamentStore((state) =>
     draftId ? state.sessions.find((item) => item.id === draftId) : undefined,
   );
@@ -144,6 +162,29 @@ export default function NewTournamentPage() {
     );
     setDraftId(id);
   }, [createDraft, hasHydrated]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(SAVED_PLAYER_LISTS_STORAGE_KEY);
+      if (saved) setSavedPlayerLists(parseSavedPlayerLists(saved));
+    } catch {
+      // Ignore damaged or unavailable storage; the tournament wizard remains usable.
+    } finally {
+      setHasLoadedSavedPlayerLists(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoadedSavedPlayerLists) return;
+    try {
+      window.localStorage.setItem(
+        SAVED_PLAYER_LISTS_STORAGE_KEY,
+        JSON.stringify(savedPlayerLists),
+      );
+    } catch {
+      // The current wizard remains usable if storage is unavailable or full.
+    }
+  }, [hasLoadedSavedPlayerLists, savedPlayerLists]);
 
   const updateSettings = useCallback(
     (updater: (current: TournamentSettings) => TournamentSettings) => {
@@ -234,6 +275,123 @@ export default function NewTournamentPage() {
     if (!name || !draftId) return;
     addDraftParticipant(draftId, name);
     setNewPlayerName("");
+  };
+
+  const saveCurrentPlayerList = () => {
+    const name = newPlayerListName.trim();
+    const entries = createSavedPlayerEntries(players.map((player) => player.name));
+    if (!name || entries.length === 0) return;
+
+    const existing = savedPlayerLists.find(
+      (list) => list.name.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"),
+    );
+    if (existing) {
+      setSavedPlayerLists((current) =>
+        current.map((list) =>
+          list.id === existing.id
+            ? { ...list, name, players: entries, updatedAt: Date.now() }
+            : list,
+        ),
+      );
+      setActiveSavedListId(existing.id);
+      setPlayerListFeedback(`Список «${name}» обновлён.`);
+    } else {
+      const id = createSavedPlayerId("player-list");
+      setSavedPlayerLists((current) => [
+        ...current,
+        { id, name, players: entries, updatedAt: Date.now() },
+      ]);
+      setActiveSavedListId(id);
+      setPlayerListFeedback(`Список «${name}» сохранён.`);
+    }
+
+    setIsSavingPlayerList(false);
+    setNewPlayerListName("");
+  };
+
+  const updateActivePlayerList = () => {
+    if (!activeSavedListId) return;
+    const entries = createSavedPlayerEntries(players.map((player) => player.name));
+    if (entries.length === 0) return;
+
+    setSavedPlayerLists((current) =>
+      current.map((list) =>
+        list.id === activeSavedListId
+          ? { ...list, players: entries, updatedAt: Date.now() }
+          : list,
+      ),
+    );
+    const activeList = savedPlayerLists.find(
+      (list) => list.id === activeSavedListId,
+    );
+    setPlayerListFeedback(
+      activeList
+        ? `Список «${activeList.name}» обновлён текущим составом.`
+        : "Список игроков обновлён.",
+    );
+  };
+
+  const loadSavedPlayerList = (list: SavedPlayerList) => {
+    if (!draftId) return;
+    players.forEach((player) => removeDraftParticipant(draftId, player.id));
+    list.players.forEach((player) => addDraftParticipant(draftId, player.name));
+    setActiveSavedListId(list.id);
+    setEditingSavedPlayerList(null);
+    setPlayerListFeedback(
+      `Загружен список «${list.name}». Текущий состав заменён.`,
+    );
+  };
+
+  const startEditingSavedPlayerList = (list: SavedPlayerList) => {
+    setEditingSavedPlayerList({
+      ...list,
+      players: list.players.map((player) => ({ ...player })),
+    });
+  };
+
+  const addPlayerToEditedList = () => {
+    setEditingSavedPlayerList((current) =>
+      current
+        ? {
+            ...current,
+            players: [
+              ...current.players,
+              { id: createSavedPlayerId(), name: "" },
+            ],
+          }
+        : current,
+    );
+  };
+
+  const saveEditedPlayerList = () => {
+    if (!editingSavedPlayerList) return;
+    const name = editingSavedPlayerList.name.trim();
+    const entries = editingSavedPlayerList.players
+      .map((player) => ({ ...player, name: player.name.trim() }))
+      .filter((player) => player.name);
+    if (!name || entries.length === 0) return;
+
+    setSavedPlayerLists((current) =>
+      current.map((list) =>
+        list.id === editingSavedPlayerList.id
+          ? { ...list, name, players: entries, updatedAt: Date.now() }
+          : list,
+      ),
+    );
+    setPlayerListFeedback(`Сохранённый список «${name}» изменён.`);
+    setEditingSavedPlayerList(null);
+  };
+
+  const deleteSavedPlayerList = (list: SavedPlayerList) => {
+    setSavedPlayerLists((current) =>
+      current.filter((item) => item.id !== list.id),
+    );
+    if (activeSavedListId === list.id) setActiveSavedListId(null);
+    if (editingSavedPlayerList?.id === list.id) {
+      setEditingSavedPlayerList(null);
+    }
+    setPlayerListFeedback(`Список «${list.name}» удалён.`);
+    setSavedPlayerListToDelete(null);
   };
 
   const chooseStandardStructure = (presetId: string) => {
@@ -579,6 +737,248 @@ export default function NewTournamentPage() {
                 </p>
               )}
             </div>
+            <section
+              aria-label="Сохранённые списки игроков"
+              data-testid="saved-player-lists"
+              className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-800"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="font-bold text-gray-900 navy:text-slate-100">
+                    Сохранённые списки игроков
+                  </h3>
+                  <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                    Сохраняются только имена. Список можно загрузить в новый турнир и изменить.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={players.every((player) => !player.name.trim())}
+                    onClick={() => {
+                      setIsSavingPlayerList((current) => !current);
+                      setNewPlayerListName("");
+                      setPlayerListFeedback("");
+                    }}
+                    className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:text-slate-200"
+                  >
+                    Сохранить список игроков
+                  </button>
+                  {activeSavedListId && (
+                    <button
+                      type="button"
+                      disabled={players.every((player) => !player.name.trim())}
+                      onClick={updateActivePlayerList}
+                      className="min-h-10 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-200"
+                    >
+                      Обновить список
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {isSavingPlayerList && (
+                <form
+                  className="mt-3 flex flex-col gap-2 rounded-xl bg-gray-50 p-3 navy:bg-slate-900 sm:flex-row"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    saveCurrentPlayerList();
+                  }}
+                >
+                  <input
+                    className={fieldClass}
+                    value={newPlayerListName}
+                    onChange={(event) => setNewPlayerListName(event.target.value)}
+                    aria-label="Название списка игроков"
+                    placeholder="Например, Пятничная игра"
+                    maxLength={60}
+                  />
+                  <button
+                    type="submit"
+                    disabled={
+                      !newPlayerListName.trim() ||
+                      players.every((player) => !player.name.trim())
+                    }
+                    className="min-h-10 rounded-lg bg-[#e94560] px-4 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Сохранить список
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsSavingPlayerList(false)}
+                    className="min-h-10 rounded-lg border border-gray-300 px-4 py-2 text-xs font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                  >
+                    Отмена
+                  </button>
+                </form>
+              )}
+
+              {playerListFeedback && (
+                <p
+                  role="status"
+                  className="mt-3 text-xs font-semibold text-emerald-700 navy:text-emerald-300"
+                >
+                  {playerListFeedback}
+                </p>
+              )}
+
+              {savedPlayerLists.length > 0 ? (
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {savedPlayerLists.map((list) => (
+                    <article
+                      key={list.id}
+                      data-testid="saved-player-list-card"
+                      className="min-w-0 rounded-xl border border-gray-200 bg-gray-50/70 p-3 navy:border-slate-700 navy:bg-slate-900/60"
+                    >
+                      <div className="min-w-0">
+                        <h4 className="truncate text-sm font-bold text-gray-900 navy:text-slate-100">
+                          {list.name}
+                        </h4>
+                        <p className="mt-1 break-words text-xs text-gray-500 navy:text-slate-400">
+                          {list.players.map((player) => player.name).join(" · ")}
+                        </p>
+                        {activeSavedListId === list.id && (
+                          <p className="mt-1 text-[10px] font-bold text-emerald-700 navy:text-emerald-300">
+                            Текущий список
+                          </p>
+                        )}
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          aria-label={`Загрузить «${list.name}»`}
+                          onClick={() => loadSavedPlayerList(list)}
+                          className="min-h-9 rounded-lg bg-gray-900 px-3 py-2 text-[11px] font-bold text-white hover:bg-gray-700 navy:bg-slate-700 navy:hover:bg-slate-600"
+                        >
+                          Загрузить
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Редактировать «${list.name}»`}
+                          onClick={() => startEditingSavedPlayerList(list)}
+                          className="min-h-9 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                        >
+                          Изменить
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Удалить «${list.name}»`}
+                          onClick={() => setSavedPlayerListToDelete(list)}
+                          className="min-h-9 rounded-lg border border-red-200 px-3 py-2 text-[11px] font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
+                        >
+                          Удалить
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 rounded-xl bg-gray-50 px-3 py-4 text-center text-xs text-gray-500 navy:bg-slate-900 navy:text-slate-400">
+                  Пока нет сохранённых списков игроков.
+                </p>
+              )}
+
+              {editingSavedPlayerList && (
+                <section
+                  data-testid="saved-player-list-editor"
+                  className="mt-4 rounded-xl border border-[#e94560]/40 bg-[#e94560]/5 p-3"
+                >
+                  <h4 className="text-sm font-bold text-gray-900 navy:text-slate-100">
+                    Редактирование списка
+                  </h4>
+                  <label className="mt-3 block">
+                    <span className={labelClass}>Название списка</span>
+                    <input
+                      className={fieldClass}
+                      value={editingSavedPlayerList.name}
+                      onChange={(event) =>
+                        setEditingSavedPlayerList((current) =>
+                          current ? { ...current, name: event.target.value } : current,
+                        )
+                      }
+                      aria-label="Название списка игроков для редактирования"
+                      maxLength={60}
+                    />
+                  </label>
+                  <div className="mt-3 divide-y divide-gray-200 navy:divide-slate-700">
+                    {editingSavedPlayerList.players.map((player, index) => (
+                      <div key={player.id} className="flex items-center gap-2 py-2">
+                        <input
+                          className={fieldClass}
+                          value={player.name}
+                          onChange={(event) =>
+                            setEditingSavedPlayerList((current) =>
+                              current
+                                ? {
+                                    ...current,
+                                    players: current.players.map((entry) =>
+                                      entry.id === player.id
+                                        ? { ...entry, name: event.target.value }
+                                        : entry,
+                                    ),
+                                  }
+                                : current,
+                            )
+                          }
+                          aria-label={`Имя игрока в списке ${index + 1}`}
+                        />
+                        <button
+                          type="button"
+                          disabled={editingSavedPlayerList.players.length <= 1}
+                          aria-label={`Удалить игрока ${index + 1} из редактируемого списка`}
+                          onClick={() =>
+                            setEditingSavedPlayerList((current) =>
+                              current
+                                ? {
+                                    ...current,
+                                    players: current.players.filter(
+                                      (entry) => entry.id !== player.id,
+                                    ),
+                                  }
+                                : current,
+                            )
+                          }
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-gray-200 text-gray-500 hover:border-red-300 hover:text-red-600 disabled:opacity-30 navy:border-slate-700"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex flex-wrap justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={addPlayerToEditedList}
+                      className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                    >
+                      + Добавить игрока в список
+                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingSavedPlayerList(null)}
+                        className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                      >
+                        Отмена
+                      </button>
+                      <button
+                        type="button"
+                        disabled={
+                          !editingSavedPlayerList.name.trim() ||
+                          editingSavedPlayerList.players.every(
+                            (player) => !player.name.trim(),
+                          )
+                        }
+                        onClick={saveEditedPlayerList}
+                        className="min-h-10 rounded-lg bg-[#e94560] px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Сохранить изменения
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              )}
+            </section>
           </section>
         )}
 
@@ -1486,6 +1886,16 @@ export default function NewTournamentPage() {
         </footer>
         <Footer />
       </main>
+      {savedPlayerListToDelete && (
+        <AppDialog
+          title={`Удалить список «${savedPlayerListToDelete.name}»?`}
+          description="Список будет удалён из локального хранилища браузера. Это не повлияет на уже созданные турниры."
+          confirmLabel="Удалить"
+          danger
+          onCancel={() => setSavedPlayerListToDelete(null)}
+          onConfirm={() => deleteSavedPlayerList(savedPlayerListToDelete)}
+        />
+      )}
     </div>
   );
 }

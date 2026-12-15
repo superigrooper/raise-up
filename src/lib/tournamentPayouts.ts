@@ -1,16 +1,6 @@
-import type {
-  EntryPrices,
-  PayoutProfileId,
-  PayoutRow,
-  TournamentPlayer,
-} from "@/types/tournament";
+import type { PayoutProfileId, PayoutRow } from "@/types/tournament";
 
-export type {
-  EntryPrices,
-  PayoutProfileId,
-  PayoutRow,
-  TournamentPlayer,
-} from "@/types/tournament";
+export type { PayoutProfileId, PayoutRow } from "@/types/tournament";
 
 export const payoutProfiles: Array<{
   id: Exclude<PayoutProfileId, "custom">;
@@ -211,27 +201,6 @@ export function rebalancePayoutRows(
         ? fixedPercentage
         : redistributed[redistributedIndex++],
   }));
-}
-
-export function calculatePlayerInvestment(
-  player: TournamentPlayer,
-  prices: EntryPrices,
-): number {
-  return (
-    Math.max(0, prices.buyIn) +
-    Math.max(0, player.rebuys) * Math.max(0, prices.rebuy) +
-    (player.hasAddon ? Math.max(0, prices.addon) : 0)
-  );
-}
-
-export function calculatePrizePool(
-  players: TournamentPlayer[],
-  prices: EntryPrices,
-): number {
-  return players.reduce(
-    (total, player) => total + calculatePlayerInvestment(player, prices),
-    0,
-  );
 }
 
 export function calculatePayoutAmounts(
