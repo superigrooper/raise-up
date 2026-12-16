@@ -249,6 +249,11 @@ test.describe("Адаптивность турнирного менеджера"
       await page.setViewportSize({ width, height: 900 });
       await createTournament(page, 3, 3, 1);
 
+      await expect(page.getByTestId("tournament-session-status")).toContainText(
+        "Турнир идёт",
+      );
+      await expect(page.getByTestId("back-to-list-link")).toBeVisible();
+
       const timer = page.getByTestId("timer-card");
       const sidebar = page.getByTestId("tournament-management-sidebar");
       await expect(sidebar).toBeVisible();

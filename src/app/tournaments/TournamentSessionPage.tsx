@@ -209,8 +209,8 @@ export default function TournamentSessionPage({
 
   if (!hasHydrated) {
     return (
-      <main className={`min-h-[70vh] p-5 md:p-8 ${getThemeClass(theme)}`}>
-        <p className="mx-auto max-w-5xl text-sm text-gray-500 navy:text-slate-400">
+      <main className={`min-h-[70vh] bg-[var(--ru-color-app-bg)] p-5 md:p-8 ${getThemeClass(theme)}`}>
+        <p className="mx-auto max-w-5xl text-sm text-[var(--ru-color-text-muted)] ">
           Загружаем турнир…
         </p>
       </main>
@@ -221,7 +221,7 @@ export default function TournamentSessionPage({
     return (
       <main className={`min-h-[70vh] p-5 md:p-8 ${getThemeClass(theme)}`}>
         <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-4">
-          <p className="text-sm text-gray-600 navy:text-slate-300">
+          <p className="text-sm text-[var(--ru-color-text-muted)] ">
             Турнир не найден или был удалён.
           </p>
           <div className="flex justify-end">
@@ -408,9 +408,9 @@ export default function TournamentSessionPage({
     : "Дополнительные фишки не предусмотрены";
 
   const fieldClass =
-    "min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100";
+    "min-w-0 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-sm text-[var(--ru-color-text)] outline-none focus:border-[var(--ru-color-focus)]";
   const panelClass =
-    "rounded-2xl border border-gray-200 bg-white p-4 shadow-sm navy:border-slate-800 navy:bg-[#121224]";
+    "rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4";
   const tvPanelClass = panelClass.replace(
     "p-4",
     "p-[clamp(0.5rem,0.55vw,1rem)]",
@@ -471,7 +471,7 @@ export default function TournamentSessionPage({
     <div
       ref={timerPageRef}
       data-testid="tournament-page"
-      className={`${isTvMode ? "flex h-dvh w-full min-h-0 min-w-0 flex-col overflow-hidden p-2 md:p-3" : "min-h-[calc(100dvh-4rem)] w-full px-3 py-4 md:px-5 md:py-6"} ${getThemeClass(theme)}`}
+      className={`${isTvMode ? "flex h-dvh w-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--ru-color-app-bg)] p-2 md:p-3" : "min-h-[calc(100dvh-4rem)] w-full bg-[var(--ru-color-app-bg)] px-3 py-6 font-sans transition-colors duration-200 md:px-6 md:py-7"} ${getThemeClass(theme)}`}
     >
       <main
         className={
@@ -483,19 +483,33 @@ export default function TournamentSessionPage({
         {!isTvMode && (
           <header
             data-testid="tournament-page-header"
-            className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-4 border-b border-[var(--ru-color-border)] pb-5 sm:flex-row sm:items-end sm:justify-between"
           >
             <div className="min-w-0">
-              <h1 className="truncate text-base font-black text-gray-900 navy:text-slate-100 sm:text-xl">
-                {session.name}
-              </h1>
-              <p className="text-xs text-gray-500 navy:text-slate-400">
-                {session.status === "running"
-                  ? session.timer.isPaused
-                    ? "Турнир на паузе"
-                    : "Турнир идёт"
-                  : "Турнир завершён"}
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ru-color-text-subtle)]">
+                Турнирный менеджер
               </p>
+              <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 className="min-w-0 truncate text-2xl font-semibold tracking-[-0.03em] text-[var(--ru-color-text)] sm:text-[28px]">
+                  {session.name}
+                </h1>
+                <span
+                  data-testid="tournament-session-status"
+                  className={`inline-flex min-h-6 items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                    session.status === "running"
+                      ? session.timer.isPaused
+                        ? "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-warning)]/10 text-[var(--ru-color-warning)]"
+                        : "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-success)]/10 text-[var(--ru-color-success)]"
+                      : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]"
+                  }`}
+                >
+                  {session.status === "running"
+                    ? session.timer.isPaused
+                      ? "На паузе"
+                      : "Турнир идёт"
+                    : "Турнир завершён"}
+                </span>
+              </div>
             </div>
             <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
               <BackToListLink href="/tournaments" label="К списку турниров" />
@@ -505,7 +519,7 @@ export default function TournamentSessionPage({
                 title="Открыть полноэкранный режим для телевизора"
                 data-testid="tournament-tv-mode-toggle"
                 onClick={enterTvMode}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-gray-300 bg-gray-100 px-3 py-2.5 text-xs font-bold text-gray-700 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-200 navy:hover:text-violet-300 sm:px-4 sm:text-sm"
+                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] sm:px-4 sm:text-sm"
               >
                 ТВ-режим
               </button>
@@ -513,7 +527,7 @@ export default function TournamentSessionPage({
                 <button
                   type="button"
                   onClick={finish}
-                  className="min-h-11 rounded-xl border border-red-300 px-3 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300 sm:px-4 sm:text-sm"
+                  className="min-h-11 rounded-lg border border-[var(--ru-color-danger)]/40 bg-[var(--ru-color-danger)]/5 px-3 py-2.5 text-xs font-semibold text-[var(--ru-color-danger)] transition-colors hover:bg-[var(--ru-color-danger)]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] sm:px-4 sm:text-sm"
                 >
                   Завершить турнир
                 </button>
@@ -532,7 +546,7 @@ export default function TournamentSessionPage({
           <section
             data-testid="timer-card"
             data-tv-mode={isTvMode ? "true" : "false"}
-            className={`flex w-full min-w-0 flex-col items-center rounded-xl border border-gray-200 bg-white p-5 shadow-lg transition-all duration-300 navy:border-slate-800 navy:bg-[#121224] ${isTvMode ? "h-full min-h-0 flex-1 justify-between overflow-hidden p-[clamp(0.75rem,0.8vw,2rem)]" : "sm:p-6 2xl:min-h-[650px] 2xl:justify-between 2xl:p-8"}`}
+            className={`flex w-full min-w-0 flex-col items-center rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-5 transition-colors duration-200 ${isTvMode ? "h-full min-h-0 flex-1 justify-between overflow-hidden p-[clamp(0.75rem,0.8vw,2rem)]" : "sm:p-6 2xl:min-h-[650px] 2xl:justify-between 2xl:p-8"}`}
           >
             <div
               className={`mb-3 flex w-full flex-col items-center gap-2 ${
@@ -542,7 +556,7 @@ export default function TournamentSessionPage({
               }`}
             >
               <div
-                className={`max-w-full truncate text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500 2xl:text-left ${
+                className={`max-w-full truncate text-xs font-semibold tracking-wide text-[var(--ru-color-text-muted)]  2xl:text-left ${
                   isTvMode ? "text-sm sm:text-base" : "hidden"
                 }`}
               >
@@ -565,7 +579,7 @@ export default function TournamentSessionPage({
                     aria-label="Выйти из ТВ-режима"
                     title="Вернуться к управлению турниром"
                     onClick={exitTvMode}
-                    className="inline-flex shrink-0 items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-violet-300 sm:px-4"
+                    className="inline-flex shrink-0 items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]     sm:px-4"
                   >
                     Выйти из ТВ-режима
                   </button>
@@ -575,7 +589,7 @@ export default function TournamentSessionPage({
 
             <div
               data-testid="timer-level"
-              className={`shrink-0 text-center text-sm font-bold uppercase tracking-widest text-gray-400 navy:text-slate-500 ${isTvMode ? "text-lg sm:text-xl lg:text-2xl" : ""}`}
+              className={`shrink-0 text-center text-sm font-bold uppercase tracking-widest text-[var(--ru-color-text-subtle)]  ${isTvMode ? "text-lg sm:text-xl lg:text-2xl" : ""}`}
             >
               {currentRow
                 ? currentRow.isBreak
@@ -598,7 +612,7 @@ export default function TournamentSessionPage({
                 }`}
               >
                 <span
-                  className={`font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 ${
+                  className={`font-bold uppercase tracking-[0.16em] text-[var(--ru-color-text-muted)]  ${
                     isTvMode
                       ? "text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)]"
                       : "text-sm"
@@ -607,7 +621,7 @@ export default function TournamentSessionPage({
                   Малый блайнд
                 </span>
                 <span
-                  className={`mt-2 font-black leading-none tracking-tight text-gray-900 navy:text-slate-100 ${
+                  className={`mt-2 font-black leading-none tracking-tight text-[var(--ru-color-text)]  ${
                     isTvMode
                       ? "text-[clamp(2.5rem,min(5.5vw,12vh),14rem)]"
                       : "text-[clamp(3.5rem,4vw,6.5rem)]"
@@ -621,7 +635,7 @@ export default function TournamentSessionPage({
 
               <div className="flex min-w-0 flex-col items-center justify-center text-center">
                 <div
-                  className={`my-4 text-center text-4xl font-extrabold leading-tight tracking-tight text-gray-900 navy:text-slate-100 sm:text-5xl ${
+                  className={`my-4 text-center text-4xl font-extrabold leading-tight tracking-tight text-[var(--ru-color-text)]  sm:text-5xl ${
                     isTvMode ? "hidden" : "2xl:hidden"
                   }`}
                 >
@@ -633,7 +647,7 @@ export default function TournamentSessionPage({
                 </div>
 
                 <div className="mb-6 flex min-h-6 flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-base font-semibold 2xl:mb-3">
-                  <span className="text-yellow-600 navy:text-amber-500 2xl:text-lg">
+                  <span className="text-[var(--ru-color-warning)] 2xl:text-lg">
                     {currentRow
                       ? currentRow.isBreak
                         ? `Длительность: ${currentRow.duration} мин`
@@ -646,7 +660,7 @@ export default function TournamentSessionPage({
 
                 <div
                   data-testid="timer-clock"
-                  className={`w-[6ch] shrink-0 select-none whitespace-nowrap text-center font-mono tabular-nums font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] ${
+                  className={`w-[6ch] shrink-0 select-none whitespace-nowrap text-center font-mono tabular-nums font-black leading-none text-[var(--ru-color-accent)] ${
                     isTvMode
                       ? "text-[clamp(4rem,min(7vw,15vh),36rem)] tracking-[0.02em]"
                       : "mb-6 text-7xl md:text-8xl 2xl:mb-0 2xl:text-[clamp(6rem,7vw,10rem)]"
@@ -663,7 +677,7 @@ export default function TournamentSessionPage({
                 }`}
               >
                 <span
-                  className={`font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 ${
+                  className={`font-bold uppercase tracking-[0.16em] text-[var(--ru-color-text-muted)]  ${
                     isTvMode
                       ? "text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)]"
                       : "text-sm"
@@ -672,7 +686,7 @@ export default function TournamentSessionPage({
                   Большой блайнд
                 </span>
                 <span
-                  className={`mt-2 font-black leading-none tracking-tight text-gray-900 navy:text-slate-100 ${
+                  className={`mt-2 font-black leading-none tracking-tight text-[var(--ru-color-text)]  ${
                     isTvMode
                       ? "text-[clamp(2.5rem,min(5.5vw,12vh),14rem)]"
                       : "text-[clamp(3.5rem,4vw,6.5rem)]"
@@ -687,14 +701,14 @@ export default function TournamentSessionPage({
 
             <div
               data-testid="timer-next-level"
-              className={`mb-5 w-full space-y-3 border-t border-gray-200 pt-5 text-sm text-gray-500 transition-all navy:border-slate-900/60 navy:text-slate-400 ${
+              className={`mb-5 w-full space-y-3 border-t border-[var(--ru-color-border)] pt-5 text-sm text-[var(--ru-color-text-muted)] transition-all   ${
                 isTvMode
                   ? "mt-3 max-w-6xl shrink-0 pt-3 text-base sm:mt-4 sm:pt-4 sm:text-lg min-[1920px]:max-w-none"
                   : "mt-8 max-w-3xl 2xl:mt-5 2xl:max-w-none"
               }`}
             >
               <div
-                className={`flex gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3 navy:border-slate-900/30 navy:bg-[#0b0b14]/40 ${
+                className={`flex gap-3 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-3  /40 ${
                   isTvMode
                     ? "flex-col items-center justify-center py-4 text-center sm:py-5"
                     : "items-center justify-between"
@@ -710,7 +724,7 @@ export default function TournamentSessionPage({
                   Следующий уровень:
                 </span>
                 <span
-                  className={`text-right font-extrabold text-gray-900 transition-all navy:text-slate-200 ${
+                  className={`text-right font-extrabold text-[var(--ru-color-text)] transition-all  ${
                     isTvMode
                       ? "text-[clamp(1.75rem,min(2.5vw,3.5vh),4.5rem)]"
                       : "text-2xl sm:text-3xl"
@@ -730,7 +744,7 @@ export default function TournamentSessionPage({
                   className={`rounded-xl border p-3 sm:p-4 ${
                     availability.canRebuy
                       ? "border-emerald-200 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-300"
-                      : "border-gray-200 bg-gray-50 text-gray-600 navy:border-slate-800 navy:bg-slate-900/60 navy:text-slate-400"
+                      : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]  /60 "
                   }`}
                 >
                   <p
@@ -752,7 +766,7 @@ export default function TournamentSessionPage({
                       ? "border-emerald-200 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-300"
                       : addonIsUpcoming
                         ? "border-amber-200 bg-amber-50 text-amber-800 navy:border-amber-900 navy:bg-amber-950/30 navy:text-amber-300"
-                        : "border-gray-200 bg-gray-50 text-gray-600 navy:border-slate-800 navy:bg-slate-900/60 navy:text-slate-400"
+                        : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]  /60 "
                   }`}
                 >
                   <p
@@ -778,7 +792,7 @@ export default function TournamentSessionPage({
                 aria-label="Предыдущий уровень"
                 disabled={session.status !== "running" || !previousRow}
                 onClick={() => previousTournamentRow(session.id)}
-                className="min-w-0 flex-1 whitespace-nowrap rounded-xl bg-gray-300 px-1 py-4 text-xs font-bold uppercase tracking-wider text-gray-800 shadow-md transition-colors hover:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-[#521929] navy:text-slate-200 navy:hover:bg-[#6e2137] md:text-sm"
+                className="min-h-12 min-w-0 flex-1 whitespace-nowrap rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-1 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] disabled:cursor-not-allowed disabled:opacity-40 md:text-sm"
               >
                 Пред. Ур.
               </button>
@@ -790,10 +804,10 @@ export default function TournamentSessionPage({
                     : pauseTournament(session.id)
                 }
                 disabled={session.status !== "running"}
-                className={`min-w-0 flex-1 rounded-xl px-1 py-4 text-sm font-bold uppercase tracking-wider text-white shadow-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:text-base ${
+                className={`min-h-12 min-w-0 flex-1 rounded-lg px-1 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] ${
                   session.timer.isPaused
-                    ? "bg-emerald-600 hover:bg-emerald-500"
-                    : "bg-amber-600 hover:bg-amber-500"
+                    ? "bg-[var(--ru-color-success)] hover:brightness-95 navy:text-[#111827]"
+                    : "bg-[var(--ru-color-warning)] hover:brightness-95 navy:text-[#111827]"
                 }`}
               >
                 {session.timer.isPaused ? "Старт" : "Пауза"}
@@ -803,7 +817,7 @@ export default function TournamentSessionPage({
                 aria-label="Следующий уровень"
                 disabled={session.status !== "running" || !nextRow}
                 onClick={() => advanceTournamentRow(session.id)}
-                className="min-w-0 flex-1 rounded-xl bg-gray-300 px-1 py-4 text-xs font-bold uppercase tracking-wider text-gray-800 shadow-md transition-colors hover:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-[#521929] navy:text-slate-200 navy:hover:bg-[#6e2137] md:text-sm"
+                className="min-h-12 min-w-0 flex-1 whitespace-nowrap rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-1 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] disabled:cursor-not-allowed disabled:opacity-40 md:text-sm"
               >
                 След. Ур.
               </button>
@@ -827,18 +841,18 @@ export default function TournamentSessionPage({
               }
             >
               <div className={isTvMode ? tvPanelClass : panelClass}>
-                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)] ">
                   Призовой фонд
                 </p>
-                <p className="mt-1 break-words text-xl font-black text-gray-900 navy:text-slate-100">
+                <p className="mt-1 break-words text-xl font-black text-[var(--ru-color-text)] ">
                   {formatNumber(exactPrizePool)}
                 </p>
               </div>
               <div className={isTvMode ? tvPanelClass : panelClass}>
-                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)] ">
                   Осталось игроков
                 </p>
-                <p className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
+                <p className="mt-1 text-xl font-black text-[var(--ru-color-text)] ">
                   {activePlayers.length}/{session.participants.length}
                 </p>
               </div>
@@ -846,17 +860,17 @@ export default function TournamentSessionPage({
                 data-testid="tournament-average-stack"
                 className={isTvMode ? tvPanelClass : panelClass}
               >
-                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)] ">
                   Средний стек
                 </p>
-                <p className="mt-1 text-lg font-black text-gray-900 navy:text-slate-100">
+                <p className="mt-1 text-lg font-black text-[var(--ru-color-text)] ">
                   {averageStack === null
                     ? "—"
                     : `${formatNumber(averageStack)} фишек`}
                 </p>
                 <p
                   data-testid="tournament-average-stack-bb"
-                  className="mt-0.5 text-sm font-bold text-gray-600 navy:text-slate-300"
+                  className="mt-0.5 text-sm font-bold text-[var(--ru-color-text-muted)] "
                 >
                   {averageStackInBigBlinds === null
                     ? "—"
@@ -870,16 +884,16 @@ export default function TournamentSessionPage({
                 <p className="text-[11px] font-bold opacity-75">Среднее M</p>
                 <p
                   data-testid="tournament-average-m-ratio"
-                  className={`mt-1 text-xl font-black tabular-nums ${averageMZone ? mZoneTextColors[averageMZone] : "text-gray-900 navy:text-slate-100"}`}
+                  className={`mt-1 text-xl font-black tabular-nums ${averageMZone ? mZoneTextColors[averageMZone] : "text-[var(--ru-color-text)] "}`}
                 >
                   {averageMRatio === null ? "—" : formatNumber(averageMRatio)}
                 </p>
               </div>
               <div className={isTvMode ? tvPanelClass : panelClass}>
-                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)] ">
                   Фишек в турнире
                 </p>
-                <p className="mt-1 text-xl font-black text-gray-900 navy:text-slate-100">
+                <p className="mt-1 text-xl font-black text-[var(--ru-color-text)] ">
                   {formatNumber(totalChips)}
                 </p>
               </div>
@@ -888,10 +902,10 @@ export default function TournamentSessionPage({
                 data-testid="tournament-stage-stat"
                 className={`${isTvMode ? tvPanelClass : panelClass} ${isBubble ? "border-rose-300 bg-rose-50 navy:border-rose-900 navy:bg-rose-950/30" : isInTheMoney ? "border-emerald-300 bg-emerald-50 navy:border-emerald-900 navy:bg-emerald-950/30" : ""}`}
               >
-                <p className="text-[11px] text-gray-500 navy:text-slate-400">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)] ">
                   Стадия турнира
                 </p>
-                <p className="mt-1 text-base font-black text-gray-900 navy:text-slate-100">
+                <p className="mt-1 text-base font-black text-[var(--ru-color-text)] ">
                   {tournamentStageLabel}
                 </p>
                 {isFinalTable && (
@@ -909,11 +923,11 @@ export default function TournamentSessionPage({
               data-testid="tournament-payouts-panel"
               className={isTvMode ? tvPanelClass : panelClass}
             >
-              <h2 className="font-bold text-gray-900 navy:text-slate-100">
+              <h2 className="font-bold text-[var(--ru-color-text)] ">
                 Призовые места
               </h2>
               <div
-                className={`mt-2 divide-y divide-gray-100 navy:divide-slate-800 ${isTvMode ? "grid grid-cols-2 gap-x-4" : ""}`}
+                className={`mt-2 divide-y divide-[var(--ru-color-border)] navy:divide-slate-800 ${isTvMode ? "grid grid-cols-2 gap-x-4" : ""}`}
               >
                 {session.settings.payouts.rows.map((row, index) => (
                   <div
@@ -937,7 +951,7 @@ export default function TournamentSessionPage({
 
             {availability.canRegisterLate && (
               <section className={panelClass}>
-                <h2 className="font-bold text-gray-900 navy:text-slate-100">
+                <h2 className="font-bold text-[var(--ru-color-text)] ">
                   Поздняя регистрация
                 </h2>
                 <form
@@ -974,16 +988,16 @@ export default function TournamentSessionPage({
               }
             >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-bold text-gray-900 navy:text-slate-100">
+                <h2 className="font-bold text-[var(--ru-color-text)] ">
                   Участники
                 </h2>
-                <span className="text-xs text-gray-500 navy:text-slate-400">
+                <span className="text-xs text-[var(--ru-color-text-muted)] ">
                   {session.participants.length} зарегистрировано
                 </span>
               </div>
               <div
                 data-testid="tournament-participants-list"
-                className={`mt-2 min-w-0 divide-y divide-gray-100 overflow-y-auto navy:divide-slate-800 ${isTvMode ? "min-h-0 flex-1" : "max-h-[42vh]"}`}
+                className={`mt-2 min-w-0 divide-y divide-[var(--ru-color-border)] overflow-y-auto navy:divide-slate-800 ${isTvMode ? "min-h-0 flex-1" : "max-h-[42vh]"}`}
               >
                 {sortedParticipants.map((player) => {
                   const rebuyCount = getParticipantRebuyCount(player);
@@ -1055,15 +1069,15 @@ export default function TournamentSessionPage({
                         }
                       >
                         <span
-                          className={`min-w-0 truncate font-semibold text-gray-900 navy:text-slate-100 ${isTvMode ? "text-[clamp(0.8rem,min(0.9vw,1.2vh),1.15rem)]" : "text-sm"}`}
+                          className={`min-w-0 truncate font-semibold text-[var(--ru-color-text)]  ${isTvMode ? "text-[clamp(0.8rem,min(0.9vw,1.2vh),1.15rem)]" : "text-sm"}`}
                         >
                           {player.name}
                         </span>
                         <span
-                          className={`rounded-full px-2 py-0.5 font-bold ${isTvMode ? "text-[clamp(0.6rem,min(0.7vw,0.9vh),0.85rem)]" : "text-[10px]"} ${
+                          className={`rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 py-0.5 font-semibold ${isTvMode ? "text-[clamp(0.6rem,min(0.7vw,0.9vh),0.85rem)]" : "text-[10px]"} ${
                             isInPlay || isWinner
                               ? "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300"
-                              : "bg-gray-100 text-gray-500 navy:bg-slate-800 navy:text-slate-400"
+                              : "bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)] navy:bg-slate-800 "
                           }`}
                         >
                           {participantStatusLabel}
@@ -1079,8 +1093,8 @@ export default function TournamentSessionPage({
                         <p
                           className={
                             isTvMode
-                              ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)] text-gray-500 navy:text-slate-400"
-                              : "text-[11px] text-gray-500 navy:text-slate-400"
+                              ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)] text-[var(--ru-color-text-muted)] "
+                              : "text-[11px] text-[var(--ru-color-text-muted)] "
                           }
                         >
                           Ребаи: {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
@@ -1089,8 +1103,8 @@ export default function TournamentSessionPage({
                           <span
                             className={
                               isTvMode
-                                ? "text-[clamp(0.7rem,min(0.8vw,1.05vh),1rem)] text-gray-600 navy:text-slate-300"
-                                : "text-xs text-gray-600 navy:text-slate-300"
+                                ? "text-[clamp(0.7rem,min(0.8vw,1.05vh),1rem)] text-[var(--ru-color-text-muted)] "
+                                : "text-xs text-[var(--ru-color-text-muted)] "
                             }
                           >
                             Стек:{" "}
@@ -1163,7 +1177,7 @@ export default function TournamentSessionPage({
                                     setEditingStackParticipantId(null);
                                     setStackDraft("");
                                   }}
-                                  className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                                  className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text-muted)]  "
                                 >
                                   Отмена
                                 </button>
@@ -1180,7 +1194,7 @@ export default function TournamentSessionPage({
                                       : "",
                                   );
                                 }}
-                                className="min-h-9 rounded-lg border border-gray-300 px-3 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                                className="min-h-9 rounded-lg border border-[var(--ru-color-border)] px-3 py-1.5 text-[11px] font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]  "
                               >
                                 {typeof player.currentStack === "number"
                                   ? "Изменить стек"
@@ -1216,7 +1230,7 @@ export default function TournamentSessionPage({
                                   : "Ребай недоступен.",
                               )
                             }
-                            className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                            className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]  "
                           >
                             + Ребай
                           </button>
@@ -1231,7 +1245,7 @@ export default function TournamentSessionPage({
                                   : "Аддон недоступен.",
                               )
                             }
-                            className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                            className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]  "
                           >
                             + Аддон
                           </button>
@@ -1256,7 +1270,7 @@ export default function TournamentSessionPage({
                               onClick={() =>
                                 reinstateParticipant(session.id, player.id)
                               }
-                              className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                              className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text-muted)]  "
                             >
                               Вернуть
                             </button>
@@ -1283,10 +1297,10 @@ export default function TournamentSessionPage({
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-black text-gray-900 navy:text-slate-100">
+                <h2 className="text-lg font-black text-[var(--ru-color-text)] ">
                   Итоги турнира
                 </h2>
-                <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                <p className="mt-1 text-xs text-[var(--ru-color-text-muted)] ">
                   Призовой фонд: {formatNumber(exactPrizePool)}
                 </p>
                 {session.icmSettlement && (
@@ -1313,7 +1327,7 @@ export default function TournamentSessionPage({
                       getTournamentResultsFilename(session.name),
                     );
                   }}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 transition hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                  className="inline-flex min-h-10 items-center rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text)] transition hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]  "
                 >
                   Скачать CSV
                 </button>
@@ -1333,7 +1347,7 @@ export default function TournamentSessionPage({
               </div>
             </div>
 
-            <div className="mt-4 divide-y divide-gray-100 navy:divide-slate-800">
+            <div className="mt-4 divide-y divide-[var(--ru-color-border)] navy:divide-slate-800">
               {resultParticipants.map((player) => {
                 const investment = player.entries.reduce(
                   (total, entry) => total + entry.amount,
@@ -1354,7 +1368,7 @@ export default function TournamentSessionPage({
                     data-testid="tournament-result-row"
                     className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-2 py-3"
                   >
-                    <span className="text-xs font-bold text-gray-500 navy:text-slate-400">
+                    <span className="text-xs font-bold text-[var(--ru-color-text-muted)] ">
                       {hasIcmPayout
                         ? "ICM"
                         : player.finishPlace === null
@@ -1362,10 +1376,10 @@ export default function TournamentSessionPage({
                           : `${player.finishPlace} место`}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-gray-900 navy:text-slate-100">
+                      <p className="truncate text-sm font-bold text-[var(--ru-color-text)] ">
                         {player.name}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-gray-500 navy:text-slate-400">
+                      <p className="mt-0.5 text-[10px] text-[var(--ru-color-text-muted)] ">
                         Внесено: {formatNumber(investment)} · Ребаи:{" "}
                         {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
                       </p>
@@ -1376,10 +1390,10 @@ export default function TournamentSessionPage({
                       )}
                     </div>
                     <div className="text-right">
-                      <span className="block text-[10px] text-gray-500 navy:text-slate-400">
+                      <span className="block text-[10px] text-[var(--ru-color-text-muted)] ">
                         Выигрыш
                       </span>
-                      <strong className="text-sm tabular-nums text-gray-900 navy:text-slate-100">
+                      <strong className="text-sm tabular-nums text-[var(--ru-color-text)] ">
                         {payout === null ? "—" : formatNumber(payout)}
                       </strong>
                     </div>
@@ -1389,7 +1403,7 @@ export default function TournamentSessionPage({
             </div>
 
             {hasUnassignedResults && (
-              <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 navy:bg-slate-900 navy:text-slate-300">
+              <p className="mt-3 rounded-lg bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs text-[var(--ru-color-text-muted)]  ">
                 Турнир завершён досрочно. Места оставшихся игроков не
                 определены, поэтому выплаты им не рассчитаны.
               </p>
