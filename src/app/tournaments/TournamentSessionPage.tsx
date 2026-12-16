@@ -209,7 +209,9 @@ export default function TournamentSessionPage({
 
   if (!hasHydrated) {
     return (
-      <main className={`min-h-[70vh] bg-[var(--ru-color-app-bg)] p-5 md:p-8 ${getThemeClass(theme)}`}>
+      <main
+          className={`min-h-[70vh] bg-[var(--ru-color-app-bg)] p-5 md:p-8 ${getThemeClass(theme)}`}
+        >
         <p className="mx-auto max-w-5xl text-sm text-[var(--ru-color-text-muted)] ">
           Загружаем турнир…
         </p>
