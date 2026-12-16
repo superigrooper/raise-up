@@ -16,59 +16,71 @@ function getDenominationStyle(denomination: number): {
   label: string;
   input: string;
 } {
-  const styles: Record<number, { chip: string; label: string; input: string }> = {
-    1: {
-      chip: "bg-white border-gray-400",
-      label: "text-gray-700 navy:text-slate-100",
-      input: "border-gray-300 bg-gray-50 navy:border-slate-500",
-    },
-    5: {
-      chip: "bg-red-600 border-red-700",
-      label: "text-red-700 navy:text-red-300",
-      input: "border-red-200 bg-red-50/50 navy:border-red-900/70 navy:bg-red-950/20",
-    },
-    10: {
-      chip: "bg-blue-600 border-blue-700",
-      label: "text-blue-700 navy:text-blue-300",
-      input: "border-blue-200 bg-blue-50/50 navy:border-blue-900/70 navy:bg-blue-950/20",
-    },
-    25: {
-      chip: "bg-green-600 border-green-700",
-      label: "text-green-700 navy:text-green-300",
-      input: "border-green-200 bg-green-50/50 navy:border-green-900/70 navy:bg-green-950/20",
-    },
-    100: {
-      chip: "bg-gray-950 border-black",
-      label: "text-gray-900 navy:text-slate-100",
-      input: "border-gray-400 bg-gray-100/70 navy:border-slate-500 navy:bg-slate-800/70",
-    },
-    500: {
-      chip: "bg-purple-600 border-purple-700",
-      label: "text-purple-700 navy:text-purple-300",
-      input: "border-purple-200 bg-purple-50/50 navy:border-purple-900/70 navy:bg-purple-950/20",
-    },
-    1000: {
-      chip: "bg-amber-400 border-amber-500",
-      label: "text-amber-700 navy:text-amber-300",
-      input: "border-amber-200 bg-amber-50/60 navy:border-amber-900/70 navy:bg-amber-950/20",
-    },
-    5000: {
-      chip: "bg-pink-500 border-pink-600",
-      label: "text-pink-700 navy:text-pink-300",
-      input: "border-pink-200 bg-pink-50/50 navy:border-pink-900/70 navy:bg-pink-950/20",
-    },
-    10000: {
-      chip: "bg-cyan-400 border-cyan-500",
-      label: "text-cyan-700 navy:text-cyan-300",
-      input: "border-cyan-200 bg-cyan-50/50 navy:border-cyan-900/70 navy:bg-cyan-950/20",
-    },
-  };
+  const styles: Record<number, { chip: string; label: string; input: string }> =
+    {
+      1: {
+        chip: "bg-white border-gray-400",
+        label: "text-gray-700 navy:text-slate-100",
+        input: "border-gray-300 bg-gray-50 navy:border-slate-500",
+      },
+      5: {
+        chip: "bg-red-600 border-red-700",
+        label: "text-red-700 navy:text-red-300",
+        input:
+          "border-red-200 bg-red-50/50 navy:border-red-900/70 navy:bg-red-950/20",
+      },
+      10: {
+        chip: "bg-blue-600 border-blue-700",
+        label: "text-blue-700 navy:text-blue-300",
+        input:
+          "border-blue-200 bg-blue-50/50 navy:border-blue-900/70 navy:bg-blue-950/20",
+      },
+      25: {
+        chip: "bg-green-600 border-green-700",
+        label: "text-green-700 navy:text-green-300",
+        input:
+          "border-green-200 bg-green-50/50 navy:border-green-900/70 navy:bg-green-950/20",
+      },
+      100: {
+        chip: "bg-gray-950 border-black",
+        label: "text-gray-900 navy:text-slate-100",
+        input:
+          "border-gray-400 bg-gray-100/70 navy:border-slate-500 navy:bg-slate-800/70",
+      },
+      500: {
+        chip: "bg-purple-600 border-purple-700",
+        label: "text-purple-700 navy:text-purple-300",
+        input:
+          "border-purple-200 bg-purple-50/50 navy:border-purple-900/70 navy:bg-purple-950/20",
+      },
+      1000: {
+        chip: "bg-amber-400 border-amber-500",
+        label: "text-amber-700 navy:text-amber-300",
+        input:
+          "border-amber-200 bg-amber-50/60 navy:border-amber-900/70 navy:bg-amber-950/20",
+      },
+      5000: {
+        chip: "bg-pink-500 border-pink-600",
+        label: "text-pink-700 navy:text-pink-300",
+        input:
+          "border-pink-200 bg-pink-50/50 navy:border-pink-900/70 navy:bg-pink-950/20",
+      },
+      10000: {
+        chip: "bg-cyan-400 border-cyan-500",
+        label: "text-cyan-700 navy:text-cyan-300",
+        input:
+          "border-cyan-200 bg-cyan-50/50 navy:border-cyan-900/70 navy:bg-cyan-950/20",
+      },
+    };
 
-  return styles[denomination] ?? {
-    chip: "bg-slate-500 border-slate-600",
-    label: "text-slate-700 navy:text-slate-300",
-    input: "border-slate-200 bg-slate-50/50 navy:border-slate-700 navy:bg-slate-800/30",
-  };
+  return (
+    styles[denomination] ?? {
+      chip: "bg-slate-500 border-slate-600",
+      label: "text-slate-700 navy:text-slate-300",
+      input:
+        "border-slate-200 bg-slate-50/50 navy:border-slate-700 navy:bg-slate-800/30",
+    }
+  );
 }
 
 const inputClass =
@@ -114,11 +126,12 @@ function createId(): string {
 
 export default function ColorUpPage() {
   const theme = usePokerStore((state) => state.theme);
-  const activeTournament = useTournamentStore((state) =>
-    state.sessions.find(
-      (session) =>
-        session.id === state.activeSessionId && session.status === "running",
-    ) ?? null,
+  const activeTournament = useTournamentStore(
+    (state) =>
+      state.sessions.find(
+        (session) =>
+          session.id === state.activeSessionId && session.status === "running",
+      ) ?? null,
   );
   const [denominations, setDenominations] = useState(DEFAULT_DENOMINATIONS);
   const [targetDenomination, setTargetDenomination] = useState(100);
@@ -350,7 +363,8 @@ export default function ColorUpPage() {
                 Стеки игроков
               </h2>
               <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
-                Загрузите игроков и их общие стеки из активного турнира, затем вручную укажите количество фишек каждого номинала.
+                Загрузите игроков и их общие стеки из активного турнира, затем
+                вручную укажите количество фишек каждого номинала.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -379,7 +393,9 @@ export default function ColorUpPage() {
             </p>
           ) : (
             <p className="mb-3 text-xs text-gray-500 navy:text-slate-400">
-              Источник: {activeTournament.name}. При загрузке список игроков будет заменён; количество фишек по номиналам нужно заполнить вручную.
+              Источник: {activeTournament.name}. При загрузке список игроков
+              будет заменён; количество фишек по номиналам нужно заполнить
+              вручную.
             </p>
           )}
 
@@ -388,7 +404,9 @@ export default function ColorUpPage() {
               <thead>
                 <tr className="border-b border-gray-200 text-left text-xs text-gray-500 navy:border-slate-700 navy:text-slate-400">
                   <th className="px-2 py-3 font-semibold">Игрок</th>
-                  <th className="px-2 py-3 text-right font-semibold">Стек в турнире</th>
+                  <th className="px-2 py-3 text-right font-semibold">
+                    Стек в турнире
+                  </th>
                   {sortedDenominations.map((denomination) => (
                     <th
                       key={denomination}
