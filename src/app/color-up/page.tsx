@@ -11,6 +11,66 @@ import getThemeClass from "@/utils/getThemeClass";
 
 const DEFAULT_DENOMINATIONS = [5, 25, 100, 500, 1000, 5000];
 
+function getDenominationStyle(denomination: number): {
+  chip: string;
+  label: string;
+  input: string;
+} {
+  const styles: Record<number, { chip: string; label: string; input: string }> = {
+    1: {
+      chip: "bg-white border-gray-400",
+      label: "text-gray-700 navy:text-slate-100",
+      input: "border-gray-300 bg-gray-50 navy:border-slate-500",
+    },
+    5: {
+      chip: "bg-red-600 border-red-700",
+      label: "text-red-700 navy:text-red-300",
+      input: "border-red-200 bg-red-50/50 navy:border-red-900/70 navy:bg-red-950/20",
+    },
+    10: {
+      chip: "bg-blue-600 border-blue-700",
+      label: "text-blue-700 navy:text-blue-300",
+      input: "border-blue-200 bg-blue-50/50 navy:border-blue-900/70 navy:bg-blue-950/20",
+    },
+    25: {
+      chip: "bg-green-600 border-green-700",
+      label: "text-green-700 navy:text-green-300",
+      input: "border-green-200 bg-green-50/50 navy:border-green-900/70 navy:bg-green-950/20",
+    },
+    100: {
+      chip: "bg-gray-950 border-black",
+      label: "text-gray-900 navy:text-slate-100",
+      input: "border-gray-400 bg-gray-100/70 navy:border-slate-500 navy:bg-slate-800/70",
+    },
+    500: {
+      chip: "bg-purple-600 border-purple-700",
+      label: "text-purple-700 navy:text-purple-300",
+      input: "border-purple-200 bg-purple-50/50 navy:border-purple-900/70 navy:bg-purple-950/20",
+    },
+    1000: {
+      chip: "bg-amber-400 border-amber-500",
+      label: "text-amber-700 navy:text-amber-300",
+      input: "border-amber-200 bg-amber-50/60 navy:border-amber-900/70 navy:bg-amber-950/20",
+    },
+    5000: {
+      chip: "bg-pink-500 border-pink-600",
+      label: "text-pink-700 navy:text-pink-300",
+      input: "border-pink-200 bg-pink-50/50 navy:border-pink-900/70 navy:bg-pink-950/20",
+    },
+    10000: {
+      chip: "bg-cyan-400 border-cyan-500",
+      label: "text-cyan-700 navy:text-cyan-300",
+      input: "border-cyan-200 bg-cyan-50/50 navy:border-cyan-900/70 navy:bg-cyan-950/20",
+    },
+  };
+
+  return styles[denomination] ?? {
+    chip: "bg-slate-500 border-slate-600",
+    label: "text-slate-700 navy:text-slate-300",
+    input: "border-slate-200 bg-slate-50/50 navy:border-slate-700 navy:bg-slate-800/30",
+  };
+}
+
 const inputClass =
   "min-h-10 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-[#e94560] focus:ring-2 focus:ring-[#e94560]/15 navy:border-slate-700 navy:bg-[#18182d] navy:text-slate-100";
 const secondaryButtonClass =
@@ -244,6 +304,10 @@ export default function ColorUpPage() {
                 key={denomination}
                 className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm font-semibold tabular-nums text-gray-800 navy:border-slate-700 navy:bg-slate-800 navy:text-slate-100"
               >
+                <span
+                  aria-hidden="true"
+                  className={`h-4 w-4 rounded-full border shadow-inner ${getDenominationStyle(denomination).chip}`}
+                />
                 {formatNumber(denomination)}
                 <button
                   type="button"
@@ -330,8 +394,9 @@ export default function ColorUpPage() {
                       key={denomination}
                       className={[
                         "px-2 py-3 text-right font-semibold",
+                        getDenominationStyle(denomination).label,
                         denomination < targetDenomination
-                          ? "text-amber-700 navy:text-amber-300"
+                          ? "underline decoration-dotted underline-offset-4"
                           : "",
                       ].join(" ")}
                     >
@@ -374,6 +439,7 @@ export default function ColorUpPage() {
                           ].join("")}
                           className={[
                             inputClass,
+                            getDenominationStyle(denomination).input,
                             "text-right tabular-nums",
                           ].join(" ")}
                           min={0}
