@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import AppButton from "@/components/AppButton";
 
 interface AppDialogAction {
   label: string;
@@ -78,46 +79,31 @@ export default function AppDialog({
         {actions ? (
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
             {actions.map((action) => (
-              <button
+              <AppButton
                 key={action.label}
-                type="button"
+                variant={action.variant ?? "primary"}
                 onClick={action.onClick}
                 disabled={action.disabled}
-                className={`min-h-10 flex-1 rounded-lg px-3 py-2 text-sm font-bold leading-snug disabled:cursor-not-allowed disabled:opacity-40 ${
-                  action.variant === "secondary"
-                    ? "border border-gray-300 text-gray-700 hover:bg-gray-50 navy:border-slate-700 navy:text-slate-200 navy:hover:bg-slate-800"
-                    : action.variant === "danger"
-                      ? "bg-red-600 text-white hover:bg-red-500"
-                      : "bg-[#e94560] text-white hover:bg-[#d63b55]"
-                }`}
+                className="flex-1"
               >
                 {action.label}
-              </button>
+              </AppButton>
             ))}
           </div>
         ) : (
           <div className="mt-5 flex flex-wrap justify-end gap-2">
             {cancelLabel && (
-              <button
-                type="button"
-                onClick={onCancel}
-                className="min-h-10 rounded-lg border border-gray-300 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-50 navy:border-slate-700 navy:text-slate-200 navy:hover:bg-slate-800"
-              >
+              <AppButton variant="secondary" onClick={onCancel}>
                 {cancelLabel}
-              </button>
+              </AppButton>
             )}
-            <button
-              type="button"
+            <AppButton
+              variant={danger ? "danger" : "primary"}
               onClick={onConfirm}
               disabled={inputValue !== undefined && !inputValue.trim()}
-              className={`min-h-10 rounded-lg px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40 ${
-                danger
-                  ? "bg-red-600 hover:bg-red-500"
-                  : "bg-[#e94560] hover:bg-[#d63b55]"
-              }`}
             >
               {confirmLabel}
-            </button>
+            </AppButton>
           </div>
         )}
       </section>
