@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import BackToListLink from "@/components/BackToListLink";
 import Footer from "@/components/Footer";
 import NumberStepper from "@/components/NumberStepper";
 import {
@@ -376,9 +377,9 @@ export default function CalculatorPage() {
   return (
     <div
       data-testid="calculator-page"
-      className={`min-h-screen w-full px-4 py-6 md:px-8 md:py-8 ${getThemeClass(theme)}`}
+      className={`min-h-[calc(100dvh-4rem)] w-full px-3 py-6 md:px-5 md:py-8 ${getThemeClass(theme)}`}
     >
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      <main data-testid="app-content-container" className="mx-auto flex w-full max-w-[1920px] flex-col gap-6">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e94560]">
@@ -400,11 +401,7 @@ export default function CalculatorPage() {
             >
               Вернуться к турниру
             </Link>
-          ) : (
-            <Link href="/" className={`${secondaryButtonClass} shrink-0`}>
-              На главную
-            </Link>
-          )}
+          ) : null}
         </header>
 
         <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
@@ -780,12 +777,10 @@ export default function CalculatorPage() {
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/tournaments" className={secondaryButtonClass}>
-            К турнирам
-          </Link>
           <span className="text-xs text-gray-400 navy:text-slate-500">
             Расчёт справочный; условия сделки согласуют сами участники.
           </span>
+          <BackToListLink href="/tournaments" label="К списку турниров" />
         </div>
         {importedTournamentId && importedSession && (
           <section

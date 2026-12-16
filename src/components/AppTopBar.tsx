@@ -16,7 +16,7 @@ export default function AppTopBar() {
       data-testid="app-top-bar"
       className="sticky top-0 z-40 w-full border-b border-[var(--ru-color-border)] bg-[var(--ru-color-surface)]/95 backdrop-blur-xl"
     >
-      <div className="mx-auto grid min-h-16 w-full max-w-screen-2xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-3 py-2 lg:flex lg:justify-between lg:gap-4 lg:px-8 lg:py-0">
+      <div className="mx-auto grid min-h-16 w-full max-w-[1920px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-3 py-2 md:px-5 lg:flex lg:justify-between lg:gap-4 lg:px-6 lg:py-0">
         <div
           data-testid="app-top-bar-primary"
           className="flex min-w-0 items-center gap-2 lg:gap-5"

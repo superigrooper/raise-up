@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import BackToListLink from "@/components/BackToListLink";
 import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
 import NumberStepper from "@/components/NumberStepper";
@@ -597,24 +598,21 @@ export default function NewTournamentPage() {
 
   return (
     <div
-      className={`min-h-screen w-full px-4 py-6 md:px-8 md:py-8 ${getThemeClass(theme)}`}
+      className={`min-h-[calc(100dvh-4rem)] w-full px-3 py-6 md:px-5 md:py-8 ${getThemeClass(theme)}`}
     >
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-5">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+      <main data-testid="app-content-container" className="mx-auto flex w-full max-w-[1920px] flex-col gap-5">
+        <header data-testid="tournament-setup-header" className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Link
-              href="/tournaments"
-              className="text-xs font-bold text-gray-500 hover:text-[#e94560] navy:text-slate-400"
-            >
-              ← К списку турниров
-            </Link>
-            <h1 className="mt-2 text-2xl font-black text-gray-900 navy:text-slate-100 md:text-3xl">
+            <h1 className="text-2xl font-black text-gray-900 navy:text-slate-100 md:text-3xl">
               Создание турнира
             </h1>
           </div>
-          <span className="rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300">
-            Черновик сохраняется автоматически
-          </span>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <span className="rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300">
+              Черновик сохраняется автоматически
+            </span>
+            <BackToListLink href="/tournaments" label="К списку турниров" />
+          </div>
         </header>
 
         <nav

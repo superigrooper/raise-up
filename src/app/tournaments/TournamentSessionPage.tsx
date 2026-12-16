@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import BackToListLink from "@/components/BackToListLink";
 import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
 import NumberStepper from "@/components/NumberStepper";
@@ -220,16 +221,13 @@ export default function TournamentSessionPage({
   if (!session) {
     return (
       <main className={`min-h-[70vh] p-5 md:p-8 ${getThemeClass(theme)}`}>
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-4">
           <p className="text-sm text-gray-600 navy:text-slate-300">
             Турнир не найден или был удалён.
           </p>
-          <Link
-            href="/tournaments"
-            className="mt-3 inline-block text-sm font-bold text-[#e94560]"
-          >
-            ← К списку турниров
-          </Link>
+          <div className="flex justify-end">
+            <BackToListLink href="/tournaments" label="К списку турниров" />
+          </div>
         </div>
       </main>
     );
@@ -474,7 +472,7 @@ export default function TournamentSessionPage({
     <div
       ref={timerPageRef}
       data-testid="tournament-page"
-      className={`${isTvMode ? "flex h-dvh w-full min-h-0 min-w-0 flex-col overflow-hidden p-2 md:p-3" : "min-h-screen w-full px-3 py-4 md:px-6 md:py-6"} ${getThemeClass(theme)}`}
+      className={`${isTvMode ? "flex h-dvh w-full min-h-0 min-w-0 flex-col overflow-hidden p-2 md:p-3" : "min-h-[calc(100dvh-4rem)] w-full px-3 py-4 md:px-5 md:py-6"} ${getThemeClass(theme)}`}
     >
       <main
         className={
@@ -489,13 +487,7 @@ export default function TournamentSessionPage({
             className="flex items-center justify-between gap-3 sm:gap-4"
           >
             <div className="min-w-0">
-              <Link
-                href="/tournaments"
-                className="text-xs font-bold text-gray-500 hover:text-[#e94560] navy:text-slate-400"
-              >
-                ← К турнирам
-              </Link>
-              <h1 className="mt-1 truncate text-base font-black text-gray-900 navy:text-slate-100 sm:text-xl">
+              <h1 className="truncate text-base font-black text-gray-900 navy:text-slate-100 sm:text-xl">
                 {session.name}
               </h1>
               <p className="text-xs text-gray-500 navy:text-slate-400">
@@ -507,6 +499,7 @@ export default function TournamentSessionPage({
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+              <BackToListLink href="/tournaments" label="К списку турниров" />
               <button
                 type="button"
                 aria-label="Режим для телевизора"

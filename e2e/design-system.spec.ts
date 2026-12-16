@@ -58,6 +58,49 @@ test.describe("Базовая дизайн-система", () => {
     });
   }
 
+  test("общая оболочка использует широкую рабочую область и единую кнопку возврата", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto("/");
+
+    await expect(page.getByTestId("app-top-bar")).toHaveCSS(
+      "position",
+      "sticky",
+    );
+    const homeContainer = page.getByTestId("app-content-container");
+    await expect(homeContainer).toBeVisible();
+    await expect(homeContainer).toHaveCSS("max-width", "1920px");
+
+    await page.goto("/tournaments/new");
+    const setupContainer = page.getByTestId("app-content-container");
+    await expect(setupContainer).toBeVisible();
+    await expect(setupContainer).toHaveCSS("max-width", "1920px");
+
+    const setupHeader = page.getByTestId("tournament-setup-header");
+    const heading = setupHeader.getByRole("heading", {
+      name: "Создание турнира",
+    });
+    const backLink = setupHeader.getByTestId("back-to-list-link");
+    await expect(backLink).toHaveAccessibleName("К списку турниров");
+    const headingBounds = await heading.boundingBox();
+    const backLinkBounds = await backLink.boundingBox();
+    if (!headingBounds || !backLinkBounds) {
+      throw new Error("Заголовок и ссылка возврата должны быть видимы");
+    }
+    expect(backLinkBounds.x).toBeGreaterThan(headingBounds.x);
+
+    await page.goto("/calculator");
+    await expect(
+      page.getByTestId("back-to-list-link"),
+    ).toHaveAccessibleName("К списку турниров");
+
+    await page.goto("/color-up");
+    await expect(
+      page.getByTestId("back-to-list-link"),
+    ).toHaveAccessibleName("К списку турниров");
+  });
+
   test("основные разделы не содержат эмодзи в тексте или атрибутах интерфейса", async ({
     page,
   }) => {

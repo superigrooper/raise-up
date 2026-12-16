@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import BackToListLink from "@/components/BackToListLink";
 import DraftNumberInput from "@/components/DraftNumberInput";
 import Footer from "@/components/Footer";
 import { type ColorUpPlayer, calculateColorUp } from "@/lib/colorUp";
@@ -264,11 +265,11 @@ export default function ColorUpPage() {
     <div
       data-testid="color-up-page"
       className={[
-        "min-h-screen w-full px-4 py-6 md:px-8 md:py-8",
+        "min-h-[calc(100dvh-4rem)] w-full px-3 py-6 md:px-5 md:py-8",
         getThemeClass(theme),
       ].join(" ")}
     >
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      <main data-testid="app-content-container" className="mx-auto flex w-full max-w-[1920px] flex-col gap-6">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e94560]">
@@ -283,12 +284,7 @@ export default function ColorUpPage() {
               отдельно.
             </p>
           </div>
-          <Link
-            href="/"
-            className={[secondaryButtonClass, "shrink-0"].join(" ")}
-          >
-            На главную
-          </Link>
+
         </header>
 
         <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
@@ -606,12 +602,10 @@ export default function ColorUpPage() {
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/tournaments" className={secondaryButtonClass}>
-            К турнирам
-          </Link>
           <span className="text-xs text-gray-400 navy:text-slate-500">
             Расчёт справочный; перед выдачей фишек сверяйте фактические стеки.
           </span>
+          <BackToListLink href="/tournaments" label="К списку турниров" />
         </div>
       </main>
       <Footer />
