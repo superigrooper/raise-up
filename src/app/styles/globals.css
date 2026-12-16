@@ -38,8 +38,8 @@
   --ru-color-text-muted: #cbd5e1;
   --ru-color-text-subtle: #94a3b8;
   --ru-color-border: #374151;
-  --ru-color-accent: #a63d52;
-  --ru-color-accent-hover: #c05a70;
+  --ru-color-accent: #dc6e84;
+  --ru-color-accent-hover: #e995a7;
   --ru-color-success: #34d399;
   --ru-color-warning: #fbbf24;
   --ru-color-danger: #fda4af;
@@ -124,6 +124,11 @@ body {
 
 [class~="text-[#e94560]"] {
   color: var(--ru-color-accent);
+}
+
+/* Тёмный текст на светлом акцентном фоне сохраняет контраст в navy-теме. */
+.navy [class~="bg-[#e94560]"] {
+  color: #111827;
 }
 
 /* Красные масти карт и предупреждения на тёмно-синих карточках. */
@@ -249,6 +254,10 @@ html.navy .theme-choice[data-theme-choice="light"] {
 
 html.navy .theme-choice[data-theme-choice="light"]:hover {
   color: var(--ru-color-text);
+}
+
+html.navy .theme-choice[data-theme-choice="navy"] {
+  color: #111827;
 }
 
 /* The page surface follows the root theme even before React finishes hydration. */

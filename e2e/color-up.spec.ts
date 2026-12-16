@@ -10,14 +10,14 @@ test.describe("Color-up", () => {
       page.getByRole("heading", { name: "Убрать мелкие фишки" }),
     ).toBeVisible();
 
-    await page.getByLabel("Количество фишек 5 у игрока 1").fill("3");
-    await page.getByLabel("Количество фишек 25 у игрока 1").fill("2");
-    await page.getByLabel("Количество фишек 100 у игрока 1").fill("1");
+    await page.getByRole("spinbutton", { name: "Количество фишек 5 у игрока 1", exact: true }).fill("3");
+    await page.getByRole("spinbutton", { name: "Количество фишек 25 у игрока 1", exact: true }).fill("2");
+    await page.getByRole("spinbutton", { name: "Количество фишек 100 у игрока 1", exact: true }).fill("1");
 
-    await page.getByLabel("Количество фишек 5 у игрока 2").fill("7");
-    await page.getByLabel("Количество фишек 25 у игрока 2").fill("3");
-    await page.getByLabel("Количество фишек 100 у игрока 2").fill("2");
-    await page.getByLabel("Количество фишек 500 у игрока 2").fill("1");
+    await page.getByRole("spinbutton", { name: "Количество фишек 5 у игрока 2", exact: true }).fill("7");
+    await page.getByRole("spinbutton", { name: "Количество фишек 25 у игрока 2", exact: true }).fill("3");
+    await page.getByRole("spinbutton", { name: "Количество фишек 100 у игрока 2", exact: true }).fill("2");
+    await page.getByRole("spinbutton", { name: "Количество фишек 500 у игрока 2", exact: true }).fill("1");
 
     await expect(page.getByTestId("color-up-new-chips-player-1")).toHaveText(
       "0",

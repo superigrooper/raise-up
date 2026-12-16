@@ -249,7 +249,7 @@ test.describe("Редактирование числовых полей", () => 
     await duration.blur();
     await expect(duration).toHaveValue("17");
 
-    await page.getByRole("button", { name: /Перерыв в конец списка/ }).click();
+    await page.getByRole("button", { name: /Добавить перерыв после последнего блока/ }).click();
     const breakDuration = page.getByRole("spinbutton", {
       name: "Длительность, Перерыв 1",
       exact: true,
@@ -265,8 +265,8 @@ test.describe("Редактирование числовых полей", () => 
   }) => {
     await page.goto("/calculator");
 
-    await page.getByLabel("Стек игрока 1").fill("3000");
-    await page.getByLabel("Стек игрока 2").fill("1000");
+    await page.getByRole("spinbutton", { name: "Стек игрока 1", exact: true }).fill("3000");
+    await page.getByRole("spinbutton", { name: "Стек игрока 2", exact: true }).fill("1000");
     await page.getByLabel("Приз за 2-е место").fill("20");
 
     const payout = page.getByTestId("payout-input-1");

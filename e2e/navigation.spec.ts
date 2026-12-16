@@ -216,14 +216,14 @@ test.describe("Навигация приложения", () => {
             .locator("#main-content > div")
             .evaluate((element) => getComputedStyle(element).backgroundColor),
         )
-        .toBe("rgb(9, 9, 22)");
+        .toBe("rgb(17, 24, 39)");
       await expect
         .poll(() =>
           darkThemeButton.evaluate(
             (button) => getComputedStyle(button).backgroundColor,
           ),
         )
-        .toBe("rgb(180, 35, 59)");
+        .toBe("rgb(220, 110, 132)");
       expect(
         await page.evaluate(
           () =>
@@ -261,14 +261,14 @@ test.describe("Навигация приложения", () => {
             .locator("#main-content > div")
             .evaluate((element) => getComputedStyle(element).backgroundColor),
         )
-        .toBe("rgb(9, 9, 22)");
+        .toBe("rgb(17, 24, 39)");
       await expect
         .poll(() =>
           page
             .locator("body")
             .evaluate((element) => getComputedStyle(element).backgroundColor),
         )
-        .toBe("rgb(9, 9, 22)");
+        .toBe("rgb(17, 24, 39)");
 
       const lightThemeButton = page.getByRole("button", {
         name: "Светло: светлая тема",
@@ -282,14 +282,14 @@ test.describe("Навигация приложения", () => {
             .locator("#main-content > div")
             .evaluate((element) => getComputedStyle(element).backgroundColor),
         )
-        .toBe("rgb(243, 244, 246)");
+        .toBe("rgb(243, 245, 247)");
       await expect
         .poll(() =>
           page
             .locator("body")
             .evaluate((element) => getComputedStyle(element).backgroundColor),
         )
-        .toBe("rgb(255, 255, 255)");
+        .toBe("rgb(243, 245, 247)");
     } finally {
       await context.close();
     }

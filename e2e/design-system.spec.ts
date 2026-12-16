@@ -6,10 +6,10 @@ const themeCases = [
     button: "Светло: светлая тема",
     label: "светлой",
     tokens: {
-      background: "#f3f5f7",
-      surface: "#ffffff",
-      accent: "#a63d52",
-      border: "#d8dee7",
+      background: "rgb(243, 245, 247)",
+      surface: "rgb(255, 255, 255)",
+      accent: "rgb(166, 61, 82)",
+      border: "rgb(216, 222, 231)",
     },
   },
   {
@@ -17,10 +17,10 @@ const themeCases = [
     button: "Темно: темная тема",
     label: "тёмной",
     tokens: {
-      background: "#111827",
-      surface: "#1f2937",
-      accent: "#a63d52",
-      border: "#374151",
+      background: "rgb(17, 24, 39)",
+      surface: "rgb(31, 41, 55)",
+      accent: "rgb(220, 110, 132)",
+      border: "rgb(55, 65, 81)",
     },
   },
 ] as const;
@@ -36,11 +36,19 @@ test.describe("Базовая дизайн-система", () => {
 
       const tokens = await page.evaluate(() => {
         const styles = getComputedStyle(document.documentElement);
+        const toRgb = (value: string) => {
+          const probe = document.createElement("span");
+          probe.style.color = value;
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
         return {
-          background: styles.getPropertyValue("--ru-color-app-bg").trim(),
-          surface: styles.getPropertyValue("--ru-color-surface").trim(),
-          accent: styles.getPropertyValue("--ru-color-accent").trim(),
-          border: styles.getPropertyValue("--ru-color-border").trim(),
+          background: toRgb(styles.getPropertyValue("--ru-color-app-bg").trim()),
+          surface: toRgb(styles.getPropertyValue("--ru-color-surface").trim()),
+          accent: toRgb(styles.getPropertyValue("--ru-color-accent").trim()),
+          border: toRgb(styles.getPropertyValue("--ru-color-border").trim()),
         };
       });
 
@@ -101,7 +109,7 @@ test.describe("Базовая дизайн-система", () => {
   }) => {
     await page.goto("/");
     const brand = page.getByTestId("app-top-bar-primary");
-    await expect(brand.getByText("RAISE-UP", { exact: true })).toBeVisible();
+    await expect(brand.locator("span").getByText("RAISE-UP", { exact: true })).toBeVisible();
     await expect(brand.locator("svg").first()).toBeVisible();
   });
 
