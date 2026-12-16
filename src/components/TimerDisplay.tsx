@@ -292,7 +292,6 @@ export function TimerDisplay({
                 isWakeLockActive ? "visible" : "invisible"
               }`}
             >
-              <span aria-hidden="true">☀</span>
               Экран не засыпает
             </output>
             <button
@@ -425,7 +424,7 @@ export function TimerDisplay({
           title="Открыть справочник игрока в новой вкладке"
           className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-600 transition-colors hover:border-indigo-500 hover:text-indigo-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-indigo-300"
         >
-          📚 Открыть справочник в новой вкладке ↗
+          Открыть справочник в новой вкладке ↗
         </a>
         {!theater && (
           <div
@@ -439,7 +438,7 @@ export function TimerDisplay({
               className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-violet-300"
               onClick={onToggleTv}
             >
-              📺 ТВ-режим
+              ТВ-режим
             </button>
             <button
               type="button"
@@ -460,7 +459,6 @@ export function TimerDisplay({
             isWakeLockActive ? "visible" : "invisible"
           }`}
         >
-          <span aria-hidden="true">☀</span>
           Экран не засыпает
         </output>
       </div>
@@ -473,8 +471,8 @@ export function TimerDisplay({
         ${theater ? "text-lg tracking-[0.2em]" : "text-sm"}`}
       >
         {currentData.isBreak
-          ? "⏱️ СЕЙЧАС ПЕРЕРЫВ"
-          : `🎯 Уровень ${currentData.levelNum}`}
+          ? "СЕЙЧАС ПЕРЕРЫВ"
+          : `Уровень ${currentData.levelNum}`}
       </div>
 
       <div
