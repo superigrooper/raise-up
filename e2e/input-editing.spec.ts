@@ -299,4 +299,52 @@ test.describe("Редактирование числовых полей", () => 
     await buyIn.blur();
     await expect(buyIn).toHaveValue("1500");
   });
+
+  test("все числовые поля используют кнопки изменения вместо стрелок браузера", async ({
+    page,
+  }) => {
+    const routes = [
+      { path: "/tournaments/new" },
+      { path: "/timer", openSettings: true },
+      { path: "/horse" },
+      { path: "/calculator" },
+      { path: "/color-up" },
+    ] as const;
+
+    for (const route of routes) {
+      await page.goto(route.path);
+
+      if ("openSettings" in route && route.openSettings) {
+        await page.getByRole("button", { name: /Настройки/ }).click();
+      }
+
+      const numberInputs = page.locator('input[type="number"]');
+      await expect(numberInputs.first()).toBeVisible();
+      const controls = await numberInputs.evaluateAll((elements) =>
+        (elements as HTMLInputElement[]).map((input) => ({
+          appearance: window.getComputedStyle(input).appearance,
+          hasStepperButtons:
+            input.previousElementSibling instanceof HTMLButtonElement &&
+            input.nextElementSibling instanceof HTMLButtonElement,
+          decreaseLabel:
+            input.previousElementSibling?.getAttribute("aria-label") ?? "",
+          increaseLabel:
+            input.nextElementSibling?.getAttribute("aria-label") ?? "",
+        })),
+      );
+
+      expect(
+        controls.length,
+        `Числовые поля на странице ${route.path}`,
+      ).toBeGreaterThan(0);
+
+      for (const control of controls) {
+        expect(control.appearance, route.path).toBe("textfield");
+        expect(control.hasStepperButtons, route.path).toBe(true);
+        expect(control.decreaseLabel).toMatch(/^Уменьшить значение поля /);
+        expect(control.increaseLabel).toMatch(/^Увеличить значение поля /);
+      }
+    }
+  });
+
 });
