@@ -207,15 +207,12 @@ test.describe("Адаптивность интерфейса", () => {
       if (!primaryBounds || !actionsBounds) {
         throw new Error("Элементы верхней панели должны иметь размеры");
       }
-      if (viewport.width < 1024) {
-        expect(actionsBounds.y).toBeGreaterThanOrEqual(
-          primaryBounds.y + primaryBounds.height - 1,
-        );
-      } else {
-        expect(actionsBounds.x).toBeGreaterThanOrEqual(
-          primaryBounds.x + primaryBounds.width - 1,
-        );
-      }
+      expect(actionsBounds.x).toBeGreaterThanOrEqual(
+        primaryBounds.x + primaryBounds.width - 1,
+      );
+      const primaryCenterY = primaryBounds.y + primaryBounds.height / 2;
+      const actionsCenterY = actionsBounds.y + actionsBounds.height / 2;
+      expect(Math.abs(actionsCenterY - primaryCenterY)).toBeLessThanOrEqual(1);
 
       await page.goto("/tournaments/new");
       await page.getByRole("button", { name: /Далее: Блайнды/ }).click();

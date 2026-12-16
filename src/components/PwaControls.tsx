@@ -181,8 +181,9 @@ export default function PwaControls({
   return (
     <div className="relative flex shrink-0 items-center gap-1 lg:gap-2">
       {showOnlineStatus && (
-        <output
-          aria-label={isOnline ? "Онлайн" : "Офлайн"}
+        <span
+          aria-live="polite"
+          aria-atomic="true"
           data-testid="app-online-status"
           title={
             isOnline
@@ -196,10 +197,10 @@ export default function PwaControls({
           }
         >
           <span aria-hidden="true">●</span>
-          <span className="hidden lg:inline">
+          <span className="sr-only lg:not-sr-only">
             {isOnline ? "Онлайн" : "Офлайн"}
           </span>
-        </output>
+        </span>
       )}
 
       {showInstallButton && !isInstalled && (
