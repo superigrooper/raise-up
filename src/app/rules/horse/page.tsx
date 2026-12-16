@@ -17,7 +17,7 @@ export default function HorseRules() {
         <header className="mb-6 flex flex-col gap-3 border-b pb-4 border-gray-100 navy:border-slate-900/60 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl sm:text-2xl font-black">
-              🐎 H.O.R.S.E. — смешанная игра
+              H.O.R.S.E. — смешанная игра
             </h1>
             <p className="text-xs text-gray-400 mt-1">
               Пять дисциплин в одной последовательной ротации
@@ -27,7 +27,7 @@ export default function HorseRules() {
             href="/rules"
             className="ml-auto shrink-0 self-end text-sm font-bold text-[#e94560] hover:underline whitespace-nowrap sm:self-auto"
           >
-            ◀ К списку
+            К списку
           </Link>
         </header>
 
