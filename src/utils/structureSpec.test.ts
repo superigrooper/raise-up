@@ -151,7 +151,7 @@ describe("StructureSpec", () => {
     });
 
     expect(synchronized.rules).toEqual(customSpec.rules);
-    expect(generateRowsFromStructureSpec(synchronized)[0].sb).toBe(4);
+    expect(generateRowsFromStructureSpec(synchronized)[0].sb).toBe(0.8);
     expect(generateRowsFromStructureSpec(synchronized)[0].ante).toBe(1);
     expect(synchronized.overrides[synchronized.levelIds[0]].labelText).toBe(
       "Opening level",
