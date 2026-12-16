@@ -618,7 +618,10 @@ export default function NewTournamentPage() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
             <span className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-xs font-medium text-[var(--ru-color-text-muted)]">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--ru-color-success)]" />
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[var(--ru-color-success)]"
+              />
               Черновик сохраняется автоматически
             </span>
             <BackToListLink href="/tournaments" label="К списку турниров" />
@@ -770,7 +773,7 @@ export default function NewTournamentPage() {
                 </button>
               </form>
               {players.length > 0 ? (
-                <div className="mt-4 divide-y divide-[var(--ru-color-border)] navy:divide-slate-800">
+                <div className="mt-4 divide-y divide-[var(--ru-color-border)]">
                   {players.map((player, index) => (
                     <div
                       key={player.id}
@@ -1243,7 +1246,7 @@ export default function NewTournamentPage() {
                       <th className="px-3 py-2 text-right">Мин.</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--ru-color-border)] navy:divide-slate-800">
+                  <tbody className="divide-y divide-[var(--ru-color-border)]">
                     {settings.blindStructure.rows
                       .slice(0, 14)
                       .map((row, index) => (
@@ -1817,7 +1820,9 @@ export default function NewTournamentPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--ru-color-text-muted)]">Поздняя регистрация</p>
+                  <p className="text-xs text-[var(--ru-color-text-muted)]">
+                    Поздняя регистрация
+                  </p>
                   <p className="font-semibold">
                     {settings.lateRegistration.enabled
                       ? `До уровня ${settings.lateRegistration.availableThroughLevel}`
@@ -1830,7 +1835,7 @@ export default function NewTournamentPage() {
               <h3 className="font-bold text-[var(--ru-color-text)]">
                 Распределение призовых
               </h3>
-              <div className="mt-3 divide-y divide-[var(--ru-color-border)] navy:divide-slate-800">
+              <div className="mt-3 divide-y divide-[var(--ru-color-border)]">
                 {settings.payouts.rows.map((row, index) => (
                   <div
                     key={row.place}
