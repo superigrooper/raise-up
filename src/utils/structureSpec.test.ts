@@ -137,6 +137,7 @@ describe("StructureSpec", () => {
         ...original.rules,
         sb: { mode: "ratio" as const, value: 0.4 },
         ante: { mode: "percent" as const, value: 12.5 },
+        anteStartBB: 2,
       },
     };
     const editedRows = generateRowsFromStructureSpec(customSpec).map(
