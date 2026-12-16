@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calculateTournamentPrizePool } from "@/lib/tournamentModel";
 import { useTournamentStore } from "@/store/useTournamentStore";
 import type { TournamentConfig, TournamentRow } from "@/types/poker";
-import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 import type { TournamentSettings } from "@/types/tournament";
+import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 
 const storageMock = vi.hoisted(() => ({
   getItem: vi.fn(() => null),

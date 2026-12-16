@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import migrateTournamentStore from "@/store/migrateTournamentStore";
 import type { TournamentRow } from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
-import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 import type {
   TournamentSession,
   TournamentSettings,
   TournamentTemplate,
 } from "@/types/tournament";
+import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 
 const rows: TournamentRow[] = [
   {

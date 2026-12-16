@@ -18,11 +18,11 @@ import {
   validateTournamentForStart,
 } from "@/lib/tournamentModel";
 import type { TournamentRow } from "@/types/poker";
-import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 import type {
   TournamentParticipant,
   TournamentSettings,
 } from "@/types/tournament";
+import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 
 const grid: TournamentRow[] = [
   {
