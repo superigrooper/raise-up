@@ -51,9 +51,7 @@ test.describe("Редактирование числовых полей", () => 
   }) => {
     await page.goto("/tournaments/new");
     await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
-    await page
-      .getByRole("button", { name: "Настроить сетку вручную" })
-      .click();
+    await page.getByRole("button", { name: "Настроить сетку вручную" }).click();
 
     const levelCount = page.getByRole("spinbutton", {
       name: "Игровых уровней",
