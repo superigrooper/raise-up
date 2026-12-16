@@ -528,6 +528,11 @@ test.describe("Экран запущенного турнира", () => {
 
     await expect(pauseButton).toBeVisible();
     await page.getByTestId("timer-clock").click();
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    });
     await page.keyboard.press("Space");
     await expect(startButton).toBeVisible();
 
