@@ -824,10 +824,35 @@ test.describe("Экран запущенного турнира", () => {
     await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
   });
 
-  test("передаёт турнир в ICM-калькулятор и сохраняет согласованную сделку", async ({
+  test("учитывает уже занятое призовое место и сохраняет ICM-сделку", async ({
     page,
   }) => {
-    await createTournament(page);
+    await createTournament(page, undefined, undefined, undefined, 7);
+
+    const participantRows = page.getByTestId("tournament-participant-row");
+    const findRow = (name: string) =>
+      participantRows.filter({
+        has: page.getByText(name, { exact: true }),
+      });
+    const setStack = async (name: string, value: string) => {
+      const row = findRow(name);
+      await row
+        .getByRole("button", { name: `Изменить стек ${name}` })
+        .click();
+      await page.getByLabel(`Стек игрока ${name}`).fill(value);
+      await row.getByRole("button", { name: "Сохранить стек" }).click();
+    };
+
+    await setStack("Анна", "15000");
+    await setStack("Борис", "5000");
+
+    // У девятерых участников три призовых места. Последний выбывший
+    // занимает третье место, поэтому ICM должен распределить только 1-е и 2-е.
+    for (let index = 3; index <= 9; index += 1) {
+      await findRow(`Игрок ${index}`)
+        .getByRole("button", { name: "Выбыл", exact: true })
+        .click();
+    }
 
     await page
       .getByRole("button", { name: "Завершить турнир", exact: true })
@@ -836,14 +861,34 @@ test.describe("Экран запущенного турнира", () => {
       .getByRole("button", { name: "Рассчитать выигрыш по ICM" })
       .click();
 
-    await expect(page).toHaveURL(/\/calculator\?tournamentId=/);
+    await expect(page).toHaveURL(/\\/calculator\\?tournamentId=/);
     await expect(
       page.getByRole("heading", { name: "ICM-калькулятор" }),
     ).toBeVisible();
     await expect(page.getByLabel("Имя игрока 1")).toHaveValue("Анна");
     await expect(page.getByLabel("Имя игрока 2")).toHaveValue("Борис");
-    await expect(page.getByLabel("Стек игрока 1")).toHaveValue("10000");
-    await expect(page.getByLabel("Стек игрока 2")).toHaveValue("10000");
+    await expect(page.getByLabel("Стек игрока 1")).toHaveValue("15000");
+    await expect(page.getByLabel("Стек игрока 2")).toHaveValue("5000");
+    await expect(page.getByTestId("payout-input-1")).toHaveValue("4500");
+    await expect(page.getByTestId("payout-input-2")).toHaveValue("2700");
+    await expect(page.getByTestId("payout-input-3")).toHaveCount(0);
+    await expect(page.getByTestId("icm-total-prize-pool")).toHaveText(
+      "7 200,00",
+    );
+
+    const annaCalculationRow = page
+      .locator("tbody tr")
+      .filter({ has: page.getByText("Анна", { exact: true }) });
+    const borisCalculationRow = page
+      .locator("tbody tr")
+      .filter({ has: page.getByText("Борис", { exact: true }) });
+    await expect(
+      annaCalculationRow.locator('[data-testid^="icm-result-"]'),
+    ).toHaveText("4 050,00");
+    await expect(
+      borisCalculationRow.locator('[data-testid^="icm-result-"]'),
+    ).toHaveText("3 150,00");
+
     await expect(
       page.getByRole("link", { name: "Вернуться к турниру" }),
     ).toBeVisible();
@@ -875,12 +920,51 @@ test.describe("Экран запущенного турнира", () => {
       hasSettlement: false,
     });
 
+    const reserve = page.getByRole("spinbutton", {
+      name: "Резерв победителю",
+    });
+    await reserve.fill("100");
+    await expect(page.getByTestId("icm-settle-tournament")).toHaveCount(0);
+    await reserve.fill("0");
+    await expect(page.getByTestId("icm-settle-tournament")).toBeVisible();
+
     await page.getByTestId("icm-settle-tournament").click();
-    await expect(page).toHaveURL(/\/tournaments\/session\?id=/);
+    await expect(page).toHaveURL(/\\/tournaments\\/session\\?id=/);
     await expect(page.getByTestId("tournament-results-panel")).toBeVisible();
     await expect(
       page.getByTestId("tournament-icm-settlement-summary"),
     ).toContainText("Сделка по ICM");
+    await expect(
+      page.getByTestId("tournament-icm-settlement-summary"),
+    ).toContainText("7 200");
+
+    const resultRows = page.getByTestId("tournament-result-row");
+    const annaResult = resultRows.filter({
+      has: page.getByText("Анна", { exact: true }),
+    });
+    const borisResult = resultRows.filter({
+      has: page.getByText("Борис", { exact: true }),
+    });
+    const thirdPlaceResult = resultRows.filter({
+      has: page.getByText("Игрок 9", { exact: true }),
+    });
+    await expect(annaResult).toContainText("ICM");
+    await expect(annaResult).toContainText("4 050");
+    await expect(borisResult).toContainText("ICM");
+    await expect(borisResult).toContainText("3 150");
+    await expect(thirdPlaceResult).toContainText("3 место");
+    await expect(thirdPlaceResult).toContainText("1 800");
+
+    await page.reload();
+    await expect(page.getByTestId("tournament-results-panel")).toBeVisible();
+    await expect(
+      page.getByTestId("tournament-icm-settlement-summary"),
+    ).toContainText("7 200");
+    await expect(
+      page
+        .getByTestId("tournament-result-row")
+        .filter({ has: page.getByText("Анна", { exact: true }) }),
+    ).toContainText("4 050");
   });
 
   test("проходит полный сценарий турнира от регистрации до завершения", async ({
