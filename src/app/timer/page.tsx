@@ -146,7 +146,7 @@ export default function Home() {
                 aria-pressed={activePanel === "presets"}
                 className={`rounded-xl border px-4 py-3 text-sm font-bold transition-all ${activePanel === "presets" ? "border-[#e94560] bg-[#e94560] text-white shadow-md" : "border-gray-200 bg-white text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-800 navy:bg-[#121224] navy:text-slate-200"}`}
               >
-                🎯 Пресеты
+                Пресеты
               </button>
               <button
                 ref={settingsButtonRef}
@@ -159,7 +159,7 @@ export default function Home() {
                 aria-pressed={activePanel === "settings"}
                 className={`rounded-xl border px-4 py-3 text-sm font-bold transition-all ${activePanel === "settings" ? "border-violet-500 bg-violet-500 text-white shadow-md" : "border-gray-200 bg-white text-gray-700 hover:border-violet-500 hover:text-violet-600 navy:border-slate-800 navy:bg-[#121224] navy:text-slate-200"}`}
               >
-                ⚙️ Настройки
+                Настройки
               </button>
             </div>
 
