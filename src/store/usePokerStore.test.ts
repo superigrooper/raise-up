@@ -324,7 +324,7 @@ describe("usePokerStore — timer state", () => {
     usePokerStore.getState().buildTournament();
 
     const state = usePokerStore.getState();
-    expect(state.grid[0]).toMatchObject({ levelNum: 1, bb: 40, duration: 7 });
+    expect(state.grid[0]).toMatchObject({ levelNum: 1, bb: 30, duration: 7 });
     expect(state.currentIndex).toBe(0);
     expect(state.secondsLeft).toBe(420);
     expect(state.isPaused).toBe(true);
@@ -582,7 +582,7 @@ describe("usePokerStore — manual grid editing", () => {
 
     const state = usePokerStore.getState();
     expect(state.isCustomGrid).toBe(false);
-    expect(state.grid[0]).toMatchObject({ bb: 40, duration: 8 });
+    expect(state.grid[0]).toMatchObject({ bb: 30, duration: 8 });
     expect(state.currentIndex).toBe(0);
     expect(state.secondsLeft).toBe(480);
     expect(state.isPaused).toBe(true);
