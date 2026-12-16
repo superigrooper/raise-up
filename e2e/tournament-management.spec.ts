@@ -138,6 +138,33 @@ test.describe("Редактирование названия турнира", ()
   });
 });
 
+test.describe("Страница «Мои турниры»", () => {
+  for (const width of [320, 375, 768, 1280]) {
+    test(`список турниров адаптируется к экрану ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/tournaments");
+
+      await expect(page.getByTestId("my-tournaments-header")).toContainText(
+        "Мои турниры",
+      );
+      await expect(page.getByTestId("tournament-list-section")).toBeVisible();
+      await expect(page.getByTestId("tournament-list-empty")).toBeVisible();
+      await expect(
+        page.getByTestId("tournament-template-section"),
+      ).toBeVisible();
+      await expect(
+        page.getByTestId("tournament-templates-empty"),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Создать турнир" }),
+      ).toHaveAttribute("href", "/tournaments/new");
+      await expectNoHorizontalOverflow(page, "список турниров");
+    });
+  }
+});
+
 test.describe("Адаптивность турнирного менеджера", () => {
   for (const width of [320, 375, 768]) {
     test(`мастер создания турнира удобен на экране ${width}px`, async ({

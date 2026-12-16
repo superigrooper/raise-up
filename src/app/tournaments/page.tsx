@@ -69,8 +69,10 @@ export default function TournamentsPage() {
 
   if (!hasHydrated) {
     return (
-      <main className={`min-h-[70vh] p-5 md:p-8 ${getThemeClass(theme)}`}>
-        <p className="mx-auto max-w-5xl text-sm text-gray-500 navy:text-slate-400">
+      <main
+        className={`min-h-[70vh] bg-[var(--ru-color-app-bg)] p-5 md:p-8 ${getThemeClass(theme)}`}
+      >
+        <p className="mx-auto max-w-5xl text-sm text-[var(--ru-color-text-muted)]">
           Загружаем турниры…
         </p>
       </main>
@@ -80,75 +82,85 @@ export default function TournamentsPage() {
   return (
     <div
       data-testid="tournaments-page"
-      className={`min-h-[calc(100dvh-4rem)] w-full px-3 py-6 md:px-5 md:py-8 ${getThemeClass(theme)}`}
+      className={`min-h-[calc(100dvh-4rem)] w-full bg-[var(--ru-color-app-bg)] px-3 py-6 font-sans transition-colors duration-200 md:px-6 md:py-7 ${getThemeClass(theme)}`}
     >
       <main
         data-testid="app-content-container"
-        className="mx-auto flex w-full max-w-[1920px] flex-col gap-7"
+        className="mx-auto flex w-full max-w-[1920px] flex-col gap-6"
       >
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e94560]">
+        <header
+          data-testid="my-tournaments-header"
+          className="flex flex-col gap-4 border-b border-[var(--ru-color-border)] pb-5 sm:flex-row sm:items-end sm:justify-between"
+        >
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ru-color-text-subtle)]">
               Турнирный менеджер
             </p>
-            <h1 className="mt-2 text-3xl font-black text-gray-900 navy:text-slate-100">
+            <h1 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-[var(--ru-color-text)] sm:text-[28px]">
               Мои турниры
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-gray-500 navy:text-slate-400">
-              Создавайте турниры, возвращайтесь к черновикам и используйте
-              сохранённые настройки повторно.
+            <p className="mt-2 max-w-2xl text-sm text-[var(--ru-color-text-muted)]">
+              Черновики, текущие турниры, результаты и сохранённые настройки.
             </p>
           </div>
           <Link
             href="/tournaments/new"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e94560] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#d63b55]"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-[var(--ru-color-accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--ru-color-accent-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] navy:text-[#111827]"
           >
-            + Создать турнир
+            Создать турнир
           </Link>
         </header>
 
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-gray-900 navy:text-slate-100">
+        <section
+          data-testid="tournament-list-section"
+          className="flex flex-col gap-3"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-[var(--ru-color-text)]">
               Турниры
             </h2>
-            <span className="text-xs text-gray-500 navy:text-slate-400">
+            <span className="inline-flex min-w-8 items-center justify-center rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--ru-color-text-muted)]">
               {sessions.length}
             </span>
           </div>
 
           {sortedSessions.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-gray-300 bg-white/70 p-8 text-center navy:border-slate-700 navy:bg-[#121224]/70">
-              <p className="text-base font-bold text-gray-800 navy:text-slate-200">
-                Пока нет сохранённых турниров
-              </p>
-              <p className="mt-2 text-sm text-gray-500 navy:text-slate-400">
-                Первый турнир можно создать поэтапно — настройки будут
-                сохраняться автоматически.
-              </p>
+            <div
+              data-testid="tournament-list-empty"
+              className="flex flex-col gap-3 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+            >
+              <div>
+                <p className="text-sm font-semibold text-[var(--ru-color-text)]">
+                  Пока нет сохранённых турниров
+                </p>
+                <p className="mt-1 max-w-2xl text-sm text-[var(--ru-color-text-muted)]">
+                  Создайте турнир — настройки будут сохраняться автоматически,
+                  и вы сможете вернуться к черновику позже.
+                </p>
+              </div>
               <Link
                 href="/tournaments/new"
-                className="mt-5 inline-flex rounded-xl border border-[#e94560] px-4 py-2.5 text-sm font-bold text-[#e94560] hover:bg-[#e94560] hover:text-white"
+                className="inline-flex min-h-10 shrink-0 items-center justify-center self-start rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-sm font-semibold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] sm:self-center"
               >
                 Создать первый турнир
               </Link>
             </div>
           ) : (
-            <div className="grid gap-3">
+            <div data-testid="tournament-session-list" className="grid gap-2">
               {sortedSessions.map((session) => (
                 <article
                   key={session.id}
-                  className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm navy:border-slate-800 navy:bg-[#121224] sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-4 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="truncate text-base font-bold text-gray-900 navy:text-slate-100">
+                      <h3 className="min-w-0 truncate text-sm font-semibold text-[var(--ru-color-text)]">
                         {session.name}
                       </h3>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                        className={`inline-flex min-h-6 items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
                           session.status === "running" && session.timer.isPaused
-                            ? "bg-amber-100 text-amber-800 navy:bg-amber-950/50 navy:text-amber-300"
+                            ? "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-warning)]/10 text-[var(--ru-color-warning)]"
                             : statusClasses[session.status]
                         }`}
                       >
@@ -157,14 +169,14 @@ export default function TournamentsPage() {
                           : statusLabels[session.status]}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-                      Игроков: {session.participants.length} · Бай-ин:{" "}
-                      {session.settings.buyIn.price}
-                    </p>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--ru-color-text-muted)]">
+                      <span>Игроков: {session.participants.length}</span>
+                      <span>Бай-ин: {formatNumber(session.settings.buyIn.price)}</span>
+                    </div>
                     {session.status === "completed" && (
                       <p
                         data-testid="completed-tournament-summary"
-                        className="mt-1 text-xs font-semibold text-gray-700 navy:text-slate-300"
+                        className="mt-2 text-xs font-medium text-[var(--ru-color-text)]"
                       >
                         {session.icmSettlement ? (
                           <>
@@ -187,22 +199,23 @@ export default function TournamentsPage() {
                         )}
                       </p>
                     )}
-                    <p className="mt-1 text-xs text-gray-400 navy:text-slate-500">
+                    <p className="mt-2 text-[11px] text-[var(--ru-color-text-subtle)]">
                       Изменён: {formatDate(session.updatedAt)}
                     </p>
                   </div>
-                  <div className="flex shrink-0 flex-wrap gap-2">
+
+                  <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
                     {session.status === "draft" ? (
                       <Link
                         href={`/tournaments/new?draft=${encodeURIComponent(session.id)}`}
-                        className="rounded-lg bg-[#e94560] px-3 py-2 text-xs font-bold text-white hover:bg-[#d63b55]"
+                        className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--ru-color-accent-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] navy:text-[#111827]"
                       >
                         Продолжить
                       </Link>
                     ) : (
                       <Link
                         href={`/tournaments/session?id=${encodeURIComponent(session.id)}`}
-                        className="rounded-lg bg-[#e94560] px-3 py-2 text-xs font-bold text-white hover:bg-[#d63b55]"
+                        className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--ru-color-accent-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] navy:text-[#111827]"
                       >
                         {session.status === "completed"
                           ? "Результаты"
@@ -215,7 +228,7 @@ export default function TournamentsPage() {
                         onClick={() =>
                           setDialog({ kind: "delete-session", id: session.id })
                         }
-                        className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-bold text-gray-600 hover:border-red-400 hover:text-red-600 navy:border-slate-700 navy:text-slate-300"
+                        className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-semibold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]"
                       >
                         Удалить
                       </button>
@@ -227,32 +240,43 @@ export default function TournamentsPage() {
           )}
         </section>
 
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-gray-900 navy:text-slate-100">
+        <section
+          data-testid="tournament-template-section"
+          className="flex flex-col gap-3"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-[var(--ru-color-text)]">
               Шаблоны настроек
             </h2>
-            <span className="text-xs text-gray-500 navy:text-slate-400">
+            <span className="inline-flex min-w-8 items-center justify-center rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--ru-color-text-muted)]">
               {templates.length}
             </span>
           </div>
           {templates.length === 0 ? (
-            <p className="rounded-xl bg-gray-100 px-4 py-3 text-sm text-gray-500 navy:bg-slate-900 navy:text-slate-400">
-              Здесь появятся шаблоны, которые вы сохраните при настройке
+            <p
+              data-testid="tournament-templates-empty"
+              className="rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-4 py-4 text-sm text-[var(--ru-color-text-muted)]"
+            >
+              Здесь появятся настройки, которые вы сохраните при создании
               турнира.
             </p>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div
+              data-testid="tournament-template-list"
+              className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3"
+            >
               {templates.map((template) => (
                 <article
                   key={template.id}
-                  className="rounded-2xl border border-gray-200 bg-white p-4 navy:border-slate-800 navy:bg-[#121224]"
+                  className="flex min-w-0 flex-col rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4"
                 >
-                  <h3 className="font-bold text-gray-900 navy:text-slate-100">
+                  <h3 className="truncate text-sm font-semibold text-[var(--ru-color-text)]">
                     {template.name}
                   </h3>
-                  <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-                    Бай-ин: {template.settings.buyIn.price} Структура:{" "}
+                  <p className="mt-2 text-xs text-[var(--ru-color-text-muted)]">
+                    Бай-ин: {formatNumber(template.settings.buyIn.price)}
+                    <span aria-hidden="true"> · </span>
+                    Структура:{" "}
                     {
                       template.settings.blindStructure.rows.filter(
                         (row) => !row.isBreak,
@@ -266,7 +290,7 @@ export default function TournamentsPage() {
                       onClick={() =>
                         startFromTemplate(template.id, template.name)
                       }
-                      className="rounded-lg bg-[#e94560] px-3 py-2 text-xs font-bold text-white hover:bg-[#d63b55]"
+                      className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--ru-color-accent-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] navy:text-[#111827]"
                     >
                       Использовать
                     </button>
@@ -276,7 +300,7 @@ export default function TournamentsPage() {
                         setTemplateName(template.name);
                         setDialog({ kind: "rename-template", id: template.id });
                       }}
-                      className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-semibold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]"
                     >
                       Переименовать
                     </button>
@@ -285,7 +309,7 @@ export default function TournamentsPage() {
                       onClick={() =>
                         setDialog({ kind: "delete-template", id: template.id })
                       }
-                      className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-bold text-gray-600 hover:text-red-600 navy:border-slate-700 navy:text-slate-300"
+                      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-semibold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]"
                     >
                       Удалить
                     </button>
@@ -295,6 +319,7 @@ export default function TournamentsPage() {
             </div>
           )}
         </section>
+
         <Footer />
       </main>
       {dialog && (
