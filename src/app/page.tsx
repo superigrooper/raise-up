@@ -1,8 +1,8 @@
 "use client";
 
 import type { AppIconName } from "@/components/AppIcon";
-import SectionNavigationCard from "@/components/SectionNavigationCard";
 import Footer from "@/components/Footer";
+import SectionNavigationCard from "@/components/SectionNavigationCard";
 import { navigation } from "@/lib/navigation";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
