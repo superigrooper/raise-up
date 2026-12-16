@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import DraftNumberInput from "@/components/DraftNumberInput";
 import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
 import type {
@@ -558,7 +559,7 @@ export default function TournamentStructureEditor({
             <option value="multiplier">Множитель</option>
           </select>
         </label>
-        <label className="min-w-0">
+        <div className="min-w-0">
           <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">
             {draftGenerationRule.mode === "increment"
               ? "Добавлять к ББ"
@@ -568,67 +569,57 @@ export default function TournamentStructureEditor({
                   ? "Умножать на"
                   : "Параметр роста"}
           </span>
-          <input
-            type="number"
+          <DraftNumberInput
+            ariaLabel="Параметр роста"
             min={draftGenerationRule.mode === "multiplier" ? 1.01 : 1}
             step={draftGenerationRule.mode === "multiplier" ? 0.05 : 1}
+            allowDecimal={draftGenerationRule.mode === "multiplier"}
             disabled={draftGenerationRule.mode === "standard"}
             value={draftGenerationRule.value}
-            onChange={(event) =>
+            onChange={(value) =>
               setDraftGenerationRule((current) => ({
                 ...current,
-                value: Math.max(
-                  current.mode === "multiplier" ? 1.01 : 1,
-                  Number(event.target.value) || 1,
-                ),
+                value: Number(value),
               }))
             }
             className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 disabled:opacity-40 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
           />
-        </label>
-        <label className="min-w-0">
+        </div>
+        <div className="min-w-0">
           <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">
             Игровых уровней
           </span>
-          <input
-            type="number"
+          <DraftNumberInput
+            ariaLabel="Игровых уровней"
             min={1}
             max={100}
-            step={1}
             value={draftGenerationRule.levelCount}
-            onChange={(event) =>
+            onChange={(value) =>
               setDraftGenerationRule((current) => ({
                 ...current,
-                levelCount: Math.max(
-                  1,
-                  Math.min(100, Math.floor(Number(event.target.value) || 1)),
-                ),
+                levelCount: Number(value),
               }))
             }
             className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
           />
-        </label>
-        <label className="min-w-0">
+        </div>
+        <div className="min-w-0">
           <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">
             Округлять до
           </span>
-          <input
-            type="number"
+          <DraftNumberInput
+            ariaLabel="Округлять до"
             min={1}
-            step={1}
             value={draftGenerationRule.roundTo}
-            onChange={(event) =>
+            onChange={(value) =>
               setDraftGenerationRule((current) => ({
                 ...current,
-                roundTo: Math.max(
-                  1,
-                  Math.floor(Number(event.target.value) || 1),
-                ),
+                roundTo: Number(value),
               }))
             }
             className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
           />
-        </label>
+        </div>
         <div className="sm:col-span-2 lg:col-span-4">
           <button
             type="button"
