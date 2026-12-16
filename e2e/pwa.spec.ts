@@ -203,6 +203,15 @@ test.describe("PWA resources", () => {
 });
 
 test.describe("PWA installation controls", () => {
+  test("не показывает кнопку установки на стартовой странице", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("button", { name: /Как установить RAISE-UP|Установить RAISE-UP/ }),
+    ).toHaveCount(0);
+  });
+
   test("captures an install event before React hydration", async ({ page }) => {
     await page.addInitScript(() => {
       document.addEventListener("DOMContentLoaded", () => {
@@ -217,7 +226,7 @@ test.describe("PWA installation controls", () => {
       });
     });
 
-    await page.goto("/");
+    await page.goto("/timer");
     await expect(
       page.getByRole("button", { name: "Установить" }),
     ).toBeVisible();
@@ -226,7 +235,7 @@ test.describe("PWA installation controls", () => {
   test("shows manual installation help when no prompt event is available", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     const installButton = page.getByRole("button", { name: "Как установить" });
 
     await expect(installButton).toBeVisible();
@@ -241,7 +250,7 @@ test.describe("PWA installation controls", () => {
   }) => {
     for (const width of [320, 767, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/");
+      await page.goto("/timer");
 
       const installButton = page.getByRole("button", {
         name: "Как установить",

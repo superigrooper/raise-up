@@ -131,7 +131,7 @@ export default function Home() {
         transition-colors
         duration-200`}
       >
-        <h1 className="sr-only">Турнирный таймер</h1>
+        <h1 className="sr-only">Быстрая игра</h1>
         {!isTheaterMode && !isTvMode && (
           <>
             <div className="grid grid-cols-2 gap-3">

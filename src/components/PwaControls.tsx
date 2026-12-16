@@ -20,7 +20,13 @@ declare global {
   }
 }
 
-export default function PwaControls() {
+interface PwaControlsProps {
+  showInstallButton?: boolean;
+}
+
+export default function PwaControls({
+  showInstallButton = true,
+}: PwaControlsProps) {
   const [isOnline, setIsOnline] = useState(true);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(
     null,
@@ -190,7 +196,7 @@ export default function PwaControls() {
         </span>
       </span>
 
-      {!isInstalled && (
+      {showInstallButton && !isInstalled && (
         <button
           type="button"
           onClick={installApp}
@@ -215,7 +221,7 @@ export default function PwaControls() {
         </button>
       )}
 
-      {showInstallHelp && !isInstalled && (
+      {showInstallButton && showInstallHelp && !isInstalled && (
         <div
           id="pwa-install-help"
           role="dialog"

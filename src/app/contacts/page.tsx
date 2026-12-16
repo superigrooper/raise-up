@@ -1,0 +1,29 @@
+import SectionHubPage from "@/components/SectionHubPage";
+
+export default function ContactsPage() {
+  return (
+    <SectionHubPage
+      eyebrow="Связь и обратная связь"
+      title="Контакты"
+      description="Для вопросов, сообщений об ошибках и предложений по развитию RAISE-UP используйте страницы проекта на GitHub."
+      items={[
+        {
+          title: "🐙 Репозиторий RAISE-UP",
+          description:
+            "Исходный код приложения, история изменений и информация о проекте.",
+          href: "https://github.com/superigrooper/raise-up",
+          external: true,
+          actionLabel: "Открыть репозиторий ↗",
+        },
+        {
+          title: "💬 Вопросы и предложения",
+          description:
+            "Создайте Issue, чтобы сообщить об ошибке, задать вопрос или предложить улучшение.",
+          href: "https://github.com/superigrooper/raise-up/issues",
+          external: true,
+          actionLabel: "Перейти к вопросам и предложениям ↗",
+        },
+      ]}
+    />
+  );
+}
