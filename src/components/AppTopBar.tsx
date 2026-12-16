@@ -58,6 +58,7 @@ export default function AppTopBar() {
                   className="size-4"
                   focusable="false"
                 >
+                  <title>Информация</title>
                   <circle
                     cx="10"
                     cy="10"
