@@ -971,7 +971,7 @@ export default function TournamentSessionPage({
                   <button
                     type="submit"
                     disabled={!latePlayerName.trim()}
-                    className="min-h-10 min-w-10 rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-40 navy:bg-slate-700"
+                    className="min-h-10 min-w-10 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--ru-color-accent-hover)] disabled:opacity-40 navy:text-[#111827]"
                   >
                     +
                   </button>
@@ -1077,7 +1077,7 @@ export default function TournamentSessionPage({
                           className={`rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 py-0.5 font-semibold ${isTvMode ? "text-[clamp(0.6rem,min(0.7vw,0.9vh),0.85rem)]" : "text-[10px]"} ${
                             isInPlay || isWinner
                               ? "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300"
-                              : "bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)] navy:bg-slate-800 "
+                              : "bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]  "
                           }`}
                         >
                           {participantStatusLabel}
@@ -1167,7 +1167,7 @@ export default function TournamentSessionPage({
                                 />
                                 <button
                                   type="submit"
-                                  className="min-h-10 rounded-lg bg-gray-900 px-3 py-2 text-[11px] font-bold text-white navy:bg-slate-700"
+                                  className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[var(--ru-color-accent-hover)] navy:text-[#111827]"
                                 >
                                   Сохранить стек
                                 </button>
