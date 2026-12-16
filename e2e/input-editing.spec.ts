@@ -22,6 +22,9 @@ test.describe("Редактирование числовых полей", () => 
     await startingStack.pressSequentially("25050");
     await startingStack.blur();
     await expect(startingStack).toHaveValue("25050");
+    await startingStack.fill("25050.5");
+    await startingStack.blur();
+    await expect(startingStack).toHaveValue("25050");
   });
 
   test("HorseNumberInput позволяет заменить значения настроек H.O.R.S.E.", async ({

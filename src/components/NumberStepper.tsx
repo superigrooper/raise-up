@@ -56,6 +56,7 @@ export default function NumberStepper({
   const hasValidDraft =
     draft.trim() !== "" &&
     Number.isFinite(draftNumericValue) &&
+    (allowDecimal || Number.isSafeInteger(draftNumericValue)) &&
     draftNumericValue >= min &&
     (max === undefined || draftNumericValue <= max);
 
