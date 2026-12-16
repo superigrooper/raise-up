@@ -136,8 +136,8 @@ export default function TournamentsPage() {
                   Пока нет сохранённых турниров
                 </p>
                 <p className="mt-1 max-w-2xl text-sm text-[var(--ru-color-text-muted)]">
-                  Создайте турнир — настройки будут сохраняться автоматически,
-                  и вы сможете вернуться к черновику позже.
+                  Создайте турнир — настройки будут сохраняться автоматически, и
+                  вы сможете вернуться к черновику позже.
                 </p>
               </div>
               <Link
@@ -173,7 +173,9 @@ export default function TournamentsPage() {
                     </div>
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--ru-color-text-muted)]">
                       <span>Игроков: {session.participants.length}</span>
-                      <span>Бай-ин: {formatNumber(session.settings.buyIn.price)}</span>
+                      <span>
+                        Бай-ин: {formatNumber(session.settings.buyIn.price)}
+                      </span>
                     </div>
                     {session.status === "completed" && (
                       <p
