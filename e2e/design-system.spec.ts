@@ -91,14 +91,14 @@ test.describe("Базовая дизайн-система", () => {
     expect(backLinkBounds.x).toBeGreaterThan(headingBounds.x);
 
     await page.goto("/calculator");
-    await expect(
-      page.getByTestId("back-to-list-link"),
-    ).toHaveAccessibleName("К списку турниров");
+    await expect(page.getByTestId("back-to-list-link")).toHaveAccessibleName(
+      "К списку турниров",
+    );
 
     await page.goto("/color-up");
-    await expect(
-      page.getByTestId("back-to-list-link"),
-    ).toHaveAccessibleName("К списку турниров");
+    await expect(page.getByTestId("back-to-list-link")).toHaveAccessibleName(
+      "К списку турниров",
+    );
   });
 
   test("основные разделы не содержат эмодзи в тексте или атрибутах интерфейса", async ({
