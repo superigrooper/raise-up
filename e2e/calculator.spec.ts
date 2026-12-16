@@ -17,7 +17,9 @@ test.describe("ICM-калькулятор", () => {
       .getByRole("spinbutton", { name: "Стек игрока 2", exact: true })
       .fill("1000");
     await page.getByTestId("payout-input-1").fill("80");
-    await page.getByTestId("payout-input-2").fill("20");
+    const secondPayout = page.getByTestId("payout-input-2");
+    await secondPayout.fill("20");
+    await secondPayout.blur();
 
     await expect(page.getByTestId("icm-result-player-1")).toHaveText("65,00");
     await expect(page.getByTestId("icm-result-player-2")).toHaveText("35,00");
