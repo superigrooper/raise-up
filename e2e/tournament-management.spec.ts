@@ -525,7 +525,9 @@ test.describe("Экран запущенного турнира", () => {
     );
     const sidebar = page.getByTestId("tournament-management-sidebar");
     await expect(sidebar).toBeVisible();
-    await expect(page.getByTestId("tournament-participants-panel")).toBeVisible();
+    await expect(
+      page.getByTestId("tournament-participants-panel"),
+    ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Выйти из ТВ-режима" }),
     ).toBeVisible();
