@@ -47,8 +47,7 @@ export default function ValidatedNumberInput({
   const commit = () => {
     const parsed = Number(draft);
     const stepUnits = (parsed - min) / step;
-    const isStepAligned =
-      Math.abs(stepUnits - Math.round(stepUnits)) < 1e-8;
+    const isStepAligned = Math.abs(stepUnits - Math.round(stepUnits)) < 1e-8;
     const meetsBlindScaleRule =
       blindScale && !customValues
         ? isStandardBigBlind(parsed)

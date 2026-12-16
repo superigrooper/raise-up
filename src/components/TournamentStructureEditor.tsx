@@ -157,7 +157,11 @@ export default function TournamentStructureEditor({
         }),
       );
     }
-  }, [draftCustomBlindValues, draftGenerationRule.mode, draftStructureSpec.rules]);
+  }, [
+    draftCustomBlindValues,
+    draftGenerationRule.mode,
+    draftStructureSpec.rules,
+  ]);
 
   const recalculateFollowingBlinds = (index: number) => {
     setDraftGrid((current) => {
@@ -173,11 +177,7 @@ export default function TournamentStructureEditor({
       let previousBB = selectedRow.bb;
 
       return current.map((row, rowIndex) => {
-        if (
-          rowIndex <= index ||
-          row.isBreak ||
-          typeof row.bb !== "number"
-        ) {
+        if (rowIndex <= index || row.isBreak || typeof row.bb !== "number") {
           return row;
         }
 
@@ -218,7 +218,8 @@ export default function TournamentStructureEditor({
           sourceRow.sb !==
           calculateSmallBlind(previousBB, draftStructureSpec.rules.sb);
         const hasManualAnte =
-          sourceRow.ante !== calculateAnte(previousBB, draftStructureSpec.rules);
+          sourceRow.ante !==
+          calculateAnte(previousBB, draftStructureSpec.rules);
 
         updatedRow.sb = hasManualSB
           ? sourceRow.sb
