@@ -12,7 +12,11 @@ import type {
   TournamentConfig,
   TournamentRow,
 } from "@/types/poker";
-import { getBlindRulesFromTournamentConfig } from "@/utils/blindRules";
+import {
+  calculateAnte,
+  calculateSmallBlind,
+  getBlindRulesFromTournamentConfig,
+} from "@/utils/blindRules";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 
 type JsonRecord = Record<string, unknown>;
@@ -307,10 +311,17 @@ export function createStructureSpecFromLegacy({
   const overrides: Record<string, StructureLevelOverride> = {};
   gameRows.forEach((row, index) => {
     const base = baseRows[index];
+    const rowBB = row.bb as number;
     const override: StructureLevelOverride = {};
-    if (row.sb !== base.sb) override.sb = row.sb as number;
-    if (row.bb !== base.bb) override.bb = row.bb as number;
-    if (row.ante !== base.ante) override.ante = row.ante as number;
+    if (row.bb !== base.bb) override.bb = rowBB;
+    // SB and ante are derived from the final BB. Only store them when the
+    // displayed value differs from the selected rule for this row.
+    if (row.sb !== calculateSmallBlind(rowBB, rules.sb)) {
+      override.sb = row.sb as number;
+    }
+    if (row.ante !== calculateAnte(rowBB, rules)) {
+      override.ante = row.ante as number;
+    }
     if (row.duration !== base.duration) override.duration = row.duration;
     if (row.labelText !== base.labelText) override.labelText = row.labelText;
     if (Object.keys(override).length > 0) overrides[levelIds[index]] = override;
@@ -418,16 +429,15 @@ export function generateRowsFromStructureSpec(
   spec.levelIds.forEach((id, index) => {
     const base = baseRows[index];
     const override = spec.overrides[id] ?? {};
+    const bb = override.bb ?? (base.bb as number);
     const row: TournamentRow = {
       ...base,
       levelNum: index + 1,
       labelText: override.labelText ?? `Уровень ${index + 1}`,
-      ...(override.sb !== undefined ? { sb: override.sb } : {}),
-      ...(override.bb !== undefined ? { bb: override.bb } : {}),
-      ...(override.ante !== undefined ? { ante: override.ante } : {}),
-      ...(override.duration !== undefined
-        ? { duration: override.duration }
-        : {}),
+      sb: override.sb ?? calculateSmallBlind(bb, spec.rules.sb),
+      bb,
+      ante: override.ante ?? calculateAnte(bb, spec.rules),
+      duration: override.duration ?? base.duration,
     };
     rows.push(row);
     appendBreaks(id);

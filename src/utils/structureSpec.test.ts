@@ -272,6 +272,96 @@ describe("StructureSpec", () => {
     ).toBeNull();
   });
 
+
+  it("derives SB and ante from an overridden BB without freezing derived values", () => {
+    const generationRule = {
+      ...DEFAULT_BLIND_GENERATION_RULE,
+      levelCount: 2,
+    };
+    const generatedRows = generateBlindsGrid(
+      config,
+      false,
+      generationRule,
+    ).tempGrid;
+    const changedRows = generatedRows.map((row, index) =>
+      index === 0 ? { ...row, bb: 20, sb: 10, ante: 20 } : row,
+    );
+    const spec = createStructureSpecFromLegacy({
+      config,
+      customBlindValues: false,
+      generationRule,
+      rows: changedRows,
+    });
+
+    expect(spec.overrides[spec.levelIds[0]]).toEqual({ bb: 20 });
+    expect(generateRowsFromStructureSpec(spec)[0]).toMatchObject({
+      sb: 10,
+      bb: 20,
+      ante: 20,
+    });
+  });
+
+  it("keeps an independently overridden small blind when the big blind changes", () => {
+    const generationRule = {
+      ...DEFAULT_BLIND_GENERATION_RULE,
+      levelCount: 2,
+    };
+    const generatedRows = generateBlindsGrid(
+      config,
+      false,
+      generationRule,
+    ).tempGrid;
+    const changedRows = generatedRows.map((row, index) =>
+      index === 0 ? { ...row, bb: 20, sb: 7.5, ante: 20 } : row,
+    );
+    const spec = createStructureSpecFromLegacy({
+      config,
+      customBlindValues: false,
+      generationRule,
+      rows: changedRows,
+    });
+
+    expect(spec.overrides[spec.levelIds[0]]).toEqual({
+      sb: 7.5,
+      bb: 20,
+    });
+    expect(generateRowsFromStructureSpec(spec)[0]).toMatchObject({
+      sb: 7.5,
+      bb: 20,
+      ante: 20,
+    });
+  });
+
+  it("recalculates rule-derived SB and ante using the overridden BB", () => {
+    const generationRule = {
+      ...DEFAULT_BLIND_GENERATION_RULE,
+      levelCount: 2,
+    };
+    const generatedRows = generateBlindsGrid(
+      config,
+      false,
+      generationRule,
+    ).tempGrid;
+    const spec = createStructureSpecFromLegacy({
+      config,
+      customBlindValues: false,
+      generationRule,
+      rows: generatedRows,
+    });
+    const updatedSpec = {
+      ...spec,
+      overrides: {
+        [spec.levelIds[0]]: { bb: 20 },
+      },
+    };
+
+    expect(generateRowsFromStructureSpec(updatedSpec)[0]).toMatchObject({
+      bb: 20,
+      sb: 10,
+      ante: 20,
+    });
+  });
+
   it("handles breaks before the first level and multiple breaks after a level", () => {
     const grid = generateBlindsGrid({ ...config, breakEvery: 0 }, true, {
       ...DEFAULT_BLIND_GENERATION_RULE,

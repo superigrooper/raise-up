@@ -15,6 +15,7 @@ interface ValidatedNumberInputProps {
   step?: number;
   blindScale?: boolean;
   customValues?: boolean;
+  allowDecimal?: boolean;
   onChange: (value: number) => void;
   className?: string;
   controlLabel?: string;
@@ -30,6 +31,7 @@ export default function ValidatedNumberInput({
   step = 1,
   blindScale = false,
   customValues = false,
+  allowDecimal = false,
   onChange,
   className,
   controlLabel,
@@ -44,15 +46,20 @@ export default function ValidatedNumberInput({
 
   const commit = () => {
     const parsed = Number(draft);
+    const stepUnits = (parsed - min) / step;
+    const isStepAligned =
+      Math.abs(stepUnits - Math.round(stepUnits)) < 1e-8;
+    const meetsBlindScaleRule =
+      blindScale && !customValues
+        ? isStandardBigBlind(parsed)
+        : blindScale || isStepAligned;
     const isValid =
       draft.trim() !== "" &&
       Number.isFinite(parsed) &&
-      Number.isInteger(parsed) &&
+      (allowDecimal || Number.isInteger(parsed)) &&
       parsed >= min &&
       (max === undefined || parsed <= max) &&
-      (blindScale && !customValues
-        ? isStandardBigBlind(parsed)
-        : blindScale || (parsed - min) % step === 0);
+      meetsBlindScaleRule;
 
     if (!isValid) {
       setDraft(String(value));

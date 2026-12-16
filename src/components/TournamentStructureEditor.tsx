@@ -9,6 +9,7 @@ import type {
   TournamentConfig,
   TournamentRow,
 } from "@/types/poker";
+import { calculateAnte, calculateSmallBlind } from "@/utils/blindRules";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import downloadBlob from "@/utils/downloadBlob";
 import generateBlindsGrid, {
@@ -136,12 +137,27 @@ export default function TournamentStructureEditor({
       setDraftGrid((current) =>
         current.map((row) => {
           if (row.isBreak || typeof row.bb !== "number") return row;
-          const bb = getNearestStandardBigBlind(row.bb);
-          return { ...row, bb, sb: calcSbFromBb(bb) };
+          const previousBB = row.bb;
+          const bb = getNearestStandardBigBlind(previousBB);
+          const hasManualSB =
+            row.sb !==
+            calculateSmallBlind(previousBB, draftStructureSpec.rules.sb);
+          const hasManualAnte =
+            row.ante !== calculateAnte(previousBB, draftStructureSpec.rules);
+          return {
+            ...row,
+            bb,
+            sb: hasManualSB
+              ? row.sb
+              : calculateSmallBlind(bb, draftStructureSpec.rules.sb),
+            ante: hasManualAnte
+              ? row.ante
+              : calculateAnte(bb, draftStructureSpec.rules),
+          };
         }),
       );
     }
-  }, [draftCustomBlindValues, draftGenerationRule.mode]);
+  }, [draftCustomBlindValues, draftGenerationRule.mode, draftStructureSpec.rules]);
 
   const recalculateFollowingBlinds = (index: number) => {
     setDraftGrid((current) => {
@@ -157,15 +173,32 @@ export default function TournamentStructureEditor({
       let previousBB = selectedRow.bb;
 
       return current.map((row, rowIndex) => {
-        if (rowIndex <= index || row.isBreak) return row;
+        if (
+          rowIndex <= index ||
+          row.isBreak ||
+          typeof row.bb !== "number"
+        ) {
+          return row;
+        }
 
+        const previousRowBB = row.bb;
+        const hasManualSB =
+          row.sb !==
+          calculateSmallBlind(previousRowBB, draftStructureSpec.rules.sb);
+        const hasManualAnte =
+          row.ante !== calculateAnte(previousRowBB, draftStructureSpec.rules);
         const bb = getNextBlindValue(previousBB, draftGenerationRule);
         previousBB = bb;
 
         return {
           ...row,
           bb,
-          sb: calcSbFromBb(bb),
+          sb: hasManualSB
+            ? row.sb
+            : calculateSmallBlind(bb, draftStructureSpec.rules.sb),
+          ante: hasManualAnte
+            ? row.ante
+            : calculateAnte(bb, draftStructureSpec.rules),
         };
       });
     });
@@ -179,7 +212,20 @@ export default function TournamentStructureEditor({
 
       const updatedRow = { ...sourceRow, ...fields };
       if (fields.bb !== undefined && typeof fields.bb === "number") {
-        updatedRow.sb = calcSbFromBb(fields.bb);
+        const previousBB =
+          typeof sourceRow.bb === "number" ? sourceRow.bb : fields.bb;
+        const hasManualSB =
+          sourceRow.sb !==
+          calculateSmallBlind(previousBB, draftStructureSpec.rules.sb);
+        const hasManualAnte =
+          sourceRow.ante !== calculateAnte(previousBB, draftStructureSpec.rules);
+
+        updatedRow.sb = hasManualSB
+          ? sourceRow.sb
+          : calculateSmallBlind(fields.bb, draftStructureSpec.rules.sb);
+        updatedRow.ante = hasManualAnte
+          ? sourceRow.ante
+          : calculateAnte(fields.bb, draftStructureSpec.rules);
       }
 
       updatedGrid[index] = updatedRow;
@@ -728,9 +774,15 @@ export default function TournamentStructureEditor({
                       <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
                         МБ:
                       </span>
-                      <span className="flex min-h-9 w-16 items-center justify-center rounded-md bg-gray-50 px-2 text-center font-mono text-xs font-bold text-gray-400 navy:bg-slate-900">
-                        ({row.sb})
-                      </span>
+                      <ValidatedNumberInput
+                        controlLabel={`Малый блайнд, ${row.labelText}`}
+                        value={Number(row.sb)}
+                        min={0.5}
+                        step={0.5}
+                        allowDecimal
+                        onChange={(sb) => updateDraftRow(index, { sb })}
+                        className="w-16 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
+                      />
                     </div>
 
                     <div className="min-w-0">

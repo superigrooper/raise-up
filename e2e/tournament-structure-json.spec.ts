@@ -29,6 +29,19 @@ test.describe("Импорт и экспорт кастомной структу�
     await firstBigBlind.blur();
     await expect(firstBigBlind).toHaveValue("7");
 
+    const firstSmallBlind = page.getByRole("spinbutton", {
+      name: "Малый блайнд, Уровень 1",
+      exact: true,
+    });
+    await firstSmallBlind.fill("1.5");
+    await firstSmallBlind.blur();
+    await expect(firstSmallBlind).toHaveValue("1.5");
+
+    await firstBigBlind.fill("11");
+    await firstBigBlind.blur();
+    await expect(firstBigBlind).toHaveValue("11");
+    await expect(firstSmallBlind).toHaveValue("1.5");
+
     const presetName = page.getByLabel(/Сохранить структуру в/);
     await presetName.fill("E2E JSON структура");
     const downloadPromise = page.waitForEvent("download");
@@ -53,19 +66,23 @@ test.describe("Импорт и экспорт кастомной структу�
       name: string;
       config: { startBB: number };
       customBlindValues: boolean;
-      grid: Array<{ bb: number | string; duration: number }>;
+      grid: Array<{ sb: number | string; bb: number | string; duration: number }>;
     };
     expect(exportedFile.format).toBe("raise-up-tournament-structure");
     expect(exportedFile.version).toBe(3);
     expect(exportedFile.name).toBe("E2E JSON структура");
     expect(exportedFile.customBlindValues).toBe(true);
     expect(exportedFile.config.startBB).toBe(2);
-    expect(exportedFile.grid[0].bb).toBe(7);
+    expect(exportedFile.grid[0].bb).toBe(11);
+    expect(exportedFile.grid[0].sb).toBe(1.5);
     expect(exportedFile.grid.length).toBeGreaterThan(0);
 
-    await firstBigBlind.fill("11");
+    await firstBigBlind.fill("13");
     await firstBigBlind.blur();
-    await expect(firstBigBlind).toHaveValue("11");
+    await expect(firstBigBlind).toHaveValue("13");
+    await firstSmallBlind.fill("2");
+    await firstSmallBlind.blur();
+    await expect(firstSmallBlind).toHaveValue("2");
     await page.getByTestId("tournament-structure-json-input").setInputFiles({
       name: download.suggestedFilename(),
       mimeType: "application/json",
@@ -74,7 +91,8 @@ test.describe("Импорт и экспорт кастомной структу�
     await expect(
       page.getByTestId("tournament-structure-json-status"),
     ).toContainText("Загружено:");
-    await expect(firstBigBlind).toHaveValue("7");
+    await expect(firstBigBlind).toHaveValue("11");
+    await expect(firstSmallBlind).toHaveValue("1.5");
     await expect(presetName).toHaveValue("E2E JSON структура");
     await expect(
       page.getByRole("checkbox", {
