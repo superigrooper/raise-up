@@ -183,7 +183,7 @@ test.describe("Навигация приложения", () => {
       ).toBeEnabled();
       await expect(
         page.locator('a[aria-label="Информация RAISE-UP"]'),
-      ).toHaveCount(0);
+      ).toBeVisible();
     } finally {
       await context.close();
     }

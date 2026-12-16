@@ -208,7 +208,9 @@ test.describe("PWA installation controls", () => {
   }) => {
     await page.goto("/");
     await expect(
-      page.getByRole("button", { name: /Как установить RAISE-UP|Установить RAISE-UP/ }),
+      page.getByRole("button", {
+        name: /Как установить RAISE-UP|Установить RAISE-UP/,
+      }),
     ).toHaveCount(0);
   });
 
