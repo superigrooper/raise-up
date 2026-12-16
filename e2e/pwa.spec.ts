@@ -173,15 +173,11 @@ test.describe("PWA resources", () => {
     await expect(page).toHaveURL(/\/tools$/);
 
     await page.goto("/info", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.getByRole("heading", { name: "Инфо" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Инфо" })).toBeVisible();
     await expect(page).toHaveURL(/\/info$/);
 
     await page.goto("/contacts", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.getByRole("heading", { name: "Контакты" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Контакты" })).toBeVisible();
     await expect(page).toHaveURL(/\/contacts$/);
   });
   test("reopens an active tournament session offline through the static URL", async ({
