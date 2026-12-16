@@ -285,5 +285,4 @@ test.describe("Редактирование числовых полей", () => 
     await buyIn.blur();
     await expect(buyIn).toHaveValue("1500");
   });
-
 });
