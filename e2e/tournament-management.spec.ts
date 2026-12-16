@@ -511,7 +511,7 @@ test.describe("Экран запущенного турнира", () => {
     );
   });
 
-  test("открывает полноэкранный ТВ-режим и скрывает панель управления", async ({
+  test("открывает ТВ-режим и показывает панель участников на Full HD", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
@@ -523,9 +523,9 @@ test.describe("Экран запущенного турнира", () => {
       "data-tv-mode",
       "true",
     );
-    await expect(
-      page.getByTestId("tournament-management-sidebar"),
-    ).toBeHidden();
+    const sidebar = page.getByTestId("tournament-management-sidebar");
+    await expect(sidebar).toBeVisible();
+    await expect(page.getByTestId("tournament-participants-panel")).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Выйти из ТВ-режима" }),
     ).toBeVisible();
@@ -722,6 +722,12 @@ test.describe("Экран запущенного турнира", () => {
   });
 
   test("подстраивает ТВ-режим под ширину и высоту экрана", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(document, "fullscreenEnabled", {
+        configurable: true,
+        get: () => false,
+      });
+    });
     await page.setViewportSize({ width: 1920, height: 1080 });
     await createTournament(page, undefined, undefined, undefined, 7);
     await page.getByRole("button", { name: "Режим для телевизора" }).click();
