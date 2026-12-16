@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "RAISE-UP — покерный турнирный таймер",
-    short_name: "RAISE-UP",
+    name: "TWOSEVENCALL — покерный турнирный таймер",
+    short_name: "TWOSEVENCALL",
     description:
       "Турнирный покерный таймер, самостоятельный режим H.O.R.S.E. и справочник игрока.",
     lang: "ru",

@@ -7,14 +7,14 @@ import { HydrationProvider } from "@/components/HydrationProvider";
 const inter = Inter({ subsets: ["latin", "cyrillic"] });
 
 export const metadata: Metadata = {
-  title: "RAISE-UP",
+  title: "TWOSEVENCALL",
   description:
     "Управление покерными турнирами, турнирный таймер, режим H.O.R.S.E. и справочник игрока.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "RAISE-UP",
+    title: "TWOSEVENCALL",
   },
   icons: {
     icon: [

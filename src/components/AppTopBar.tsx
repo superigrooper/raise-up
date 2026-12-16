@@ -23,7 +23,7 @@ export default function AppTopBar() {
         >
           <span className="inline-flex shrink-0 items-center gap-2 text-sm font-bold tracking-[0.16em] text-[var(--ru-color-text)] sm:text-base">
             <AppIcon name="brand" size={28} />
-            <span>RAISE-UP</span>
+            <span>TWOSEVENCALL</span>
           </span>
           {!isHomePage && (
             <Link
@@ -45,7 +45,7 @@ export default function AppTopBar() {
           {!isInfoPage && (
             <Link
               href="/info"
-              aria-label="Инфо — информация RAISE-UP"
+              aria-label="Инфо — информация TWOSEVENCALL"
               className="inline-flex min-h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-0 text-sm font-semibold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] lg:min-h-10 lg:w-auto lg:gap-2 lg:px-3"
             >
               <AppIcon name="info" size={16} />

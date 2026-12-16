@@ -47,20 +47,24 @@ export default function AppIcon({
       <title>Декоративная иконка</title>
       {name === "brand" && (
         <>
-          <path
-            d="M5 25h5v4H5zM13 18h5v11h-5zM21 11h5v18h-5z"
-            fill="currentColor"
-            stroke="none"
-          />
-          <path
-            d="m6 18 8-5 5 1 8-8"
+          <circle cx="16" cy="16" r="13" strokeWidth="1.7" />
+          <circle
+            cx="16"
+            cy="16"
+            r="9.7"
             stroke="var(--ru-color-accent)"
-            strokeWidth="2.4"
+            strokeWidth="1.5"
           />
+          <g stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+            <path d="M16 2.8v2.1m0 22.2v2.1M2.8 16h2.1m22.2 0h2.1" />
+            <path d="m6.8 6.8 1.5 1.5m15.4 15.4 1.5 1.5m0-18.4-1.5 1.5M8.3 23.7l-1.5 1.5" />
+          </g>
           <path
-            d="M21 6h6v6"
+            d="M10.8 12.1h5.7c0 1.9-.9 3.2-2.7 4.7l-3.1 2.6h6.1m.7-7.3h4.2l-3.6 7.3"
             stroke="var(--ru-color-accent)"
-            strokeWidth="2.4"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </>
       )}
