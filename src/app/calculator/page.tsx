@@ -627,7 +627,10 @@ export default function CalculatorPage() {
                 распределён между игроками пропорционально их ICM-эквити.
               </p>
             </div>
-            <label htmlFor="reserve-for-winner" className="block w-full md:max-w-xs">
+            <label
+              htmlFor="reserve-for-winner"
+              className="block w-full md:max-w-xs"
+            >
               <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
                 Резерв победителю
               </span>

@@ -129,7 +129,10 @@ export default function AppIcon({
       {name === "calculator" && (
         <>
           <rect x="7" y="4" width="18" height="24" rx="2.5" />
-          <path d="M11 9h10m-10 6h.01m5 0h.01m5 0h.01m-10 5h.01m5 0h.01m5 0h.01" strokeWidth="2.4" />
+          <path
+            d="M11 9h10m-10 6h.01m5 0h.01m5 0h.01m-10 5h.01m5 0h.01m5 0h.01"
+            strokeWidth="2.4"
+          />
         </>
       )}
       {name === "coins" && (
