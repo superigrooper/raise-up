@@ -76,20 +76,22 @@ test.describe("Адаптивность интерфейса", () => {
 
       await page.goto("/handbook");
       const homeLink = page.getByTestId("app-brand-link");
-      const topBarActions = page.getByTestId("app-top-bar-actions");
+      const headerActions = page.getByTestId("app-top-bar-actions");
 
       await expect(homeLink).toBeVisible();
       await expect(homeLink).toHaveAttribute("href", "/");
-      await expect(topBarActions.getByTestId("app-online-status")).toBeVisible();
       await expect(
-        topBarActions.getByRole("button", { name: "Темно: темная тема" }),
+        headerActions.getByTestId("app-online-status"),
       ).toBeVisible();
       await expect(
-        topBarActions.getByRole("button", { name: "Светло: светлая тема" }),
+        headerActions.getByRole("button", { name: "Темно: темная тема" }),
       ).toBeVisible();
-      await expect(topBarActions.getByRole("link")).toHaveCount(0);
       await expect(
-        topBarActions.getByRole("button", {
+        headerActions.getByRole("button", { name: "Светло: светлая тема" }),
+      ).toBeVisible();
+      await expect(headerActions.getByRole("link")).toHaveCount(0);
+      await expect(
+        headerActions.getByRole("button", {
           name: /Как установить TWOSEVENCALL|Установить TWOSEVENCALL/,
         }),
       ).toHaveCount(0);
