@@ -89,8 +89,8 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--ru-color-app-bg);
+  color: var(--ru-color-text);
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -120,15 +120,11 @@ body {
 
 /* Кастомный красный брендовый акцент: тёмный текст и фон для AA-контраста. */
 [class~="bg-[#e94560]"] {
-  background-color: #b4233b;
+  background-color: var(--ru-color-accent);
 }
 
 [class~="text-[#e94560]"] {
-  color: #b4233b;
-}
-
-.navy [class~="text-[#e94560]"] {
-  color: #ff8298;
+  color: var(--ru-color-accent);
 }
 
 /* Красные масти карт и предупреждения на тёмно-синих карточках. */
@@ -170,7 +166,7 @@ body {
     [role="button"],
     [tabindex]:not([tabindex="-1"])
   ):focus-visible {
-  outline: 3px solid #e94560;
+  outline: 3px solid var(--ru-color-focus);
   outline-offset: 3px;
 }
 
@@ -234,26 +230,26 @@ body {
 /* Theme controls stay visually responsive before React hydration. */
 html.navy .theme-choice[data-theme-choice="navy"],
 html:not(.navy) .theme-choice[data-theme-choice="light"] {
-  background-color: #b4233b;
+  background-color: var(--ru-color-accent);
   color: #ffffff;
-  border-color: #b4233b;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  border-color: var(--ru-color-accent);
+  box-shadow: none;
 }
 
 html.navy .theme-choice[data-theme-choice="light"],
 html:not(.navy) .theme-choice[data-theme-choice="navy"] {
   background-color: transparent;
-  color: #4b5563;
+  color: var(--ru-color-text-muted);
   border-color: transparent;
   box-shadow: none;
 }
 
 html.navy .theme-choice[data-theme-choice="light"] {
-  color: #b0becf;
+  color: var(--ru-color-text-muted);
 }
 
 html.navy .theme-choice[data-theme-choice="light"]:hover {
-  color: #e2e8f0;
+  color: var(--ru-color-text);
 }
 
 /* The page surface follows the root theme even before React finishes hydration. */
