@@ -277,9 +277,9 @@ test.describe("Статистика турнира и учёт стеков", ()
     const averageStackCard = page.getByTestId("tournament-average-stack");
     await expect(averageStackCard).toContainText("фишек");
     await expect(averageStackCard).toContainText("BB");
-    await expect(page.getByTestId("tournament-average-m-ratio")).not.toHaveText(
-      "—",
-    );
+    const averageM = page.getByTestId("tournament-average-m-ratio");
+    await expect(averageM).not.toHaveText("—");
+    await expect(averageM).not.toContainText(",");
     await expect(page.getByTestId("tournament-average-m-ratio")).toHaveClass(
       /text-(emerald|amber|orange|rose)-700/,
     );
@@ -307,6 +307,7 @@ test.describe("Статистика турнира и учёт стеков", ()
     await expect(stats).toContainText("10 000");
     const annaM = annaRow.locator('[data-testid^="participant-m-stats-"]');
     await expect(annaM).toContainText(/^M\s*\d/);
+    await expect(annaM).not.toContainText(",");
     await expect(annaM).not.toContainText("Mэфф.");
   });
 });
