@@ -160,11 +160,10 @@ describe("StructureSpec", () => {
   });
 
   it("updates only break duration without moving or renaming custom breaks", () => {
-    const rows = generateBlindsGrid(
-      { ...config, breakEvery: 0 },
-      true,
-      { ...DEFAULT_BLIND_GENERATION_RULE, levelCount: 2 },
-    ).tempGrid;
+    const rows = generateBlindsGrid({ ...config, breakEvery: 0 }, true, {
+      ...DEFAULT_BLIND_GENERATION_RULE,
+      levelCount: 2,
+    }).tempGrid;
     const spec = createStructureSpecFromLegacy({
       config: { ...config, breakEvery: 0 },
       customBlindValues: true,
