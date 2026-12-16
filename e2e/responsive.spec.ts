@@ -76,7 +76,9 @@ test.describe("Адаптивность интерфейса", () => {
 
       await page.goto("/handbook");
       const homeLink = page.locator('a[aria-label="На главную"]');
-      const infoLink = page.locator('a[aria-label="Инфо — информация RAISE-UP"]');
+      const infoLink = page.locator(
+        'a[aria-label="Инфо — информация RAISE-UP"]',
+      );
       const installButton = page.getByRole("button", {
         name: /Как установить RAISE-UP|Установить RAISE-UP/,
       });
