@@ -252,7 +252,7 @@ test.describe("PWA installation controls", () => {
       });
     });
 
-    await page.goto("/timer");
+    await page.goto("/info");
     await expect(
       page.getByRole("button", { name: "Установить" }),
     ).toBeVisible();
@@ -261,7 +261,7 @@ test.describe("PWA installation controls", () => {
   test("shows manual installation help when no prompt event is available", async ({
     page,
   }) => {
-    await page.goto("/timer");
+    await page.goto("/info");
     const installButton = page.getByRole("button", { name: "Как установить" });
 
     await expect(installButton).toBeVisible();
@@ -276,7 +276,7 @@ test.describe("PWA installation controls", () => {
   }) => {
     for (const width of [320, 767, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/timer");
+      await page.goto("/info");
 
       const installButton = page.getByRole("button", {
         name: "Как установить",

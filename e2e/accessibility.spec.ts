@@ -233,16 +233,16 @@ test.describe("Доступность интерфейса", () => {
     ).toBeVisible();
   });
 
-  test("ссылка на страницу «Инфо» включает видимую подпись в доступном имени", async ({
+  test("логотип верхней панели доступен как ссылка на главную", async ({
     page,
   }) => {
     await page.goto("/");
 
-    const infoLink = page.getByRole("link", {
-      name: "Инфо — информация TWOSEVENCALL",
+    const brandLink = page.getByRole("link", {
+      name: "TWOSEVENCALL — на главную",
     });
-    await expect(infoLink).toContainText("Инфо");
-    await expect(infoLink).toHaveAccessibleName(/Инфо/);
+    await expect(brandLink).toHaveAttribute("href", "/");
+    await expect(brandLink).toContainText("TWOSEVENCALL");
   });
 
   test("ссылки и кнопки основных разделов имеют доступные названия", async ({

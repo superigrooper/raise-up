@@ -75,20 +75,32 @@ test.describe("Адаптивность интерфейса", () => {
       });
 
       await page.goto("/handbook");
-      const homeLink = page.locator('a[aria-label="На главную"]');
-      const infoLink = page.locator(
-        'a[aria-label="Инфо — информация TWOSEVENCALL"]',
-      );
+      const homeLink = page.getByTestId("app-brand-link");
+      const topBarActions = page.getByTestId("app-top-bar-actions");
+
+      await expect(homeLink).toBeVisible();
+      await expect(homeLink).toHaveAttribute("href", "/");
+      await expect(topBarActions.getByTestId("app-online-status")).toBeVisible();
+      await expect(
+        topBarActions.getByRole("button", { name: "Темно: темная тема" }),
+      ).toBeVisible();
+      await expect(
+        topBarActions.getByRole("button", { name: "Светло: светлая тема" }),
+      ).toBeVisible();
+      await expect(topBarActions.getByRole("link")).toHaveCount(0);
+      await expect(
+        topBarActions.getByRole("button", {
+          name: /Как установить TWOSEVENCALL|Установить TWOSEVENCALL/,
+        }),
+      ).toHaveCount(0);
+      await expectInsideViewport(homeLink, viewport.width);
+
+      await page.goto("/info");
       const installButton = page.getByRole("button", {
         name: /Как установить TWOSEVENCALL|Установить TWOSEVENCALL/,
       });
-
       await expect(installButton).toBeVisible();
       await expectInsideViewport(installButton, viewport.width);
-      await expect(homeLink).toBeVisible();
-      await expect(infoLink).toBeVisible();
-      await expectInsideViewport(homeLink, viewport.width);
-      await expectInsideViewport(infoLink, viewport.width);
 
       await page.goto("/");
       const mainCards = page.locator("main a[href]");

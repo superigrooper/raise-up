@@ -41,7 +41,7 @@ test.describe("Классический таймер", () => {
     await page.clock.setFixedTime(startedAt);
     await page.getByRole("button", { name: "Старт" }).click();
 
-    await page.locator('a[aria-label="На главную"]').click();
+    await page.getByTestId("app-brand-link").click();
     await expect(page).toHaveURL(/\/$/);
 
     await page.clock.setFixedTime(

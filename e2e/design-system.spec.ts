@@ -188,15 +188,33 @@ test.describe("Базовая дизайн-система", () => {
     }
   });
 
-  test("логотип в верхней панели отображается как векторный знак и текст", async ({
+  test("логотип ведёт на главную, а верхняя панель содержит только статус и тему", async ({
     page,
   }) => {
     await page.goto("/");
     const brand = page.getByTestId("app-top-bar-primary");
+    const brandLink = page.getByTestId("app-brand-link");
+    await expect(brandLink).toHaveAttribute("href", "/");
+    await expect(brandLink).toHaveAccessibleName("TWOSEVENCALL — на главную");
     await expect(
       brand.locator("span").getByText("TWOSEVENCALL", { exact: true }),
     ).toBeVisible();
     await expect(brand.locator("svg").first()).toBeVisible();
+
+    const actions = page.getByTestId("app-top-bar-actions");
+    await expect(actions.getByTestId("app-online-status")).toBeVisible();
+    await expect(
+      actions.getByRole("button", { name: "Темно: темная тема" }),
+    ).toBeVisible();
+    await expect(
+      actions.getByRole("button", { name: "Светло: светлая тема" }),
+    ).toBeVisible();
+    await expect(actions.getByRole("link")).toHaveCount(0);
+    await expect(
+      actions.getByRole("button", {
+        name: /Как установить TWOSEVENCALL|Установить TWOSEVENCALL/,
+      }),
+    ).toHaveCount(0);
   });
 
   test("числовые поля классического таймера не показывают стрелки браузера и имеют кнопки − / +", async ({

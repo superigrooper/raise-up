@@ -183,9 +183,11 @@ test.describe("Навигация приложения", () => {
       await expect(
         page.getByRole("button", { name: "Светло: светлая тема" }),
       ).toBeEnabled();
-      await expect(
-        page.locator('a[aria-label="Инфо — информация TWOSEVENCALL"]'),
-      ).toBeVisible();
+      await expect(page.getByTestId("app-brand-link")).toHaveAttribute(
+        "href",
+        "/",
+      );
+      await expect(page.getByTestId("app-online-status")).toBeVisible();
     } finally {
       await context.close();
     }
@@ -342,7 +344,7 @@ test.describe("Навигация приложения", () => {
         ).toBeVisible();
       }
 
-      const homeLink = page.locator('a[aria-label="На главную"]');
+      const homeLink = page.getByTestId("app-brand-link");
       await expect(homeLink).toBeVisible();
       await homeLink.click();
 
@@ -392,26 +394,25 @@ test.describe("Навигация приложения", () => {
     await expect(page.getByText("Борис")).toBeVisible();
   });
 
-  test("верхняя панель открывает Инфо и возвращает на главную", async ({
-    page,
-  }) => {
+  test("логотип верхней панели возвращает на главную", async ({ page }) => {
     await page.goto("/rules");
 
-    const infoLink = page.locator(
-      'a[aria-label="Инфо — информация TWOSEVENCALL"]',
-    );
-    await expect(infoLink).toBeVisible();
-    await infoLink.click();
-
-    await expect(page).toHaveURL(/\/info\/?$/);
+    const actions = page.getByTestId("app-top-bar-actions");
+    await expect(actions.getByTestId("app-online-status")).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Инфо", exact: true }),
+      actions.getByRole("button", { name: "Темно: темная тема" }),
     ).toBeVisible();
     await expect(
-      page.locator('a[aria-label="Инфо — информация TWOSEVENCALL"]'),
+      actions.getByRole("button", { name: "Светло: светлая тема" }),
+    ).toBeVisible();
+    await expect(actions.getByRole("link")).toHaveCount(0);
+    await expect(
+      actions.getByRole("button", {
+        name: /Как установить TWOSEVENCALL|Установить TWOSEVENCALL/,
+      }),
     ).toHaveCount(0);
 
-    await page.locator('a[aria-label="На главную"]').click();
+    await page.getByTestId("app-brand-link").click();
     await expect(page).toHaveURL(/\/$/);
   });
 

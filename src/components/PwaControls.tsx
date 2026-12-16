@@ -22,10 +22,12 @@ declare global {
 
 interface PwaControlsProps {
   showInstallButton?: boolean;
+  showOnlineStatus?: boolean;
 }
 
 export default function PwaControls({
   showInstallButton = true,
+  showOnlineStatus = true,
 }: PwaControlsProps) {
   const [isOnline, setIsOnline] = useState(true);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(
@@ -178,23 +180,28 @@ export default function PwaControls({
 
   return (
     <div className="relative flex shrink-0 items-center gap-1 lg:gap-2">
-      <span
-        title={
-          isOnline
-            ? "Есть подключение к интернету"
-            : "Нет подключения к интернету"
-        }
-        className={
-          isOnline
-            ? "inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-1 text-xs font-bold text-emerald-700 navy:bg-emerald-950/40 navy:text-emerald-300 sm:px-2"
-            : "inline-flex items-center gap-1 rounded-full bg-amber-100 px-1.5 py-1 text-xs font-bold text-amber-800 navy:bg-amber-950/50 navy:text-amber-300 sm:px-2"
-        }
-      >
-        <span aria-hidden="true">●</span>
-        <span className="hidden lg:inline">
-          {isOnline ? "Онлайн" : "Офлайн"}
+      {showOnlineStatus && (
+        <span
+          role="status"
+          aria-label={isOnline ? "Онлайн" : "Офлайн"}
+          data-testid="app-online-status"
+          title={
+            isOnline
+              ? "Есть подключение к интернету"
+              : "Нет подключения к интернету"
+          }
+          className={
+            isOnline
+              ? "inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-1 text-xs font-bold text-emerald-700 navy:bg-emerald-950/40 navy:text-emerald-300 sm:px-2"
+              : "inline-flex items-center gap-1 rounded-full bg-amber-100 px-1.5 py-1 text-xs font-bold text-amber-800 navy:bg-amber-950/50 navy:text-amber-300 sm:px-2"
+          }
+        >
+          <span aria-hidden="true">●</span>
+          <span className="hidden lg:inline">
+            {isOnline ? "Онлайн" : "Офлайн"}
+          </span>
         </span>
-      </span>
+      )}
 
       {showInstallButton && !isInstalled && (
         <button
