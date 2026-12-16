@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
+import NumberStepper from "@/components/NumberStepper";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import type { TournamentMZone } from "@/lib/tournamentModel";
 import {
@@ -1150,18 +1151,15 @@ export default function TournamentSessionPage({
                                 >
                                   Стек игрока {player.name}
                                 </label>
-                                <input
+                                <NumberStepper
                                   id={`stack-${player.id}`}
-                                  className={`${fieldClass} w-28`}
-                                  type="number"
-                                  inputMode="numeric"
-                                  min={0}
-                                  step={1}
-                                  required
+                                  label={`Стек игрока ${player.name}`}
+                                  className={`${fieldClass} w-full rounded-none border-x-0`}
+                                  wrapperClassName="w-44"
                                   value={stackDraft}
-                                  onChange={(event) =>
-                                    setStackDraft(event.target.value)
-                                  }
+                                  min={0}
+                                  required
+                                  onChange={setStackDraft}
                                 />
                                 <button
                                   type="submit"
