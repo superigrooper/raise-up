@@ -52,8 +52,16 @@ export default function AppIcon({
             fill="currentColor"
             stroke="none"
           />
-          <path d="m6 18 8-5 5 1 8-8" stroke="var(--ru-color-accent)" strokeWidth="2.4" />
-          <path d="M21 6h6v6" stroke="var(--ru-color-accent)" strokeWidth="2.4" />
+          <path
+            d="m6 18 8-5 5 1 8-8"
+            stroke="var(--ru-color-accent)"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M21 6h6v6"
+            stroke="var(--ru-color-accent)"
+            strokeWidth="2.4"
+          />
         </>
       )}
       {name === "home" && <path d="m4 14 12-10 12 10v14H5V14m8 14V18h6v10" />}
@@ -63,11 +71,11 @@ export default function AppIcon({
           <path d="M16 3v3m0 20v3M3 16h3m20 0h3M6.8 6.8l2.1 2.1m14.2 14.2 2.1 2.1m0-18.4-2.1 2.1M8.9 23.1l-2.1 2.1" />
         </>
       )}
-      {name === "moon" && <path d="M26 20A11 11 0 0 1 12 6a11 11 0 1 0 14 14Z" />}
+      {name === "moon" && (
+        <path d="M26 20A11 11 0 0 1 12 6a11 11 0 1 0 14 14Z" />
+      )}
       {name === "tournament" && (
-        <>
-          <path d="M10 5h12v7a6 6 0 0 1-12 0V5ZM10 8H5v3a5 5 0 0 0 5 5m12-8h5v3a5 5 0 0 1-5 5m-6 2v5m-5 4h10m-8-4h6" />
-        </>
+        <path d="M10 5h12v7a6 6 0 0 1-12 0V5ZM10 8H5v3a5 5 0 0 0 5 5m12-8h5v3a5 5 0 0 1-5 5m-6 2v5m-5 4h10m-8-4h6" />
       )}
       {name === "timer" && (
         <>
@@ -102,9 +110,7 @@ export default function AppIcon({
         </>
       )}
       {name === "book" && (
-        <>
-          <path d="M16 8c-3-3-7-3-12-2v19c5-1 9-1 12 2m0-19c3-3 7-3 12-2v19c-5-1-9-1-12 2m0-19v19" />
-        </>
+        <path d="M16 8c-3-3-7-3-12-2v19c5-1 9-1 12 2m0-19c3-3 7-3 12-2v19c-5-1-9-1-12 2m0-19v19" />
       )}
       {name === "rules" && (
         <>

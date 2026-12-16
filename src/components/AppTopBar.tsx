@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import AppIcon from "@/components/AppIcon";
 import PwaControls from "@/components/PwaControls";
 import { ThemeSelector } from "@/components/ThemeSelector";
-import AppIcon from "@/components/AppIcon";
 
 export default function AppTopBar() {
   const pathname = usePathname();

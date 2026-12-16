@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import AppIcon, { type AppIconName } from "@/components/AppIcon";
 import Footer from "@/components/Footer";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
 import getThemeClass from "@/utils/getThemeClass";
-import AppIcon, { type AppIconName } from "@/components/AppIcon";
 
 export interface SectionHubItem {
   title: string;

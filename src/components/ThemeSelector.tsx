@@ -1,8 +1,8 @@
 "use client";
 
+import AppIcon from "@/components/AppIcon";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
-import AppIcon from "@/components/AppIcon";
 
 export function ThemeSelector() {
   const { theme, setTheme } = usePokerStore();
