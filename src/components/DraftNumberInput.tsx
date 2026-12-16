@@ -66,7 +66,9 @@ export default function DraftNumberInput({
       return;
     }
 
-    const normalized = allowDecimal ? draftNumericValue : Math.floor(draftNumericValue);
+    const normalized = allowDecimal
+      ? draftNumericValue
+      : Math.floor(draftNumericValue);
     const formatted = String(normalized);
     setDraft(formatted);
     onChange(formatted);
@@ -81,12 +83,18 @@ export default function DraftNumberInput({
     const precision = allowDecimal
       ? Math.min(
           8,
-          Math.max(getDecimalPlaces(effectiveStep), getDecimalPlaces(currentValue)),
+          Math.max(
+            getDecimalPlaces(effectiveStep),
+            getDecimalPlaces(currentValue),
+          ),
         )
       : 0;
     const nextValue = Math.max(
       min,
-      Math.min(max ?? Number.MAX_SAFE_INTEGER, currentValue + direction * effectiveStep),
+      Math.min(
+        max ?? Number.MAX_SAFE_INTEGER,
+        currentValue + direction * effectiveStep,
+      ),
     );
     const formatted = String(Number(nextValue.toFixed(precision)));
     setDraft(formatted);
@@ -98,7 +106,9 @@ export default function DraftNumberInput({
     : hasValidValue && numericValue > min;
   const canIncrease =
     max === undefined ||
-    (hasValidDraft ? draftNumericValue < max : !hasValidValue || numericValue < max);
+    (hasValidDraft
+      ? draftNumericValue < max
+      : !hasValidValue || numericValue < max);
 
   return (
     <div className="flex w-full min-w-0 items-stretch">
