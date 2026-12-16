@@ -44,6 +44,7 @@ export default function AppIcon({
       strokeLinejoin="round"
       className={className}
     >
+      <title>Декоративная иконка</title>
       {name === "brand" && (
         <>
           <path
