@@ -792,9 +792,10 @@ export default function TournamentSessionPage({
           >
             <div
               data-testid="tournament-summary-stats"
-              className={isTvMode
-                ? "grid grid-cols-2 gap-[clamp(0.35rem,0.45vw,0.75rem)] sm:grid-cols-3"
-                : "grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:gap-3"
+              className={
+                isTvMode
+                  ? "grid grid-cols-2 gap-[clamp(0.35rem,0.45vw,0.75rem)] sm:grid-cols-3"
+                  : "grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:gap-3"
               }
             >
               <div className={isTvMode ? tvPanelClass : panelClass}>
