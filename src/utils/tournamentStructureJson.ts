@@ -47,6 +47,25 @@ function isRecord(value: unknown): value is JsonRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function readPositiveNumber(
+  record: JsonRecord,
+  key: string,
+  label: string,
+): number {
+  const value = record[key];
+
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    value <= 0 ||
+    value > Number.MAX_SAFE_INTEGER
+  ) {
+    throw new Error(`В поле «${label}» должно быть положительное число.`);
+  }
+
+  return value;
+}
+
 function readInteger(
   record: JsonRecord,
   key: string,
@@ -111,7 +130,7 @@ function readConfig(value: unknown): TournamentConfig {
 function readGrid(
   value: unknown,
   customBlindValues: boolean,
-  preserveSmallBlind: boolean,
+  preserveStructureRows: boolean,
 ): TournamentRow[] {
   if (!Array.isArray(value) || value.length === 0) {
     throw new Error("В JSON должна быть непустая сетка уровней.");
@@ -135,10 +154,18 @@ function readGrid(
     );
 
     if (rawRow.isBreak) {
+      const labelText =
+        preserveStructureRows && typeof rawRow.labelText === "string"
+          ? rawRow.labelText.trim()
+          : "Перерыв";
+      if (!labelText) {
+        throw new Error(`В блоке №${index + 1} не указано название перерыва.`);
+      }
+
       return {
         isBreak: true,
         levelNum: "—",
-        labelText: "Перерыв",
+        labelText,
         sb: "—",
         bb: "—",
         ante: "—",
@@ -160,19 +187,25 @@ function readGrid(
       );
     }
 
-    const sb = preserveSmallBlind
-      ? readInteger(
+    const sb = preserveStructureRows
+      ? readPositiveNumber(
           rawRow,
           "sb",
           `Малый блайнд блока №${index + 1}`,
-          1,
         )
       : calcSbFromBb(bb);
+    const labelText =
+      preserveStructureRows && typeof rawRow.labelText === "string"
+        ? rawRow.labelText.trim()
+        : "Уровень 1";
+    if (!labelText) {
+      throw new Error(`В блоке №${index + 1} не указано название уровня.`);
+    }
 
     return {
       isBreak: false,
       levelNum: 1,
-      labelText: "Уровень 1",
+      labelText,
       sb,
       bb,
       ante,
@@ -182,6 +215,15 @@ function readGrid(
 
   if (!rows.some((row) => !row.isBreak)) {
     throw new Error("В сетке должен быть хотя бы один игровой уровень.");
+  }
+
+  if (preserveStructureRows) {
+    let levelNumber = 0;
+    return rows.map((row) => {
+      if (row.isBreak) return row;
+      levelNumber += 1;
+      return { ...row, levelNum: levelNumber };
+    });
   }
 
   return reindexGrid(rows);
