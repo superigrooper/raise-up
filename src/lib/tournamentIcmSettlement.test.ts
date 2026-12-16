@@ -90,11 +90,9 @@ describe("getTournamentIcmSettlementPreview", () => {
     expect(preview.error).toBeNull();
     expect(preview.totalPayout).toBe(320);
     expect(preview.rows).toHaveLength(3);
-    expect(preview.rows.map((row) => row.icmEquity)).toEqual([
-      expect.closeTo(141.1188811189, 9),
-      expect.closeTo(108.6538461538, 9),
-      expect.closeTo(70.2272727273, 9),
-    ]);
+    expect(preview.rows[0].icmEquity).toBeCloseTo(141.1188811189, 9);
+    expect(preview.rows[1].icmEquity).toBeCloseTo(108.6538461538, 9);
+    expect(preview.rows[2].icmEquity).toBeCloseTo(70.2272727273, 9);
     expect(preview.rows.map((row) => row.payout)).toEqual([141, 109, 70]);
     expect(preview.rows.reduce((total, row) => total + row.payout, 0)).toBe(
       320,
