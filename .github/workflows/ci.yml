@@ -9,6 +9,7 @@ on:
       - 'fix/**'
       - 'chore/**'
       - 'development/**'
+      - 'design/**'
 
   # Pull request filters match the target (base) branch.
   pull_request:
