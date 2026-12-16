@@ -490,6 +490,56 @@ function normalizeTemplate(value: unknown): TournamentTemplate | null {
   };
 }
 
+function normalizeIcmSettlement(
+  value: unknown,
+  participants: TournamentParticipant[],
+): TournamentSession["icmSettlement"] | undefined {
+  if (
+    !isRecord(value) ||
+    value.type !== "icm" ||
+    !isFiniteNumber(value.settledAt) ||
+    value.settledAt < 0 ||
+    !isIntegerInRange(value.totalPayout, 1) ||
+    !Array.isArray(value.payouts) ||
+    value.payouts.length < 2 ||
+    value.payouts.length > participants.length
+  ) {
+    return undefined;
+  }
+
+  const participantIds = new Set(participants.map((participant) => participant.id));
+  const settledIds = new Set<string>();
+  const payouts = value.payouts.flatMap((payout) => {
+    if (
+      !isRecord(payout) ||
+      typeof payout.participantId !== "string" ||
+      !participantIds.has(payout.participantId) ||
+      settledIds.has(payout.participantId) ||
+      !isIntegerInRange(payout.amount, 0)
+    ) {
+      return [];
+    }
+
+    settledIds.add(payout.participantId);
+    return [{ participantId: payout.participantId, amount: payout.amount }];
+  });
+
+  if (
+    payouts.length !== value.payouts.length ||
+    payouts.reduce((total, payout) => total + payout.amount, 0) !==
+      value.totalPayout
+  ) {
+    return undefined;
+  }
+
+  return {
+    type: "icm",
+    settledAt: value.settledAt,
+    totalPayout: value.totalPayout,
+    payouts,
+  };
+}
+
 function normalizeSession(value: unknown): TournamentSession | null {
   if (
     !isRecord(value) ||
@@ -534,6 +584,10 @@ function normalizeSession(value: unknown): TournamentSession | null {
   ) {
     return null;
   }
+  const icmSettlement =
+    value.icmSettlement === undefined
+      ? undefined
+      : normalizeIcmSettlement(value.icmSettlement, participants);
 
   return {
     format: "raise-up-tournament-session",
@@ -550,6 +604,7 @@ function normalizeSession(value: unknown): TournamentSession | null {
     updatedAt: value.updatedAt,
     startedAt: value.startedAt,
     completedAt: value.completedAt,
+    ...(icmSettlement ? { icmSettlement } : {}),
   };
 }
 
