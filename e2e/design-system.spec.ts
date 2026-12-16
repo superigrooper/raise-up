@@ -19,6 +19,32 @@ async function readThemeTokens(page: Page) {
   });
 }
 
+
+async function expectNumericInputsHaveSteppers(page: Page) {
+  const numericInputs = page.locator('input[type="number"]');
+  const count = await numericInputs.count();
+
+  expect(count).toBeGreaterThan(0);
+
+  for (let index = 0; index < count; index += 1) {
+    const input = numericInputs.nth(index);
+    await expect(input).toBeVisible();
+
+    const wrapper = input.locator("..");
+    await expect(
+      wrapper.locator('button[aria-label^="Уменьшить значение поля "]'),
+    ).toHaveCount(1);
+    await expect(
+      wrapper.locator('button[aria-label^="Увеличить значение поля "]'),
+    ).toHaveCount(1);
+
+    const appearance = await input.evaluate(
+      (element) => window.getComputedStyle(element).appearance,
+    );
+    expect(appearance).toBe("textfield");
+  }
+}
+
 test.describe("Токены дизайн-системы", () => {
   test("светлая тема предоставляет согласованную палитру и размеры", async ({
     page,
@@ -70,5 +96,55 @@ test.describe("Токены дизайн-системы", () => {
       danger: "#fda4af",
       controlRadius: "0.5rem",
     });
+  });
+
+
+  test("ICM-калькулятор использует кнопки вместо стрелок браузера", async ({
+    page,
+  }) => {
+    await page.goto("/calculator");
+    await expect(page.getByTestId("calculator-page")).toBeVisible();
+    await expectNumericInputsHaveSteppers(page);
+
+    const stack = page.getByRole("spinbutton", { name: "Стек игрока 1" });
+    await expect(stack).toHaveValue("");
+    await page
+      .getByRole("button", {
+        name: "Увеличить значение поля Стек игрока 1",
+      })
+      .click();
+    await expect(stack).toHaveValue("1");
+    await page
+      .getByRole("button", {
+        name: "Уменьшить значение поля Стек игрока 1",
+      })
+      .click();
+    await expect(stack).toHaveValue("");
+
+    const payout = page.getByRole("spinbutton", {
+      name: "Приз за 1-е место",
+    });
+    await page
+      .getByRole("button", {
+        name: "Увеличить значение поля Приз за 1-е место",
+      })
+      .click();
+    await expect(payout).toHaveValue("0.01");
+  });
+
+  test("числовые поля таймера, турнира и H.O.R.S.E. имеют кнопки изменения", async ({
+    page,
+  }) => {
+    await page.goto("/timer");
+    await page.getByRole("button", { name: /Настройки/ }).click();
+    await expectNumericInputsHaveSteppers(page);
+
+    await page.goto("/tournaments/new");
+    await expect(page.getByRole("heading", { name: /Новый турнир/ })).toBeVisible();
+    await expectNumericInputsHaveSteppers(page);
+
+    await page.goto("/horse");
+    await expect(page.getByRole("heading", { name: "H.O.R.S.E.", exact: true })).toBeVisible();
+    await expectNumericInputsHaveSteppers(page);
   });
 });
