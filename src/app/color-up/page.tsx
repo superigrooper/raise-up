@@ -269,7 +269,10 @@ export default function ColorUpPage() {
         getThemeClass(theme),
       ].join(" ")}
     >
-      <main data-testid="app-content-container" className="mx-auto flex w-full max-w-[1920px] flex-col gap-6">
+      <main
+        data-testid="app-content-container"
+        className="mx-auto flex w-full max-w-[1920px] flex-col gap-6"
+      >
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e94560]">
