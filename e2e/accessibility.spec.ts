@@ -233,6 +233,18 @@ test.describe("Доступность интерфейса", () => {
     ).toBeVisible();
   });
 
+  test("ссылка на страницу «Инфо» включает видимую подпись в доступном имени", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const infoLink = page.getByRole("link", {
+      name: "Инфо — информация RAISE-UP",
+    });
+    await expect(infoLink).toContainText("Инфо");
+    await expect(infoLink).toHaveAccessibleName(/Инфо/);
+  });
+
   test("ссылки и кнопки основных разделов имеют доступные названия", async ({
     page,
   }) => {
