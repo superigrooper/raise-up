@@ -178,7 +178,7 @@ test.describe("Восстановление после закрытия брау
       const raw = window.localStorage.getItem("poker-timer");
       return raw ? JSON.parse(raw) : null;
     });
-    expect(persistedValue?.version).toBe(13);
+    expect(persistedValue?.version).toBe(15);
     expect(persistedValue?.state).toMatchObject({
       config: {
         startBB: 10,
@@ -374,7 +374,7 @@ test.describe("Восстановление после закрытия брау
       return raw ? JSON.parse(raw) : null;
     });
 
-    expect(persistedValue?.version).toBe(13);
+    expect(persistedValue?.version).toBe(15);
     expect(persistedValue?.state).toMatchObject({
       config,
       activePresetId: "user:user-legacy-v12",
