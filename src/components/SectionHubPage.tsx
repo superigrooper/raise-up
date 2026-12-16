@@ -1,8 +1,8 @@
 "use client";
 
 import type { AppIconName } from "@/components/AppIcon";
-import SectionNavigationCard from "@/components/SectionNavigationCard";
 import Footer from "@/components/Footer";
+import SectionNavigationCard from "@/components/SectionNavigationCard";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
 import getThemeClass from "@/utils/getThemeClass";
@@ -22,7 +22,6 @@ interface SectionHubPageProps {
   description: string;
   items: SectionHubItem[];
 }
-
 
 export default function SectionHubPage({
   eyebrow,
