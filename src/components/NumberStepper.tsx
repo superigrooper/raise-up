@@ -10,6 +10,8 @@ interface NumberStepperProps {
   max?: number;
   step?: number;
   allowDecimal?: boolean;
+  displayEmptyWhenZero?: boolean;
+  required?: boolean;
   onChange: (value: string) => void;
   className?: string;
   wrapperClassName?: string;
@@ -27,6 +29,13 @@ function getDecimalPlaces(value: number): number {
   return text.split(".")[1]?.length ?? 0;
 }
 
+function getDisplayValue(
+  value: number | string,
+  displayEmptyWhenZero: boolean,
+): string {
+  return displayEmptyWhenZero && Number(value) === 0 ? "" : String(value);
+}
+
 export default function NumberStepper({
   id,
   label,
@@ -35,16 +44,20 @@ export default function NumberStepper({
   max,
   step = 1,
   allowDecimal = false,
+  displayEmptyWhenZero = false,
+  required = false,
   onChange,
   className = "",
   wrapperClassName = "",
   disabled = false,
 }: NumberStepperProps) {
-  const [draft, setDraft] = useState(String(value));
+  const [draft, setDraft] = useState(
+    getDisplayValue(value, displayEmptyWhenZero),
+  );
 
   useEffect(() => {
-    setDraft(String(value));
-  }, [value]);
+    setDraft(getDisplayValue(value, displayEmptyWhenZero));
+  }, [value, displayEmptyWhenZero]);
 
   const numericValue = Number(value);
   const hasValidValue =
@@ -61,8 +74,14 @@ export default function NumberStepper({
     (max === undefined || draftNumericValue <= max);
 
   const commitDraft = () => {
+    if (displayEmptyWhenZero && draft.trim() === "") {
+      setDraft("");
+      onChange("0");
+      return;
+    }
+
     if (!hasValidDraft) {
-      setDraft(String(value));
+      setDraft(getDisplayValue(value, displayEmptyWhenZero));
       return;
     }
 
@@ -102,11 +121,18 @@ export default function NumberStepper({
     onChange(formatted);
   };
 
+  const canDecrease = hasValidDraft
+    ? draftNumericValue > min
+    : hasValidValue && numericValue > min;
+  const canIncrease =
+    max === undefined ||
+    (hasValidDraft ? draftNumericValue < max : !hasValidValue || numericValue < max);
+
   return (
     <div className={`flex w-full min-w-0 items-stretch ${wrapperClassName}`}>
       <button
         type="button"
-        disabled={disabled || !hasValidValue || numericValue <= min}
+        disabled={disabled || !canDecrease}
         onClick={() => updateByStep(-1)}
         aria-label={`Уменьшить значение поля ${label}`}
         className={`${buttonBaseClassName} rounded-l-lg border-r-0`}
@@ -122,6 +148,7 @@ export default function NumberStepper({
         step={allowDecimal ? "any" : 1}
         value={draft}
         disabled={disabled}
+        required={required}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commitDraft}
         onKeyDown={(event) => {
@@ -132,10 +159,7 @@ export default function NumberStepper({
       />
       <button
         type="button"
-        disabled={
-          disabled ||
-          (hasValidValue && max !== undefined && numericValue >= max)
-        }
+        disabled={disabled || !canIncrease}
         onClick={() => updateByStep(1)}
         aria-label={`Увеличить значение поля ${label}`}
         className={`${buttonBaseClassName} rounded-r-lg border-l-0`}
