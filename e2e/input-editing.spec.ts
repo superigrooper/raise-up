@@ -53,6 +53,18 @@ test.describe("Редактирование числовых полей", () => 
     await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
     await page.getByRole("button", { name: "Настроить сетку вручную" }).click();
 
+    const growthRule = page.getByLabel("Правило роста ББ");
+    await growthRule.selectOption("multiplier");
+    const growthValue = page.getByRole("spinbutton", {
+      name: "Параметр роста",
+    });
+    await expect(growthValue).toHaveValue("1.5");
+    await growthValue.fill("");
+    await expect(growthValue).toHaveValue("");
+    await growthValue.fill("1.75");
+    await growthValue.blur();
+    await expect(growthValue).toHaveValue("1.75");
+
     const levelCount = page.getByRole("spinbutton", {
       name: "Игровых уровней",
     });
