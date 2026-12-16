@@ -23,12 +23,12 @@ export default function StudRules() {
     >
       <div className="w-full max-w-screen-2xl bg-white navy:bg-[#121224] p-6 rounded-2xl shadow-lg border border-gray-200 navy:border-slate-800">
         <header className="mb-6 flex flex-col gap-3 border-b pb-4 border-gray-100 navy:border-slate-900/60 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-xl font-black">🐴 Семикарточный Стад (Stud)</h1>
+          <h1 className="text-xl font-black">Семикарточный Стад (Stud)</h1>
           <Link
             href="/rules"
             className="ml-auto shrink-0 text-sm font-bold text-[#e94560] hover:underline"
           >
-            ◀ К списку
+            К списку
           </Link>
         </header>
         <article className="space-y-4 text-xs md:text-sm text-gray-600 navy:text-slate-300 leading-relaxed">
@@ -255,7 +255,7 @@ export default function StudRules() {
           {/* Стратегический совет */}
           <footer className="p-6 rounded-2xl bg-emerald-50 navy:bg-[#1C2541] border border-emerald-200 navy:border-cyan-900/50">
             <h3 className="text-lg font-bold text-emerald-900 navy:text-cyan-400 mb-2">
-              💡 Ключевой навык для победы в Стаде: Внимательность
+              Ключевой навык для победы в Стаде: Внимательность
             </h3>
             <p className="text-sm text-emerald-950 navy:text-slate-300">
               Главный секрет профессиональной игры в Стад — это **подсчет
