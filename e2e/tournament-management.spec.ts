@@ -861,7 +861,7 @@ test.describe("Экран запущенного турнира", () => {
       .getByRole("button", { name: "Рассчитать выигрыш по ICM" })
       .click();
 
-    await expect(page).toHaveURL(/\\/calculator\\?tournamentId=/);
+    await expect(page).toHaveURL(/\/calculator\?tournamentId=/);
     await expect(
       page.getByRole("heading", { name: "ICM-калькулятор" }),
     ).toBeVisible();
@@ -929,7 +929,7 @@ test.describe("Экран запущенного турнира", () => {
     await expect(page.getByTestId("icm-settle-tournament")).toBeVisible();
 
     await page.getByTestId("icm-settle-tournament").click();
-    await expect(page).toHaveURL(/\\/tournaments\\/session\\?id=/);
+    await expect(page).toHaveURL(/\/tournaments\/session\?id=/);
     await expect(page.getByTestId("tournament-results-panel")).toBeVisible();
     await expect(
       page.getByTestId("tournament-icm-settlement-summary"),
