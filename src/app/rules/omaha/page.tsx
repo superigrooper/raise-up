@@ -23,12 +23,12 @@ export default function OmahaRules() {
     >
       <div className="w-full max-w-screen-2xl bg-white navy:bg-[#121224] p-6 rounded-2xl shadow-lg border border-gray-200 navy:border-slate-800">
         <header className="mb-6 flex flex-col gap-3 border-b pb-4 border-gray-100 navy:border-slate-900/60 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-xl font-black">🍇 Пот-Лимит Омаха (PLO)</h1>
+          <h1 className="text-xl font-black">Пот-Лимит Омаха (PLO)</h1>
           <Link
             href="/rules"
             className="ml-auto shrink-0 text-sm font-bold text-[#e94560] hover:underline"
           >
-            ◀ К списку
+            К списку
           </Link>
         </header>
         <article className="space-y-4 text-xs md:text-sm text-gray-600 navy:text-slate-300 leading-relaxed">
@@ -92,17 +92,17 @@ export default function OmahaRules() {
             {/* Пример ловушки для новичка */}
             <div className="p-5 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541]">
               <h3 className="font-bold text-red-500 navy:text-red-400 mb-2">
-                ❌ Классическая ловушка для новичков
+                Классическая ловушка для новичков
               </h3>
               <p className="text-sm mb-3 text-slate-600 navy:text-slate-400">
                 На доске лежат 4 пиковые карты:{" "}
                 <span className="font-mono bg-slate-100 navy:bg-slate-900 p-0.5 rounded">
-                  A♠️ - K♠️ - 8♠️ - 2♠️ - J♣️
+                  A♠ - K♠ - 8♠ - 2♠ - J♣
                 </span>
                 .
                 <br />У вас на руках одна пиковая карта:{" "}
                 <span className="font-mono bg-slate-100 navy:bg-slate-900 p-0.5 rounded">
-                  Q♠️ - 9♣️ - 7♥️ - 4♦️
+                  Q♠ - 9♣ - 7♥ - 4♦
                 </span>
                 .
               </p>
@@ -242,7 +242,7 @@ export default function OmahaRules() {
                 </h4>
                 <p className="text-xs text-slate-600 navy:text-slate-400">
                   Лучшие стартеры имеют формат{" "}
-                  <span className="font-mono">A♠️ K♠️ Q♥️ J♥️</span>. Это дает вам
+                  <span className="font-mono">A♠ K♠ Q♥ J♥</span>. Это дает вам
                   сразу две возможности собрать старший Флеш.
                 </p>
               </div>
@@ -265,7 +265,7 @@ export default function OmahaRules() {
           {/* Стратегический совет */}
           <footer className="p-6 rounded-2xl bg-emerald-50 navy:bg-[#1C2541] border border-emerald-200 navy:border-cyan-900/50">
             <h3 className="text-lg font-bold text-emerald-900 navy:text-cyan-400 mb-2">
-              💡 Ключевой совет школы покера по PLO
+              Ключевой совет школы покера по PLO
             </h3>
             <p className="text-sm text-emerald-950 navy:text-slate-300">
               В Омахе особенно важно оценивать не только готовую комбинацию, но
