@@ -206,6 +206,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await expect(thirdLevel).toHaveValue("10");
 
     await secondLevel.fill("4");
+    await secondLevel.blur();
     await expect(
       page.getByText(
         "Значения Small Bet должны строго возрастать сверху вниз.",
@@ -487,7 +488,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     ).toBeVisible();
     await expect(page.getByText("Bring-in: 4", { exact: true })).toBeVisible();
 
-    await getHorseNumberInput(page, "Bring-in (% Small Bet)").fill("30");
+    const bringIn = getHorseNumberInput(page, "Bring-in (% Small Bet)");
+    await bringIn.fill("30");
+    await bringIn.blur();
     await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
     await completeHands(page, 2);
     await page.getByRole("button", { name: "Следующая дисциплина" }).click();
@@ -548,7 +551,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       getHorseNumberInput(page, "Bring-in (% Small Bet)"),
     ).toHaveValue("40");
 
-    await getHorseNumberInput(page, "Bring-in (% Small Bet)").fill("30");
+    const bringIn = getHorseNumberInput(page, "Bring-in (% Small Bet)");
+    await bringIn.fill("30");
+    await bringIn.blur();
     await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
   });
 });

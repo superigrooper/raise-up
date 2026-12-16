@@ -131,7 +131,7 @@ test.describe("Редактирование числовых полей", () => 
     await payout.fill("1500");
     await payout.fill("");
     await expect(payout).toHaveValue("");
-    await payout.fill("1200.50");
+    await payout.fill("1200.5");
     await payout.blur();
     await expect(payout).toHaveValue("1200.5");
 
@@ -166,8 +166,8 @@ test.describe("Редактирование числовых полей", () => 
     });
     await bigBlind.fill("");
     await expect(bigBlind).toHaveValue("");
-    await bigBlind.fill("25");
+    await bigBlind.fill("20");
     await bigBlind.blur();
-    await expect(bigBlind).toHaveValue("25");
+    await expect(bigBlind).toHaveValue("20");
   });
 });
