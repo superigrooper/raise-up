@@ -1,0 +1,117 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Редактирование числовых полей", () => {
+  test("NumberStepper позволяет очистить поле и ввести новое значение", async ({
+    page,
+  }) => {
+    await page.goto("/tournaments/new");
+
+    const buyIn = page.getByRole("spinbutton", { name: "Бай-ин" });
+    await expect(buyIn).toHaveValue("1000");
+    await buyIn.fill("");
+    await expect(buyIn).toHaveValue("");
+    await buyIn.fill("1500");
+    await buyIn.blur();
+    await expect(buyIn).toHaveValue("1500");
+
+    const startingStack = page.getByRole("spinbutton", {
+      name: "Стартовый стек",
+    });
+    await startingStack.fill("");
+    await expect(startingStack).toHaveValue("");
+    await startingStack.fill("25000");
+    await startingStack.blur();
+    await expect(startingStack).toHaveValue("25000");
+  });
+
+  test("HorseNumberInput позволяет заменить значения настроек H.O.R.S.E.", async ({
+    page,
+  }) => {
+    await page.goto("/horse");
+
+    const players = page.getByRole("spinbutton", { name: "Игроков за столом" });
+    await players.fill("");
+    await expect(players).toHaveValue("");
+    await players.fill("3");
+    await players.blur();
+    await expect(players).toHaveValue("3");
+
+    const bringIn = page.getByRole("spinbutton", {
+      name: "Bring-in (% Small Bet)",
+    });
+    await bringIn.fill("");
+    await expect(bringIn).toHaveValue("");
+    await bringIn.fill("40");
+    await bringIn.blur();
+    await expect(bringIn).toHaveValue("40");
+  });
+
+  test("поля генерации структуры не восстанавливают старое значение во время ввода", async ({
+    page,
+  }) => {
+    await page.goto("/tournaments/new");
+    await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
+    await page
+      .getByRole("button", { name: "Настроить сетку вручную" })
+      .click();
+
+    const levelCount = page.getByRole("spinbutton", {
+      name: "Игровых уровней",
+    });
+    await levelCount.fill("");
+    await expect(levelCount).toHaveValue("");
+    await levelCount.fill("18");
+    await levelCount.blur();
+    await expect(levelCount).toHaveValue("18");
+
+    const roundTo = page.getByRole("spinbutton", {
+      name: "Округлять до",
+    });
+    await roundTo.fill("");
+    await expect(roundTo).toHaveValue("");
+    await roundTo.fill("25");
+    await roundTo.blur();
+    await expect(roundTo).toHaveValue("25");
+  });
+
+  test("счётчик фишек Color-up можно полностью заменить", async ({ page }) => {
+    await page.goto("/color-up");
+
+    const chipCount = page.getByRole("spinbutton", {
+      name: "Количество фишек 5 у игрока 1",
+    });
+    await chipCount.fill("");
+    await expect(chipCount).toHaveValue("");
+    await chipCount.fill("3");
+    await chipCount.blur();
+    await expect(chipCount).toHaveValue("3");
+    await expect(page.getByTestId("color-up-new-chips-player-1")).toHaveText(
+      "0",
+    );
+  });
+
+  test("поля с локальным черновиком и текстовые поля также допускают замену", async ({
+    page,
+  }) => {
+    await page.goto("/tournaments/new");
+
+    const name = page.getByLabel("Название турнира");
+    await name.fill("");
+    await expect(name).toHaveValue("");
+    await name.fill("Sunday Home Game");
+    await expect(name).toHaveValue("Sunday Home Game");
+
+    await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
+    await page.getByRole("button", { name: "Настроить сетку вручную" }).click();
+
+    const bigBlind = page.getByRole("spinbutton", {
+      name: "Большой блайнд, Уровень 1",
+      exact: true,
+    });
+    await bigBlind.fill("");
+    await expect(bigBlind).toHaveValue("");
+    await bigBlind.fill("25");
+    await bigBlind.blur();
+    await expect(bigBlind).toHaveValue("25");
+  });
+});

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 interface NumberStepperProps {
   id: string;
   label: string;
@@ -36,15 +38,47 @@ export default function NumberStepper({
   wrapperClassName = "",
   disabled = false,
 }: NumberStepperProps) {
+  const [draft, setDraft] = useState(String(value));
+
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
   const numericValue = Number(value);
   const hasValidValue =
     String(value).trim() !== "" &&
     Number.isFinite(numericValue) &&
     numericValue >= min &&
     (max === undefined || numericValue <= max);
+  const draftNumericValue = Number(draft);
+  const hasValidDraft =
+    draft.trim() !== "" &&
+    Number.isFinite(draftNumericValue) &&
+    draftNumericValue >= min &&
+    (max === undefined || draftNumericValue <= max);
+
+  const commitDraft = () => {
+    if (!hasValidDraft) {
+      setDraft(String(value));
+      return;
+    }
+
+    const precision = getDecimalPlaces(step);
+    const normalized = Math.min(
+      max ?? Number.MAX_SAFE_INTEGER,
+      Math.max(min, precision === 0 ? Math.floor(draftNumericValue) : draftNumericValue),
+    );
+    const formatted = String(Number(normalized.toFixed(Math.min(8, precision))));
+    setDraft(formatted);
+    onChange(formatted);
+  };
 
   const updateByStep = (direction: -1 | 1) => {
-    const currentValue = hasValidValue ? numericValue : min;
+    const currentValue = hasValidDraft
+      ? draftNumericValue
+      : hasValidValue
+        ? numericValue
+        : min;
     const precision = Math.min(
       8,
       Math.max(getDecimalPlaces(step), getDecimalPlaces(currentValue)),
@@ -53,7 +87,9 @@ export default function NumberStepper({
       min,
       Math.min(max ?? Number.MAX_SAFE_INTEGER, currentValue + direction * step),
     );
-    onChange(String(Number(nextValue.toFixed(precision))));
+    const formatted = String(Number(nextValue.toFixed(precision)));
+    setDraft(formatted);
+    onChange(formatted);
   };
 
   return (
@@ -73,9 +109,13 @@ export default function NumberStepper({
         min={min}
         max={max}
         step={step}
-        value={value}
+        value={draft}
         disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commitDraft}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+        }}
         aria-label={label}
         className={`min-w-0 flex-1 rounded-none border-y border-x-0 border-gray-300 bg-white px-2 py-2 text-center text-sm font-bold text-gray-900 outline-none transition-colors focus:border-[#e94560] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none navy:bg-slate-900 navy:text-slate-100 ${className}`}
       />

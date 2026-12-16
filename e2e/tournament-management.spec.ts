@@ -298,7 +298,10 @@ test.describe("Статистика турнира и учёт стеков", ()
       .filter({ hasText: "Анна" });
     await expect(annaRow).toContainText("Стек: 10 000");
     await annaRow.getByRole("button", { name: "Изменить стек Анна" }).click();
-    await page.getByLabel("Стек игрока Анна").fill("12500");
+    const stackInput = page.getByLabel("Стек игрока Анна");
+    await stackInput.fill("");
+    await expect(stackInput).toHaveValue("");
+    await stackInput.fill("12500");
     await annaRow.getByRole("button", { name: "Сохранить стек" }).click();
     await expect(annaRow).toContainText("Стек: 12 500");
     await expect(stats).toContainText("10 000");

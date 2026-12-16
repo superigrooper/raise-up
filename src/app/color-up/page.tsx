@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import DraftNumberInput from "@/components/DraftNumberInput";
 import Footer from "@/components/Footer";
 import { type ColorUpPlayer, calculateColorUp } from "@/lib/colorUp";
 import { usePokerStore } from "@/store/usePokerStore";
@@ -306,27 +307,18 @@ export default function ColorUpPage() {
                     </th>
                     {sortedDenominations.map((denomination) => (
                       <td key={denomination} className="min-w-20 px-2 py-2">
-                        <input
-                          aria-label={[
+                        <DraftNumberInput
+                          ariaLabel={[
                             "Количество фишек ",
                             String(denomination),
                             " у игрока ",
                             String(index + 1),
                           ].join("")}
-                          className={[
-                            inputClass,
-                            "text-right tabular-nums",
-                          ].join(" ")}
-                          type="number"
-                          min="0"
-                          step="1"
+                          className={[inputClass, "text-right tabular-nums"].join(" ")}
+                          min={0}
                           value={player.chipCounts[denomination] ?? 0}
-                          onChange={(event) =>
-                            updateChipCount(
-                              player.id,
-                              denomination,
-                              event.target.value,
-                            )
+                          onChange={(value) =>
+                            updateChipCount(player.id, denomination, value)
                           }
                         />
                       </td>
