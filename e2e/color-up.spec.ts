@@ -36,9 +36,12 @@ test.describe("Color-up", () => {
     await targetSelect.selectOption("500");
 
     await expect(page.getByText("Все мелкие номиналы")).toBeVisible();
-    await expect(page.getByRole("columnheader", { name: "100" })).toHaveClass(
-      /text-amber-700/,
-    );
+    const removedDenomination = page.getByRole("columnheader", {
+      name: "100",
+    });
+    await expect(removedDenomination).toHaveClass(/text-gray-900/);
+    await expect(removedDenomination).toHaveClass(/underline/);
+    await expect(removedDenomination).toHaveClass(/decoration-dotted/);
   });
 
   test("updates the selected denomination when the smallest one is removed", async ({
