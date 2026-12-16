@@ -8,7 +8,7 @@ import { ThemeSelector } from "@/components/ThemeSelector";
 export default function AppTopBar() {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
-  const isGuidePage = pathname === "/guide";
+  const isInfoPage = pathname === "/info";
 
   return (
     <div
@@ -41,17 +41,17 @@ export default function AppTopBar() {
           data-testid="app-top-bar-actions"
           className="col-span-2 flex min-w-0 items-center justify-end gap-1 sm:gap-2 lg:col-span-1 lg:shrink-0 lg:gap-3"
         >
-          <PwaControls />
-          {!isGuidePage && (
+          <PwaControls showInstallButton={!isHomePage} />
+          {!isInfoPage && (
             <Link
-              href="/guide"
-              aria-label="Справка и документация"
+              href="/info"
+              aria-label="Информация RAISE-UP"
               className="inline-flex min-h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 px-0 text-sm font-bold text-gray-700 transition-colors hover:border-cyan-500 hover:text-cyan-700 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-cyan-300 lg:min-h-10 lg:w-auto lg:gap-2 lg:px-3"
             >
               <span aria-hidden="true" className="text-base">
-                ?
+                i
               </span>
-              <span className="hidden lg:inline">Справка</span>
+              <span className="hidden lg:inline">Инфо</span>
             </Link>
           )}
           <ThemeSelector />

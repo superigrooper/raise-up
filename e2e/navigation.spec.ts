@@ -15,28 +15,23 @@ const mainRoutes = [
     exactHeading: true,
   },
   {
-    path: "/calculator",
-    heading: /Покерный калькулятор|ICM-калькулятор/,
+    path: "/tools",
+    heading: "Инструменты",
+    exactHeading: true,
   },
   {
-    path: "/color-up",
-    heading: /Убрать мелкие фишки/,
-  },
-  {
-    path: "/rules",
-    heading: /Правила покера/,
-  },
-  {
-    path: "/guide",
-    heading: /Справка RAISE-UP/,
-  },
-  {
-    path: "/handbook",
-    heading: /Справочник игрока/,
+    path: "/info",
+    heading: "Инфо",
+    exactHeading: true,
   },
   {
     path: "/backup",
     heading: /Данные и резервные копии/,
+  },
+  {
+    path: "/contacts",
+    heading: "Контакты",
+    exactHeading: true,
   },
 ] as const;
 
@@ -163,7 +158,7 @@ test.describe("Резервная копия данных", () => {
 });
 
 test.describe("Навигация приложения", () => {
-  test("главная страница показывает разделы без клиентского JavaScript", async ({
+  test("главная страница показывает основные разделы без клиентского JavaScript", async ({
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
@@ -172,10 +167,16 @@ test.describe("Навигация приложения", () => {
       const page = await context.newPage();
       await page.goto("/");
 
-      await expect(page.locator("main a[href]")).toHaveCount(9);
+      await expect(page.locator("main a[href]")).toHaveCount(7);
       await expect(page.locator('main a[href="/tournaments"]')).toBeVisible();
-      await expect(page.locator('main a[href="/timer"]')).toBeVisible();
+      await expect(page.locator('main a[href="/timer"]')).toContainText(
+        "Быстрая игра",
+      );
       await expect(page.locator('main a[href="/horse"]')).toBeVisible();
+      await expect(page.locator('main a[href="/tools"]')).toBeVisible();
+      await expect(page.locator('main a[href="/info"]')).toBeVisible();
+      await expect(page.locator('main a[href="/backup"]')).toBeVisible();
+      await expect(page.locator('main a[href="/contacts"]')).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Темно: темная тема" }),
       ).toBeEnabled();
@@ -183,7 +184,7 @@ test.describe("Навигация приложения", () => {
         page.getByRole("button", { name: "Светло: светлая тема" }),
       ).toBeEnabled();
       await expect(
-        page.locator('a[aria-label="Справка и документация"]').first(),
+        page.locator('a[aria-label="Информация RAISE-UP"]'),
       ).toBeVisible();
     } finally {
       await context.close();
@@ -294,21 +295,31 @@ test.describe("Навигация приложения", () => {
     }
   });
 
-  test("главная страница показывает девять основных разделов", async ({
+  test("главная страница показывает семь основных разделов", async ({
     page,
   }) => {
     await page.goto("/");
 
     const cards = page.locator("main a[href]");
-    await expect(cards).toHaveCount(9);
+    await expect(cards).toHaveCount(7);
 
-    await expect(page.locator('main a[href="/timer"]')).toBeVisible();
-    await expect(page.locator('main a[href="/horse"]')).toBeVisible();
-    await expect(page.locator('main a[href="/calculator"]')).toBeVisible();
-    await expect(page.locator('main a[href="/color-up"]')).toBeVisible();
-    await expect(page.locator('main a[href="/rules"]')).toBeVisible();
-    await expect(page.locator('main a[href="/guide"]')).toBeVisible();
-    await expect(page.locator('main a[href="/handbook"]')).toBeVisible();
+    for (const route of [
+      "/tournaments",
+      "/timer",
+      "/horse",
+      "/tools",
+      "/info",
+      "/backup",
+      "/contacts",
+    ]) {
+      await expect(page.locator(`main a[href="${route}"]`)).toBeVisible();
+    }
+
+    await expect(page.locator('main a[href="/calculator"]')).toHaveCount(0);
+    await expect(page.locator('main a[href="/color-up"]')).toHaveCount(0);
+    await expect(page.locator('main a[href="/rules"]')).toHaveCount(0);
+    await expect(page.locator('main a[href="/guide"]')).toHaveCount(0);
+    await expect(page.locator('main a[href="/handbook"]')).toHaveCount(0);
   });
 
   for (const route of mainRoutes) {
@@ -381,21 +392,21 @@ test.describe("Навигация приложения", () => {
     await expect(page.getByText("Борис")).toBeVisible();
   });
 
-  test("верхняя панель открывает справку и возвращает на главную", async ({
+  test("верхняя панель открывает Инфо и возвращает на главную", async ({
     page,
   }) => {
     await page.goto("/rules");
 
-    const guideLink = page.locator('a[aria-label="Справка и документация"]');
-    await expect(guideLink).toBeVisible();
-    await guideLink.click();
+    const infoLink = page.locator('a[aria-label="Информация RAISE-UP"]');
+    await expect(infoLink).toBeVisible();
+    await infoLink.click();
 
-    await expect(page).toHaveURL(/\/guide\/?$/);
+    await expect(page).toHaveURL(/\/info\/?$/);
     await expect(
-      page.getByRole("heading", { name: /Справка RAISE-UP/ }),
+      page.getByRole("heading", { name: "Инфо", exact: true }),
     ).toBeVisible();
     await expect(
-      page.locator('a[aria-label="Справка и документация"]'),
+      page.locator('a[aria-label="Информация RAISE-UP"]'),
     ).toHaveCount(0);
 
     await page.locator('a[aria-label="На главную"]').click();
@@ -407,11 +418,10 @@ test.describe("Навигация приложения", () => {
   }) => {
     const sections = [
       { label: "Начало работы", id: "start" },
-      { label: "Турнирный таймер", id: "timer" },
+      { label: "Быстрая игра", id: "timer" },
       { label: "Пресеты и структуры", id: "structures" },
       { label: "H.O.R.S.E.", id: "horse" },
       { label: "Другие разделы", id: "other" },
-      { label: "Контакты", id: "contacts" },
     ];
 
     await page.goto("/guide");
@@ -432,6 +442,83 @@ test.describe("Навигация приложения", () => {
       await expect(page).toHaveURL(new RegExp(`#${section.id}$`));
       await expect(page.locator(`#${section.id}`)).toBeVisible();
     }
+  });
+
+  test("Инструменты объединяют ICM и разделение фишек", async ({ page }) => {
+    await page.goto("/");
+    await page.locator('main a[href="/tools"]').click();
+
+    await expect(
+      page.getByRole("heading", { name: "Инструменты" }),
+    ).toBeVisible();
+    await expect(page.locator('main a[href="/calculator"]')).toBeVisible();
+    await expect(page.locator('main a[href="/color-up"]')).toBeVisible();
+
+    await page.locator('main a[href="/calculator"]').click();
+    await expect(page).toHaveURL(/\/calculator\/?$/);
+    await expect(
+      page.getByRole("heading", {
+        name: /Покерный калькулятор|ICM-калькулятор/,
+      }),
+    ).toBeVisible();
+
+    await page.goto("/tools");
+    await page.locator('main a[href="/color-up"]').click();
+    await expect(page).toHaveURL(/\/color-up\/?$/);
+    await expect(
+      page.getByRole("heading", { name: /Убрать мелкие фишки/ }),
+    ).toBeVisible();
+  });
+
+  test("Инфо объединяет справочник, правила и информацию о приложении", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.locator('main a[href="/info"]').click();
+
+    await expect(
+      page.getByRole("heading", { name: "Инфо", exact: true }),
+    ).toBeVisible();
+    for (const route of ["/handbook", "/rules", "/guide"]) {
+      await expect(page.locator(`main a[href="${route}"]`)).toBeVisible();
+    }
+
+    await page.locator('main a[href="/handbook"]').click();
+    await expect(page).toHaveURL(/\/handbook\/?$/);
+    await expect(
+      page.getByRole("heading", { name: "Справочник игрока" }),
+    ).toBeVisible();
+
+    await page.goto("/info");
+    await page.locator('main a[href="/rules"]').click();
+    await expect(page).toHaveURL(/\/rules\/?$/);
+    await expect(
+      page.getByRole("heading", { name: /Правила покера/ }),
+    ).toBeVisible();
+
+    await page.goto("/info");
+    await page.locator('main a[href="/guide"]').click();
+    await expect(page).toHaveURL(/\/guide\/?$/);
+    await expect(
+      page.getByRole("heading", { name: /Справка RAISE-UP/ }),
+    ).toBeVisible();
+  });
+
+  test("раздел Контакты содержит ссылки на репозиторий и обратную связь", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.locator('main a[href="/contacts"]').click();
+
+    await expect(page.getByRole("heading", { name: "Контакты" })).toBeVisible();
+    await expect(
+      page.locator('a[href="https://github.com/superigrooper/raise-up"]'),
+    ).toBeVisible();
+    await expect(
+      page.locator(
+        'a[href="https://github.com/superigrooper/raise-up/issues"]',
+      ),
+    ).toBeVisible();
   });
 
   for (const route of rulePages) {

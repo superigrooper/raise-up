@@ -17,11 +17,10 @@ const listClass =
 
 const guideSections = [
   { href: "#start", label: "Начало работы" },
-  { href: "#timer", label: "Турнирный таймер" },
+  { href: "#timer", label: "Быстрая игра" },
   { href: "#structures", label: "Пресеты и структуры" },
   { href: "#horse", label: "H.O.R.S.E." },
   { href: "#other", label: "Другие разделы" },
-  { href: "#contacts", label: "Контакты" },
 ];
 
 export default function GuidePage() {
@@ -57,7 +56,7 @@ export default function GuidePage() {
               href="/timer"
               className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-100"
             >
-              ⏱️ Открыть таймер
+              ⏱️ Быстрая игра
             </Link>
             <Link
               href="/horse"
@@ -128,9 +127,9 @@ export default function GuidePage() {
           </section>
 
           <section id="timer" className={sectionClass}>
-            <h2 className={headingClass}>Турнирный таймер</h2>
+            <h2 className={headingClass}>Быстрая игра</h2>
             <p className={paragraphClass}>
-              Откройте раздел «Турнирный таймер». Над карточкой находятся кнопки
+              Откройте раздел «Быстрая игра». Над карточкой находятся кнопки
               «Пресеты» и «Настройки». Внутри самой карточки, под названием
               активной структуры, расположена кнопка «Открыть справочник в новой
               вкладке». Она доступна и в полноэкранном режиме, а таймер остаётся
@@ -316,78 +315,50 @@ export default function GuidePage() {
           </section>
 
           <section id="other" className={sectionClass}>
-            <h2 className={headingClass}>Другие разделы</h2>
+            <h2 className={headingClass}>Другие возможности</h2>
             <div className="grid gap-3 md:grid-cols-3">
               <div className="rounded-xl border border-gray-200 p-4 navy:border-slate-700">
                 <h3 className="font-bold text-gray-900 navy:text-slate-100">
-                  Справочник игрока
+                  Инфо
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
-                  Комбинации, чарты стартовых рук и словарь покерных терминов.
+                  Справочник игрока, правила покера и материалы о приложении.
                 </p>
                 <Link
-                  href="/handbook"
-                  className="mt-3 inline-block text-sm font-bold text-indigo-600 hover:underline navy:text-indigo-300"
+                  href="/info"
+                  className="mt-3 inline-block text-sm font-bold text-[#e94560] hover:underline"
                 >
-                  Открыть справочник →
+                  Открыть Инфо →
                 </Link>
               </div>
               <div className="rounded-xl border border-gray-200 p-4 navy:border-slate-700">
                 <h3 className="font-bold text-gray-900 navy:text-slate-100">
-                  Правила игры
+                  Инструменты
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
-                  Справочные материалы по Hold’em, Omaha, Stud и H.O.R.S.E.
+                  Калькулятор ICM и расчёт разделения мелких фишек.
                 </p>
                 <Link
-                  href="/rules"
-                  className="mt-3 inline-block text-sm font-bold text-amber-600 hover:underline navy:text-amber-300"
+                  href="/tools"
+                  className="mt-3 inline-block text-sm font-bold text-[#e94560] hover:underline"
                 >
-                  Открыть правила →
+                  Открыть инструменты →
                 </Link>
               </div>
               <div className="rounded-xl border border-gray-200 p-4 navy:border-slate-700">
                 <h3 className="font-bold text-gray-900 navy:text-slate-100">
-                  Покерный калькулятор
+                  Данные и резервные копии
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
-                  Раздел находится в разработке; расчёт эквити пока недоступен.
+                  Сохранение и восстановление данных приложения.
                 </p>
                 <Link
-                  href="/calculator"
-                  className="mt-3 inline-block text-sm font-bold text-emerald-600 hover:underline navy:text-emerald-300"
+                  href="/backup"
+                  className="mt-3 inline-block text-sm font-bold text-[#e94560] hover:underline"
                 >
                   Открыть раздел →
                 </Link>
               </div>
-            </div>
-          </section>
-
-          <section id="contacts" className={sectionClass}>
-            <h2 className={headingClass}>Контакты и обратная связь</h2>
-            <p className={paragraphClass}>
-              Нашли ошибку, заметили неудобство или хотите предложить новую
-              возможность? Напишите об этом в разделе Issues проекта на GitHub.
-              Там можно описать проблему, приложить скриншот и дополнить уже
-              существующее обсуждение.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <a
-                href="https://github.com/superigrooper/raise-up/issues"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-11 items-center rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-gray-700 navy:bg-slate-700 navy:hover:bg-slate-600"
-              >
-                GitHub — вопросы и предложения ↗
-              </a>
-              <a
-                href="https://github.com/superigrooper/raise-up"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-11 items-center rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:border-cyan-500 hover:text-cyan-700 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-200"
-              >
-                Репозиторий проекта ↗
-              </a>
             </div>
           </section>
 

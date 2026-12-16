@@ -3,6 +3,9 @@ import axe from "axe-core";
 
 const axeRoutes = [
   { path: "/", label: "Главная" },
+  { path: "/tools", label: "Инструменты" },
+  { path: "/info", label: "Инфо" },
+  { path: "/contacts", label: "Контакты" },
   { path: "/timer", label: "Таймер", openSettings: true },
   {
     path: "/tournaments/new",
@@ -53,6 +56,9 @@ type AxeWindow = Window & {
 
 const headingRoutes = [
   "/",
+  "/tools",
+  "/info",
+  "/contacts",
   "/timer",
   "/tournaments/new",
   "/horse",
@@ -232,6 +238,9 @@ test.describe("Доступность интерфейса", () => {
   }) => {
     for (const route of [
       "/",
+      "/tools",
+      "/info",
+      "/contacts",
       "/timer",
       "/tournaments/new",
       "/horse",
