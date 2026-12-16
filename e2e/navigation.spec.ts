@@ -169,7 +169,9 @@ test.describe("Навигация приложения", () => {
 
       await expect(page.locator("main a[href]")).toHaveCount(7);
       await expect(page.locator('main a[href="/tournaments"]')).toBeVisible();
-      await expect(page.locator('main a[href="/timer"]')).toContainText("Быстрая игра");
+      await expect(page.locator('main a[href="/timer"]')).toContainText(
+        "Быстрая игра",
+      );
       await expect(page.locator('main a[href="/horse"]')).toBeVisible();
       await expect(page.locator('main a[href="/tools"]')).toBeVisible();
       await expect(page.locator('main a[href="/info"]')).toBeVisible();
@@ -400,7 +402,9 @@ test.describe("Навигация приложения", () => {
     await infoLink.click();
 
     await expect(page).toHaveURL(/\/info\/?$/);
-    await expect(page.getByRole("heading", { name: "Инфо", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Инфо", exact: true }),
+    ).toBeVisible();
     await expect(
       page.locator('a[aria-label="Информация RAISE-UP"]'),
     ).toHaveCount(0);
@@ -444,14 +448,18 @@ test.describe("Навигация приложения", () => {
     await page.goto("/");
     await page.locator('main a[href="/tools"]').click();
 
-    await expect(page.getByRole("heading", { name: "Инструменты" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Инструменты" }),
+    ).toBeVisible();
     await expect(page.locator('main a[href="/calculator"]')).toBeVisible();
     await expect(page.locator('main a[href="/color-up"]')).toBeVisible();
 
     await page.locator('main a[href="/calculator"]').click();
     await expect(page).toHaveURL(/\/calculator\/?$/);
     await expect(
-      page.getByRole("heading", { name: /Покерный калькулятор|ICM-калькулятор/ }),
+      page.getByRole("heading", {
+        name: /Покерный калькулятор|ICM-калькулятор/,
+      }),
     ).toBeVisible();
 
     await page.goto("/tools");
@@ -482,12 +490,16 @@ test.describe("Навигация приложения", () => {
     await page.goto("/info");
     await page.locator('main a[href="/rules"]').click();
     await expect(page).toHaveURL(/\/rules\/?$/);
-    await expect(page.getByRole("heading", { name: /Правила покера/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Правила покера/ }),
+    ).toBeVisible();
 
     await page.goto("/info");
     await page.locator('main a[href="/guide"]').click();
     await expect(page).toHaveURL(/\/guide\/?$/);
-    await expect(page.getByRole("heading", { name: /Справка RAISE-UP/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Справка RAISE-UP/ }),
+    ).toBeVisible();
   });
 
   test("раздел Контакты содержит ссылки на репозиторий и обратную связь", async ({
@@ -501,7 +513,9 @@ test.describe("Навигация приложения", () => {
       page.locator('a[href="https://github.com/superigrooper/raise-up"]'),
     ).toBeVisible();
     await expect(
-      page.locator('a[href="https://github.com/superigrooper/raise-up/issues"]'),
+      page.locator(
+        'a[href="https://github.com/superigrooper/raise-up/issues"]',
+      ),
     ).toBeVisible();
   });
 
