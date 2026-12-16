@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import BackToListLink from "@/components/BackToListLink";
 import AppDialog from "@/components/AppDialog";
+import BackToListLink from "@/components/BackToListLink";
 import Footer from "@/components/Footer";
 import NumberStepper from "@/components/NumberStepper";
 import TournamentStructureEditor from "@/components/TournamentStructureEditor";
@@ -601,7 +601,10 @@ export default function NewTournamentPage() {
       className={`min-h-[calc(100dvh-4rem)] w-full px-3 py-6 md:px-5 md:py-8 ${getThemeClass(theme)}`}
     >
       <main data-testid="app-content-container" className="mx-auto flex w-full max-w-[1920px] flex-col gap-5">
-        <header data-testid="tournament-setup-header" className="flex flex-wrap items-center justify-between gap-3">
+        <header
+          data-testid="tournament-setup-header"
+          className="flex flex-wrap items-center justify-between gap-3"
+        >
           <div>
             <h1 className="text-2xl font-black text-gray-900 navy:text-slate-100 md:text-3xl">
               Создание турнира

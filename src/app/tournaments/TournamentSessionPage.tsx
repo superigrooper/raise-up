@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import BackToListLink from "@/components/BackToListLink";
 import AppDialog from "@/components/AppDialog";
+import BackToListLink from "@/components/BackToListLink";
 import Footer from "@/components/Footer";
 import NumberStepper from "@/components/NumberStepper";
 import { useWakeLock } from "@/hooks/useWakeLock";
@@ -484,7 +484,7 @@ export default function TournamentSessionPage({
         {!isTvMode && (
           <header
             data-testid="tournament-page-header"
-            className="flex items-center justify-between gap-3 sm:gap-4"
+            className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
               <h1 className="truncate text-base font-black text-gray-900 navy:text-slate-100 sm:text-xl">
@@ -498,7 +498,7 @@ export default function TournamentSessionPage({
                   : "Турнир завершён"}
               </p>
             </div>
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
               <BackToListLink href="/tournaments" label="К списку турниров" />
               <button
                 type="button"
