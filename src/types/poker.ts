@@ -38,6 +38,38 @@ export interface BlindRules {
   anteStartBB: number;
 }
 
+export interface StructureLevelOverride {
+  sb?: number;
+  bb?: number;
+  ante?: number;
+  duration?: number;
+  labelText?: string;
+}
+
+export interface StructureBreakSpec {
+  id: string;
+  afterLevelId: string | null;
+  duration: number;
+  labelText: string;
+}
+
+/**
+ * Persisted description of a blind structure. TournamentRow[] is a rendered
+ * snapshot; this specification keeps the generation inputs and manual edits.
+ */
+export interface StructureSpec {
+  schemaVersion: 1;
+  ladderId: string;
+  startBB: number;
+  allowCustomStart: boolean;
+  levelDuration: number;
+  progression: BlindGenerationRule;
+  levelIds: string[];
+  breaks: StructureBreakSpec[];
+  rules: BlindRules;
+  overrides: Record<string, StructureLevelOverride>;
+}
+
 export interface BlindGenerationRule {
   mode: BlindProgressionMode;
   levelCount: number;
@@ -86,6 +118,7 @@ export interface SavedTournamentPreset {
   grid: TournamentRow[];
   customBlindValues: boolean;
   generationRule: BlindGenerationRule;
+  structureSpec?: StructureSpec;
 }
 
 export interface UseTimerOptions {

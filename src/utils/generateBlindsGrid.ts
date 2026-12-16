@@ -2,6 +2,7 @@ import { STANDARD_BLIND_LADDER } from "@/db/blindLadders";
 import type {
   BlindGenerationRule,
   BlindLadder,
+  BlindRules,
   TournamentConfig,
   TournamentRow,
 } from "@/types/poker";
@@ -136,6 +137,7 @@ export default function generateBlindsGrid(
   customBlindValues = false,
   generationRule: BlindGenerationRule = DEFAULT_BLIND_GENERATION_RULE,
   ladder: BlindLadder = STANDARD_BLIND_LADDER,
+  rulesOverride?: BlindRules,
 ): { tempGrid: TournamentRow[]; totalMinutes: number } {
   let totalMinutes = 0;
   const tempGrid: TournamentRow[] = [];
@@ -158,7 +160,8 @@ export default function generateBlindsGrid(
     currentBB = getBlindLadderValueAt(ladder, index);
   }
 
-  const blindRules = getBlindRulesFromTournamentConfig(config);
+  const blindRules =
+    rulesOverride ?? getBlindRulesFromTournamentConfig(config);
 
   for (let level = 1; level <= levelCount; level += 1) {
     if (level > 1) {

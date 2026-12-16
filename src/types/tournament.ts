@@ -1,5 +1,6 @@
 import type {
   BlindGenerationRule,
+  StructureSpec,
   TournamentConfig,
   TournamentRow,
 } from "@/types/poker";
@@ -78,6 +79,8 @@ export interface TournamentBlindStructure {
   config: TournamentConfig;
   customBlindValues: boolean;
   generationRule: BlindGenerationRule;
+  /** Canonical structure description; rows remain a runtime snapshot. */
+  spec: StructureSpec;
   rows: TournamentRow[];
 }
 
