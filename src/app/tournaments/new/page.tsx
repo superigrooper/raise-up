@@ -1976,7 +1976,7 @@ export default function NewTournamentPage() {
             <button
               type="button"
               onClick={goNext}
-              className="min-h-11 rounded-xl bg-[var(--ru-color-accent)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--ru-color-accent-hover)]"
+              className="min-h-11 rounded-lg bg-[var(--ru-color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--ru-color-accent-hover)] navy:text-[#111827]"
             >
               Далее: {steps[activeStep + 1]?.title} →
             </button>
