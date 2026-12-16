@@ -258,9 +258,9 @@ html.navy .theme-choice[data-theme-choice="light"]:hover {
 
 /* The page surface follows the root theme even before React finishes hydration. */
 html.navy #main-content > div {
-  background-color: #090916;
+  background-color: var(--ru-color-app-bg);
 }
 
 html.light #main-content > div {
-  background-color: #f3f4f6;
+  background-color: var(--ru-color-app-bg);
 }
