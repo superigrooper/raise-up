@@ -2,26 +2,19 @@
 
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
+import AppIcon from "@/components/AppIcon";
 
 export function ThemeSelector() {
   const { theme, setTheme } = usePokerStore();
-  const themes: { id: Theme; name: string; icon: string }[] = [
-    {
-      id: "navy",
-      name: "Темно",
-      icon: "🌌",
-    },
-    {
-      id: "light",
-      name: "Светло",
-      icon: "☀️",
-    },
+  const themes: { id: Theme; name: string }[] = [
+    { id: "navy", name: "Темно" },
+    { id: "light", name: "Светло" },
   ];
 
   return (
     <fieldset
       aria-label="Выбор темы"
-      className="flex shrink-0 items-center gap-1 rounded-xl border border-gray-300 bg-gray-200/50 p-0.5 transition-colors navy:border-slate-800 navy:bg-[#0b0b14] sm:gap-1.5 sm:p-1"
+      className="flex shrink-0 items-center gap-1 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-0.5 transition-colors"
     >
       <legend className="sr-only">Выбор темы</legend>
       {themes.map((t) => (
@@ -34,9 +27,9 @@ export function ThemeSelector() {
           aria-pressed={theme === t.id}
           data-theme-choice={t.id}
           onClick={() => setTheme(t.id)}
-          className={`theme-choice flex min-h-8 items-center justify-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold transition-all ${theme === t.id ? "border-[#e94560] bg-[#e94560] text-white shadow-sm" : "border-transparent bg-transparent text-gray-600 hover:text-gray-900 navy:text-slate-400 navy:hover:text-slate-200"} lg:gap-1.5 lg:px-3`}
+          className={`theme-choice flex min-h-8 items-center justify-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors ${theme === t.id ? "border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-white" : "border-transparent bg-transparent text-[var(--ru-color-text-muted)] hover:text-[var(--ru-color-text)]"}`}
         >
-          <span aria-hidden="true">{t.icon}</span>
+          <AppIcon name={t.id === "navy" ? "moon" : "sun"} size={14} />
           <span className="hidden lg:inline">{t.name}</span>
         </button>
       ))}
