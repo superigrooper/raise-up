@@ -131,9 +131,10 @@ test.describe("Базовая дизайн-система", () => {
     const toolsIntro = page.getByTestId("page-intro");
     await expect(toolsIntro).toHaveCSS("border-bottom-style", "solid");
     await expect(toolsIntro).toHaveCSS("border-radius", "0px");
-    await expect(
-      toolsIntro.evaluate((element) => getComputedStyle(element).backgroundColor),
-    ).resolves.toBe("rgba(0, 0, 0, 0)");
+    const toolsIntroBackground = await toolsIntro.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+    expect(toolsIntroBackground).toBe("rgba(0, 0, 0, 0)");
 
     const toolCards = page.getByTestId("section-navigation-card");
     await expect(toolCards).toHaveCount(2);
