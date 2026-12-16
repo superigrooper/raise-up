@@ -145,6 +145,43 @@ export default function TournamentSessionPage({
     };
   }, []);
 
+  useEffect(() => {
+    const handleTimerShortcut = (event: KeyboardEvent) => {
+      if (
+        event.code !== "Space" ||
+        event.repeat ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest(
+          "input, textarea, select, button, a, [role='button'], [contenteditable='true']",
+        )
+      ) {
+        return;
+      }
+
+      if (!session || session.status !== "running") return;
+
+      event.preventDefault();
+      if (session.timer.isPaused) {
+        resumeTournament(session.id);
+      } else {
+        pauseTournament(session.id);
+      }
+    };
+
+    window.addEventListener("keydown", handleTimerShortcut);
+    return () => window.removeEventListener("keydown", handleTimerShortcut);
+  }, [pauseTournament, resumeTournament, session]);
+
   const timer = session?.timer;
   const remainingSeconds = useMemo(() => {
     if (!session || !timer) return 0;
@@ -555,7 +592,7 @@ export default function TournamentSessionPage({
 
             <div
               data-testid="timer-level"
-              className={`shrink-0 text-center text-sm font-bold uppercase tracking-widest text-gray-400 navy:text-slate-500 ${isTvMode ? "text-base sm:text-lg lg:text-xl" : ""}`}
+              className={`shrink-0 text-center text-sm font-bold uppercase tracking-widest text-gray-400 navy:text-slate-500 ${isTvMode ? "text-lg sm:text-xl lg:text-2xl" : ""}`}
             >
               {currentRow
                 ? currentRow.isBreak
@@ -628,7 +665,7 @@ export default function TournamentSessionPage({
                   data-testid="timer-clock"
                   className={`w-[6ch] shrink-0 select-none whitespace-nowrap text-center font-mono tabular-nums font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] ${
                     isTvMode
-                      ? "text-[clamp(4rem,min(7vw,15vh),36rem)] tracking-[-0.06em]"
+                      ? "text-[clamp(4rem,min(7vw,15vh),36rem)] tracking-[0.02em]"
                       : "mb-6 text-7xl md:text-8xl 2xl:mb-0 2xl:text-[clamp(6rem,7vw,10rem)]"
                   }`}
                 >
@@ -669,7 +706,7 @@ export default function TournamentSessionPage({
               data-testid="timer-next-level"
               className={`mb-5 w-full space-y-3 border-t border-gray-200 pt-5 text-sm text-gray-500 transition-all navy:border-slate-900/60 navy:text-slate-400 ${
                 isTvMode
-                  ? "mt-3 max-w-6xl shrink-0 pt-3 sm:mt-4 sm:pt-4 min-[1920px]:max-w-none"
+                  ? "mt-3 max-w-6xl shrink-0 pt-3 text-base sm:mt-4 sm:pt-4 sm:text-lg min-[1920px]:max-w-none"
                   : "mt-8 max-w-3xl 2xl:mt-5 2xl:max-w-none"
               }`}
             >
@@ -683,7 +720,7 @@ export default function TournamentSessionPage({
                 <span
                   className={`font-semibold tracking-wide ${
                     isTvMode
-                      ? "text-xs uppercase tracking-[0.16em] sm:text-sm lg:text-base"
+                      ? "text-sm uppercase tracking-[0.16em] sm:text-base lg:text-lg"
                       : "text-sm"
                   }`}
                 >
@@ -692,7 +729,7 @@ export default function TournamentSessionPage({
                 <span
                   className={`text-right font-extrabold text-gray-900 transition-all navy:text-slate-200 ${
                     isTvMode
-                      ? "text-[clamp(1.5rem,min(2.2vw,3vh),4rem)]"
+                      ? "text-[clamp(1.75rem,min(2.5vw,3.5vh),4.5rem)]"
                       : "text-2xl sm:text-3xl"
                   }`}
                 >
@@ -713,10 +750,14 @@ export default function TournamentSessionPage({
                       : "border-gray-200 bg-gray-50 text-gray-600 navy:border-slate-800 navy:bg-slate-900/60 navy:text-slate-400"
                   }`}
                 >
-                  <p className="text-xs font-black tracking-wide sm:text-sm">
+                  <p
+                    className={`font-black tracking-wide ${isTvMode ? "text-sm sm:text-base lg:text-lg" : "text-xs sm:text-sm"}`}
+                  >
                     {rebuyStatus}
                   </p>
-                  <p className="mt-1 text-[11px] opacity-80 sm:text-xs">
+                  <p
+                    className={`mt-1 opacity-80 ${isTvMode ? "text-sm lg:text-base" : "text-[11px] sm:text-xs"}`}
+                  >
                     {rebuyDetails}
                   </p>
                 </div>
@@ -731,10 +772,14 @@ export default function TournamentSessionPage({
                         : "border-gray-200 bg-gray-50 text-gray-600 navy:border-slate-800 navy:bg-slate-900/60 navy:text-slate-400"
                   }`}
                 >
-                  <p className="text-xs font-black tracking-wide sm:text-sm">
+                  <p
+                    className={`font-black tracking-wide ${isTvMode ? "text-sm sm:text-base lg:text-lg" : "text-xs sm:text-sm"}`}
+                  >
                     {addonStatus}
                   </p>
-                  <p className="mt-1 text-[11px] opacity-80 sm:text-xs">
+                  <p
+                    className={`mt-1 opacity-80 ${isTvMode ? "text-sm lg:text-base" : "text-[11px] sm:text-xs"}`}
+                  >
                     {addonDetails}
                   </p>
                 </div>
