@@ -79,7 +79,7 @@ test.describe("Базовая дизайн-система", () => {
 
       const emojiText = await page.evaluate(() => {
         const emojiPattern =
-          /(?:\\p{Emoji_Presentation}(?!\\uFE0E)|\\p{Extended_Pictographic}\\uFE0F)/u;
+          /(?:\p{Emoji_Presentation}(?!\uFE0E)|\p{Extended_Pictographic}\uFE0F)/u;
         const visibleText = document.body.innerText;
         const attributeText = Array.from(
           document.querySelectorAll<HTMLElement>("*"),
