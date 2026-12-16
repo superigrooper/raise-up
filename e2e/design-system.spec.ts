@@ -45,7 +45,9 @@ test.describe("Базовая дизайн-система", () => {
           return color;
         };
         return {
-          background: toRgb(styles.getPropertyValue("--ru-color-app-bg").trim()),
+          background: toRgb(
+            styles.getPropertyValue("--ru-color-app-bg").trim(),
+          ),
           surface: toRgb(styles.getPropertyValue("--ru-color-surface").trim()),
           accent: toRgb(styles.getPropertyValue("--ru-color-accent").trim()),
           border: toRgb(styles.getPropertyValue("--ru-color-border").trim()),
@@ -109,7 +111,9 @@ test.describe("Базовая дизайн-система", () => {
   }) => {
     await page.goto("/");
     const brand = page.getByTestId("app-top-bar-primary");
-    await expect(brand.locator("span").getByText("RAISE-UP", { exact: true })).toBeVisible();
+    await expect(
+      brand.locator("span").getByText("RAISE-UP", { exact: true }),
+    ).toBeVisible();
     await expect(brand.locator("svg").first()).toBeVisible();
   });
 

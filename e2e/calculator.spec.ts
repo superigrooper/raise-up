@@ -10,8 +10,12 @@ test.describe("ICM-калькулятор", () => {
       page.getByRole("heading", { name: "ICM-калькулятор" }),
     ).toBeVisible();
 
-    await page.getByRole("spinbutton", { name: "Стек игрока 1", exact: true }).fill("3000");
-    await page.getByRole("spinbutton", { name: "Стек игрока 2", exact: true }).fill("1000");
+    await page
+      .getByRole("spinbutton", { name: "Стек игрока 1", exact: true })
+      .fill("3000");
+    await page
+      .getByRole("spinbutton", { name: "Стек игрока 2", exact: true })
+      .fill("1000");
     await page.getByLabel("Приз за 1-е место").fill("80");
     await page.getByLabel("Приз за 2-е место").fill("20");
 
@@ -39,8 +43,12 @@ test.describe("ICM-калькулятор", () => {
       "положительным целым числом",
     );
 
-    await page.getByRole("spinbutton", { name: "Стек игрока 1", exact: true }).fill("1000");
-    await page.getByRole("spinbutton", { name: "Стек игрока 2", exact: true }).fill("1000");
+    await page
+      .getByRole("spinbutton", { name: "Стек игрока 1", exact: true })
+      .fill("1000");
+    await page
+      .getByRole("spinbutton", { name: "Стек игрока 2", exact: true })
+      .fill("1000");
     await expect(page.getByTestId("icm-error")).toContainText("больше нуля");
   });
 });

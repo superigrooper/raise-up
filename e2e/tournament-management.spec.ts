@@ -298,7 +298,10 @@ test.describe("Статистика турнира и учёт стеков", ()
       .filter({ hasText: "Анна" });
     await expect(annaRow).toContainText("Стек: 10 000");
     await annaRow.getByRole("button", { name: "Изменить стек Анна" }).click();
-    const stackInput = page.getByRole("spinbutton", { name: "Стек игрока Анна", exact: true });
+    const stackInput = page.getByRole("spinbutton", {
+      name: "Стек игрока Анна",
+      exact: true,
+    });
     await stackInput.fill("");
     await expect(stackInput).toHaveValue("");
     await stackInput.pressSequentially("12500");
@@ -328,7 +331,9 @@ test.describe("Сортировка списка участников", () => {
     const setStack = async (name: string, value: string) => {
       const row = findRow(name);
       await row.getByRole("button", { name: `Изменить стек ${name}` }).click();
-      await page.getByRole("spinbutton", { name: `Стек игрока ${name}`, exact: true }).fill(value);
+      await page
+        .getByRole("spinbutton", { name: `Стек игрока ${name}`, exact: true })
+        .fill(value);
       await row.getByRole("button", { name: "Сохранить стек" }).click();
     };
 
@@ -363,7 +368,9 @@ test.describe("Поправка M для короткого стола", () => {
     const annaRow = findRow("Анна");
 
     await annaRow.getByRole("button", { name: "Изменить стек Анна" }).click();
-    await page.getByRole("spinbutton", { name: "Стек игрока Анна", exact: true }).fill("200");
+    await page
+      .getByRole("spinbutton", { name: "Стек игрока Анна", exact: true })
+      .fill("200");
     await annaRow.getByRole("button", { name: "Сохранить стек" }).click();
 
     const annaM = annaRow.locator('[data-testid^="participant-m-stats-"]');
@@ -925,7 +932,9 @@ test.describe("Экран запущенного турнира", () => {
     const setStack = async (name: string, value: string) => {
       const row = findRow(name);
       await row.getByRole("button", { name: `Изменить стек ${name}` }).click();
-      await page.getByRole("spinbutton", { name: `Стек игрока ${name}`, exact: true }).fill(value);
+      await page
+        .getByRole("spinbutton", { name: `Стек игрока ${name}`, exact: true })
+        .fill(value);
       await row.getByRole("button", { name: "Сохранить стек" }).click();
     };
 
@@ -953,8 +962,12 @@ test.describe("Экран запущенного турнира", () => {
     ).toBeVisible();
     await expect(page.getByLabel("Имя игрока 1")).toHaveValue("Анна");
     await expect(page.getByLabel("Имя игрока 2")).toHaveValue("Борис");
-    await expect(page.getByRole("spinbutton", { name: "Стек игрока 1", exact: true })).toHaveValue("15000");
-    await expect(page.getByRole("spinbutton", { name: "Стек игрока 2", exact: true })).toHaveValue("5000");
+    await expect(
+      page.getByRole("spinbutton", { name: "Стек игрока 1", exact: true }),
+    ).toHaveValue("15000");
+    await expect(
+      page.getByRole("spinbutton", { name: "Стек игрока 2", exact: true }),
+    ).toHaveValue("5000");
     await expect(page.getByTestId("payout-input-1")).toHaveValue("4500");
     await expect(page.getByTestId("payout-input-2")).toHaveValue("2700");
     await expect(page.getByTestId("payout-input-3")).toHaveCount(0);
