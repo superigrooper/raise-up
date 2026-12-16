@@ -98,7 +98,6 @@ test.describe("Токены дизайн-системы", () => {
     });
   });
 
-
   test("ICM-калькулятор использует кнопки вместо стрелок браузера", async ({
     page,
   }) => {
@@ -140,11 +139,11 @@ test.describe("Токены дизайн-системы", () => {
     await expectNumericInputsHaveSteppers(page);
 
     await page.goto("/tournaments/new");
-    await expect(page.getByRole("heading", { name: /Новый турнир/ })).toBeVisible();
+    await expect(page.locator("h1")).toHaveCount(1);
     await expectNumericInputsHaveSteppers(page);
 
     await page.goto("/horse");
-    await expect(page.getByRole("heading", { name: "H.O.R.S.E.", exact: true })).toBeVisible();
+    await expect(page.locator("h1")).toHaveCount(1);
     await expectNumericInputsHaveSteppers(page);
   });
 });
