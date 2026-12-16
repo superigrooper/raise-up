@@ -88,6 +88,52 @@ test.describe("Редактирование числовых полей", () => 
     );
   });
 
+  test("ValidatedNumberInput в классических настройках позволяет заменить значение", async ({
+    page,
+  }) => {
+    await page.goto("/timer");
+    await page.getByRole("button", { name: /Настройки/ }).click();
+
+    const duration = page.getByLabel("Время игрового отрезка (мин):");
+    await duration.fill("");
+    await expect(duration).toHaveValue("");
+    await duration.fill("17");
+    await duration.blur();
+    await expect(duration).toHaveValue("17");
+  });
+
+  test("стек, выплаты и резерв в ICM-калькуляторе допускают полную замену", async ({
+    page,
+  }) => {
+    await page.goto("/calculator");
+
+    const stack = page.getByRole("spinbutton", { name: "Стек игрока 1" });
+    await stack.fill("10000");
+    await stack.fill("");
+    await expect(stack).toHaveValue("");
+    await stack.fill("8000");
+    await stack.blur();
+    await expect(stack).toHaveValue("8000");
+
+    const payout = page.getByTestId("payout-input-1");
+    await payout.fill("1500");
+    await payout.fill("");
+    await expect(payout).toHaveValue("");
+    await payout.fill("1200.50");
+    await payout.blur();
+    await expect(payout).toHaveValue("1200.5");
+
+    const reserve = page.getByRole("spinbutton", {
+      name: "Резерв победителю",
+    });
+    await reserve.fill("100");
+    await reserve.fill("");
+    await expect(reserve).toHaveValue("");
+    await reserve.fill("25.5");
+    await reserve.blur();
+    await expect(reserve).toHaveValue("25.5");
+  });
+
   test("поля с локальным черновиком и текстовые поля также допускают замену", async ({
     page,
   }) => {
