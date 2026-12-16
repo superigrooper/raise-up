@@ -476,7 +476,9 @@ test.describe("Навигация приложения", () => {
     await page.goto("/");
     await page.locator('main a[href="/info"]').click();
 
-    await expect(page.getByRole("heading", { name: "Инфо", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Инфо", exact: true }),
+    ).toBeVisible();
     for (const route of ["/handbook", "/rules", "/guide"]) {
       await expect(page.locator(`main a[href="${route}"]`)).toBeVisible();
     }
