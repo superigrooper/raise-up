@@ -52,7 +52,7 @@ const grid: TournamentRow[] = [
 ];
 
 function createFile(overrides: Record<string, unknown> = {}) {
-  return {
+  const values = {
     format: TOURNAMENT_STRUCTURE_JSON_FORMAT,
     version: TOURNAMENT_STRUCTURE_JSON_VERSION,
     exportedAt: "2026-12-14T10:00:00.000Z",
@@ -60,15 +60,30 @@ function createFile(overrides: Record<string, unknown> = {}) {
     config: { ...config },
     customBlindValues: true,
     generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
-    structureSpec: createStructureSpecFromLegacy({
-      config,
-      customBlindValues: true,
-      generationRule: DEFAULT_BLIND_GENERATION_RULE,
-      rows: grid,
-    }),
     grid: grid.map((row) => ({ ...row })),
     ...overrides,
   };
+  const rows = values.grid as TournamentRow[];
+  const currentConfig = values.config as TournamentConfig;
+  const currentRule = values.generationRule as typeof DEFAULT_BLIND_GENERATION_RULE;
+  const customValues = values.customBlindValues as boolean;
+  const structureSpec =
+    rows.some((row) => !row.isBreak) &&
+    rows.filter((row) => !row.isBreak).length <= 100
+      ? createStructureSpecFromLegacy({
+          config: currentConfig,
+          customBlindValues: customValues,
+          generationRule: currentRule,
+          rows,
+        })
+      : createStructureSpecFromLegacy({
+          config,
+          customBlindValues: true,
+          generationRule: DEFAULT_BLIND_GENERATION_RULE,
+          rows: grid,
+        });
+
+  return { ...values, structureSpec };
 }
 
 describe("tournament structure JSON", () => {
@@ -130,8 +145,9 @@ describe("tournament structure JSON", () => {
     expect(imported.grid.map((row) => row.duration)).toEqual([12, 8, 15]);
   });
 
-  it("normalizes the labels and derives small blinds from imported big blinds", () => {
+  it("normalizes legacy v2 labels and derives small blinds from imported big blinds", () => {
     const file = createFile({
+      version: 2,
       grid: [
         {
           isBreak: false,
@@ -194,11 +210,11 @@ describe("tournament structure JSON", () => {
     expect(importedV2.structureSpec.levelIds).toHaveLength(2);
   });
 
-  it("preserves a non-half small blind in the version 3 grid", () => {
+  it("preserves non-half small blinds and custom break labels in version 3", () => {
     const customRows = [
-      { ...grid[0], sb: 3, bb: 7 },
-      { ...grid[1] },
-      { ...grid[2], sb: 7, bb: 11 },
+      { ...grid[0], labelText: "Opening", sb: 3, bb: 7 },
+      { ...grid[1], labelText: "Dinner break" },
+      { ...grid[2], labelText: "Late level", sb: 7, bb: 11 },
     ];
     const structureSpec = createStructureSpecFromLegacy({
       config,
@@ -218,6 +234,11 @@ describe("tournament structure JSON", () => {
 
     expect(imported.grid.map((row) => row.sb)).toEqual([3, "—", 7]);
     expect(imported.grid.map((row) => row.bb)).toEqual([7, "—", 11]);
+    expect(imported.grid.map((row) => row.labelText)).toEqual([
+      "Opening",
+      "Dinner break",
+      "Late level",
+    ]);
     expect(imported.structureSpec.overrides).toEqual(structureSpec.overrides);
   });
 
