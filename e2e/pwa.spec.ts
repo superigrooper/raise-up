@@ -24,32 +24,29 @@ test.describe("PWA resources", () => {
           purpose: "any",
         }),
         expect.objectContaining({
-          src: "/icons/icon-512.png",
+          src: "/icons/icon-512.svg",
           sizes: "512x512",
-          type: "image/png",
+          type: "image/svg+xml",
           purpose: "any",
-        }),
-        expect.objectContaining({
-          src: "/icons/icon-512-maskable.png",
-          sizes: "512x512",
-          type: "image/png",
-          purpose: "maskable",
         }),
       ]),
     );
 
-    for (const icon of [
-      { path: "/icons/icon-192.png", size: 192 },
-      { path: "/icons/icon-512.png", size: 512 },
-      { path: "/icons/icon-512-maskable.png", size: 512 },
-    ]) {
-      const response = await request.get(icon.path);
-      const bytes = await response.body();
-      expect(response.ok()).toBeTruthy();
-      expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
-      expect(bytes.readUInt32BE(16)).toBe(icon.size);
-      expect(bytes.readUInt32BE(20)).toBe(icon.size);
-    }
+    const rasterIconResponse = await request.get("/icons/icon-192.png");
+    const rasterIcon = await rasterIconResponse.body();
+    expect(rasterIconResponse.ok()).toBeTruthy();
+    expect(rasterIcon.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(rasterIcon.readUInt32BE(16)).toBe(192);
+    expect(rasterIcon.readUInt32BE(20)).toBe(192);
+
+    const vectorIconResponse = await request.get("/icons/icon-512.svg");
+    expect(vectorIconResponse.ok()).toBeTruthy();
+    expect(vectorIconResponse.headers()["content-type"] ?? "").toContain(
+      "image/svg+xml",
+    );
+    const vectorIcon = await vectorIconResponse.text();
+    expect(vectorIcon).toContain("<svg");
+    expect(vectorIcon).toContain("#A63D52");
 
     for (const icon of manifest.icons) {
       const iconResponse = await request.get(icon.src);
@@ -65,17 +62,24 @@ test.describe("PWA resources", () => {
       serviceWorkerResponse,
       appleIconResponse,
       earlyInitResponse,
+      appIconResponse,
     ] = await Promise.all([
       request.get("/offline.html"),
       request.get("/sw.js"),
       request.get("/icons/apple-touch-icon.png"),
       request.get("/early-init.js"),
+      request.get("/icon.svg"),
     ]);
 
     expect(offlineResponse.ok()).toBeTruthy();
     expect(serviceWorkerResponse.ok()).toBeTruthy();
     expect(appleIconResponse.ok()).toBeTruthy();
     expect(earlyInitResponse.ok()).toBeTruthy();
+    expect(appIconResponse.ok()).toBeTruthy();
+    expect(appIconResponse.headers()["content-type"] ?? "").toContain(
+      "image/svg+xml",
+    );
+    expect(await appIconResponse.text()).toContain("#A63D52");
     const earlyInitScript = await earlyInitResponse.text();
     expect(earlyInitScript).toContain("beforeinstallprompt");
     expect(earlyInitScript).toContain("[data-theme-choice]");
