@@ -515,7 +515,6 @@ export default function TournamentSessionPage({
                 onClick={enterTvMode}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-gray-300 bg-gray-100 px-3 py-2.5 text-xs font-bold text-gray-700 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-200 navy:hover:text-violet-300 sm:px-4 sm:text-sm"
               >
-                <span aria-hidden="true">📺</span>
                 ТВ-режим
               </button>
               {session.status === "running" && (
@@ -566,7 +565,6 @@ export default function TournamentSessionPage({
                     isWakeLockActive ? "visible" : "invisible"
                   }`}
                 >
-                  <span aria-hidden="true">☀</span>
                   Экран не засыпает
                 </output>
                 {isTvMode && (
@@ -589,8 +587,8 @@ export default function TournamentSessionPage({
             >
               {currentRow
                 ? currentRow.isBreak
-                  ? "⏱️ СЕЙЧАС ПЕРЕРЫВ"
-                  : `🎯 Уровень ${currentRow.levelNum}`
+                  ? "СЕЙЧАС ПЕРЕРЫВ"
+                  : `Уровень ${currentRow.levelNum}`
                 : "СТРУКТУРА ЗАВЕРШЕНА"}
             </div>
 
