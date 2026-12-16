@@ -1,8 +1,13 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import AppButton, { type AppButtonVariant } from "./AppButton";
 import AppDialog from "./AppDialog";
 
@@ -11,6 +16,10 @@ const variants: [AppButtonVariant, string][] = [
   ["secondary", "bg-[var(--ru-color-surface)]"],
   ["danger", "bg-[var(--ru-color-danger)]"],
 ];
+
+afterEach(() => {
+  cleanup();
+});
 
 describe("AppButton", () => {
   it.each(
