@@ -507,7 +507,9 @@ function normalizeIcmSettlement(
     return undefined;
   }
 
-  const participantIds = new Set(participants.map((participant) => participant.id));
+  const participantIds = new Set(
+    participants.map((participant) => participant.id),
+  );
   const settledIds = new Set<string>();
   const payouts = value.payouts.flatMap((payout) => {
     if (
