@@ -10,7 +10,7 @@ test.describe("Редактирование числовых полей", () => 
     await expect(buyIn).toHaveValue("1000");
     await buyIn.fill("");
     await expect(buyIn).toHaveValue("");
-    await buyIn.fill("1500");
+    await buyIn.pressSequentially("1500");
     await buyIn.blur();
     await expect(buyIn).toHaveValue("1500");
 
@@ -19,7 +19,7 @@ test.describe("Редактирование числовых полей", () => 
     });
     await startingStack.fill("");
     await expect(startingStack).toHaveValue("");
-    await startingStack.fill("25000");
+    await startingStack.pressSequentially("25000");
     await startingStack.blur();
     await expect(startingStack).toHaveValue("25000");
   });
@@ -32,7 +32,7 @@ test.describe("Редактирование числовых полей", () => 
     const players = page.getByRole("spinbutton", { name: "Игроков за столом" });
     await players.fill("");
     await expect(players).toHaveValue("");
-    await players.fill("3");
+    await players.pressSequentially("3");
     await players.blur();
     await expect(players).toHaveValue("3");
 
@@ -41,7 +41,7 @@ test.describe("Редактирование числовых полей", () => 
     });
     await bringIn.fill("");
     await expect(bringIn).toHaveValue("");
-    await bringIn.fill("40");
+    await bringIn.pressSequentially("40");
     await bringIn.blur();
     await expect(bringIn).toHaveValue("40");
   });
@@ -61,7 +61,7 @@ test.describe("Редактирование числовых полей", () => 
     await expect(growthValue).toHaveValue("1.5");
     await growthValue.fill("");
     await expect(growthValue).toHaveValue("");
-    await growthValue.fill("1.75");
+    await growthValue.pressSequentially("1.75");
     await growthValue.blur();
     await expect(growthValue).toHaveValue("1.75");
 
@@ -70,7 +70,7 @@ test.describe("Редактирование числовых полей", () => 
     });
     await levelCount.fill("");
     await expect(levelCount).toHaveValue("");
-    await levelCount.fill("18");
+    await levelCount.pressSequentially("18");
     await levelCount.blur();
     await expect(levelCount).toHaveValue("18");
 
@@ -79,7 +79,7 @@ test.describe("Редактирование числовых полей", () => 
     });
     await roundTo.fill("");
     await expect(roundTo).toHaveValue("");
-    await roundTo.fill("25");
+    await roundTo.pressSequentially("25");
     await roundTo.blur();
     await expect(roundTo).toHaveValue("25");
   });
@@ -92,7 +92,7 @@ test.describe("Редактирование числовых полей", () => 
     });
     await chipCount.fill("");
     await expect(chipCount).toHaveValue("");
-    await chipCount.fill("3");
+    await chipCount.pressSequentially("3");
     await chipCount.blur();
     await expect(chipCount).toHaveValue("3");
     await expect(page.getByTestId("color-up-new-chips-player-1")).toHaveText(
@@ -109,7 +109,7 @@ test.describe("Редактирование числовых полей", () => 
     const duration = page.getByLabel("Время игрового отрезка (мин):");
     await duration.fill("");
     await expect(duration).toHaveValue("");
-    await duration.fill("17");
+    await duration.pressSequentially("17");
     await duration.blur();
     await expect(duration).toHaveValue("17");
   });
@@ -123,7 +123,7 @@ test.describe("Редактирование числовых полей", () => 
     await stack.fill("10000");
     await stack.fill("");
     await expect(stack).toHaveValue("");
-    await stack.fill("8000");
+    await stack.pressSequentially("8000");
     await stack.blur();
     await expect(stack).toHaveValue("8000");
 
@@ -169,5 +169,120 @@ test.describe("Редактирование числовых полей", () => 
     await bigBlind.fill("20");
     await bigBlind.blur();
     await expect(bigBlind).toHaveValue("20");
+  });
+
+  test("NumberStepper в настройках блайндов поддерживает очистку и последовательный ввод", async ({
+    page,
+  }) => {
+    await page.goto("/tournaments/new");
+    await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
+
+    const cases = [
+      { label: "Начальный большой блайнд", value: "25" },
+      { label: "Длительность уровня", value: "17" },
+      { label: "Перерыв каждые уровни", value: "0" },
+      { label: "Длительность перерыва", value: "7" },
+      { label: "Начало анте с BB", value: "3" },
+    ];
+
+    for (const { label, value } of cases) {
+      const field = page.getByRole("spinbutton", { name: label, exact: true });
+      await field.fill("");
+      await expect(field).toHaveValue("");
+      await field.pressSequentially(value);
+      await field.blur();
+      await expect(field).toHaveValue(value);
+    }
+  });
+
+  test("ValidatedNumberInput в редакторе структуры принимает дробный SB и длительность после очистки", async ({
+    page,
+  }) => {
+    await page.goto("/tournaments/new");
+    await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
+    await page.getByRole("button", { name: "Настроить сетку вручную" }).click();
+
+    await page
+      .getByRole("checkbox", {
+        name: "Разрешить нестандартные значения блайндов",
+      })
+      .check();
+
+    const bigBlind = page.getByRole("spinbutton", {
+      name: "Большой блайнд, Уровень 1",
+      exact: true,
+    });
+    await bigBlind.fill("");
+    await bigBlind.pressSequentially("25");
+    await bigBlind.blur();
+    await expect(bigBlind).toHaveValue("25");
+
+    const smallBlind = page.getByRole("spinbutton", {
+      name: "Малый блайнд, Уровень 1",
+      exact: true,
+    });
+    await smallBlind.fill("");
+    await smallBlind.pressSequentially("1.5");
+    await smallBlind.blur();
+    await expect(smallBlind).toHaveValue("1.5");
+
+    const duration = page.getByRole("spinbutton", {
+      name: "Длительность, Уровень 1",
+      exact: true,
+    });
+    await duration.fill("");
+    await duration.pressSequentially("17");
+    await duration.blur();
+    await expect(duration).toHaveValue("17");
+
+    await page.getByRole("button", { name: /Перерыв в конец списка/ }).click();
+    const breakDuration = page.getByRole("spinbutton", {
+      name: "Длительность, Перерыв 1",
+      exact: true,
+    });
+    await breakDuration.fill("");
+    await breakDuration.pressSequentially("7");
+    await breakDuration.blur();
+    await expect(breakDuration).toHaveValue("7");
+  });
+
+  test("ICM сохраняет десятичные выплаты и резерв при последовательном вводе", async ({
+    page,
+  }) => {
+    await page.goto("/calculator");
+
+    await page.getByLabel("Стек игрока 1").fill("3000");
+    await page.getByLabel("Стек игрока 2").fill("1000");
+    await page.getByLabel("Приз за 2-е место").fill("20");
+
+    const payout = page.getByTestId("payout-input-1");
+    await payout.fill("");
+    await payout.pressSequentially("80.5");
+    await payout.blur();
+    await expect(payout).toHaveValue("80.5");
+
+    const reserve = page.getByRole("spinbutton", {
+      name: "Резерв победителю",
+    });
+    await reserve.fill("");
+    await reserve.pressSequentially("10.5");
+    await reserve.blur();
+    await expect(reserve).toHaveValue("10.5");
+  });
+
+  test("некорректное значение NumberStepper возвращает последнее подтверждённое число", async ({
+    page,
+  }) => {
+    await page.goto("/tournaments/new");
+
+    const buyIn = page.getByRole("spinbutton", { name: "Бай-ин" });
+    await buyIn.fill("");
+    await buyIn.pressSequentially("1500");
+    await buyIn.blur();
+    await expect(buyIn).toHaveValue("1500");
+
+    await buyIn.fill("-1");
+    await buyIn.blur();
+    await expect(buyIn).toHaveValue("1500");
   });
 });
