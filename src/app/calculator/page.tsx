@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/Footer";
+import NumberStepper from "@/components/NumberStepper";
 import {
   calculateIcmResults,
   type IcmPlayer,
@@ -508,7 +509,7 @@ export default function CalculatorPage() {
               {players.map((player, index) => (
                 <div
                   key={player.id}
-                  className="grid grid-cols-[minmax(0,1fr)_7rem_2.5rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_2.5rem]"
+                  className="grid grid-cols-[minmax(0,1fr)_8.5rem_2.5rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_2.5rem]"
                 >
                   <input
                     aria-label={`Имя игрока ${String(index + 1)}`}
@@ -519,28 +520,16 @@ export default function CalculatorPage() {
                     }
                     placeholder={`Игрок ${String(index + 1)}`}
                   />
-                  <input
-                    aria-label={`Стек игрока ${String(index + 1)}`}
-                    className={`${inputClass} text-right tabular-nums`}
-                    type="number"
-                    inputMode="numeric"
-                    min="1"
-                    step="1"
-                    value={player.stack || ""}
-                    onChange={(event) =>
-                      updatePlayer(player.id, {
-                        stack: readNumber(event.target.value),
-                      })
+                  <NumberStepper
+                    id={`icm-stack-${String(index + 1)}`}
+                    label={`Стек игрока ${String(index + 1)}`}
+                    className={`${inputClass} w-full rounded-none border-x-0 text-right tabular-nums`}
+                    value={player.stack}
+                    min={0}
+                    displayEmptyWhenZero
+                    onChange={(value) =>
+                      updatePlayer(player.id, { stack: readNumber(value) })
                     }
-                    onBlur={(event) => {
-                      const rawValue = event.currentTarget.value.trim();
-                      const stack = Math.max(
-                        0,
-                        Math.floor(readNumber(rawValue)),
-                      );
-                      updatePlayer(player.id, { stack });
-                    }}
-                    placeholder="Фишки"
                   />
                   <button
                     type="button"
@@ -588,19 +577,17 @@ export default function CalculatorPage() {
                   >
                     {index + 1}-е место
                   </label>
-                  <input
+                  <NumberStepper
                     id={`payout-${String(index)}`}
-                    aria-label={`Приз за ${String(index + 1)}-е место`}
+                    label={`Приз за ${String(index + 1)}-е место`}
                     data-testid={`payout-input-${String(index + 1)}`}
-                    className={`${inputClass} text-right tabular-nums`}
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={payout || ""}
-                    onChange={(event) =>
-                      updatePayout(index, event.target.value)
-                    }
-                    placeholder="0"
+                    className={`${inputClass} w-full rounded-none border-x-0 text-right tabular-nums`}
+                    value={payout}
+                    min={0}
+                    step={0.01}
+                    allowDecimal
+                    displayEmptyWhenZero
+                    onChange={(value) => updatePayout(index, value)}
                   />
                   <button
                     type="button"
@@ -644,18 +631,17 @@ export default function CalculatorPage() {
               <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
                 Резерв победителю
               </span>
-              <input
-                aria-label="Резерв победителю"
-                className={`${inputClass} text-right tabular-nums`}
-                type="number"
-                min="0"
+              <NumberStepper
+                id="reserve-for-winner"
+                label="Резерв победителю"
+                className={`${inputClass} w-full rounded-none border-x-0 text-right tabular-nums`}
+                value={reserveForWinner}
+                min={0}
                 max={totalPrizePool}
-                step="0.01"
-                value={reserveForWinner || ""}
-                onChange={(event) =>
-                  setReserveForWinner(readNumber(event.target.value))
-                }
-                placeholder="0"
+                step={0.01}
+                allowDecimal
+                displayEmptyWhenZero
+                onChange={(value) => setReserveForWinner(readNumber(value))}
               />
             </label>
           </div>
