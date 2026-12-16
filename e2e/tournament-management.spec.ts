@@ -113,7 +113,7 @@ test.describe("Редактирование названия турнира", ()
     await nameInput.pressSequentially("т");
     await expect(nameInput).toHaveValue("Домашний турнир на вылет");
 
-    await nameInput.press("Control+A");
+    await nameInput.press("ControlOrMeta+A");
     await nameInput.press("Backspace");
     await expect(nameInput).toHaveValue("");
 
