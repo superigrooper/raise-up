@@ -273,7 +273,7 @@ test.describe("Редактирование числовых полей", () => 
     await page
       .getByRole("spinbutton", { name: "Стек игрока 2", exact: true })
       .fill("1000");
-    await page.getByLabel("Приз за 2-е место").fill("20");
+    await page.getByTestId("payout-input-2").fill("20");
 
     const payout = page.getByTestId("payout-input-1");
     await payout.fill("");

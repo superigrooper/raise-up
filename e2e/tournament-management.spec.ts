@@ -1023,8 +1023,10 @@ test.describe("Экран запущенного турнира", () => {
       name: "Резерв победителю",
     });
     await reserve.fill("100");
+    await reserve.blur();
     await expect(page.getByTestId("icm-settle-tournament")).toHaveCount(0);
     await reserve.fill("0");
+    await reserve.blur();
     await expect(page.getByTestId("icm-settle-tournament")).toBeVisible();
 
     await page.getByTestId("icm-settle-tournament").click();
