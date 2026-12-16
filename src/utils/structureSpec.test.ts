@@ -141,9 +141,7 @@ describe("StructureSpec", () => {
     };
     const editedRows = generateRowsFromStructureSpec(customSpec).map(
       (row, i) =>
-        i === 0 && !row.isBreak
-          ? { ...row, labelText: "Opening level" }
-          : row,
+        i === 0 && !row.isBreak ? { ...row, labelText: "Opening level" } : row,
     );
     const synchronized = createStructureSpecFromLegacy({
       config,
