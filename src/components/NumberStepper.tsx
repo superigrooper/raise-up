@@ -12,6 +12,7 @@ interface NumberStepperProps {
   allowDecimal?: boolean;
   displayEmptyWhenZero?: boolean;
   required?: boolean;
+  testId?: string;
   onChange: (value: string) => void;
   className?: string;
   wrapperClassName?: string;
@@ -46,6 +47,7 @@ export default function NumberStepper({
   allowDecimal = false,
   displayEmptyWhenZero = false,
   required = false,
+  testId,
   onChange,
   className = "",
   wrapperClassName = "",
@@ -149,6 +151,7 @@ export default function NumberStepper({
         value={draft}
         disabled={disabled}
         required={required}
+        data-testid={testId}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commitDraft}
         onKeyDown={(event) => {
