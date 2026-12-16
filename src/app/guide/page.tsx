@@ -56,25 +56,25 @@ export default function GuidePage() {
               href="/timer"
               className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-100"
             >
-              ⏱️ Быстрая игра
+              Быстрая игра
             </Link>
             <Link
               href="/horse"
               className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-100"
             >
-              🐎 Открыть H.O.R.S.E.
+              Открыть H.O.R.S.E.
             </Link>
             <Link
               href="/handbook"
               className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 transition-colors hover:border-indigo-500 hover:text-indigo-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-100"
             >
-              📚 Справочник игрока
+              Справочник игрока
             </Link>
             <Link
               href="/rules"
               className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 transition-colors hover:border-amber-500 hover:text-amber-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-100"
             >
-              📜 Правила покера
+              Правила покера
             </Link>
           </div>
         </header>
