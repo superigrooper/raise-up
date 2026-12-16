@@ -1,7 +1,7 @@
 import type {
   BlindGenerationRule,
-  TournamentConfig,
   StructureSpec,
+  TournamentConfig,
   TournamentRow,
 } from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
@@ -188,11 +188,7 @@ function readGrid(
     }
 
     const sb = preserveStructureRows
-      ? readPositiveNumber(
-          rawRow,
-          "sb",
-          `Малый блайнд блока №${index + 1}`,
-        )
+      ? readPositiveNumber(rawRow, "sb", `Малый блайнд блока №${index + 1}`)
       : calcSbFromBb(bb);
     const labelText =
       preserveStructureRows && typeof rawRow.labelText === "string"
@@ -363,7 +359,9 @@ export function parseTournamentStructureJson(
         });
 
   if (!structureSpec) {
-    throw new Error("В JSON указана некорректная спецификация структуры блайндов.");
+    throw new Error(
+      "В JSON указана некорректная спецификация структуры блайндов.",
+    );
   }
   if (parsed.version >= 3) {
     const generatedGrid = generateRowsFromStructureSpec(structureSpec);

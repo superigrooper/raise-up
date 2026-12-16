@@ -29,17 +29,17 @@ import {
 } from "@/lib/tournamentPayouts";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useTournamentStore } from "@/store/useTournamentStore";
-import type { StructureSpec, TournamentConfig, TournamentRow } from "@/types/poker";
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type { PayoutProfileId, TournamentSettings } from "@/types/tournament";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
+import getThemeClass from "@/utils/getThemeClass";
 import {
   cloneStructureSpec,
   createStructureSpecFromLegacy,
   generateRowsFromStructureSpec,
   updateStructureSpecFromConfig,
 } from "@/utils/structureSpec";
-import getThemeClass from "@/utils/getThemeClass";
 
 const steps = [
   { title: "Игроки", subtitle: "Основная информация и регистрация" },
@@ -1296,7 +1296,13 @@ export default function NewTournamentPage() {
                   customBlindValues={settings.blindStructure.customBlindValues}
                   generationRule={settings.blindStructure.generationRule}
                   structureSpec={settings.blindStructure.spec}
-                  onSave={(rows, config, customBlindValues, generationRule, spec) => {
+                  onSave={(
+                    rows,
+                    config,
+                    customBlindValues,
+                    generationRule,
+                    spec,
+                  ) => {
                     updateSettings((current) => ({
                       ...current,
                       blindStructure: {

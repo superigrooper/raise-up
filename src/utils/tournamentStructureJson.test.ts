@@ -65,7 +65,8 @@ function createFile(overrides: Record<string, unknown> = {}) {
   };
   const rows = values.grid as TournamentRow[];
   const currentConfig = values.config as TournamentConfig;
-  const currentRule = values.generationRule as typeof DEFAULT_BLIND_GENERATION_RULE;
+  const currentRule =
+    values.generationRule as typeof DEFAULT_BLIND_GENERATION_RULE;
   const customValues = values.customBlindValues as boolean;
   const structureSpec =
     rows.some((row) => !row.isBreak) &&
