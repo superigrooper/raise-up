@@ -75,6 +75,24 @@ describe("calculateIcmResults", () => {
     expect(results[1].firstPlaceProbability).toBeCloseTo(0.4, 10);
   });
 
+  it("calculates every paid place in a multi-player ICM distribution", () => {
+    const results = calculateIcmResults(
+      [
+        { id: "a", name: "Игрок A", stack: 6000 },
+        { id: "b", name: "Игрок B", stack: 3000 },
+        { id: "c", name: "Игрок C", stack: 1000 },
+      ],
+      [50, 30, 20],
+    );
+
+    expect(results[0].icmEquity).toBeCloseTo(41.2380952381, 9);
+    expect(results[1].icmEquity).toBeCloseTo(33.8333333333, 9);
+    expect(results[2].icmEquity).toBeCloseTo(24.9285714286, 9);
+    expect(
+      results.reduce((total, result) => total + result.icmEquity, 0),
+    ).toBeCloseTo(100, 10);
+  });
+
   it("rejects invalid player counts, stacks and prize structures", () => {
     const twoPlayers = [
       { id: "a", name: "Игрок A", stack: 1000 },
