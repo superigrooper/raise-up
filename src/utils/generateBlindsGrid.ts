@@ -160,8 +160,7 @@ export default function generateBlindsGrid(
     currentBB = getBlindLadderValueAt(ladder, index);
   }
 
-  const blindRules =
-    rulesOverride ?? getBlindRulesFromTournamentConfig(config);
+  const blindRules = rulesOverride ?? getBlindRulesFromTournamentConfig(config);
 
   for (let level = 1; level <= levelCount; level += 1) {
     if (level > 1) {

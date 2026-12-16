@@ -24,10 +24,6 @@ const config: TournamentConfig = {
   warningTime: 30,
 };
 
-function gameRows(rows: TournamentRow[]) {
-  return rows.filter((row) => !row.isBreak);
-}
-
 describe("StructureSpec", () => {
   it("converts a legacy grid into independent levels, breaks and overrides", () => {
     const legacyRows: TournamentRow[] = [
@@ -167,11 +163,7 @@ describe("StructureSpec", () => {
       },
     };
     const nextConfig = { ...config, startBB: 5, levelDuration: 20 };
-    const updated = updateStructureSpecFromConfig(
-      manual,
-      config,
-      nextConfig,
-    );
+    const updated = updateStructureSpecFromConfig(manual, config, nextConfig);
     const result = generateRowsFromStructureSpec(updated);
 
     expect(updated.levelIds).toEqual(original.levelIds);
@@ -190,7 +182,9 @@ describe("StructureSpec", () => {
       rows,
     });
 
-    expect(normalizeStructureSpec(JSON.parse(JSON.stringify(spec)))).toEqual(spec);
+    expect(normalizeStructureSpec(JSON.parse(JSON.stringify(spec)))).toEqual(
+      spec,
+    );
     expect(
       normalizeStructureSpec({
         ...spec,
@@ -200,11 +194,10 @@ describe("StructureSpec", () => {
   });
 
   it("handles breaks before the first level and multiple breaks after a level", () => {
-    const grid = generateBlindsGrid(
-      { ...config, breakEvery: 0 },
-      true,
-      { ...DEFAULT_BLIND_GENERATION_RULE, levelCount: 2 },
-    ).tempGrid;
+    const grid = generateBlindsGrid({ ...config, breakEvery: 0 }, true, {
+      ...DEFAULT_BLIND_GENERATION_RULE,
+      levelCount: 2,
+    }).tempGrid;
     const first = grid[0];
     const second = grid[1];
     const customRows = [

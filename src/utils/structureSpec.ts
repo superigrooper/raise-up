@@ -1,4 +1,7 @@
-import { BUILT_IN_BLIND_LADDERS, STANDARD_BLIND_LADDER } from "@/db/blindLadders";
+import {
+  BUILT_IN_BLIND_LADDERS,
+  STANDARD_BLIND_LADDER,
+} from "@/db/blindLadders";
 import type {
   BlindGenerationRule,
   BlindLadder,
@@ -9,13 +12,7 @@ import type {
   TournamentConfig,
   TournamentRow,
 } from "@/types/poker";
-import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
-import type { TournamentSettings } from "@/types/tournament";
-import {
-  calculateAnte,
-  calculateSmallBlind,
-  getBlindRulesFromTournamentConfig,
-} from "@/utils/blindRules";
+import { getBlindRulesFromTournamentConfig } from "@/utils/blindRules";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
 
 type JsonRecord = Record<string, unknown>;
@@ -25,18 +22,17 @@ function isRecord(value: unknown): value is JsonRecord {
 }
 
 function isPositiveInteger(value: unknown): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isSafeInteger(value) &&
-    value > 0
-  );
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
 function isFinitePositiveNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
-function isUniqueStringArray(value: unknown, maxLength: number): value is string[] {
+function isUniqueStringArray(
+  value: unknown,
+  maxLength: number,
+): value is string[] {
   return (
     Array.isArray(value) &&
     value.length > 0 &&
@@ -206,7 +202,9 @@ export function normalizeStructureSpec(value: unknown): StructureSpec | null {
       ) {
         return null;
       }
-      if (typeof rawOverride[key] === "number") override[key] = rawOverride[key];
+      if (typeof rawOverride[key] === "number") {
+        override[key] = rawOverride[key];
+      }
     }
     if (
       rawOverride.ante !== undefined &&
@@ -261,12 +259,6 @@ export function normalizeStructureSpec(value: unknown): StructureSpec | null {
     rules,
     overrides,
   };
-}
-
-function getLadder(ladderId: string): BlindLadder {
-  const ladder = BUILT_IN_BLIND_LADDERS.find((item) => item.id === ladderId);
-  if (!ladder) throw new Error(`Лесенка блайндов «${ladderId}» не найдена.`);
-  return ladder;
 }
 
 export interface CreateStructureSpecInput {
@@ -374,7 +366,9 @@ export function generateRowsFromStructureSpec(
   if (!spec) throw new Error("Описание структуры блайндов некорректно.");
 
   const ladder = ladders.find((item) => item.id === spec.ladderId);
-  if (!ladder) throw new Error(`Лесенка блайндов «${spec.ladderId}» не найдена.`);
+  if (!ladder) {
+    throw new Error(`Лесенка блайндов «${spec.ladderId}» не найдена.`);
+  }
 
   const config: TournamentConfig = {
     startBB: spec.startBB,
