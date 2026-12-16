@@ -302,7 +302,6 @@ export default function HorsePage() {
                 aria-label="Блокировка засыпания экрана активна"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 navy:text-emerald-400"
               >
-                <span aria-hidden="true">☀</span>
                 Экран не засыпает
               </output>
             )}
@@ -369,7 +368,6 @@ export default function HorsePage() {
 
             {isOnBreak ? (
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-center">
-                <div className="mb-2 text-3xl">☕</div>
                 <p className="text-sm text-gray-600 navy:text-slate-300">
                   Все дисциплины текущего уровня завершены.
                 </p>
