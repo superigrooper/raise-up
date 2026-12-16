@@ -42,13 +42,13 @@ test.describe("Интеграция интерфейса и сохранённо
 
     await page.getByRole("button", { name: "След. Ур." }).click();
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 2");
-    await expect(page.getByText("20 / 40", { exact: true })).toBeVisible();
+    await expect(page.getByText("15 / 30", { exact: true })).toBeVisible();
     await expect(timerClock).toHaveText("01:00");
     await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
 
     await page.reload();
     await expect(page.getByTestId("timer-level")).toContainText("Уровень 2");
-    await expect(page.getByText("20 / 40", { exact: true })).toBeVisible();
+    await expect(page.getByText("15 / 30", { exact: true })).toBeVisible();
     await expect(page.getByTestId("timer-clock")).toHaveText("01:00");
     await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
 

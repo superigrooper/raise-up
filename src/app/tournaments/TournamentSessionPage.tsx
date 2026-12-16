@@ -881,7 +881,7 @@ export default function TournamentSessionPage({
                   data-testid="tournament-average-m-ratio"
                   className={`mt-1 text-xl font-black tabular-nums ${averageMZone ? mZoneTextColors[averageMZone] : "text-gray-900 navy:text-slate-100"}`}
                 >
-                  {averageMRatio === null ? "—" : formatRatio(averageMRatio)}
+                  {averageMRatio === null ? "—" : formatNumber(averageMRatio)}
                 </p>
               </div>
               <div className={isTvMode ? tvPanelClass : panelClass}>
@@ -1207,7 +1207,7 @@ export default function TournamentSessionPage({
                               data-testid={`participant-m-stats-${player.id}`}
                               className={`font-bold tabular-nums ${mZoneTextColors[playerMZone]} ${isTvMode ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)]" : "text-xs"}`}
                             >
-                              M {formatRatio(playerMRatio)}
+                              M {formatNumber(playerMRatio)}
                             </span>
                           )}
                       </div>

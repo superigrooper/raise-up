@@ -9,6 +9,7 @@ interface NumberStepperProps {
   min: number;
   max?: number;
   step?: number;
+  allowDecimal?: boolean;
   onChange: (value: string) => void;
   className?: string;
   wrapperClassName?: string;
@@ -33,6 +34,7 @@ export default function NumberStepper({
   min,
   max,
   step = 1,
+  allowDecimal = false,
   onChange,
   className = "",
   wrapperClassName = "",
@@ -54,6 +56,7 @@ export default function NumberStepper({
   const hasValidDraft =
     draft.trim() !== "" &&
     Number.isFinite(draftNumericValue) &&
+    (allowDecimal || Number.isSafeInteger(draftNumericValue)) &&
     draftNumericValue >= min &&
     (max === undefined || draftNumericValue <= max);
 
@@ -63,7 +66,7 @@ export default function NumberStepper({
       return;
     }
 
-    const precision = getDecimalPlaces(step);
+    const precision = allowDecimal ? getDecimalPlaces(step) : 0;
     const normalized = Math.min(
       max ?? Number.MAX_SAFE_INTEGER,
       Math.max(
@@ -84,10 +87,12 @@ export default function NumberStepper({
       : hasValidValue
         ? numericValue
         : min;
-    const precision = Math.min(
-      8,
-      Math.max(getDecimalPlaces(step), getDecimalPlaces(currentValue)),
-    );
+    const precision = allowDecimal
+      ? Math.min(
+          8,
+          Math.max(getDecimalPlaces(step), getDecimalPlaces(currentValue)),
+        )
+      : 0;
     const nextValue = Math.max(
       min,
       Math.min(max ?? Number.MAX_SAFE_INTEGER, currentValue + direction * step),
@@ -111,9 +116,10 @@ export default function NumberStepper({
       <input
         id={id}
         type="number"
+        inputMode={allowDecimal ? "decimal" : "numeric"}
         min={min}
         max={max}
-        step={step}
+        step={allowDecimal ? "any" : 1}
         value={draft}
         disabled={disabled}
         onChange={(event) => setDraft(event.target.value)}

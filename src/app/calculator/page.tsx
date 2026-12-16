@@ -441,7 +441,7 @@ export default function CalculatorPage() {
               </select>
               <button
                 type="button"
-                className={secondaryButtonClass + " shrink-0"}
+                className={`${secondaryButtonClass} shrink-0`}
                 disabled={!hasHydrated || Boolean(importPreview.error)}
                 onClick={importTournament}
               >
@@ -523,6 +523,7 @@ export default function CalculatorPage() {
                     aria-label={`Стек игрока ${String(index + 1)}`}
                     className={`${inputClass} text-right tabular-nums`}
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     step="1"
                     value={player.stack || ""}
@@ -531,6 +532,14 @@ export default function CalculatorPage() {
                         stack: readNumber(event.target.value),
                       })
                     }
+                    onBlur={(event) => {
+                      const rawValue = event.currentTarget.value.trim();
+                      const stack = Math.max(
+                        0,
+                        Math.floor(readNumber(rawValue)),
+                      );
+                      updatePlayer(player.id, { stack });
+                    }}
                     placeholder="Фишки"
                   />
                   <button
@@ -583,7 +592,7 @@ export default function CalculatorPage() {
                     id={`payout-${String(index)}`}
                     aria-label={`Приз за ${String(index + 1)}-е место`}
                     data-testid={`payout-input-${String(index + 1)}`}
-                    className={inputClass + " text-right tabular-nums"}
+                    className={`${inputClass} text-right tabular-nums`}
                     type="number"
                     min="0"
                     step="0.01"
@@ -637,7 +646,7 @@ export default function CalculatorPage() {
               </span>
               <input
                 aria-label="Резерв победителю"
-                className={inputClass + " text-right tabular-nums"}
+                className={`${inputClass} text-right tabular-nums`}
                 type="number"
                 min="0"
                 max={totalPrizePool}

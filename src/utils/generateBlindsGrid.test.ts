@@ -5,7 +5,11 @@ import {
   STANDARD_BLIND_LADDER,
 } from "@/db/blindLadders";
 import { defaultPresets } from "@/db/presets";
-import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import {
+  DEFAULT_BLIND_GENERATION_RULE,
+  type TournamentConfig,
+  type TournamentRow,
+} from "@/types/poker";
 import calcSbFromBb from "./calcSbFromBb";
 import generateBlindsGrid, {
   BIG_BLINDS_ARRAY,
@@ -45,25 +49,26 @@ describe("blind ladder data", () => {
         (step) => step * STANDARD_BLIND_LADDER.referenceBB,
       ),
     ).toEqual([
-      2, 5, 10, 20, 40, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000,
-      1200, 1400, 1600, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 12000,
-      15000, 20000, 25000, 30000, 40000, 50000, 60000, 80000, 100000, 120000,
-      150000, 200000, 300000, 400000, 500000, 600000, 800000, 1000000,
+      2, 5, 10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 250, 300, 400, 500, 600,
+      800, 1000, 1200, 1400, 1600, 2000, 2500, 3000, 4000, 5000, 6000, 8000,
+      10000, 12000, 15000, 20000, 25000, 30000, 40000, 50000, 60000, 80000,
+      100000, 120000, 150000, 200000, 300000, 400000, 500000, 600000, 800000,
+      1000000,
     ]);
   });
 });
 
 describe("standard big blind ladder", () => {
-  it("is strictly increasing and excludes the removed values", () => {
+  it("is strictly increasing and includes 30, 60 and 80 BB", () => {
     expect(
       BIG_BLINDS_ARRAY.every(
         (value, index) => index === 0 || value > BIG_BLINDS_ARRAY[index - 1],
       ),
     ).toBe(true);
 
-    expect(BIG_BLINDS_ARRAY).not.toContain(30);
-    expect(BIG_BLINDS_ARRAY).not.toContain(60);
-    expect(BIG_BLINDS_ARRAY).not.toContain(80);
+    expect(BIG_BLINDS_ARRAY).toContain(30);
+    expect(BIG_BLINDS_ARRAY).toContain(60);
+    expect(BIG_BLINDS_ARRAY).toContain(80);
   });
 
   it("identifies standard values and finds neighboring values", () => {
@@ -170,7 +175,7 @@ describe("generateBlindsGrid", () => {
     );
     const levels = getGameLevels(tempGrid);
     const breaks = tempGrid.filter((row) => row.isBreak);
-    const expectedLevelCount = BIG_BLINDS_ARRAY.length - 1;
+    const expectedLevelCount = DEFAULT_BLIND_GENERATION_RULE.levelCount;
     const expectedBreakCount = Math.floor(expectedLevelCount / breakEvery);
 
     expect(levels).toHaveLength(expectedLevelCount);
@@ -233,9 +238,9 @@ describe("rule-based blind generation", () => {
 
 describe("built-in preset compatibility", () => {
   const expectedGridHashes: Record<string, string> = {
-    regular: "b3a4d9390c632c151aa3f94626140afd8a14b7091bc5b81d63948e834c692e94",
-    turbo: "d21107209dadc1fd1af6957cc74659f107b81bd932684e1c3fb5ae40b5dca618",
-    hyper: "b0665644c734a04668be0065716ab85f4a1933e0e34b3b5029abc694de642f85",
+    regular: "2c9c6cc7893a495a1267494550cac68e4661b09eb66b68476d0a78f89a1b936f",
+    turbo: "2e3e70910435b77b4a5c64ca136aa04ffb22f0c6cfd42aa9659f342c3c3e2759",
+    hyper: "56d84c47c2c86103e457154ac7d959436991354fbf3ca03d33e45c2ff6cd1cb9",
     "hyper-turbo":
       "8560a9b81971322904c339cd28454969ddd6960f5a48dac653edd4a5bc9832e3",
     "demo-test":

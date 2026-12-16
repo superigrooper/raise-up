@@ -10,18 +10,21 @@ test.describe("Редактирование числовых полей", () => 
     await expect(buyIn).toHaveValue("1000");
     await buyIn.fill("");
     await expect(buyIn).toHaveValue("");
-    await buyIn.pressSequentially("1500");
+    await buyIn.pressSequentially("1550");
     await buyIn.blur();
-    await expect(buyIn).toHaveValue("1500");
+    await expect(buyIn).toHaveValue("1550");
 
     const startingStack = page.getByRole("spinbutton", {
       name: "Стартовый стек",
     });
     await startingStack.fill("");
     await expect(startingStack).toHaveValue("");
-    await startingStack.pressSequentially("25000");
+    await startingStack.pressSequentially("25050");
     await startingStack.blur();
-    await expect(startingStack).toHaveValue("25000");
+    await expect(startingStack).toHaveValue("25050");
+    await startingStack.fill("25050.5");
+    await startingStack.blur();
+    await expect(startingStack).toHaveValue("25050");
   });
 
   test("HorseNumberInput позволяет заменить значения настроек H.O.R.S.E.", async ({
@@ -61,9 +64,14 @@ test.describe("Редактирование числовых полей", () => 
     await expect(growthValue).toHaveValue("1.5");
     await growthValue.fill("");
     await expect(growthValue).toHaveValue("");
-    await growthValue.pressSequentially("1.75");
+    await growthValue.pressSequentially("1.73");
     await growthValue.blur();
-    await expect(growthValue).toHaveValue("1.75");
+    await expect(growthValue).toHaveValue("1.73");
+    expect(
+      await growthValue.evaluate(
+        (element: HTMLInputElement) => element.validity.stepMismatch,
+      ),
+    ).toBe(false);
 
     const levelCount = page.getByRole("spinbutton", {
       name: "Игровых уровней",
@@ -95,6 +103,9 @@ test.describe("Редактирование числовых полей", () => 
     await chipCount.pressSequentially("3");
     await chipCount.blur();
     await expect(chipCount).toHaveValue("3");
+    await chipCount.fill("3.5");
+    await chipCount.blur();
+    await expect(chipCount).toHaveValue("3");
     await expect(page.getByTestId("color-up-new-chips-player-1")).toHaveText(
       "0",
     );
@@ -124,6 +135,9 @@ test.describe("Редактирование числовых полей", () => 
     await stack.fill("");
     await expect(stack).toHaveValue("");
     await stack.pressSequentially("8000");
+    await stack.blur();
+    await expect(stack).toHaveValue("8000");
+    await stack.fill("8000.5");
     await stack.blur();
     await expect(stack).toHaveValue("8000");
 

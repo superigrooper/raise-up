@@ -46,12 +46,8 @@ export default function ValidatedNumberInput({
 
   const commit = () => {
     const parsed = Number(draft);
-    const stepUnits = (parsed - min) / step;
-    const isStepAligned = Math.abs(stepUnits - Math.round(stepUnits)) < 1e-8;
     const meetsBlindScaleRule =
-      blindScale && !customValues
-        ? isStandardBigBlind(parsed)
-        : blindScale || isStepAligned;
+      !blindScale || customValues || isStandardBigBlind(parsed);
     const isValid =
       draft.trim() !== "" &&
       Number.isFinite(parsed) &&
@@ -106,9 +102,10 @@ export default function ValidatedNumberInput({
         id={id}
         aria-label={id ? undefined : controlLabel}
         type="number"
+        inputMode={allowDecimal ? "decimal" : "numeric"}
         min={min}
         max={max}
-        step={blindScale ? "any" : step}
+        step={allowDecimal || blindScale ? "any" : 1}
         value={draft}
         disabled={disabled}
         onChange={(event) => setDraft(event.target.value)}
