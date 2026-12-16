@@ -13,16 +13,15 @@ const variants: [AppButtonVariant, string][] = [
 ];
 
 describe("AppButton", () => {
-  it.each(variants)(
-    "applies the %s visual variant",
-    (variant, expectedClass) => {
-      render(createElement(AppButton, { variant }, "Продолжить"));
+  it.each(
+    variants,
+  )("applies the %s visual variant", (variant, expectedClass) => {
+    render(createElement(AppButton, { variant }, "Продолжить"));
 
-      const button = screen.getByRole("button", { name: "Продолжить" });
-      expect(button.className).toContain(expectedClass);
-      expect(button.getAttribute("type")).toBe("button");
-    },
-  );
+    const button = screen.getByRole("button", { name: "Продолжить" });
+    expect(button.className).toContain(expectedClass);
+    expect(button.getAttribute("type")).toBe("button");
+  });
 
   it("forwards custom attributes and handles clicks", () => {
     const onClick = vi.fn();
@@ -46,9 +45,7 @@ describe("AppButton", () => {
   it("does not trigger a click handler while disabled", () => {
     const onClick = vi.fn();
 
-    render(
-      createElement(AppButton, { disabled: true, onClick }, "Недоступно"),
-    );
+    render(createElement(AppButton, { disabled: true, onClick }, "Недоступно"));
 
     const button = screen.getByRole("button", { name: "Недоступно" });
     expect((button as HTMLButtonElement).disabled).toBe(true);
