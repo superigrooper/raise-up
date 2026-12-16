@@ -8,18 +8,20 @@ export default function ContactsPage() {
       description="Для вопросов, сообщений об ошибках и предложений по развитию RAISE-UP используйте страницы проекта на GitHub."
       items={[
         {
-          title: "🐙 Репозиторий RAISE-UP",
+          title: "Репозиторий RAISE-UP",
           description:
             "Исходный код приложения, история изменений и информация о проекте.",
           href: "https://github.com/superigrooper/raise-up",
+          icon: "repository",
           external: true,
           actionLabel: "Открыть репозиторий ↗",
         },
         {
-          title: "💬 Вопросы и предложения",
+          title: "Вопросы и предложения",
           description:
             "Создайте Issue, чтобы сообщить об ошибке, задать вопрос или предложить улучшение.",
           href: "https://github.com/superigrooper/raise-up/issues",
+          icon: "message",
           external: true,
           actionLabel: "Перейти к вопросам и предложениям ↗",
         },
