@@ -10,8 +10,8 @@ test.describe("PWA resources", () => {
     );
 
     const manifest = await manifestResponse.json();
-    expect(manifest.name).toContain("RAISE-UP");
-    expect(manifest.short_name).toBe("RAISE-UP");
+    expect(manifest.name).toContain("TWOSEVENCALL");
+    expect(manifest.short_name).toBe("TWOSEVENCALL");
     expect(manifest.start_url).toBe("/");
     expect(manifest.display).toBe("standalone");
     expect(manifest.prefer_related_applications).not.toBe(true);
@@ -230,7 +230,7 @@ test.describe("PWA installation controls", () => {
     await page.goto("/");
     await expect(
       page.getByRole("button", {
-        name: /Как установить RAISE-UP|Установить RAISE-UP/,
+        name: /Как установить TWOSEVENCALL|Установить TWOSEVENCALL/,
       }),
     ).toHaveCount(0);
   });
@@ -264,7 +264,7 @@ test.describe("PWA installation controls", () => {
     await expect(installButton).toBeVisible();
     await installButton.click();
     await expect(
-      page.getByRole("dialog", { name: "Как установить RAISE-UP" }),
+      page.getByRole("dialog", { name: "Как установить TWOSEVENCALL" }),
     ).toBeVisible();
   });
 
@@ -281,7 +281,7 @@ test.describe("PWA installation controls", () => {
       await installButton.click();
 
       const dialog = page.getByRole("dialog", {
-        name: "Как установить RAISE-UP",
+        name: "Как установить TWOSEVENCALL",
       });
       await expect(dialog).toBeVisible();
 
