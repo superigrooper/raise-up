@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import migrateTournamentStore from "@/store/migrateTournamentStore";
 import type { TournamentRow } from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
+import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 import type {
   TournamentSession,
   TournamentSettings,
@@ -70,7 +71,22 @@ function createSettings(): TournamentSettings {
         warningTime: 1,
       },
       customBlindValues: false,
-      generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
+      generationRule: { ...DEFAULT_BLIND_GENERATION_RULE, levelCount: 2 },
+      spec: createStructureSpecFromLegacy({
+        config: {
+          startBB: 10,
+          levelDuration: 12,
+          useAnte: true,
+          anteMode: "standard",
+          anteStartBB: 2,
+          breakEvery: 2,
+          breakDuration: 5,
+          warningTime: 1,
+        },
+        customBlindValues: false,
+        generationRule: { ...DEFAULT_BLIND_GENERATION_RULE, levelCount: 2 },
+        rows,
+      }),
       rows,
     },
     payouts: {
