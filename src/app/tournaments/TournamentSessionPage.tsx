@@ -884,11 +884,17 @@ export default function TournamentSessionPage({
               <h2 className="font-bold text-gray-900 navy:text-slate-100">
                 Призовые места
               </h2>
-              <div className={`mt-2 divide-y divide-gray-100 navy:divide-slate-800 ${isTvMode ? "grid grid-cols-2 gap-x-4" : ""}`}>
+              <div
+                className={`mt-2 divide-y divide-gray-100 navy:divide-slate-800 ${isTvMode ? "grid grid-cols-2 gap-x-4" : ""}`}
+              >
                 {session.settings.payouts.rows.map((row, index) => (
                   <div
                     key={row.place}
-                    className={isTvMode ? "flex items-center justify-between py-1 text-xs" : "flex items-center justify-between py-1.5 text-xs"}
+                    className={
+                      isTvMode
+                        ? "flex items-center justify-between py-1 text-xs"
+                        : "flex items-center justify-between py-1.5 text-xs"
+                    }
                   >
                     <span>
                       {row.place} место · {row.percentage}%
@@ -933,7 +939,11 @@ export default function TournamentSessionPage({
 
             <section
               data-testid="tournament-participants-panel"
-              className={isTvMode ? `${tvParticipantsPanelClass} min-h-0 flex-1 flex flex-col` : `${panelClass} min-h-0 flex-1`}
+              className={
+                isTvMode
+                  ? `${tvParticipantsPanelClass} min-h-0 flex-1 flex flex-col`
+                  : `${panelClass} min-h-0 flex-1`
+              }
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-bold text-gray-900 navy:text-slate-100">
@@ -1003,16 +1013,28 @@ export default function TournamentSessionPage({
                       key={player.id}
                       data-testid="tournament-participant-row"
                       data-player-name={player.name}
-                      className={isTvMode
+                       className={
+                         isTvMode
+                           ? "flex flex-col gap-[clamp(0.2rem,0.25vh,0.4rem)] py-[clamp(0.35rem,0.45vh,0.65rem)]"
+                           : "flex flex-col gap-2 py-2.5"
+                       }
                         ? "flex flex-col gap-[clamp(0.2rem,0.25vh,0.4rem)] py-[clamp(0.35rem,0.45vh,0.65rem)]"
                         : "flex flex-col gap-2 py-2.5"
                       }
                     >
-                      <div className={isTvMode
+                       <div
+                         className={
+                           isTvMode
+                             ? "flex min-w-0 flex-wrap items-center justify-between gap-1"
+                             : "flex min-w-0 flex-wrap items-center justify-between gap-2"
+                         }
+                       >
                         ? "flex min-w-0 flex-wrap items-center justify-between gap-1"
                         : "flex min-w-0 flex-wrap items-center justify-between gap-2"
                       }>
-                        <span className={`min-w-0 truncate font-semibold text-gray-900 navy:text-slate-100 ${isTvMode ? "text-[clamp(0.8rem,min(0.9vw,1.2vh),1.15rem)]" : "text-sm"}`}>
+                         <span
+                           className={`min-w-0 truncate font-semibold text-gray-900 navy:text-slate-100 ${isTvMode ? "text-[clamp(0.8rem,min(0.9vw,1.2vh),1.15rem)]" : "text-sm"}`}
+                         >
                           {player.name}
                         </span>
                         <span
@@ -1025,122 +1047,146 @@ export default function TournamentSessionPage({
                           {participantStatusLabel}
                         </span>
                       </div>
-                      <div className={isTvMode ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "flex flex-col gap-2"}>
-                        <p className={isTvMode ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)] text-gray-500 navy:text-slate-400" : "text-[11px] text-gray-500 navy:text-slate-400"}>
+                       <div
+                         className={
+                           isTvMode
+                             ? "flex flex-wrap items-center gap-x-3 gap-y-1"
+                             : "flex flex-col gap-2"
+                         }
+                       >
+                         <p
+                           className={
+                             isTvMode
+                               ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)] text-gray-500 navy:text-slate-400"
+                               : "text-[11px] text-gray-500 navy:text-slate-400"
+                           }
+                         >
                           Ребаи: {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
                         </p>
                         <div className="flex flex-wrap items-center gap-2">
-                        <span className={isTvMode ? "text-[clamp(0.7rem,min(0.8vw,1.05vh),1rem)] text-gray-600 navy:text-slate-300" : "text-xs text-gray-600 navy:text-slate-300"}>
-                          Стек:{" "}
-                          {typeof player.currentStack === "number"
-                            ? formatNumber(player.currentStack)
-                            : "не указан"}
-                        </span>
-                        {isInPlay &&
-                          (editingStackParticipantId === player.id ? (
-                            <form
-                              className="flex min-w-0 flex-wrap items-center gap-1.5"
-                              onSubmit={(event) => {
-                                event.preventDefault();
-                                const normalized = stackDraft.trim();
-                                const stack = Number(normalized);
-                                if (
-                                  !normalized ||
-                                  !Number.isSafeInteger(stack) ||
-                                  stack < 0
-                                ) {
-                                  setMessage(
-                                    "Укажите целое неотрицательное количество фишек.",
-                                  );
-                                  return;
-                                }
-                                if (
-                                  setParticipantStack(
-                                    session.id,
-                                    player.id,
-                                    stack,
-                                  )
-                                ) {
-                                  setMessage(
-                                    `Стек игрока «${player.name}» обновлён.`,
-                                  );
-                                  setEditingStackParticipantId(null);
-                                  setStackDraft("");
-                                } else {
-                                  setMessage(
-                                    "Не удалось обновить стек игрока.",
-                                  );
-                                }
-                              }}
+                            <span
+                              className={
+                                isTvMode
+                                  ? "text-[clamp(0.7rem,min(0.8vw,1.05vh),1rem)] text-gray-600 navy:text-slate-300"
+                                  : "text-xs text-gray-600 navy:text-slate-300"
+                              }
                             >
-                              <label
-                                className="sr-only"
-                                htmlFor={`stack-${player.id}`}
+                            Стек:{" "}
+                            {typeof player.currentStack === "number"
+                              ? formatNumber(player.currentStack)
+                              : "не указан"}
+                          </span>
+                          {isInPlay &&
+                            (editingStackParticipantId === player.id ? (
+                              <form
+                                className="flex min-w-0 flex-wrap items-center gap-1.5"
+                                onSubmit={(event) => {
+                                  event.preventDefault();
+                                  const normalized = stackDraft.trim();
+                                  const stack = Number(normalized);
+                                  if (
+                                    !normalized ||
+                                    !Number.isSafeInteger(stack) ||
+                                    stack < 0
+                                  ) {
+                                    setMessage(
+                                      "Укажите целое неотрицательное количество фишек.",
+                                    );
+                                    return;
+                                  }
+                                  if (
+                                    setParticipantStack(
+                                      session.id,
+                                      player.id,
+                                      stack,
+                                    )
+                                  ) {
+                                    setMessage(
+                                      `Стек игрока «${player.name}» обновлён.`,
+                                    );
+                                    setEditingStackParticipantId(null);
+                                    setStackDraft("");
+                                  } else {
+                                    setMessage(
+                                      "Не удалось обновить стек игрока.",
+                                    );
+                                  }
+                                }}
                               >
-                                Стек игрока {player.name}
-                              </label>
-                              <input
-                                id={`stack-${player.id}`}
-                                className={`${fieldClass} w-28`}
-                                type="number"
-                                inputMode="numeric"
-                                min={0}
-                                step={1}
-                                required
-                                value={stackDraft}
-                                onChange={(event) =>
-                                  setStackDraft(event.target.value)
-                                }
-                              />
-                              <button
-                                type="submit"
-                                className="min-h-10 rounded-lg bg-gray-900 px-3 py-2 text-[11px] font-bold text-white navy:bg-slate-700"
-                              >
-                                Сохранить стек
-                              </button>
+                                <label
+                                  className="sr-only"
+                                  htmlFor={`stack-${player.id}`}
+                                >
+                                  Стек игрока {player.name}
+                                </label>
+                                <input
+                                  id={`stack-${player.id}`}
+                                  className={`${fieldClass} w-28`}
+                                  type="number"
+                                  inputMode="numeric"
+                                  min={0}
+                                  step={1}
+                                  required
+                                  value={stackDraft}
+                                  onChange={(event) =>
+                                    setStackDraft(event.target.value)
+                                  }
+                                />
+                                <button
+                                  type="submit"
+                                  className="min-h-10 rounded-lg bg-gray-900 px-3 py-2 text-[11px] font-bold text-white navy:bg-slate-700"
+                                >
+                                  Сохранить стек
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingStackParticipantId(null);
+                                    setStackDraft("");
+                                  }}
+                                  className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                                >
+                                  Отмена
+                                </button>
+                              </form>
+                            ) : (
                               <button
                                 type="button"
+                                aria-label={`${typeof player.currentStack === "number" ? "Изменить" : "Указать"} стек ${player.name}`}
                                 onClick={() => {
-                                  setEditingStackParticipantId(null);
-                                  setStackDraft("");
+                                  setEditingStackParticipantId(player.id);
+                                  setStackDraft(
+                                    typeof player.currentStack === "number"
+                                      ? String(player.currentStack)
+                                      : "",
+                                  );
                                 }}
-                                className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                                className="min-h-9 rounded-lg border border-gray-300 px-3 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
                               >
-                                Отмена
+                                {typeof player.currentStack === "number"
+                                  ? "Изменить стек"
+                                  : "Указать стек"}
                               </button>
-                            </form>
-                          ) : (
-                            <button
-                              type="button"
-                              aria-label={`${typeof player.currentStack === "number" ? "Изменить" : "Указать"} стек ${player.name}`}
-                              onClick={() => {
-                                setEditingStackParticipantId(player.id);
-                                setStackDraft(
-                                  typeof player.currentStack === "number"
-                                    ? String(player.currentStack)
-                                    : "",
-                                );
-                              }}
-                              className="min-h-9 rounded-lg border border-gray-300 px-3 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
+                            ))}
+                        </div>
+                        {isInPlay &&
+                          playerMRatio !== null &&
+                          playerMZone !== null && (
+                            <span
+                              data-testid={`participant-m-stats-${player.id}`}
+                                className={
+                                  `font-bold tabular-nums ${mZoneTextColors[playerMZone]} ${isTvMode ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)]" : "text-xs"}`
+                                }
                             >
-                              {typeof player.currentStack === "number"
-                                ? "Изменить стек"
-                                : "Указать стек"}
-                            </button>
-                          ))}
+                              M {formatRatio(playerMRatio)}
+                            </span>
+                          )}
                       </div>
-                      {isInPlay &&
-                        playerMRatio !== null &&
-                        playerMZone !== null && (
-                          <span
-                            data-testid={`participant-m-stats-${player.id}`}
-                            className={`font-bold tabular-nums ${mZoneTextColors[playerMZone]} ${isTvMode ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)]" : "text-xs"}`}
-                          >
-                            M {formatRatio(playerMRatio)}
-                          </span>
-                        )}
-                      </div>
-                      <div className={isTvMode ? "flex flex-wrap gap-1" : "flex flex-wrap gap-1.5"}>
+                       <div
+                         className={
+                           isTvMode ? "flex flex-wrap gap-1" : "flex flex-wrap gap-1.5"
+                         }
+                       >
                         {canRebuy && (
                           <button
                             type="button"
