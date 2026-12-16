@@ -721,6 +721,37 @@ test.describe("Экран запущенного турнира", () => {
     expect(sidebarBox.width).toBeGreaterThan(500);
   });
 
+  test("подстраивает ТВ-режим под ширину и высоту экрана", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await createTournament(page, undefined, undefined, undefined, 7);
+    await page.getByRole("button", { name: "Режим для телевизора" }).click();
+
+    const sidebar = page.getByTestId("tournament-management-sidebar");
+    await expect(sidebar).toBeVisible();
+    const participantList = page.getByTestId("tournament-participants-list");
+    const listHeight = await participantList.evaluate(
+      (element) => element.clientHeight,
+    );
+    expect(listHeight).toBeGreaterThan(300);
+
+    const clock = page.getByTestId("timer-clock");
+    const fullHdFontSize = await clock.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).fontSize),
+    );
+
+    await page.setViewportSize({ width: 1920, height: 720 });
+    const shortScreenFontSize = await clock.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).fontSize),
+    );
+    expect(shortScreenFontSize).toBeLessThan(fullHdFontSize);
+
+    await page.setViewportSize({ width: 3840, height: 2160 });
+    const fourKFontSize = await clock.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).fontSize),
+    );
+    expect(fourKFontSize).toBeGreaterThan(fullHdFontSize);
+  });
+
   test("возвращает к игре из окна завершения турнира", async ({ page }) => {
     await createTournament(page);
 

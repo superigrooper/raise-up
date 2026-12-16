@@ -384,6 +384,14 @@ export default function TournamentSessionPage({
     "min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100";
   const panelClass =
     "rounded-2xl border border-gray-200 bg-white p-4 shadow-sm navy:border-slate-800 navy:bg-[#121224]";
+  const tvPanelClass = panelClass.replace(
+    "p-4",
+    "p-[clamp(0.5rem,0.55vw,1rem)]",
+  );
+  const tvParticipantsPanelClass = panelClass.replace(
+    "p-4",
+    "p-[clamp(0.6rem,0.65vw,1.2rem)]",
+  );
 
   const addLatePlayer = () => {
     const name = latePlayerName.trim();
@@ -496,14 +504,14 @@ export default function TournamentSessionPage({
         <div
           className={
             isTvMode
-              ? "grid h-full min-h-0 w-full flex-1 grid-cols-1 gap-0 min-[2560px]:grid-cols-[minmax(0,2.4fr)_minmax(560px,0.9fr)] min-[2560px]:gap-6"
+              ? "grid h-full min-h-0 w-full flex-1 grid-cols-1 gap-0 min-[1920px]:grid-cols-[minmax(0,2.4fr)_minmax(420px,0.9fr)] min-[1920px]:gap-4 min-[2560px]:gap-6"
               : "grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:gap-5 2xl:grid-cols-[minmax(0,1.65fr)_minmax(480px,0.9fr)] 2xl:gap-6"
           }
         >
           <section
             data-testid="timer-card"
             data-tv-mode={isTvMode ? "true" : "false"}
-            className={`flex w-full min-w-0 flex-col items-center rounded-xl border border-gray-200 bg-white p-5 shadow-lg transition-all duration-300 navy:border-slate-800 navy:bg-[#121224] ${isTvMode ? "h-full min-h-0 flex-1 justify-between overflow-hidden p-4 sm:p-6 lg:p-8" : "sm:p-6 2xl:min-h-[650px] 2xl:justify-between 2xl:p-8"}`}
+            className={`flex w-full min-w-0 flex-col items-center rounded-xl border border-gray-200 bg-white p-5 shadow-lg transition-all duration-300 navy:border-slate-800 navy:bg-[#121224] ${isTvMode ? "h-full min-h-0 flex-1 justify-between overflow-hidden p-[clamp(0.75rem,0.8vw,2rem)]" : "sm:p-6 2xl:min-h-[650px] 2xl:justify-between 2xl:p-8"}`}
           >
             <div
               className={`mb-3 flex w-full flex-col items-center gap-2 ${
@@ -581,7 +589,7 @@ export default function TournamentSessionPage({
                 <span
                   className={`mt-2 font-black leading-none tracking-tight text-gray-900 navy:text-slate-100 ${
                     isTvMode
-                      ? "text-[clamp(3rem,min(7.5vw,18vh),18rem)]"
+                      ? "text-[clamp(2.5rem,min(5.5vw,12vh),14rem)]"
                       : "text-[clamp(3.5rem,4vw,6.5rem)]"
                   }`}
                 >
@@ -620,7 +628,7 @@ export default function TournamentSessionPage({
                   data-testid="timer-clock"
                   className={`w-[6ch] shrink-0 select-none whitespace-nowrap text-center font-mono tabular-nums font-black leading-none text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.4)] ${
                     isTvMode
-                      ? "text-[clamp(5rem,min(10.8vw,22vh),36rem)] tracking-[-0.06em]"
+                      ? "text-[clamp(4rem,min(7vw,15vh),36rem)] tracking-[-0.06em]"
                       : "mb-6 text-7xl md:text-8xl 2xl:mb-0 2xl:text-[clamp(6rem,7vw,10rem)]"
                   }`}
                 >
@@ -646,7 +654,7 @@ export default function TournamentSessionPage({
                 <span
                   className={`mt-2 font-black leading-none tracking-tight text-gray-900 navy:text-slate-100 ${
                     isTvMode
-                      ? "text-[clamp(3rem,min(7.5vw,18vh),18rem)]"
+                      ? "text-[clamp(2.5rem,min(5.5vw,12vh),14rem)]"
                       : "text-[clamp(3.5rem,4vw,6.5rem)]"
                   }`}
                 >
@@ -661,7 +669,7 @@ export default function TournamentSessionPage({
               data-testid="timer-next-level"
               className={`mb-5 w-full space-y-3 border-t border-gray-200 pt-5 text-sm text-gray-500 transition-all navy:border-slate-900/60 navy:text-slate-400 ${
                 isTvMode
-                  ? "mt-3 max-w-6xl shrink-0 pt-3 sm:mt-4 sm:pt-4 min-[2560px]:max-w-none"
+                  ? "mt-3 max-w-6xl shrink-0 pt-3 sm:mt-4 sm:pt-4 min-[1920px]:max-w-none"
                   : "mt-8 max-w-3xl 2xl:mt-5 2xl:max-w-none"
               }`}
             >
@@ -684,7 +692,7 @@ export default function TournamentSessionPage({
                 <span
                   className={`text-right font-extrabold text-gray-900 transition-all navy:text-slate-200 ${
                     isTvMode
-                      ? "text-2xl sm:text-3xl lg:text-5xl"
+                      ? "text-[clamp(1.5rem,min(2.2vw,3vh),4rem)]"
                       : "text-2xl sm:text-3xl"
                   }`}
                 >
@@ -778,15 +786,18 @@ export default function TournamentSessionPage({
             data-testid="tournament-management-sidebar"
             className={
               isTvMode
-                ? "hidden h-full min-h-0 min-w-0 flex-col gap-3 min-[2560px]:flex"
+                ? "hidden h-full min-h-0 min-w-0 flex-col gap-3 min-[1920px]:flex"
                 : "flex min-w-0 flex-col gap-3"
             }
           >
             <div
               data-testid="tournament-summary-stats"
-              className="grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:gap-3"
+              className={isTvMode
+                ? "grid grid-cols-2 gap-[clamp(0.35rem,0.45vw,0.75rem)] sm:grid-cols-3"
+                : "grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:gap-3"
+              }
             >
-              <div className={panelClass}>
+              <div className={isTvMode ? tvPanelClass : panelClass}>
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
                   Призовой фонд
                 </p>
@@ -794,7 +805,7 @@ export default function TournamentSessionPage({
                   {formatNumber(exactPrizePool)}
                 </p>
               </div>
-              <div className={panelClass}>
+              <div className={isTvMode ? tvPanelClass : panelClass}>
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
                   Осталось игроков
                 </p>
@@ -804,7 +815,7 @@ export default function TournamentSessionPage({
               </div>
               <div
                 data-testid="tournament-average-stack"
-                className={panelClass}
+                className={isTvMode ? tvPanelClass : panelClass}
               >
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
                   Средний стек
@@ -825,7 +836,7 @@ export default function TournamentSessionPage({
               </div>
               <div
                 data-testid="tournament-average-m-card"
-                className={panelClass}
+                className={isTvMode ? tvPanelClass : panelClass}
               >
                 <p className="text-[11px] font-bold opacity-75">Среднее M</p>
                 <p
@@ -835,7 +846,7 @@ export default function TournamentSessionPage({
                   {averageMRatio === null ? "—" : formatRatio(averageMRatio)}
                 </p>
               </div>
-              <div className={panelClass}>
+              <div className={isTvMode ? tvPanelClass : panelClass}>
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
                   Фишек в турнире
                 </p>
@@ -846,7 +857,7 @@ export default function TournamentSessionPage({
 
               <div
                 data-testid="tournament-stage-stat"
-                className={`${panelClass} ${isBubble ? "border-rose-300 bg-rose-50 navy:border-rose-900 navy:bg-rose-950/30" : isInTheMoney ? "border-emerald-300 bg-emerald-50 navy:border-emerald-900 navy:bg-emerald-950/30" : ""}`}
+                className={`${isTvMode ? tvPanelClass : panelClass} ${isBubble ? "border-rose-300 bg-rose-50 navy:border-rose-900 navy:bg-rose-950/30" : isInTheMoney ? "border-emerald-300 bg-emerald-50 navy:border-emerald-900 navy:bg-emerald-950/30" : ""}`}
               >
                 <p className="text-[11px] text-gray-500 navy:text-slate-400">
                   Стадия турнира
@@ -867,16 +878,16 @@ export default function TournamentSessionPage({
 
             <section
               data-testid="tournament-payouts-panel"
-              className={panelClass}
+              className={isTvMode ? tvPanelClass : panelClass}
             >
               <h2 className="font-bold text-gray-900 navy:text-slate-100">
                 Призовые места
               </h2>
-              <div className="mt-2 divide-y divide-gray-100 navy:divide-slate-800">
+              <div className={`mt-2 divide-y divide-gray-100 navy:divide-slate-800 ${isTvMode ? "grid grid-cols-2 gap-x-4" : ""}`}>
                 {session.settings.payouts.rows.map((row, index) => (
                   <div
                     key={row.place}
-                    className="flex items-center justify-between py-1.5 text-xs"
+                    className={isTvMode ? "flex items-center justify-between py-1 text-xs" : "flex items-center justify-between py-1.5 text-xs"}
                   >
                     <span>
                       {row.place} место · {row.percentage}%
@@ -921,7 +932,7 @@ export default function TournamentSessionPage({
 
             <section
               data-testid="tournament-participants-panel"
-              className={`${panelClass} min-h-0 flex-1 ${isTvMode ? "flex flex-col" : ""}`}
+              className={isTvMode ? `${tvParticipantsPanelClass} min-h-0 flex-1 flex flex-col` : `${panelClass} min-h-0 flex-1`}
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-bold text-gray-900 navy:text-slate-100">
@@ -991,14 +1002,20 @@ export default function TournamentSessionPage({
                       key={player.id}
                       data-testid="tournament-participant-row"
                       data-player-name={player.name}
-                      className="flex flex-col gap-2 py-2.5"
+                      className={isTvMode
+                        ? "flex flex-col gap-[clamp(0.2rem,0.25vh,0.4rem)] py-[clamp(0.35rem,0.45vh,0.65rem)]"
+                        : "flex flex-col gap-2 py-2.5"
+                      }
                     >
-                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                        <span className="min-w-0 truncate text-sm font-semibold text-gray-900 navy:text-slate-100">
+                      <div className={isTvMode
+                        ? "flex min-w-0 flex-wrap items-center justify-between gap-1"
+                        : "flex min-w-0 flex-wrap items-center justify-between gap-2"
+                      }>
+                        <span className={`min-w-0 truncate font-semibold text-gray-900 navy:text-slate-100 ${isTvMode ? "text-[clamp(0.8rem,min(0.9vw,1.2vh),1.15rem)]" : "text-sm"}`}>
                           {player.name}
                         </span>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          className={`rounded-full px-2 py-0.5 font-bold ${isTvMode ? "text-[clamp(0.6rem,min(0.7vw,0.9vh),0.85rem)]" : "text-[10px]"} ${
                             isInPlay || isWinner
                               ? "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300"
                               : "bg-gray-100 text-gray-500 navy:bg-slate-800 navy:text-slate-400"
@@ -1007,11 +1024,12 @@ export default function TournamentSessionPage({
                           {participantStatusLabel}
                         </span>
                       </div>
-                      <p className="text-[11px] text-gray-500 navy:text-slate-400">
-                        Ребаи: {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-gray-600 navy:text-slate-300">
+                      <div className={isTvMode ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "flex flex-col gap-2"}>
+                        <p className={isTvMode ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)] text-gray-500 navy:text-slate-400" : "text-[11px] text-gray-500 navy:text-slate-400"}>
+                          Ребаи: {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                        <span className={isTvMode ? "text-[clamp(0.7rem,min(0.8vw,1.05vh),1rem)] text-gray-600 navy:text-slate-300" : "text-xs text-gray-600 navy:text-slate-300"}>
                           Стек:{" "}
                           {typeof player.currentStack === "number"
                             ? formatNumber(player.currentStack)
@@ -1115,12 +1133,13 @@ export default function TournamentSessionPage({
                         playerMZone !== null && (
                           <span
                             data-testid={`participant-m-stats-${player.id}`}
-                            className={`text-xs font-bold tabular-nums ${mZoneTextColors[playerMZone]}`}
+                            className={`font-bold tabular-nums ${mZoneTextColors[playerMZone]} ${isTvMode ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)]" : "text-xs"}`}
                           >
                             M {formatRatio(playerMRatio)}
                           </span>
                         )}
-                      <div className="flex flex-wrap gap-1.5">
+                      </div>
+                      <div className={isTvMode ? "flex flex-wrap gap-1" : "flex flex-wrap gap-1.5"}>
                         {canRebuy && (
                           <button
                             type="button"
