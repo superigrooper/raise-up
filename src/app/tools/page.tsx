@@ -8,16 +8,18 @@ export default function ToolsPage() {
       description="Инструменты для расчётов во время подготовки и проведения покерного турнира."
       items={[
         {
-          title: "🧮 Калькулятор ICM",
+          title: "Калькулятор ICM",
           description:
             "Рассчитайте стоимость стеков, распределение призовых и варианты сделки между игроками.",
           href: "/calculator",
+          icon: "calculator",
         },
         {
-          title: "🪙 Разделение фишек",
+          title: "Разделение фишек",
           description:
             "Рассчитайте обмен мелких номиналов на крупные и определите остатки для chip race.",
           href: "/color-up",
+          icon: "coins",
         },
       ]}
     />
