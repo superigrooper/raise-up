@@ -580,7 +580,7 @@ export default function CalculatorPage() {
                   <NumberStepper
                     id={`payout-${String(index)}`}
                     label={`Приз за ${String(index + 1)}-е место`}
-                    data-testid={`payout-input-${String(index + 1)}`}
+                    testId={`payout-input-${String(index + 1)}`}
                     className={`${inputClass} w-full rounded-none border-x-0 text-right tabular-nums`}
                     value={payout}
                     min={0}
