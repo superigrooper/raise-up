@@ -43,7 +43,7 @@ export default function GuidePage() {
             Центр помощи
           </p>
           <h1 className="text-3xl font-black tracking-tight text-gray-900 navy:text-slate-100 sm:text-4xl">
-            Справка RAISE-UP
+            Справка TWOSEVENCALL
           </h1>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-600 navy:text-slate-300">
             Здесь собраны инструкции по основным функциям приложения: от запуска
@@ -98,7 +98,7 @@ export default function GuidePage() {
           <section id="start" className={sectionClass}>
             <h2 className={headingClass}>Начало работы</h2>
             <p className={paragraphClass}>
-              RAISE-UP объединяет два самостоятельных игровых режима.
+              TWOSEVENCALL объединяет два самостоятельных игровых режима.
               Классический турнирный таймер работает по времени уровней и
               перерывов. H.O.R.S.E. переключает дисциплины после заданного числа
               раздач. У режимов отдельные настройки, структуры и сохранённый

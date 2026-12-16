@@ -184,7 +184,7 @@ test.describe("Навигация приложения", () => {
         page.getByRole("button", { name: "Светло: светлая тема" }),
       ).toBeEnabled();
       await expect(
-        page.locator('a[aria-label="Инфо — информация RAISE-UP"]'),
+        page.locator('a[aria-label="Инфо — информация TWOSEVENCALL"]'),
       ).toBeVisible();
     } finally {
       await context.close();
@@ -397,7 +397,7 @@ test.describe("Навигация приложения", () => {
   }) => {
     await page.goto("/rules");
 
-    const infoLink = page.locator('a[aria-label="Инфо — информация RAISE-UP"]');
+    const infoLink = page.locator('a[aria-label="Инфо — информация TWOSEVENCALL"]');
     await expect(infoLink).toBeVisible();
     await infoLink.click();
 
@@ -406,7 +406,7 @@ test.describe("Навигация приложения", () => {
       page.getByRole("heading", { name: "Инфо", exact: true }),
     ).toBeVisible();
     await expect(
-      page.locator('a[aria-label="Инфо — информация RAISE-UP"]'),
+      page.locator('a[aria-label="Инфо — информация TWOSEVENCALL"]'),
     ).toHaveCount(0);
 
     await page.locator('a[aria-label="На главную"]').click();
@@ -500,7 +500,7 @@ test.describe("Навигация приложения", () => {
     await page.locator('main a[href="/guide"]').click();
     await expect(page).toHaveURL(/\/guide\/?$/);
     await expect(
-      page.getByRole("heading", { name: /Справка RAISE-UP/ }),
+      page.getByRole("heading", { name: /Справка TWOSEVENCALL/ }),
     ).toBeVisible();
   });
 

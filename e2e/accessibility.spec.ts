@@ -239,7 +239,7 @@ test.describe("Доступность интерфейса", () => {
     await page.goto("/");
 
     const infoLink = page.getByRole("link", {
-      name: "Инфо — информация RAISE-UP",
+      name: "Инфо — информация TWOSEVENCALL",
     });
     await expect(infoLink).toContainText("Инфо");
     await expect(infoLink).toHaveAccessibleName(/Инфо/);

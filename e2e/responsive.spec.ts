@@ -77,10 +77,10 @@ test.describe("Адаптивность интерфейса", () => {
       await page.goto("/handbook");
       const homeLink = page.locator('a[aria-label="На главную"]');
       const infoLink = page.locator(
-        'a[aria-label="Инфо — информация RAISE-UP"]',
+        'a[aria-label="Инфо — информация TWOSEVENCALL"]',
       );
       const installButton = page.getByRole("button", {
-        name: /Как установить RAISE-UP|Установить RAISE-UP/,
+        name: /Как установить TWOSEVENCALL|Установить TWOSEVENCALL/,
       });
 
       await expect(installButton).toBeVisible();
