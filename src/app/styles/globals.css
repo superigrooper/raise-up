@@ -4,6 +4,53 @@
 /* Это заменяет плагины из tailwind.config.js и включает синтаксис navy:bg-... */
 @custom-variant navy (.navy &);
 
+
+/*
+ * Базовые токены новой дизайн-системы.
+ * Пока они не привязаны к существующим классам, поэтому не меняют
+ * отображение страниц до их последовательного обновления.
+ */
+:root,
+.light {
+  --ru-color-app-bg: #f3f5f7;
+  --ru-color-surface: #ffffff;
+  --ru-color-surface-muted: #e9eef3;
+  --ru-color-text: #17212f;
+  --ru-color-text-muted: #526174;
+  --ru-color-text-subtle: #64748b;
+  --ru-color-border: #d8dee7;
+  --ru-color-accent: #a63d52;
+  --ru-color-accent-hover: #8d3144;
+  --ru-color-success: #047857;
+  --ru-color-warning: #8a4b08;
+  --ru-color-danger: #b4233b;
+  --ru-color-info: #1d4ed8;
+  --ru-color-focus: #a63d52;
+  --ru-radius-control: 0.5rem;
+  --ru-radius-panel: 0.75rem;
+  --ru-radius-section: 0.875rem;
+}
+
+.navy {
+  --ru-color-app-bg: #111827;
+  --ru-color-surface: #1f2937;
+  --ru-color-surface-muted: #273449;
+  --ru-color-text: #f3f4f6;
+  --ru-color-text-muted: #cbd5e1;
+  --ru-color-text-subtle: #94a3b8;
+  --ru-color-border: #374151;
+  --ru-color-accent: #a63d52;
+  --ru-color-accent-hover: #c05a70;
+  --ru-color-success: #34d399;
+  --ru-color-warning: #fbbf24;
+  --ru-color-danger: #fda4af;
+  --ru-color-info: #93c5fd;
+  --ru-color-focus: #f0a3b2;
+  --ru-radius-control: 0.5rem;
+  --ru-radius-panel: 0.75rem;
+  --ru-radius-section: 0.875rem;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
