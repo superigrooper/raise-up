@@ -48,6 +48,64 @@ test.describe("Базовая дизайн-система", () => {
     });
   }
 
+
+  test("основные разделы не содержат эмодзи в тексте или атрибутах интерфейса", async ({
+    page,
+  }) => {
+    const routes = [
+      "/",
+      "/tournaments",
+      "/tournaments/new",
+      "/timer",
+      "/horse",
+      "/tools",
+      "/info",
+      "/contacts",
+      "/backup",
+      "/calculator",
+      "/color-up",
+      "/guide",
+      "/handbook",
+      "/rules",
+      "/rules/holdem",
+      "/rules/omaha",
+      "/rules/stud",
+      "/rules/horse",
+    ];
+
+    for (const route of routes) {
+      await page.goto(route);
+      await expect(page.locator("h1").first()).toBeVisible();
+
+      const emojiText = await page.evaluate(() => {
+        const emojiPattern =
+          /(?:\\p{Emoji_Presentation}(?!\\uFE0E)|\\p{Extended_Pictographic}\\uFE0F)/u;
+        const visibleText = document.body.innerText;
+        const attributeText = Array.from(
+          document.querySelectorAll<HTMLElement>("*"),
+        )
+          .flatMap((element) =>
+            Array.from(element.attributes, (attribute) => attribute.value),
+          )
+          .join(" ");
+        return [visibleText, attributeText].find((text) =>
+          emojiPattern.test(text),
+        );
+      });
+
+      expect(emojiText, `Найдено эмодзи на странице ${route}`).toBeUndefined();
+    }
+  });
+
+  test("логотип в верхней панели отображается как векторный знак и текст", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const brand = page.getByTestId("app-top-bar-primary");
+    await expect(brand.getByText("RAISE-UP", { exact: true })).toBeVisible();
+    await expect(brand.locator("svg").first()).toBeVisible();
+  });
+
   test("числовые поля классического таймера не показывают стрелки браузера и имеют кнопки − / +", async ({
     page,
   }) => {
