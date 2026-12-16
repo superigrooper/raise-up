@@ -128,7 +128,9 @@ export default function NumberStepper({
     : hasValidValue && numericValue > min;
   const canIncrease =
     max === undefined ||
-    (hasValidDraft ? draftNumericValue < max : !hasValidValue || numericValue < max);
+    (hasValidDraft
+      ? draftNumericValue < max
+      : !hasValidValue || numericValue < max);
 
   return (
     <div className={`flex w-full min-w-0 items-stretch ${wrapperClassName}`}>
