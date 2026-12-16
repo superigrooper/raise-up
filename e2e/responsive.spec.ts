@@ -8,9 +8,13 @@ const viewports = [
 
 const routes = [
   { path: "/", ready: 'main a[href="/timer"]' },
+  { path: "/tournaments", ready: "h1" },
+  { path: "/tournaments/new", ready: "h1" },
   { path: "/timer", ready: '[data-testid="timer-level"]' },
-  { path: "/registration", ready: "h1" },
   { path: "/horse", ready: "h1" },
+  { path: "/tools", ready: "h1" },
+  { path: "/info", ready: "h1" },
+  { path: "/contacts", ready: "h1" },
   { path: "/handbook", ready: "h1" },
   { path: "/backup", ready: "h1" },
   { path: "/guide", ready: "h1" },
@@ -72,7 +76,7 @@ test.describe("Адаптивность интерфейса", () => {
 
       await page.goto("/handbook");
       const homeLink = page.locator('a[aria-label="На главную"]');
-      const guideLink = page.locator('a[aria-label="Справка и документация"]');
+      const infoLink = page.locator('a[aria-label="Инфо — информация RAISE-UP"]');
       const installButton = page.getByRole("button", {
         name: /Как установить RAISE-UP|Установить RAISE-UP/,
       });
@@ -80,14 +84,14 @@ test.describe("Адаптивность интерфейса", () => {
       await expect(installButton).toBeVisible();
       await expectInsideViewport(installButton, viewport.width);
       await expect(homeLink).toBeVisible();
-      await expect(guideLink).toBeVisible();
+      await expect(infoLink).toBeVisible();
       await expectInsideViewport(homeLink, viewport.width);
-      await expectInsideViewport(guideLink, viewport.width);
+      await expectInsideViewport(infoLink, viewport.width);
 
       await page.goto("/");
       const mainCards = page.locator("main a[href]");
-      await expect(mainCards).toHaveCount(9);
-      for (let index = 0; index < 9; index += 1) {
+      await expect(mainCards).toHaveCount(7);
+      for (let index = 0; index < 7; index += 1) {
         await expectInsideViewport(mainCards.nth(index), viewport.width);
       }
 
