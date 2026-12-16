@@ -150,7 +150,13 @@ test.describe("Адаптивность турнирного менеджера"
         name: "Этапы создания турнира",
       });
       const stepButtons = stepNavigation.getByRole("button");
+      await expect(page.getByTestId("tournament-setup-header")).toContainText(
+        "Создание турнира",
+      );
+      await expect(page.getByTestId("tournament-setup-progress")).toBeVisible();
+      await expect(page.getByText("Этап 1 из 5")).toBeVisible();
       await expect(stepButtons).toHaveCount(5);
+      await expect(stepButtons.nth(0)).toHaveAttribute("aria-current", "step");
       for (let index = 0; index < 5; index += 1) {
         const button = stepButtons.nth(index);
         await expect(button).toBeVisible();
