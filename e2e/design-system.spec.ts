@@ -110,10 +110,7 @@ test.describe("Базовая дизайн-система", () => {
     const homeIntro = page.getByTestId("page-intro");
     await expect(homeIntro).toHaveCSS("border-bottom-style", "solid");
     await expect(homeIntro).toHaveCSS("border-radius", "0px");
-    await expect(homeIntro).toHaveCSS(
-      "background-color",
-      "rgba(0, 0, 0, 0)",
-    );
+    await expect(homeIntro).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
     const homeCards = page.getByTestId("section-navigation-card");
     await expect(homeCards).toHaveCount(7);
