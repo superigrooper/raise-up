@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
 import getThemeClass from "@/utils/getThemeClass";
+import AppIcon, { type AppIconName } from "@/components/AppIcon";
 
 export interface SectionHubItem {
   title: string;
@@ -12,6 +13,7 @@ export interface SectionHubItem {
   href: string;
   external?: boolean;
   actionLabel?: string;
+  icon?: AppIconName;
 }
 
 interface SectionHubPageProps {
@@ -22,20 +24,23 @@ interface SectionHubPageProps {
 }
 
 const cardClass =
-  "group flex min-h-44 flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#e94560] hover:shadow-lg navy:border-slate-800 navy:bg-[#121224] sm:p-6";
+  "group flex min-h-40 flex-col justify-between rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-5 transition-colors hover:border-[var(--ru-color-accent)] sm:p-6";
 
 function CardContent({ item }: { item: SectionHubItem }) {
   return (
     <>
       <div>
-        <h2 className="text-lg font-bold text-gray-900 transition-colors group-hover:text-[#e94560] navy:text-slate-100 sm:text-xl">
+        <div className="mb-4 flex size-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)] transition-colors group-hover:text-[var(--ru-color-accent)]">
+          <AppIcon name={item.icon ?? "app"} size={20} />
+        </div>
+        <h2 className="text-base font-semibold text-[var(--ru-color-text)] transition-colors group-hover:text-[var(--ru-color-accent)] sm:text-lg">
           {item.title}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
+        <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
           {item.description}
         </p>
       </div>
-      <span className="mt-5 text-xs font-bold uppercase tracking-wider text-[#e94560]">
+      <span className="mt-5 text-xs font-semibold text-[var(--ru-color-accent)]">
         {item.actionLabel ??
           (item.external ? "Открыть ссылку ↗" : "Открыть раздел →")}
       </span>
@@ -53,17 +58,17 @@ export default function SectionHubPage({
 
   return (
     <div
-      className={`min-h-[calc(100dvh-4rem)] w-full px-4 py-6 font-sans transition-colors duration-200 md:px-8 md:py-8 ${getThemeClass(theme)}`}
+      className={`min-h-[calc(100dvh-4rem)] w-full px-4 py-8 font-sans transition-colors duration-200 md:px-8 md:py-10 ${getThemeClass(theme)}`}
     >
       <div className="mx-auto flex w-full max-w-screen-xl flex-col">
-        <header className="mb-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm navy:border-slate-800 navy:bg-[#121224] sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e94560]">
+        <header className="mb-6 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-5 sm:p-7">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ru-color-accent)]">
             {eyebrow}
           </p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-gray-900 navy:text-slate-100 sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--ru-color-text)] sm:text-3xl">
             {title}
           </h1>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-600 navy:text-slate-300">
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--ru-color-text-muted)]">
             {description}
           </p>
         </header>
