@@ -1058,73 +1058,110 @@ export default function TournamentSessionPage({
                           Ребаи: {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
                         </p>
                         <div className="flex flex-wrap items-center gap-2">
-                                  setMessage(
-                                    `Стек игрока «${player.name}» обновлён.`,
-                                  );
-                                  setEditingStackParticipantId(null);
-                                  setStackDraft("");
-                                } else {
-                                  setMessage(
-                                    "Не удалось обновить стек игрока.",
-                                  );
-                                }
-                              }}
-                            >
-                              <label
-                                className="sr-only"
-                                htmlFor={`stack-${player.id}`}
+                          <span
+                            className={
+                              isTvMode
+                                ? "text-[clamp(0.7rem,min(0.8vw,1.05vh),1rem)] text-gray-600 navy:text-slate-300"
+                                : "text-xs text-gray-600 navy:text-slate-300"
+                            }
+                          >
+                            Стек:{" "}
+                            {typeof player.currentStack === "number"
+                              ? formatNumber(player.currentStack)
+                              : "не указан"}
+                          </span>
+                          {isInPlay &&
+                            (editingStackParticipantId === player.id ? (
+                              <form
+                                className="flex min-w-0 flex-wrap items-center gap-1.5"
+                                onSubmit={(event) => {
+                                  event.preventDefault();
+                                  const normalized = stackDraft.trim();
+                                  const stack = Number(normalized);
+                                  if (
+                                    !normalized ||
+                                    !Number.isSafeInteger(stack) ||
+                                    stack < 0
+                                  ) {
+                                    setMessage(
+                                      "Укажите целое неотрицательное количество фишек.",
+                                    );
+                                    return;
+                                  }
+                                  if (
+                                    setParticipantStack(
+                                      session.id,
+                                      player.id,
+                                      stack,
+                                    )
+                                  ) {
+                                    setMessage(
+                                      `Стек игрока «${player.name}» обновлён.`,
+                                    );
+                                    setEditingStackParticipantId(null);
+                                    setStackDraft("");
+                                  } else {
+                                    setMessage(
+                                      "Не удалось обновить стек игрока.",
+                                    );
+                                  }
+                                }}
                               >
-                                Стек игрока {player.name}
-                              </label>
-                              <input
-                                id={`stack-${player.id}`}
-                                className={`${fieldClass} w-28`}
-                                type="number"
-                                inputMode="numeric"
-                                min={0}
-                                step={1}
-                                required
-                                value={stackDraft}
-                                onChange={(event) =>
-                                  setStackDraft(event.target.value)
-                                }
-                              />
-                              <button
-                                type="submit"
-                                className="min-h-10 rounded-lg bg-gray-900 px-3 py-2 text-[11px] font-bold text-white navy:bg-slate-700"
-                              >
-                                Сохранить стек
-                              </button>
+                                <label
+                                  className="sr-only"
+                                  htmlFor={`stack-${player.id}`}
+                                >
+                                  Стек игрока {player.name}
+                                </label>
+                                <input
+                                  id={`stack-${player.id}`}
+                                  className={`${fieldClass} w-28`}
+                                  type="number"
+                                  inputMode="numeric"
+                                  min={0}
+                                  step={1}
+                                  required
+                                  value={stackDraft}
+                                  onChange={(event) =>
+                                    setStackDraft(event.target.value)
+                                  }
+                                />
+                                <button
+                                  type="submit"
+                                  className="min-h-10 rounded-lg bg-gray-900 px-3 py-2 text-[11px] font-bold text-white navy:bg-slate-700"
+                                >
+                                  Сохранить стек
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingStackParticipantId(null);
+                                    setStackDraft("");
+                                  }}
+                                  className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                                >
+                                  Отмена
+                                </button>
+                              </form>
+                            ) : (
                               <button
                                 type="button"
+                                aria-label={`${typeof player.currentStack === "number" ? "Изменить" : "Указать"} стек ${player.name}`}
                                 onClick={() => {
-                                  setEditingStackParticipantId(null);
-                                  setStackDraft("");
+                                  setEditingStackParticipantId(player.id);
+                                  setStackDraft(
+                                    typeof player.currentStack === "number"
+                                      ? String(player.currentStack)
+                                      : "",
+                                  );
                                 }}
-                                className="min-h-10 rounded-lg border border-gray-300 px-3 py-2 text-[11px] font-bold text-gray-600 navy:border-slate-700 navy:text-slate-300"
+                                className="min-h-9 rounded-lg border border-gray-300 px-3 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
                               >
-                                Отмена
+                                {typeof player.currentStack === "number"
+                                  ? "Изменить стек"
+                                  : "Указать стек"}
                               </button>
-                            </form>
-                          ) : (
-                            <button
-                              type="button"
-                              aria-label={`${typeof player.currentStack === "number" ? "Изменить" : "Указать"} стек ${player.name}`}
-                              onClick={() => {
-                                setEditingStackParticipantId(player.id);
-                                setStackDraft(
-                                  typeof player.currentStack === "number"
-                                    ? String(player.currentStack)
-                                    : "",
-                                );
-                              }}
-                              className="min-h-9 rounded-lg border border-gray-300 px-3 py-1.5 text-[11px] font-bold text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-200"
-                            >
-                              {typeof player.currentStack === "number"
-                                ? "Изменить стек"
-                                : "Указать стек"}
-                            </button>
-                          ))}
+                            ))}
                       </div>
                       {isInPlay &&
                         playerMRatio !== null &&
@@ -1137,7 +1174,11 @@ export default function TournamentSessionPage({
                           </span>
                         )}
                       </div>
-                      <div className={isTvMode ? "flex flex-wrap gap-1" : "flex flex-wrap gap-1.5"}>
+                      <div
+                        className={
+                          isTvMode ? "flex flex-wrap gap-1" : "flex flex-wrap gap-1.5"
+                        }
+                      >
                         {canRebuy && (
                           <button
                             type="button"
