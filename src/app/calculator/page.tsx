@@ -441,7 +441,7 @@ export default function CalculatorPage() {
               </select>
               <button
                 type="button"
-                className={secondaryButtonClass + " shrink-0"}
+                className={`${secondaryButtonClass} shrink-0`}
                 disabled={!hasHydrated || Boolean(importPreview.error)}
                 onClick={importTournament}
               >
@@ -534,7 +534,10 @@ export default function CalculatorPage() {
                     }
                     onBlur={(event) => {
                       const rawValue = event.currentTarget.value.trim();
-                      const stack = Math.max(0, Math.floor(readNumber(rawValue)));
+                      const stack = Math.max(
+                        0,
+                        Math.floor(readNumber(rawValue)),
+                      );
                       updatePlayer(player.id, { stack });
                     }}
                     placeholder="Фишки"
