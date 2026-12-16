@@ -836,9 +836,7 @@ test.describe("Экран запущенного турнира", () => {
       });
     const setStack = async (name: string, value: string) => {
       const row = findRow(name);
-      await row
-        .getByRole("button", { name: `Изменить стек ${name}` })
-        .click();
+      await row.getByRole("button", { name: `Изменить стек ${name}` }).click();
       await page.getByLabel(`Стек игрока ${name}`).fill(value);
       await row.getByRole("button", { name: "Сохранить стек" }).click();
     };
