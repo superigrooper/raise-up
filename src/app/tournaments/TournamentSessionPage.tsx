@@ -1162,7 +1162,7 @@ export default function TournamentSessionPage({
                                   : "Указать стек"}
                               </button>
                             ))}
-                      </div>
+                        </div>
                         {isInPlay &&
                           playerMRatio !== null &&
                           playerMZone !== null && (
