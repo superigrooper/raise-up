@@ -188,6 +188,56 @@ describe("migrateTournamentStore", () => {
     });
   });
 
+  it("preserves saved ICM settlement payouts when restoring a completed session", () => {
+    const session = createSession();
+    const [anna] = session.participants;
+    const boris = {
+      ...anna,
+      id: "player-2",
+      name: "Борис",
+      entries: anna.entries.map((entry) => ({
+        ...entry,
+        id: "entry-2",
+      })),
+    };
+    const settlement = {
+      type: "icm" as const,
+      settledAt: 300,
+      totalPayout: 20,
+      payouts: [
+        { participantId: anna.id, amount: 12 },
+        { participantId: boris.id, amount: 8 },
+      ],
+    };
+    const completedSession: TournamentSession = {
+      ...session,
+      status: "completed",
+      participants: [
+        { ...anna, status: "eliminated", finishPlace: null },
+        { ...boris, status: "eliminated", finishPlace: null },
+      ],
+      timer: { ...session.timer, isPaused: true, updatedAt: 300 },
+      updatedAt: 300,
+      completedAt: 300,
+      icmSettlement: settlement,
+    };
+
+    const migrated = migrateTournamentStore(
+      {
+        templates: [],
+        sessions: [completedSession],
+        activeSessionId: completedSession.id,
+      },
+      3,
+    );
+
+    expect(migrated.sessions).toHaveLength(1);
+    expect(migrated.sessions[0].icmSettlement).toEqual(settlement);
+    expect(migrated.sessions[0].participants).toEqual(
+      completedSession.participants,
+    );
+  });
+
   it("reindexes blind levels and keeps a valid active session when the requested one is missing", () => {
     const session = createSession();
     const migrated = migrateTournamentStore(
