@@ -1749,14 +1749,14 @@ export default function NewTournamentPage() {
               <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div>
                   <dt className="text-xs text-[var(--ru-color-text-muted)]">
-                      Название
-                    </dt>
+                    Название
+                  </dt>
                   <dd className="font-semibold">{session.name}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-[var(--ru-color-text-muted)]">
-                      Игроки
-                    </dt>
+                    Игроки
+                  </dt>
                   <dd className="font-semibold">{players.length}</dd>
                 </div>
                 <div>
@@ -1809,8 +1809,8 @@ export default function NewTournamentPage() {
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <div>
                   <p className="text-xs text-[var(--ru-color-text-muted)]">
-                      Ребаи
-                    </p>
+                    Ребаи
+                  </p>
                   <p className="font-semibold">
                     {settings.rebuy.enabled
                       ? `До уровня ${settings.rebuy.availableThroughLevel}`
@@ -1819,8 +1819,8 @@ export default function NewTournamentPage() {
                 </div>
                 <div>
                   <p className="text-xs text-[var(--ru-color-text-muted)]">
-                      Аддон
-                    </p>
+                    Аддон
+                  </p>
                   <p className="font-semibold">
                     {settings.addon.enabled
                       ? `В перерыве после ${settings.addon.availableDuringBreakAfterLevel}`
