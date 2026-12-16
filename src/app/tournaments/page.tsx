@@ -17,10 +17,12 @@ const statusLabels = {
 } as const;
 
 const statusClasses = {
-  draft: "bg-amber-100 text-amber-800 navy:bg-amber-950/50 navy:text-amber-300",
+  draft:
+    "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-warning)]/10 text-[var(--ru-color-warning)]",
   running:
-    "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300",
-  completed: "bg-gray-100 text-gray-600 navy:bg-slate-800 navy:text-slate-300",
+    "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-success)]/10 text-[var(--ru-color-success)]",
+  completed:
+    "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]",
 } as const;
 
 function formatNumber(value: number): string {
