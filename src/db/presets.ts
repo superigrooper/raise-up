@@ -57,20 +57,6 @@ const standardPresets: Preset[] = [
       warningTime: 30,
     },
   },
-  {
-    id: "demo-test",
-    name: "ДЕМО-ТЕСТ",
-    config: {
-      anteMode: "standard",
-      startBB: 100,
-      levelDuration: 1,
-      useAnte: true,
-      anteStartBB: 100,
-      breakEvery: 2,
-      breakDuration: 1,
-      warningTime: 5,
-    },
-  },
 ];
 
 export const defaultPresets: Preset[] = standardPresets;
