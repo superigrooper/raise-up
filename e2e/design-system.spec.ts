@@ -84,7 +84,9 @@ test.describe("Базовая дизайн-система", () => {
     await durationInput.press("Tab");
     await expect(durationInput).toHaveValue("17");
 
-    const stepperButtons = durationInput.locator("xpath=..").getByRole("button");
+    const stepperButtons = durationInput
+      .locator("xpath=..")
+      .getByRole("button");
     await stepperButtons.nth(1).click();
     await expect(durationInput).toHaveValue("18");
     await stepperButtons.nth(0).click();
