@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import AppIcon, { type AppIconName } from "@/components/AppIcon";
+import type { AppIconName } from "@/components/AppIcon";
+import SectionNavigationCard from "@/components/SectionNavigationCard";
 import Footer from "@/components/Footer";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
@@ -23,30 +23,6 @@ interface SectionHubPageProps {
   items: SectionHubItem[];
 }
 
-const cardClass =
-  "group flex min-h-40 flex-col justify-between rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-5 transition-colors hover:border-[var(--ru-color-accent)] sm:p-6";
-
-function CardContent({ item }: { item: SectionHubItem }) {
-  return (
-    <>
-      <div>
-        <div className="mb-4 flex size-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)] transition-colors group-hover:text-[var(--ru-color-accent)]">
-          <AppIcon name={item.icon ?? "app"} size={20} />
-        </div>
-        <h2 className="text-base font-semibold text-[var(--ru-color-text)] transition-colors group-hover:text-[var(--ru-color-accent)] sm:text-lg">
-          {item.title}
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
-          {item.description}
-        </p>
-      </div>
-      <span className="mt-5 text-xs font-semibold text-[var(--ru-color-accent)]">
-        {item.actionLabel ??
-          (item.external ? "Открыть ссылку ↗" : "Открыть раздел →")}
-      </span>
-    </>
-  );
-}
 
 export default function SectionHubPage({
   eyebrow,
@@ -77,23 +53,13 @@ export default function SectionHubPage({
         </header>
 
         <main className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) =>
-            item.external ? (
-              <a
-                key={item.href}
-                href={item.href}
-                target="_blank"
-                rel="noreferrer"
-                className={cardClass}
-              >
-                <CardContent item={item} />
-              </a>
-            ) : (
-              <Link key={item.href} href={item.href} className={cardClass}>
-                <CardContent item={item} />
-              </Link>
-            ),
-          )}
+          {items.map((item) => (
+            <SectionNavigationCard
+              key={item.href}
+              {...item}
+              icon={item.icon ?? "app"}
+            />
+          ))}
         </main>
         <Footer />
       </div>

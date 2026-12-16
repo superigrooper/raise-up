@@ -101,6 +101,45 @@ test.describe("Базовая дизайн-система", () => {
     );
   });
 
+  test("главная и внутренние хабы используют единые карточки разделов", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const homeCards = page.getByTestId("section-navigation-card");
+    await expect(homeCards).toHaveCount(7);
+    const homeCardStyle = await homeCards.first().evaluate((element) => {
+      const styles = getComputedStyle(element);
+      return {
+        borderRadius: styles.borderRadius,
+        minHeight: styles.minHeight,
+        backgroundColor: styles.backgroundColor,
+        borderColor: styles.borderTopColor,
+      };
+    });
+
+    await page.goto("/tools");
+    const toolCards = page.getByTestId("section-navigation-card");
+    await expect(toolCards).toHaveCount(2);
+    const toolCardStyle = await toolCards.first().evaluate((element) => {
+      const styles = getComputedStyle(element);
+      return {
+        borderRadius: styles.borderRadius,
+        minHeight: styles.minHeight,
+        backgroundColor: styles.backgroundColor,
+        borderColor: styles.borderTopColor,
+      };
+    });
+    expect(toolCardStyle).toEqual(homeCardStyle);
+
+    await page.goto("/contacts");
+    const externalCards = page.getByTestId("section-navigation-card");
+    await expect(externalCards).toHaveCount(2);
+    await expect(externalCards.first()).toHaveAttribute("target", "_blank");
+    await expect(externalCards.first()).toHaveAttribute("rel", "noreferrer");
+  });
+
   test("основные разделы не содержат эмодзи в тексте или атрибутах интерфейса", async ({
     page,
   }) => {
