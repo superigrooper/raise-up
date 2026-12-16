@@ -445,7 +445,7 @@ export default function TournamentStructureEditor({
             <option value="multiplier">Множитель</option>
           </select>
         </label>
-        <label className="min-w-0">
+        <div className="min-w-0">
           <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">
             {draftGenerationRule.mode === "increment"
               ? "Добавлять к ББ"
@@ -470,8 +470,8 @@ export default function TournamentStructureEditor({
             }
             className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 disabled:opacity-40 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
           />
-        </label>
-        <label className="min-w-0">
+        </div>
+        <div className="min-w-0">
           <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">
             Игровых уровней
           </span>
@@ -488,8 +488,8 @@ export default function TournamentStructureEditor({
             }
             className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
           />
-        </label>
-        <label className="min-w-0">
+        </div>
+        <div className="min-w-0">
           <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">
             Округлять до
           </span>
@@ -505,7 +505,7 @@ export default function TournamentStructureEditor({
             }
             className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
           />
-        </label>
+        </div>
         <div className="sm:col-span-2 lg:col-span-4">
           <button
             type="button"

@@ -66,9 +66,14 @@ export default function NumberStepper({
     const precision = getDecimalPlaces(step);
     const normalized = Math.min(
       max ?? Number.MAX_SAFE_INTEGER,
-      Math.max(min, precision === 0 ? Math.floor(draftNumericValue) : draftNumericValue),
+      Math.max(
+        min,
+        precision === 0 ? Math.floor(draftNumericValue) : draftNumericValue,
+      ),
     );
-    const formatted = String(Number(normalized.toFixed(Math.min(8, precision))));
+    const formatted = String(
+      Number(normalized.toFixed(Math.min(8, precision))),
+    );
     setDraft(formatted);
     onChange(formatted);
   };

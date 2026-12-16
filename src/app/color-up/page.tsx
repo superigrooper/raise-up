@@ -314,7 +314,10 @@ export default function ColorUpPage() {
                             " у игрока ",
                             String(index + 1),
                           ].join("")}
-                          className={[inputClass, "text-right tabular-nums"].join(" ")}
+                          className={[
+                            inputClass,
+                            "text-right tabular-nums",
+                          ].join(" ")}
                           min={0}
                           value={player.chipCounts[denomination] ?? 0}
                           onChange={(value) =>
