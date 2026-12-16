@@ -29,10 +29,16 @@ import {
 } from "@/lib/tournamentPayouts";
 import { usePokerStore } from "@/store/usePokerStore";
 import { useTournamentStore } from "@/store/useTournamentStore";
-import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import type { StructureSpec, TournamentConfig, TournamentRow } from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type { PayoutProfileId, TournamentSettings } from "@/types/tournament";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
+import {
+  cloneStructureSpec,
+  createStructureSpecFromLegacy,
+  generateRowsFromStructureSpec,
+  updateStructureSpecFromConfig,
+} from "@/utils/structureSpec";
 import getThemeClass from "@/utils/getThemeClass";
 
 const steps = [
@@ -64,6 +70,7 @@ function cloneSettings(settings: TournamentSettings): TournamentSettings {
       config: { ...settings.blindStructure.config },
       customBlindValues: settings.blindStructure.customBlindValues,
       generationRule: { ...settings.blindStructure.generationRule },
+      spec: cloneStructureSpec(settings.blindStructure.spec),
       rows: settings.blindStructure.rows.map((row) => ({ ...row })),
     },
     payouts: {
@@ -83,17 +90,18 @@ function updateBlindConfig(
   settings: TournamentSettings,
   config: TournamentConfig,
 ): TournamentSettings {
+  const spec = updateStructureSpecFromConfig(
+    settings.blindStructure.spec,
+    settings.blindStructure.config,
+    config,
+  );
   return {
     ...settings,
     blindStructure: {
+      ...settings.blindStructure,
       config: { ...config },
-      customBlindValues: settings.blindStructure.customBlindValues,
-      generationRule: { ...settings.blindStructure.generationRule },
-      rows: generateBlindsGrid(
-        config,
-        settings.blindStructure.customBlindValues,
-        settings.blindStructure.generationRule,
-      ).tempGrid,
+      spec,
+      rows: generateRowsFromStructureSpec(spec),
     },
   };
 }
@@ -214,10 +222,20 @@ export default function NewTournamentPage() {
               addonLevel,
               nextSettings.blindStructure.config.breakDuration,
             );
+      const spec =
+        rows === nextSettings.blindStructure.rows
+          ? nextSettings.blindStructure.spec
+          : createStructureSpecFromLegacy({
+              config: nextSettings.blindStructure.config,
+              customBlindValues: nextSettings.blindStructure.customBlindValues,
+              generationRule: nextSettings.blindStructure.generationRule,
+              rows,
+              existingSpec: nextSettings.blindStructure.spec,
+            });
       updateDraft(draftId, {
         settings: {
           ...nextSettings,
-          blindStructure: { ...nextSettings.blindStructure, rows },
+          blindStructure: { ...nextSettings.blindStructure, rows, spec },
         },
       });
     },
@@ -415,17 +433,26 @@ export default function NewTournamentPage() {
   const chooseStandardStructure = (presetId: string) => {
     const preset = defaultPresets.find((item) => item.id === presetId);
     if (!preset) return;
+    const generationRule = { ...DEFAULT_BLIND_GENERATION_RULE };
+    const rows = generateBlindsGrid(
+      preset.config,
+      false,
+      generationRule,
+    ).tempGrid;
+    const spec = createStructureSpecFromLegacy({
+      config: preset.config,
+      customBlindValues: false,
+      generationRule,
+      rows,
+    });
     updateSettings((current) => ({
       ...current,
       blindStructure: {
         config: { ...preset.config },
         customBlindValues: false,
-        generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
-        rows: generateBlindsGrid(
-          preset.config,
-          false,
-          DEFAULT_BLIND_GENERATION_RULE,
-        ).tempGrid,
+        generationRule,
+        spec,
+        rows,
       },
     }));
   };
@@ -433,13 +460,23 @@ export default function NewTournamentPage() {
   const chooseCustomStructure = (presetId: string) => {
     const preset = legacyCustomPresets.find((item) => item.id === presetId);
     if (!preset) return;
+    const rows = preset.grid.map((row) => ({ ...row }));
+    const spec =
+      preset.structureSpec ??
+      createStructureSpecFromLegacy({
+        config: preset.config,
+        customBlindValues: preset.customBlindValues,
+        generationRule: preset.generationRule,
+        rows,
+      });
     updateSettings((current) => ({
       ...current,
       blindStructure: {
         config: { ...preset.config },
         customBlindValues: preset.customBlindValues,
         generationRule: { ...preset.generationRule },
-        rows: preset.grid.map((row) => ({ ...row })),
+        spec: cloneStructureSpec(spec),
+        rows,
       },
     }));
   };
@@ -1258,13 +1295,15 @@ export default function NewTournamentPage() {
                   config={settings.blindStructure.config}
                   customBlindValues={settings.blindStructure.customBlindValues}
                   generationRule={settings.blindStructure.generationRule}
-                  onSave={(rows, config, customBlindValues, generationRule) => {
+                  structureSpec={settings.blindStructure.spec}
+                  onSave={(rows, config, customBlindValues, generationRule, spec) => {
                     updateSettings((current) => ({
                       ...current,
                       blindStructure: {
                         config: { ...config },
                         customBlindValues,
                         generationRule: { ...generationRule },
+                        spec: cloneStructureSpec(spec),
                         rows: rows.map((row) => ({ ...row })),
                       },
                     }));

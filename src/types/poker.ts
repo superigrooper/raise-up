@@ -164,6 +164,7 @@ export interface PokerState {
     config?: TournamentConfig,
     customBlindValues?: boolean,
     generationRule?: BlindGenerationRule,
+    structureSpec?: StructureSpec,
   ) => void;
   selectUserPreset: (presetId: string) => void;
   renameUserPreset: (presetId: string, name: string) => void;

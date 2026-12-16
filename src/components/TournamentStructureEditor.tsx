@@ -5,6 +5,7 @@ import ValidatedNumberInput from "@/components/ValidatedNumberInput";
 import { usePokerStore } from "@/store/usePokerStore";
 import type {
   BlindGenerationRule,
+  StructureSpec,
   TournamentConfig,
   TournamentRow,
 } from "@/types/poker";
@@ -16,6 +17,14 @@ import generateBlindsGrid, {
 } from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
 import {
+  cloneStructureSpec,
+  createStructureSpecFromLegacy,
+  insertStructureBreak,
+  insertStructureLevel,
+  removeStructureBreak,
+  removeStructureLevel,
+} from "@/utils/structureSpec";
+import {
   createTournamentStructureJson,
   parseTournamentStructureJson,
 } from "@/utils/tournamentStructureJson";
@@ -25,11 +34,13 @@ interface TournamentStructureEditorProps {
   config: TournamentConfig;
   customBlindValues: boolean;
   generationRule: BlindGenerationRule;
+  structureSpec: StructureSpec;
   onSave: (
     rows: TournamentRow[],
     config: TournamentConfig,
     customBlindValues: boolean,
     generationRule: BlindGenerationRule,
+    structureSpec: StructureSpec,
   ) => void;
 }
 
@@ -38,6 +49,7 @@ export default function TournamentStructureEditor({
   config,
   customBlindValues,
   generationRule,
+  structureSpec,
   onSave,
 }: TournamentStructureEditorProps) {
   const saveUserPreset = usePokerStore((state) => state.saveUserPreset);
@@ -47,6 +59,9 @@ export default function TournamentStructureEditor({
     useState(customBlindValues);
   const [draftGenerationRule, setDraftGenerationRule] =
     useState<BlindGenerationRule>({ ...generationRule });
+  const [draftStructureSpec, setDraftStructureSpec] = useState<StructureSpec>(
+    () => cloneStructureSpec(structureSpec),
+  );
   const [activeMobileMenuIndex, setActiveMobileMenuIndex] = useState<
     number | null
   >(null);
@@ -80,7 +95,8 @@ export default function TournamentStructureEditor({
     setDraftConfig({ ...config });
     setDraftCustomBlindValues(customBlindValues);
     setDraftGenerationRule({ ...generationRule });
-  }, [rows, config, customBlindValues, generationRule]);
+    setDraftStructureSpec(cloneStructureSpec(structureSpec));
+  }, [rows, config, customBlindValues, generationRule, structureSpec]);
 
   useEffect(() => {
     if (activeMobileMenuIndex === null) return;
@@ -176,6 +192,22 @@ export default function TournamentStructureEditor({
       kind: isBreak ? "duration" : "bigBlind",
       index,
     };
+    const levelsBefore = draftGrid
+      .slice(0, index)
+      .filter((row) => !row.isBreak).length;
+    const breaksBefore = draftGrid
+      .slice(0, index)
+      .filter((row) => row.isBreak).length;
+    setDraftStructureSpec((current) =>
+      isBreak
+        ? insertStructureBreak(
+            current,
+            breaksBefore,
+            current.levelIds[levelsBefore - 1] ?? null,
+            draftConfig.breakDuration,
+          )
+        : insertStructureLevel(current, levelsBefore),
+    );
     setDraftGrid((current) => {
       const updatedGrid = [...current];
       const newRow: TournamentRow = isBreak
@@ -207,6 +239,22 @@ export default function TournamentStructureEditor({
       draftGrid.length > 1
         ? { kind: "row", index: Math.min(index, draftGrid.length - 2) }
         : { kind: "end" };
+    const removedRow = draftGrid[index];
+    const levelsBefore = draftGrid
+      .slice(0, index)
+      .filter((row) => !row.isBreak).length;
+    if (removedRow?.isBreak) {
+      const breaksBefore = draftGrid
+        .slice(0, index)
+        .filter((row) => row.isBreak).length;
+      setDraftStructureSpec((current) =>
+        removeStructureBreak(current, breaksBefore),
+      );
+    } else {
+      setDraftStructureSpec((current) =>
+        removeStructureLevel(current, levelsBefore),
+      );
+    }
     setDraftGrid((current) =>
       reindexGrid(current.filter((_, rowIndex) => rowIndex !== index)),
     );
@@ -214,14 +262,31 @@ export default function TournamentStructureEditor({
 
   const resetDraftGrid = () => {
     pendingEditorFocusRef.current = { kind: "bigBlind", index: 0 };
-    setDraftGrid(
-      generateBlindsGrid(
-        draftConfig,
-        draftCustomBlindValues,
-        draftGenerationRule,
-      ).tempGrid,
+    const generatedRows = generateBlindsGrid(
+      draftConfig,
+      draftCustomBlindValues,
+      draftGenerationRule,
+    ).tempGrid;
+    setDraftStructureSpec((current) =>
+      createStructureSpecFromLegacy({
+        config: draftConfig,
+        customBlindValues: draftCustomBlindValues,
+        generationRule: draftGenerationRule,
+        rows: generatedRows,
+        existingSpec: current,
+      }),
     );
+    setDraftGrid(generatedRows);
   };
+
+  const buildDraftStructureSpec = () =>
+    createStructureSpecFromLegacy({
+      config: draftConfig,
+      customBlindValues: draftCustomBlindValues,
+      generationRule: draftGenerationRule,
+      rows: draftGrid,
+      existingSpec: draftStructureSpec,
+    });
 
   const handleSaveUserPreset = () => {
     const trimmedName = presetName.trim();
@@ -233,6 +298,7 @@ export default function TournamentStructureEditor({
       draftConfig,
       draftCustomBlindValues,
       draftGenerationRule,
+      buildDraftStructureSpec(),
     );
     setSavedPresetName(trimmedName);
     setPresetName("");
@@ -245,6 +311,7 @@ export default function TournamentStructureEditor({
         config: draftConfig,
         customBlindValues: draftCustomBlindValues,
         generationRule: draftGenerationRule,
+        structureSpec: buildDraftStructureSpec(),
         grid: draftGrid,
       });
       const json = `${JSON.stringify(file, null, 2)}\n`;
@@ -295,6 +362,7 @@ export default function TournamentStructureEditor({
       setDraftConfig(imported.config);
       setDraftCustomBlindValues(imported.customBlindValues);
       setDraftGenerationRule({ ...imported.generationRule });
+      setDraftStructureSpec(cloneStructureSpec(imported.structureSpec));
       setDraftGrid(imported.grid.map((row) => ({ ...row })));
       setPresetName(imported.name);
       setSavedPresetName("");
@@ -852,6 +920,7 @@ export default function TournamentStructureEditor({
             draftConfig,
             draftCustomBlindValues,
             draftGenerationRule,
+            buildDraftStructureSpec(),
           )
         }
         className="mt-4 w-full cursor-pointer rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-emerald-500"
