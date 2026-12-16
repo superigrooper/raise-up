@@ -72,6 +72,9 @@ test.describe("PWA resources", () => {
     ]);
 
     expect(offlineResponse.ok()).toBeTruthy();
+    const offlinePage = await offlineResponse.text();
+    expect(offlinePage).toContain("TWOSEVENCALL");
+    expect(offlinePage).toContain("<svg");
     expect(serviceWorkerResponse.ok()).toBeTruthy();
     expect(appleIconResponse.ok()).toBeTruthy();
     expect(earlyInitResponse.ok()).toBeTruthy();
