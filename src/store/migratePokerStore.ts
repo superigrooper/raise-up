@@ -8,6 +8,10 @@ import type {
   TournamentRow,
 } from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
+import {
+  createStructureSpecFromLegacy,
+  normalizeStructureSpec,
+} from "@/utils/structureSpec";
 
 type MigratedPokerState = Pick<
   PokerState,
@@ -178,16 +182,29 @@ function normalizeSavedPreset(value: unknown): SavedTournamentPreset | null {
   const grid = normalizeGrid(value.grid);
   if (grid.length === 0) return null;
 
+  const config = normalizeConfig(value.config);
+  const customBlindValues =
+    typeof value.customBlindValues === "boolean"
+      ? value.customBlindValues
+      : false;
+  const generationRule = normalizeBlindGenerationRule(value.generationRule);
+  const structureSpec =
+    normalizeStructureSpec(value.structureSpec) ??
+    createStructureSpecFromLegacy({
+      config,
+      customBlindValues,
+      generationRule,
+      rows: grid,
+    });
+
   return {
     id: value.id,
     name: value.name,
-    config: normalizeConfig(value.config),
+    config,
     grid,
-    customBlindValues:
-      typeof value.customBlindValues === "boolean"
-        ? value.customBlindValues
-        : false,
-    generationRule: normalizeBlindGenerationRule(value.generationRule),
+    customBlindValues,
+    generationRule,
+    structureSpec,
   };
 }
 
@@ -265,7 +282,7 @@ export default function migratePokerStore(
 
   // Version 12 contains the current classic timer state. Keep valid values
   // while filling missing or malformed fields with safe defaults.
-  if (version === 12 || version === 13) {
+  if (version === 12 || version === 13 || version === 14) {
     return normalizeCurrentState(persisted, defaultTheme, now);
   }
 

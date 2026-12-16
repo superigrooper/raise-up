@@ -15,6 +15,10 @@ import type {
   TournamentTemplate,
 } from "@/types/tournament";
 import reindexGrid from "@/utils/reindexGrid";
+import {
+  createStructureSpecFromLegacy,
+  normalizeStructureSpec,
+} from "@/utils/structureSpec";
 
 type PersistedTournamentState = Pick<
   TournamentStore,
@@ -217,7 +221,24 @@ function normalizeSettings(value: unknown): TournamentSettings | null {
 
   const config = normalizeConfig(blindStructure.config);
   const rows = normalizeRows(blindStructure.rows);
-  if (!config || !rows || payouts.rows.length > 10) return null;
+  const generationRule = normalizeGenerationRule(blindStructure.generationRule);
+  if (
+    !config ||
+    !rows ||
+    rows.filter((row) => !row.isBreak).length === 0 ||
+    payouts.rows.length > 10
+  ) {
+    return null;
+  }
+
+  const spec =
+    normalizeStructureSpec(blindStructure.spec) ??
+    createStructureSpecFromLegacy({
+      config,
+      customBlindValues: blindStructure.customBlindValues,
+      generationRule,
+      rows,
+    });
 
   const payoutRows = payouts.rows.flatMap((row, index) => {
     if (
@@ -258,7 +279,8 @@ function normalizeSettings(value: unknown): TournamentSettings | null {
     blindStructure: {
       config,
       customBlindValues: blindStructure.customBlindValues,
-      generationRule: normalizeGenerationRule(blindStructure.generationRule),
+      generationRule,
+      spec,
       rows,
     },
     payouts: {
@@ -535,7 +557,10 @@ export default function migrateTournamentStore(
   persistedState: unknown,
   version: number,
 ): PersistedTournamentState {
-  if ((version !== 1 && version !== 2) || !isRecord(persistedState)) {
+  if (
+    (version !== 1 && version !== 2 && version !== 3) ||
+    !isRecord(persistedState)
+  ) {
     return { templates: [], sessions: [], activeSessionId: null };
   }
 

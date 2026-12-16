@@ -3,10 +3,18 @@ import { getPayoutRows } from "@/lib/tournamentPayouts";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import type { TournamentSettings } from "@/types/tournament";
 import generateBlindsGrid from "@/utils/generateBlindsGrid";
+import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 
 export function createDefaultTournamentSettings(): TournamentSettings {
   const config = { ...defaultPresets[0].config };
-  const rows = generateBlindsGrid(config, false).tempGrid;
+  const generationRule = { ...DEFAULT_BLIND_GENERATION_RULE };
+  const rows = generateBlindsGrid(config, false, generationRule).tempGrid;
+  const spec = createStructureSpecFromLegacy({
+    config,
+    customBlindValues: false,
+    generationRule,
+    rows,
+  });
 
   return {
     buyIn: {
@@ -33,7 +41,8 @@ export function createDefaultTournamentSettings(): TournamentSettings {
     blindStructure: {
       config,
       customBlindValues: false,
-      generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
+      generationRule,
+      spec,
       rows,
     },
     payouts: {

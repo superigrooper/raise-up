@@ -5,6 +5,7 @@ import migratePokerStore from "@/store/migratePokerStore";
 import type {
   PokerState,
   SavedTournamentPreset,
+  StructureSpec,
   Theme,
   TournamentRow,
 } from "@/types/poker";
@@ -16,8 +17,30 @@ import reindexGrid from "@/utils/reindexGrid";
 
 const CUSTOM_PRESET_ID = "custom";
 const STORE_NAME = "poker-timer";
-const STORE_VERSION = 14;
+const STORE_VERSION = 15;
 const DEFAULT_THEME: Theme = "light";
+
+function cloneSavedStructureSpec(spec: StructureSpec): StructureSpec {
+  return {
+    ...spec,
+    progression: { ...spec.progression },
+    levelIds: [...spec.levelIds],
+    breaks: spec.breaks.map((item) => ({ ...item })),
+    rules: {
+      sb: {
+        ...spec.rules.sb,
+        ...(spec.rules.sb.specialCases
+          ? { specialCases: { ...spec.rules.sb.specialCases } }
+          : {}),
+      },
+      ante: { ...spec.rules.ante },
+      anteStartBB: spec.rules.anteStartBB,
+    },
+    overrides: Object.fromEntries(
+      Object.entries(spec.overrides).map(([id, value]) => [id, { ...value }]),
+    ),
+  };
+}
 let persistenceReady = false;
 
 export const usePokerStore = create<PokerState>()(
@@ -81,6 +104,7 @@ export const usePokerStore = create<PokerState>()(
         presetConfig,
         presetCustomBlindValues,
         presetGenerationRule,
+        presetStructureSpec,
       ) => {
         const trimmedName = name.trim();
         if (!trimmedName) return;
@@ -94,6 +118,9 @@ export const usePokerStore = create<PokerState>()(
           generationRule: {
             ...(presetGenerationRule ?? DEFAULT_BLIND_GENERATION_RULE),
           },
+          ...(presetStructureSpec
+            ? { structureSpec: cloneSavedStructureSpec(presetStructureSpec) }
+            : {}),
         };
 
         set((state) => ({
