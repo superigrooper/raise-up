@@ -201,7 +201,9 @@ export default function PwaControls({
           type="button"
           onClick={installApp}
           aria-label={
-            installPrompt ? "Установить TWOSEVENCALL" : "Как установить TWOSEVENCALL"
+            installPrompt
+              ? "Установить TWOSEVENCALL"
+              : "Как установить TWOSEVENCALL"
           }
           title={
             installPrompt
