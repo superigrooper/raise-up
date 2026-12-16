@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { AppIconName } from "@/components/AppIcon";
 import Footer from "@/components/Footer";
 import SectionNavigationCard from "@/components/SectionNavigationCard";
@@ -21,6 +22,7 @@ interface SectionHubPageProps {
   title: string;
   description: string;
   items: SectionHubItem[];
+  beforeItems?: ReactNode;
 }
 
 export default function SectionHubPage({
@@ -28,6 +30,7 @@ export default function SectionHubPage({
   title,
   description,
   items,
+  beforeItems,
 }: SectionHubPageProps) {
   const theme: Theme = usePokerStore((state) => state.theme);
 
@@ -50,6 +53,8 @@ export default function SectionHubPage({
             {description}
           </p>
         </header>
+
+        {beforeItems}
 
         <main className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
