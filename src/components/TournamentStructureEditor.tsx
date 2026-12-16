@@ -178,11 +178,7 @@ export default function TournamentStructureEditor({
       let previousBB = selectedRow.bb;
 
       return current.map((row, rowIndex) => {
-        if (
-          rowIndex <= index ||
-          row.isBreak ||
-          typeof row.bb !== "number"
-        ) {
+        if (rowIndex <= index || row.isBreak || typeof row.bb !== "number") {
           return row;
         }
 
