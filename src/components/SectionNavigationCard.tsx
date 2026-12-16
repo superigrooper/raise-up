@@ -11,7 +11,7 @@ export interface SectionNavigationCardProps {
 }
 
 const cardClass =
-  "group flex min-h-40 flex-col justify-between rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-5 transition-colors hover:border-[var(--ru-color-accent)] sm:p-6";
+  "group flex min-h-32 flex-col justify-between rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-5 py-4 transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)]/40 sm:py-5";
 
 function CardContent({
   title,
@@ -21,19 +21,22 @@ function CardContent({
 }: Omit<SectionNavigationCardProps, "href" | "external">) {
   return (
     <>
-      <div>
-        <div className="mb-4 flex size-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)] transition-colors group-hover:text-[var(--ru-color-accent)]">
-          <AppIcon name={icon} size={20} />
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 shrink-0 text-[var(--ru-color-text-subtle)] transition-colors group-hover:text-[var(--ru-color-accent)]">
+          <AppIcon name={icon} size={19} />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold tracking-tight text-[var(--ru-color-text)] transition-colors group-hover:text-[var(--ru-color-accent)]">
+            {title}
+          </h2>
+          <p className="mt-1.5 text-[13px] leading-5 text-[var(--ru-color-text-muted)]">
+            {description}
+          </p>
         </div>
-        <h2 className="text-base font-semibold text-[var(--ru-color-text)] transition-colors group-hover:text-[var(--ru-color-accent)] sm:text-lg">
-          {title}
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
-          {description}
-        </p>
       </div>
-      <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[var(--ru-color-accent)]">
-        {actionLabel ?? "Открыть раздел →"}
+      <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[var(--ru-color-text-subtle)] transition-colors group-hover:text-[var(--ru-color-accent)]">
+        {actionLabel ?? "Открыть раздел"}
+        <span aria-hidden="true">→</span>
       </span>
     </>
   );
@@ -52,9 +55,7 @@ export default function SectionNavigationCard({
       title={title}
       description={description}
       icon={icon}
-      actionLabel={
-        actionLabel ?? (external ? "Открыть ссылку ↗" : "Открыть раздел →")
-      }
+      actionLabel={actionLabel ?? (external ? "Открыть ссылку" : "Открыть раздел")}
     />
   );
 

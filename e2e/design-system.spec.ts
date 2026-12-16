@@ -107,6 +107,14 @@ test.describe("Базовая дизайн-система", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
+    const homeIntro = page.getByTestId("page-intro");
+    await expect(homeIntro).toHaveCSS("border-bottom-style", "solid");
+    await expect(homeIntro).toHaveCSS("border-radius", "0px");
+    await expect(homeIntro).toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+    );
+
     const homeCards = page.getByTestId("section-navigation-card");
     await expect(homeCards).toHaveCount(7);
     const homeCardStyle = await homeCards.first().evaluate((element) => {
@@ -120,6 +128,13 @@ test.describe("Базовая дизайн-система", () => {
     });
 
     await page.goto("/tools");
+    const toolsIntro = page.getByTestId("page-intro");
+    await expect(toolsIntro).toHaveCSS("border-bottom-style", "solid");
+    await expect(toolsIntro).toHaveCSS("border-radius", "0px");
+    await expect(
+      toolsIntro.evaluate((element) => getComputedStyle(element).backgroundColor),
+    ).resolves.toBe("rgba(0, 0, 0, 0)");
+
     const toolCards = page.getByTestId("section-navigation-card");
     await expect(toolCards).toHaveCount(2);
     const toolCardStyle = await toolCards.first().evaluate((element) => {
