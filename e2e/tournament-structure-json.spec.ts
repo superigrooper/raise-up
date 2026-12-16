@@ -66,7 +66,11 @@ test.describe("Импорт и экспорт кастомной структу�
       name: string;
       config: { startBB: number };
       customBlindValues: boolean;
-      grid: Array<{ sb: number | string; bb: number | string; duration: number }>;
+      grid: Array<{
+        sb: number | string;
+        bb: number | string;
+        duration: number;
+      }>;
     };
     expect(exportedFile.format).toBe("raise-up-tournament-structure");
     expect(exportedFile.version).toBe(3);
