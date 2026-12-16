@@ -1163,20 +1163,22 @@ export default function TournamentSessionPage({
                               </button>
                             ))}
                       </div>
-                      {isInPlay &&
-                        playerMRatio !== null &&
-                        playerMZone !== null && (
-                          <span
-                            data-testid={`participant-m-stats-${player.id}`}
-                            className={`font-bold tabular-nums ${mZoneTextColors[playerMZone]} ${isTvMode ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)]" : "text-xs"}`}
-                          >
-                            M {formatRatio(playerMRatio)}
-                          </span>
-                        )}
+                        {isInPlay &&
+                          playerMRatio !== null &&
+                          playerMZone !== null && (
+                            <span
+                              data-testid={`participant-m-stats-${player.id}`}
+                              className={`font-bold tabular-nums ${mZoneTextColors[playerMZone]} ${isTvMode ? "text-[clamp(0.65rem,min(0.75vw,1vh),0.95rem)]" : "text-xs"}`}
+                            >
+                              M {formatRatio(playerMRatio)}
+                            </span>
+                          )}
                       </div>
                       <div
                         className={
-                          isTvMode ? "flex flex-wrap gap-1" : "flex flex-wrap gap-1.5"
+                          isTvMode
+                            ? "flex flex-wrap gap-1"
+                            : "flex flex-wrap gap-1.5"
                         }
                       >
                         {canRebuy && (
