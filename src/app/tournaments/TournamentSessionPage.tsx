@@ -147,23 +147,15 @@ export default function TournamentSessionPage({
 
   useEffect(() => {
     const handleTimerShortcut = (event: KeyboardEvent) => {
-      if (
-        event.code !== "Space" ||
-        event.repeat ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey
-      ) {
-        return;
-      }
+      if (event.code !== "Space" || event.repeat) return;
 
       const target = event.target;
       if (
         target instanceof Element &&
-        target.closest(
-          "input, textarea, select, button, a, [role='button'], [contenteditable='true']",
-        )
+        (target.closest(
+          "button, a[href], input, select, textarea, [role='button'], [role='link'], [contenteditable='true']",
+        ) ||
+          (target instanceof HTMLElement && target.isContentEditable))
       ) {
         return;
       }
