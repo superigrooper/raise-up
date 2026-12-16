@@ -158,7 +158,11 @@ export default function TournamentStructureEditor({
         }),
       );
     }
-  }, [draftCustomBlindValues, draftGenerationRule.mode, draftStructureSpec.rules]);
+  }, [
+    draftCustomBlindValues,
+    draftGenerationRule.mode,
+    draftStructureSpec.rules,
+  ]);
 
   const recalculateFollowingBlinds = (index: number) => {
     setDraftGrid((current) => {
@@ -219,7 +223,8 @@ export default function TournamentStructureEditor({
           sourceRow.sb !==
           calculateSmallBlind(previousBB, draftStructureSpec.rules.sb);
         const hasManualAnte =
-          sourceRow.ante !== calculateAnte(previousBB, draftStructureSpec.rules);
+          sourceRow.ante !==
+          calculateAnte(previousBB, draftStructureSpec.rules);
 
         updatedRow.sb = hasManualSB
           ? sourceRow.sb

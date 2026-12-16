@@ -272,7 +272,6 @@ describe("StructureSpec", () => {
     ).toBeNull();
   });
 
-
   it("derives SB and ante from an overridden BB without freezing derived values", () => {
     const generationRule = {
       ...DEFAULT_BLIND_GENERATION_RULE,
