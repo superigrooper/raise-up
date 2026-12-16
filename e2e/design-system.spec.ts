@@ -194,7 +194,7 @@ test.describe("Базовая дизайн-система", () => {
     await page.goto("/");
     const brand = page.getByTestId("app-top-bar-primary");
     await expect(
-      brand.locator("span").getByText("RAISE-UP", { exact: true }),
+      brand.locator("span").getByText("TWOSEVENCALL", { exact: true }),
     ).toBeVisible();
     await expect(brand.locator("svg").first()).toBeVisible();
   });

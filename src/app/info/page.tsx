@@ -5,7 +5,7 @@ export default function InfoPage() {
     <SectionHubPage
       eyebrow="Материалы и справка"
       title="Инфо"
-      description="В одном месте собраны покерный справочник, правила игры и информация о работе RAISE-UP."
+      description="В одном месте собраны покерный справочник, правила игры и информация о работе TWOSEVENCALL."
       items={[
         {
           title: "Справочник игрока",

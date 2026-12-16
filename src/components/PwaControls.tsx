@@ -125,7 +125,7 @@ export default function PwaControls({
         .register("/sw.js", { scope: "/" })
         .catch((error: unknown) => {
           console.error(
-            "Не удалось зарегистрировать Service Worker RAISE-UP:",
+            "Не удалось зарегистрировать Service Worker TWOSEVENCALL:",
             error,
           );
         });
@@ -171,7 +171,7 @@ export default function PwaControls({
         setShowInstallHelp(true);
       }
     } catch (error) {
-      console.error("Не удалось открыть установку RAISE-UP:", error);
+      console.error("Не удалось открыть установку TWOSEVENCALL:", error);
       setShowInstallHelp(true);
     }
   };
@@ -201,7 +201,7 @@ export default function PwaControls({
           type="button"
           onClick={installApp}
           aria-label={
-            installPrompt ? "Установить RAISE-UP" : "Как установить RAISE-UP"
+            installPrompt ? "Установить TWOSEVENCALL" : "Как установить TWOSEVENCALL"
           }
           title={
             installPrompt
@@ -225,11 +225,11 @@ export default function PwaControls({
         <div
           id="pwa-install-help"
           role="dialog"
-          aria-label="Как установить RAISE-UP"
+          aria-label="Как установить TWOSEVENCALL"
           className="fixed left-1/2 top-20 z-[60] w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-700 shadow-xl navy:border-slate-700 navy:bg-[#121224] navy:text-slate-200 md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:translate-x-0"
         >
           <p className="font-bold text-gray-900 navy:text-white">
-            Установка RAISE-UP
+            Установка TWOSEVENCALL
           </p>
           <p className="mt-2 leading-relaxed">{installInstructions}</p>
           <button
