@@ -362,7 +362,6 @@ export default function GuidePage() {
             </div>
           </section>
 
-
           <p className="px-2 pb-2 text-xs leading-6 text-gray-400 navy:text-slate-500">
             Настройки, пресеты и история хранятся локально в браузере и не
             синхронизируются между устройствами. Справочные материалы объясняют

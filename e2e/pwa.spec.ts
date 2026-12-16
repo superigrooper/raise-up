@@ -98,6 +98,9 @@ test.describe("PWA resources", () => {
       'cacheStaticAsset(cache, "/early-init.js", visitedAssets)',
     );
     for (const route of [
+      "/tools",
+      "/info",
+      "/contacts",
       "/color-up",
       "/timer/constructor",
       "/tournaments",
@@ -162,6 +165,24 @@ test.describe("PWA resources", () => {
       page.getByRole("heading", { name: "Убрать мелкие фишки" }),
     ).toBeVisible();
     await expect(page).toHaveURL(/\/color-up$/);
+
+    await page.goto("/tools", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { name: "Инструменты" }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/tools$/);
+
+    await page.goto("/info", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { name: "Инфо" }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/info$/);
+
+    await page.goto("/contacts", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { name: "Контакты" }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/contacts$/);
   });
   test("reopens an active tournament session offline through the static URL", async ({
     page,
