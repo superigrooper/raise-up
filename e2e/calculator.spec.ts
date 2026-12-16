@@ -24,9 +24,12 @@ test.describe("ICM-калькулятор", () => {
     await expect(page.getByTestId("icm-result-player-1")).toHaveText("65,00");
     await expect(page.getByTestId("icm-result-player-2")).toHaveText("35,00");
 
-    await page
-      .getByRole("spinbutton", { name: "Резерв победителю", exact: true })
-      .fill("10");
+    const reserveForWinner = page.getByRole("spinbutton", {
+      name: "Резерв победителю",
+      exact: true,
+    });
+    await reserveForWinner.fill("10");
+    await reserveForWinner.blur();
 
     const dealCells = page.locator("tbody tr td:last-child");
     await expect(dealCells.nth(0)).toHaveText("58,50");
