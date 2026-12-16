@@ -45,7 +45,7 @@ export default function AppTopBar() {
           {!isInfoPage && (
             <Link
               href="/info"
-              aria-label="Информация RAISE-UP"
+              aria-label="Инфо — информация RAISE-UP"
               className="inline-flex min-h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 px-0 text-sm font-bold text-gray-700 transition-colors hover:border-cyan-500 hover:text-cyan-700 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-cyan-300 lg:min-h-10 lg:w-auto lg:gap-2 lg:px-3"
             >
               <span aria-hidden="true" className="text-base">
