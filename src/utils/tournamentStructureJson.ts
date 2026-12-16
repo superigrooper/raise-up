@@ -1,16 +1,22 @@
 import type {
   BlindGenerationRule,
   TournamentConfig,
+  StructureSpec,
   TournamentRow,
 } from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
 import calcSbFromBb from "@/utils/calcSbFromBb";
 import { isStandardBigBlind } from "@/utils/generateBlindsGrid";
 import reindexGrid from "@/utils/reindexGrid";
+import {
+  createStructureSpecFromLegacy,
+  generateRowsFromStructureSpec,
+  normalizeStructureSpec,
+} from "@/utils/structureSpec";
 
 export const TOURNAMENT_STRUCTURE_JSON_FORMAT =
   "raise-up-tournament-structure" as const;
-export const TOURNAMENT_STRUCTURE_JSON_VERSION = 2 as const;
+export const TOURNAMENT_STRUCTURE_JSON_VERSION = 3 as const;
 export const MAX_TOURNAMENT_STRUCTURE_ROWS = 200;
 export const MAX_TOURNAMENT_STRUCTURE_JSON_CHARACTERS = 512_000;
 
@@ -22,6 +28,7 @@ export interface TournamentStructureJsonFile {
   config: TournamentConfig;
   customBlindValues: boolean;
   generationRule: BlindGenerationRule;
+  structureSpec: StructureSpec;
   grid: TournamentRow[];
 }
 
@@ -30,6 +37,7 @@ interface CreateTournamentStructureJsonInput {
   config: TournamentConfig;
   customBlindValues: boolean;
   generationRule: BlindGenerationRule;
+  structureSpec?: StructureSpec;
   grid: TournamentRow[];
 }
 
@@ -100,7 +108,11 @@ function readConfig(value: unknown): TournamentConfig {
   return config;
 }
 
-function readGrid(value: unknown, customBlindValues: boolean): TournamentRow[] {
+function readGrid(
+  value: unknown,
+  customBlindValues: boolean,
+  preserveSmallBlind: boolean,
+): TournamentRow[] {
   if (!Array.isArray(value) || value.length === 0) {
     throw new Error("В JSON должна быть непустая сетка уровней.");
   }
@@ -148,11 +160,20 @@ function readGrid(value: unknown, customBlindValues: boolean): TournamentRow[] {
       );
     }
 
+    const sb = preserveSmallBlind
+      ? readInteger(
+          rawRow,
+          "sb",
+          `Малый блайнд блока №${index + 1}`,
+          1,
+        )
+      : calcSbFromBb(bb);
+
     return {
       isBreak: false,
       levelNum: 1,
       labelText: "Уровень 1",
-      sb: calcSbFromBb(bb),
+      sb,
       bb,
       ante,
       duration,
@@ -171,8 +192,18 @@ export function createTournamentStructureJson({
   config,
   customBlindValues,
   generationRule,
+  structureSpec,
   grid,
 }: CreateTournamentStructureJsonInput): TournamentStructureJsonFile {
+  const spec =
+    structureSpec ??
+    createStructureSpecFromLegacy({
+      config,
+      customBlindValues,
+      generationRule,
+      rows: grid,
+    });
+
   return {
     format: TOURNAMENT_STRUCTURE_JSON_FORMAT,
     version: TOURNAMENT_STRUCTURE_JSON_VERSION,
@@ -181,6 +212,7 @@ export function createTournamentStructureJson({
     config: { ...config },
     customBlindValues,
     generationRule: { ...generationRule },
+    structureSpec: spec,
     grid: grid.map((row) => ({ ...row })),
   };
 }
@@ -207,10 +239,11 @@ export function parseTournamentStructureJson(
   }
   if (
     parsed.version !== 1 &&
+    parsed.version !== 2 &&
     parsed.version !== TOURNAMENT_STRUCTURE_JSON_VERSION
   ) {
     throw new Error(
-      `Версия JSON-файла не поддерживается. Поддерживаются версии 1 и ${TOURNAMENT_STRUCTURE_JSON_VERSION}.`,
+      `Версия JSON-файла не поддерживается. Поддерживаются версии 1, 2 и ${TOURNAMENT_STRUCTURE_JSON_VERSION}.`,
     );
   }
   if (
@@ -272,7 +305,32 @@ export function parseTournamentStructureJson(
     value: rawRule.value,
     roundTo: rawRule.roundTo,
   };
-  const grid = readGrid(parsed.grid, parsed.customBlindValues);
+  const grid = readGrid(
+    parsed.grid,
+    parsed.customBlindValues,
+    parsed.version >= 3,
+  );
+  const structureSpec =
+    parsed.version >= 3
+      ? normalizeStructureSpec(parsed.structureSpec)
+      : createStructureSpecFromLegacy({
+          config,
+          customBlindValues: parsed.customBlindValues,
+          generationRule,
+          rows: grid,
+        });
+
+  if (!structureSpec) {
+    throw new Error("В JSON указана некорректная спецификация структуры блайндов.");
+  }
+  if (parsed.version >= 3) {
+    const generatedGrid = generateRowsFromStructureSpec(structureSpec);
+    if (JSON.stringify(generatedGrid) !== JSON.stringify(grid)) {
+      throw new Error(
+        "Сетка уровней в JSON не соответствует спецификации структуры.",
+      );
+    }
+  }
 
   return {
     format: TOURNAMENT_STRUCTURE_JSON_FORMAT,
@@ -282,6 +340,7 @@ export function parseTournamentStructureJson(
     config,
     customBlindValues: parsed.customBlindValues,
     generationRule,
+    structureSpec,
     grid,
   };
 }

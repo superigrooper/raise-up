@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TournamentConfig, TournamentRow } from "@/types/poker";
 import { DEFAULT_BLIND_GENERATION_RULE } from "@/types/poker";
+import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 import {
   createTournamentStructureJson,
   MAX_TOURNAMENT_STRUCTURE_ROWS,
@@ -59,6 +60,12 @@ function createFile(overrides: Record<string, unknown> = {}) {
     config: { ...config },
     customBlindValues: true,
     generationRule: { ...DEFAULT_BLIND_GENERATION_RULE },
+    structureSpec: createStructureSpecFromLegacy({
+      config,
+      customBlindValues: true,
+      generationRule: DEFAULT_BLIND_GENERATION_RULE,
+      rows: grid,
+    }),
     grid: grid.map((row) => ({ ...row })),
     ...overrides,
   };
@@ -81,6 +88,11 @@ describe("tournament structure JSON", () => {
       config,
       customBlindValues: true,
       generationRule: DEFAULT_BLIND_GENERATION_RULE,
+      structureSpec: expect.objectContaining({
+        schemaVersion: 1,
+        levelIds: expect.any(Array),
+        overrides: expect.any(Object),
+      }),
       grid,
     });
     expect(Number.isNaN(Date.parse(file.exportedAt))).toBe(false);
@@ -100,6 +112,14 @@ describe("tournament structure JSON", () => {
     expect(imported.config).toEqual(config);
     expect(imported.customBlindValues).toBe(true);
     expect(imported.generationRule).toEqual(DEFAULT_BLIND_GENERATION_RULE);
+    expect(imported.structureSpec).toEqual(
+      createStructureSpecFromLegacy({
+        config,
+        customBlindValues: true,
+        generationRule: DEFAULT_BLIND_GENERATION_RULE,
+        rows: grid,
+      }),
+    );
     expect(imported.grid.map((row) => row.labelText)).toEqual([
       "Уровень 1",
       "Перерыв",
@@ -160,12 +180,45 @@ describe("tournament structure JSON", () => {
     );
   });
 
-  it("imports version 1 files with the default progression rule", () => {
-    const legacy = createFile({ version: 1 });
-    delete (legacy as Record<string, unknown>).generationRule;
-    expect(
-      parseTournamentStructureJson(JSON.stringify(legacy)).generationRule,
-    ).toEqual(DEFAULT_BLIND_GENERATION_RULE);
+  it("imports version 1 and 2 files and reconstructs their structure spec", () => {
+    const legacyV1 = createFile({ version: 1 });
+    delete (legacyV1 as Record<string, unknown>).generationRule;
+    const legacyV2 = createFile({ version: 2 });
+    delete (legacyV2 as Record<string, unknown>).structureSpec;
+
+    const importedV1 = parseTournamentStructureJson(JSON.stringify(legacyV1));
+    const importedV2 = parseTournamentStructureJson(JSON.stringify(legacyV2));
+
+    expect(importedV1.generationRule).toEqual(DEFAULT_BLIND_GENERATION_RULE);
+    expect(importedV1.structureSpec.levelIds).toHaveLength(2);
+    expect(importedV2.structureSpec.levelIds).toHaveLength(2);
+  });
+
+  it("preserves a non-half small blind in the version 3 grid", () => {
+    const customRows = [
+      { ...grid[0], sb: 3, bb: 7 },
+      { ...grid[1] },
+      { ...grid[2], sb: 7, bb: 11 },
+    ];
+    const structureSpec = createStructureSpecFromLegacy({
+      config,
+      customBlindValues: true,
+      generationRule: DEFAULT_BLIND_GENERATION_RULE,
+      rows: customRows,
+    });
+    const exported = createTournamentStructureJson({
+      name: "Нестандартные SB",
+      config,
+      customBlindValues: true,
+      generationRule: DEFAULT_BLIND_GENERATION_RULE,
+      structureSpec,
+      grid: customRows,
+    });
+    const imported = parseTournamentStructureJson(JSON.stringify(exported));
+
+    expect(imported.grid.map((row) => row.sb)).toEqual([3, "—", 7]);
+    expect(imported.grid.map((row) => row.bb)).toEqual([7, "—", 11]);
+    expect(imported.structureSpec.overrides).toEqual(structureSpec.overrides);
   });
 
   it("rejects malformed JSON and unexpected file formats", () => {
@@ -181,7 +234,7 @@ describe("tournament structure JSON", () => {
 
   it("rejects unsupported format versions", () => {
     expect(() =>
-      parseTournamentStructureJson(JSON.stringify(createFile({ version: 3 }))),
+      parseTournamentStructureJson(JSON.stringify(createFile({ version: 4 }))),
     ).toThrow("Версия JSON-файла не поддерживается");
   });
 
