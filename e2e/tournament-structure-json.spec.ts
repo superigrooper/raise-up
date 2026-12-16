@@ -56,7 +56,7 @@ test.describe("Импорт и экспорт кастомной структу�
       grid: Array<{ bb: number | string; duration: number }>;
     };
     expect(exportedFile.format).toBe("raise-up-tournament-structure");
-    expect(exportedFile.version).toBe(1);
+    expect(exportedFile.version).toBe(3);
     expect(exportedFile.name).toBe("E2E JSON структура");
     expect(exportedFile.customBlindValues).toBe(true);
     expect(exportedFile.config.startBB).toBe(2);

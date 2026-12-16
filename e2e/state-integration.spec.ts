@@ -56,7 +56,7 @@ test.describe("Интеграция интерфейса и сохранённо
       const raw = window.localStorage.getItem("poker-timer");
       return raw ? JSON.parse(raw) : null;
     });
-    expect(persisted?.version).toBe(13);
+    expect(persisted?.version).toBe(15);
     expect(persisted?.state).toMatchObject({
       config: {
         startBB: 10,

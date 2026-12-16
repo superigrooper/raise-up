@@ -701,7 +701,7 @@ describe("usePokerStore — restoration, theme and persistence", () => {
     expect(persistStorageMock.setItem).toHaveBeenLastCalledWith(
       "poker-timer",
       expect.objectContaining({
-        version: 14,
+        version: 15,
         state: expect.objectContaining({
           config: expect.objectContaining({ startBB: 25 }),
           activePresetId: "custom",
