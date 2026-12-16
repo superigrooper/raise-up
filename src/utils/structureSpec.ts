@@ -293,7 +293,8 @@ export function createStructureSpecFromLegacy({
     ...generationRule,
     levelCount: gameRows.length,
   };
-  const rules = existingSpec?.rules ?? getBlindRulesFromTournamentConfig(config);
+  const rules =
+    existingSpec?.rules ?? getBlindRulesFromTournamentConfig(config);
   const baseConfig: TournamentConfig = { ...config, breakEvery: 0 };
   const baseRows = generateBlindsGrid(
     baseConfig,
