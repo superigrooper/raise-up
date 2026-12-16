@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calculateTournamentPrizePool } from "@/lib/tournamentModel";
 import { useTournamentStore } from "@/store/useTournamentStore";
-import type { TournamentRow } from "@/types/poker";
+import type { TournamentConfig, TournamentRow } from "@/types/poker";
+import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 import type { TournamentSettings } from "@/types/tournament";
 
 const storageMock = vi.hoisted(() => ({
@@ -58,6 +59,24 @@ function createRows(): TournamentRow[] {
 }
 
 function createSettings(): TournamentSettings {
+  const config: TournamentConfig = {
+    startBB: 100,
+    levelDuration: 15,
+    useAnte: false,
+    anteMode: "standard",
+    anteStartBB: 1,
+    breakEvery: 2,
+    breakDuration: 10,
+    warningTime: 1,
+  };
+  const generationRule = {
+    mode: "standard" as const,
+    levelCount: 45,
+    value: 50,
+    roundTo: 1,
+  };
+  const rows = createRows();
+
   return {
     buyIn: { price: 20, startingStack: 10_000 },
     rebuy: {
@@ -78,24 +97,16 @@ function createSettings(): TournamentSettings {
       availableThroughLevel: 2,
     },
     blindStructure: {
-      config: {
-        startBB: 100,
-        levelDuration: 15,
-        useAnte: false,
-        anteMode: "standard",
-        anteStartBB: 1,
-        breakEvery: 2,
-        breakDuration: 10,
-        warningTime: 1,
-      },
+      config,
       customBlindValues: false,
-      generationRule: {
-        mode: "standard",
-        levelCount: 45,
-        value: 50,
-        roundTo: 1,
-      },
-      rows: createRows(),
+      generationRule,
+      spec: createStructureSpecFromLegacy({
+        config,
+        customBlindValues: false,
+        generationRule,
+        rows,
+      }),
+      rows,
     },
     payouts: {
       profile: "home",

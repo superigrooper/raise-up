@@ -18,6 +18,7 @@ import {
   validateTournamentForStart,
 } from "@/lib/tournamentModel";
 import type { TournamentRow } from "@/types/poker";
+import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 import type {
   TournamentParticipant,
   TournamentSettings,
@@ -108,6 +109,26 @@ const settings: TournamentSettings = {
       value: 50,
       roundTo: 1,
     },
+    spec: createStructureSpecFromLegacy({
+      config: {
+        startBB: 100,
+        levelDuration: 15,
+        useAnte: false,
+        anteMode: "standard",
+        anteStartBB: 1,
+        breakEvery: 2,
+        breakDuration: 10,
+        warningTime: 1,
+      },
+      customBlindValues: false,
+      generationRule: {
+        mode: "standard",
+        levelCount: 45,
+        value: 50,
+        roundTo: 1,
+      },
+      rows: grid,
+    }),
     rows: grid,
   },
   payouts: {
