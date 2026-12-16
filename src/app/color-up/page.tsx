@@ -6,6 +6,7 @@ import DraftNumberInput from "@/components/DraftNumberInput";
 import Footer from "@/components/Footer";
 import { type ColorUpPlayer, calculateColorUp } from "@/lib/colorUp";
 import { usePokerStore } from "@/store/usePokerStore";
+import { useTournamentStore } from "@/store/useTournamentStore";
 import getThemeClass from "@/utils/getThemeClass";
 
 const DEFAULT_DENOMINATIONS = [5, 25, 100, 500, 1000, 5000];
@@ -15,10 +16,17 @@ const inputClass =
 const secondaryButtonClass =
   "inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-50 navy:border-slate-700 navy:bg-[#18182d] navy:text-slate-200";
 
-function createPlayer(id: string, name: string): ColorUpPlayer {
+type ColorUpPagePlayer = ColorUpPlayer & { tournamentStack?: number };
+
+function createPlayer(
+  id: string,
+  name: string,
+  tournamentStack?: number,
+): ColorUpPagePlayer {
   return {
     id,
     name,
+    ...(typeof tournamentStack === "number" ? { tournamentStack } : {}),
     chipCounts: Object.fromEntries(
       DEFAULT_DENOMINATIONS.map((denomination) => [denomination, 0]),
     ),
@@ -46,9 +54,15 @@ function createId(): string {
 
 export default function ColorUpPage() {
   const theme = usePokerStore((state) => state.theme);
+  const activeTournament = useTournamentStore((state) =>
+    state.sessions.find(
+      (session) =>
+        session.id === state.activeSessionId && session.status === "running",
+    ) ?? null,
+  );
   const [denominations, setDenominations] = useState(DEFAULT_DENOMINATIONS);
   const [targetDenomination, setTargetDenomination] = useState(100);
-  const [players, setPlayers] = useState<ColorUpPlayer[]>([
+  const [players, setPlayers] = useState<ColorUpPagePlayer[]>([
     createPlayer("player-1", "Игрок 1"),
     createPlayer("player-2", "Игрок 2"),
   ]);
@@ -78,6 +92,23 @@ export default function ColorUpPage() {
       };
     }
   }, [players, sortedDenominations, targetDenomination]);
+
+  const importTournamentPlayers = () => {
+    if (!activeTournament) return;
+
+    const activeParticipants = activeTournament.participants.filter(
+      (participant) => participant.status === "active",
+    );
+    setPlayers(
+      activeParticipants.map((participant) =>
+        createPlayer(
+          participant.id,
+          participant.name,
+          participant.currentStack,
+        ),
+      ),
+    );
+  };
 
   const addPlayer = () => {
     setPlayers((current) => [
@@ -255,16 +286,27 @@ export default function ColorUpPage() {
                 Стеки игроков
               </h2>
               <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
-                Введите количество фишек каждого номинала у каждого игрока.
+                Загрузите игроков и их общие стеки из активного турнира, затем вручную укажите количество фишек каждого номинала.
               </p>
             </div>
-            <button
-              type="button"
-              className={secondaryButtonClass}
-              onClick={addPlayer}
-            >
-              + Добавить игрока
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={secondaryButtonClass}
+                onClick={importTournamentPlayers}
+                disabled={!activeTournament}
+                data-testid="color-up-import-tournament"
+              >
+                Загрузить из текущего турнира
+              </button>
+              <button
+                type="button"
+                className={secondaryButtonClass}
+                onClick={addPlayer}
+              >
+                + Добавить игрока
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto">
@@ -272,6 +314,7 @@ export default function ColorUpPage() {
               <thead>
                 <tr className="border-b border-gray-200 text-left text-xs text-gray-500 navy:border-slate-700 navy:text-slate-400">
                   <th className="px-2 py-3 font-semibold">Игрок</th>
+                  <th className="px-2 py-3 text-right font-semibold">Стек в турнире</th>
                   {sortedDenominations.map((denomination) => (
                     <th
                       key={denomination}
