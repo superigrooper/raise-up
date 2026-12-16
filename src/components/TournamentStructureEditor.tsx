@@ -573,7 +573,6 @@ export default function TournamentStructureEditor({
           <DraftNumberInput
             ariaLabel="Параметр роста"
             min={draftGenerationRule.mode === "multiplier" ? 1.01 : 1}
-            step={draftGenerationRule.mode === "multiplier" ? 0.05 : 1}
             allowDecimal={draftGenerationRule.mode === "multiplier"}
             disabled={draftGenerationRule.mode === "standard"}
             value={draftGenerationRule.value}

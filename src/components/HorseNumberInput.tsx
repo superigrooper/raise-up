@@ -88,9 +88,10 @@ export default function HorseNumberInput({
       </button>
       <input
         type="number"
+        inputMode="numeric"
         min={min}
         max={max}
-        step={step}
+        step={1}
         value={draft}
         disabled={disabled}
         onChange={(event) => setDraft(event.target.value)}

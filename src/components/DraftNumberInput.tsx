@@ -8,7 +8,6 @@ interface DraftNumberInputProps {
   value: number | string;
   min: number;
   max?: number;
-  step?: number;
   allowDecimal?: boolean;
   onChange: (value: string) => void;
   className?: string;
@@ -21,7 +20,6 @@ export default function DraftNumberInput({
   value,
   min,
   max,
-  step = 1,
   allowDecimal = false,
   onChange,
   className = "",
@@ -60,7 +58,7 @@ export default function DraftNumberInput({
       inputMode={allowDecimal ? "decimal" : "numeric"}
       min={min}
       max={max}
-      step={step}
+      step={allowDecimal ? "any" : 1}
       value={draft}
       disabled={disabled}
       onChange={(event) => setDraft(event.target.value)}
