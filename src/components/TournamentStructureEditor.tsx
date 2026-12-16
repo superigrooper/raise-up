@@ -465,7 +465,7 @@ export default function TournamentStructureEditor({
             aria-label={`Добавить уровень ${positionLabel}`}
             className="cursor-pointer text-[10px] font-black uppercase text-emerald-500 hover:text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
           >
-            ➕ Уровень
+            Уровень
           </button>
           <span className="select-none text-[10px] text-gray-300">|</span>
           <button
@@ -474,7 +474,7 @@ export default function TournamentStructureEditor({
             aria-label={`Добавить перерыв ${positionLabel}`}
             className="cursor-pointer text-[10px] font-black uppercase text-amber-500 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
           >
-            ➕ Перерыв
+            Перерыв
           </button>
         </div>
         {isOpen && (
@@ -494,7 +494,7 @@ export default function TournamentStructureEditor({
               aria-label={`Добавить уровень ${positionLabel}`}
               className="flex cursor-pointer items-center gap-1 text-xs font-bold text-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
             >
-              🟢 + Уровень
+              + Уровень
             </button>
             <span className="text-gray-200">|</span>
             <button
@@ -506,7 +506,7 @@ export default function TournamentStructureEditor({
               aria-label={`Добавить перерыв ${positionLabel}`}
               className="flex cursor-pointer items-center gap-1 text-xs font-bold text-amber-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
             >
-              🟡 + Перерыв
+              + Перерыв
             </button>
           </fieldset>
         )}
@@ -721,7 +721,7 @@ export default function TournamentStructureEditor({
                 {row.isBreak ? (
                   <div className="col-span-2 grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2">
                     <div className="flex min-h-9 min-w-0 items-center rounded-md bg-amber-500/10 px-3 text-xs font-bold uppercase tracking-wider text-amber-500/80">
-                      ☕ Перерыв
+                      Перерыв
                     </div>
                     <div className="min-w-0">
                       <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
@@ -844,14 +844,14 @@ export default function TournamentStructureEditor({
           onClick={() => insertDraftRow(draftGrid.length, false)}
           className="flex-1 cursor-pointer rounded-xl border border-gray-300 bg-gray-100 py-3 text-xs font-bold uppercase tracking-wider text-gray-700 transition-all hover:border-emerald-500 hover:text-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
         >
-          ➕ Уровень в конец списка
+          Добавить уровень в конец списка
         </button>
         <button
           type="button"
           onClick={() => insertDraftRow(draftGrid.length, true)}
           className="flex-1 cursor-pointer rounded-xl border border-gray-300 bg-gray-100 py-3 text-xs font-bold uppercase tracking-wider text-gray-700 transition-all hover:border-amber-500 hover:text-amber-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
         >
-          ➕ Перерыв в конец списка
+          Добавить перерыв в конец списка
         </button>
       </div>
 
@@ -968,7 +968,7 @@ export default function TournamentStructureEditor({
         }
         className="mt-4 w-full cursor-pointer rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-emerald-500"
       >
-        💾 Сохранить сетку для турнира
+        Сохранить сетку для турнира
       </button>
     </section>
   );
