@@ -397,7 +397,9 @@ test.describe("Навигация приложения", () => {
   }) => {
     await page.goto("/rules");
 
-    const infoLink = page.locator('a[aria-label="Инфо — информация TWOSEVENCALL"]');
+    const infoLink = page.locator(
+      'a[aria-label="Инфо — информация TWOSEVENCALL"]',
+    );
     await expect(infoLink).toBeVisible();
     await infoLink.click();
 
