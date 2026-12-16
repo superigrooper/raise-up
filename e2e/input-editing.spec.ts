@@ -137,6 +137,9 @@ test.describe("Редактирование числовых полей", () => 
     await stack.pressSequentially("8000");
     await stack.blur();
     await expect(stack).toHaveValue("8000");
+    await stack.fill("8000.5");
+    await stack.blur();
+    await expect(stack).toHaveValue("8000");
 
     const payout = page.getByTestId("payout-input-1");
     await payout.fill("1500");
