@@ -514,7 +514,7 @@ test.describe("Экран запущенного турнира", () => {
   test("переключает таймер пробелом и не перехватывает ввод в поле", async ({
     page,
   }) => {
-    await createTournament(page);
+    await createTournament(page, undefined, undefined, 3);
 
     const timerControls = page.getByTestId("timer-control-buttons");
     const pauseButton = timerControls.getByRole("button", {
