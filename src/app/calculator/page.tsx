@@ -380,9 +380,9 @@ export default function CalculatorPage() {
       className={`min-h-[calc(100dvh-4rem)] w-full px-3 py-6 md:px-5 md:py-8 ${getThemeClass(theme)}`}
     >
       <main
-          data-testid="app-content-container"
-          className="mx-auto flex w-full max-w-[1920px] flex-col gap-6"
-        >
+        data-testid="app-content-container"
+        className="mx-auto flex w-full max-w-[1920px] flex-col gap-6"
+      >
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e94560]">

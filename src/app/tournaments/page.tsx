@@ -83,9 +83,9 @@ export default function TournamentsPage() {
       className={`min-h-[calc(100dvh-4rem)] w-full px-3 py-6 md:px-5 md:py-8 ${getThemeClass(theme)}`}
     >
       <main
-          data-testid="app-content-container"
-          className="mx-auto flex w-full max-w-[1920px] flex-col gap-7"
-        >
+        data-testid="app-content-container"
+        className="mx-auto flex w-full max-w-[1920px] flex-col gap-7"
+      >
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e94560]">
