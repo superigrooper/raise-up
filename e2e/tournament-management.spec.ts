@@ -511,6 +511,36 @@ test.describe("Экран запущенного турнира", () => {
     );
   });
 
+  test("переключает таймер пробелом и не перехватывает ввод в поле", async ({
+    page,
+  }) => {
+    await createTournament(page);
+
+    const timerControls = page.getByTestId("timer-control-buttons");
+    const pauseButton = timerControls.getByRole("button", {
+      name: "Пауза",
+      exact: true,
+    });
+    const startButton = timerControls.getByRole("button", {
+      name: "Старт",
+      exact: true,
+    });
+
+    await expect(pauseButton).toBeVisible();
+    await page.getByTestId("timer-clock").click();
+    await page.keyboard.press("Space");
+    await expect(startButton).toBeVisible();
+
+    await page.keyboard.press("Space");
+    await expect(pauseButton).toBeVisible();
+
+    const playerNameInput = page.getByLabel("Имя нового игрока");
+    await playerNameInput.focus();
+    await page.keyboard.press("Space");
+    await expect(playerNameInput).toHaveValue(" ");
+    await expect(pauseButton).toBeVisible();
+  });
+
   test("открывает ТВ-режим и показывает панель участников на Full HD", async ({
     page,
   }) => {
@@ -531,8 +561,60 @@ test.describe("Экран запущенного турнира", () => {
     await expect(
       page.getByRole("button", { name: "Выйти из ТВ-режима" }),
     ).toBeVisible();
-    await expect(page.getByTestId("timer-clock")).toBeVisible();
-    await expect(page.getByTestId("timer-next-level")).toBeVisible();
+    const clock = page.getByTestId("timer-clock");
+    await expect(clock).toBeVisible();
+    const nextLevel = page.getByTestId("timer-next-level");
+    await expect(nextLevel).toBeVisible();
+
+    const clockLetterSpacing = await clock.evaluate((element) =>
+      Number.parseFloat(window.getComputedStyle(element).letterSpacing),
+    );
+    const currentLevelFontSize = await page
+      .getByTestId("timer-level")
+      .evaluate((element) =>
+        Number.parseFloat(window.getComputedStyle(element).fontSize),
+      );
+    const nextLevelLabelFontSize = await nextLevel
+      .locator("div")
+      .first()
+      .locator("span")
+      .first()
+      .evaluate((element) =>
+        Number.parseFloat(window.getComputedStyle(element).fontSize),
+      );
+    const nextLevelValueFontSize = await nextLevel
+      .locator("div")
+      .first()
+      .locator("span")
+      .nth(1)
+      .evaluate((element) =>
+        Number.parseFloat(window.getComputedStyle(element).fontSize),
+      );
+    const rebuyTextSizes = await page
+      .getByTestId("timer-rebuy-status")
+      .locator("p")
+      .evaluateAll((elements) =>
+        elements.map((element) =>
+          Number.parseFloat(window.getComputedStyle(element).fontSize),
+        ),
+      );
+    const addonTextSizes = await page
+      .getByTestId("timer-addon-status")
+      .locator("p")
+      .evaluateAll((elements) =>
+        elements.map((element) =>
+          Number.parseFloat(window.getComputedStyle(element).fontSize),
+        ),
+      );
+
+    expect(clockLetterSpacing).toBeGreaterThan(0);
+    expect(currentLevelFontSize).toBeGreaterThanOrEqual(24);
+    expect(nextLevelLabelFontSize).toBeGreaterThanOrEqual(18);
+    expect(nextLevelValueFontSize).toBeGreaterThanOrEqual(28);
+    expect(rebuyTextSizes[0]).toBeGreaterThanOrEqual(18);
+    expect(rebuyTextSizes[1]).toBeGreaterThanOrEqual(16);
+    expect(addonTextSizes[0]).toBeGreaterThanOrEqual(18);
+    expect(addonTextSizes[1]).toBeGreaterThanOrEqual(16);
 
     await page.getByRole("button", { name: "Выйти из ТВ-режима" }).click();
     await expect(page.getByTestId("timer-card")).toHaveAttribute(
