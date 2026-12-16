@@ -293,12 +293,14 @@ export function createStructureSpecFromLegacy({
     ...generationRule,
     levelCount: gameRows.length,
   };
+  const rules = existingSpec?.rules ?? getBlindRulesFromTournamentConfig(config);
   const baseConfig: TournamentConfig = { ...config, breakEvery: 0 };
   const baseRows = generateBlindsGrid(
     baseConfig,
     customBlindValues,
     progression,
     ladder,
+    rules,
   ).tempGrid;
 
   const overrides: Record<string, StructureLevelOverride> = {};
@@ -353,7 +355,7 @@ export function createStructureSpecFromLegacy({
     progression,
     levelIds,
     breaks,
-    rules: getBlindRulesFromTournamentConfig(config),
+    rules,
     overrides,
   };
 }
@@ -438,10 +440,7 @@ export function updateStructureSpecFromConfig(
   nextConfig: TournamentConfig,
 ): StructureSpec {
   let breaks = spec.breaks.map((item) => ({ ...item }));
-  if (
-    previousConfig.breakEvery !== nextConfig.breakEvery ||
-    previousConfig.breakDuration !== nextConfig.breakDuration
-  ) {
+  if (previousConfig.breakEvery !== nextConfig.breakEvery) {
     const previousByAnchor = new Map(
       breaks.map((item) => [item.afterLevelId, item]),
     );
@@ -462,13 +461,32 @@ export function updateStructureSpecFromConfig(
               : [],
           )
         : [];
+  } else if (previousConfig.breakDuration !== nextConfig.breakDuration) {
+    breaks = breaks.map((item) => ({
+      ...item,
+      duration: nextConfig.breakDuration,
+    }));
   }
+
+  const adaptedRules = getBlindRulesFromTournamentConfig(nextConfig);
+  const rules: BlindRules = {
+    sb: spec.rules.sb,
+    ante:
+      previousConfig.useAnte !== nextConfig.useAnte ||
+      previousConfig.anteMode !== nextConfig.anteMode
+        ? adaptedRules.ante
+        : spec.rules.ante,
+    anteStartBB:
+      previousConfig.anteStartBB !== nextConfig.anteStartBB
+        ? nextConfig.anteStartBB
+        : spec.rules.anteStartBB,
+  };
 
   return {
     ...spec,
     startBB: nextConfig.startBB,
     levelDuration: nextConfig.levelDuration,
-    rules: getBlindRulesFromTournamentConfig(nextConfig),
+    rules,
     breaks,
   };
 }

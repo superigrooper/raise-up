@@ -22,6 +22,7 @@ import type {
   UpdateTournamentDraftInput,
 } from "@/types/tournament";
 import createSafeJSONStorage from "@/utils/createSafeJSONStorage";
+import { cloneStructureSpec } from "@/utils/structureSpec";
 
 const STORE_NAME = "raise-up-tournaments";
 const STORE_VERSION = 3;
@@ -53,6 +54,7 @@ function cloneSettings(settings: TournamentSettings): TournamentSettings {
       config: { ...settings.blindStructure.config },
       customBlindValues: settings.blindStructure.customBlindValues,
       generationRule: { ...settings.blindStructure.generationRule },
+      spec: cloneStructureSpec(settings.blindStructure.spec),
       rows: settings.blindStructure.rows.map((row) => ({ ...row })),
     },
     payouts: {

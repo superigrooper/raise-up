@@ -120,6 +120,84 @@ describe("StructureSpec", () => {
     expect(generateRowsFromStructureSpec(updated)).toEqual(updatedGrid);
   });
 
+  it("preserves custom blind rules while synchronizing edited row values", () => {
+    const rows = generateBlindsGrid(config, false, {
+      ...DEFAULT_BLIND_GENERATION_RULE,
+      levelCount: 2,
+    }).tempGrid;
+    const original = createStructureSpecFromLegacy({
+      config,
+      customBlindValues: false,
+      generationRule: { ...DEFAULT_BLIND_GENERATION_RULE, levelCount: 2 },
+      rows,
+    });
+    const customSpec = {
+      ...original,
+      rules: {
+        ...original.rules,
+        sb: { mode: "ratio" as const, value: 0.4 },
+        ante: { mode: "percent" as const, value: 12.5 },
+      },
+    };
+    const editedRows = generateRowsFromStructureSpec(customSpec).map((row, i) =>
+      i === 0 && !row.isBreak ? { ...row, labelText: "Opening level" } : row,
+    );
+    const synchronized = createStructureSpecFromLegacy({
+      config,
+      customBlindValues: false,
+      generationRule: { ...DEFAULT_BLIND_GENERATION_RULE, levelCount: 2 },
+      rows: editedRows,
+      existingSpec: customSpec,
+    });
+
+    expect(synchronized.rules).toEqual(customSpec.rules);
+    expect(generateRowsFromStructureSpec(synchronized)[0].sb).toBe(4);
+    expect(generateRowsFromStructureSpec(synchronized)[0].ante).toBe(1);
+    expect(synchronized.overrides[synchronized.levelIds[0]].labelText).toBe(
+      "Opening level",
+    );
+  });
+
+  it("updates only break duration without moving or renaming custom breaks", () => {
+    const rows = generateBlindsGrid(
+      { ...config, breakEvery: 0 },
+      true,
+      { ...DEFAULT_BLIND_GENERATION_RULE, levelCount: 2 },
+    ).tempGrid;
+    const spec = createStructureSpecFromLegacy({
+      config: { ...config, breakEvery: 0 },
+      customBlindValues: true,
+      generationRule: { ...DEFAULT_BLIND_GENERATION_RULE, levelCount: 2 },
+      rows: [
+        rows[0],
+        {
+          isBreak: true,
+          levelNum: "—",
+          labelText: "Lunch",
+          sb: "—",
+          bb: "—",
+          ante: "—",
+          duration: 30,
+        },
+        rows[1],
+      ],
+    });
+    const updated = updateStructureSpecFromConfig(
+      spec,
+      { ...config, breakEvery: 0 },
+      { ...config, breakEvery: 0, breakDuration: 15 },
+    );
+
+    expect(updated.breaks).toEqual([
+      {
+        ...spec.breaks[0],
+        duration: 15,
+        labelText: "Lunch",
+        afterLevelId: spec.levelIds[0],
+      },
+    ]);
+  });
+
   it("can insert and remove level and break IDs without reassigning the others", () => {
     const rows = generateBlindsGrid(config).tempGrid;
     const original = createStructureSpecFromLegacy({

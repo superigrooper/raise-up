@@ -6,6 +6,7 @@ import type {
   TournamentConfig,
   TournamentRow,
 } from "@/types/poker";
+import { createStructureSpecFromLegacy } from "@/utils/structureSpec";
 import migratePokerStore from "./migratePokerStore";
 
 const DEFAULT_THEME: Theme = "light";
@@ -83,10 +84,19 @@ describe("migratePokerStore", () => {
       999_999,
     );
 
+    const expectedStructureSpec = createStructureSpecFromLegacy({
+      config,
+      customBlindValues: true,
+      generationRule: customPreset.generationRule,
+      rows: grid,
+    });
+
     expect(migrated).toEqual({
       config,
       activePresetId: "user:user-legacy",
-      customPresets: [customPreset],
+      customPresets: [
+        { ...customPreset, structureSpec: expectedStructureSpec },
+      ],
       customBlindValues: true,
       theme: "navy",
       grid,
