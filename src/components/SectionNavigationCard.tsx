@@ -55,7 +55,9 @@ export default function SectionNavigationCard({
       title={title}
       description={description}
       icon={icon}
-      actionLabel={actionLabel ?? (external ? "Открыть ссылку" : "Открыть раздел")}
+      actionLabel={
+        actionLabel ?? (external ? "Открыть ссылку" : "Открыть раздел")
+      }
     />
   );
 
