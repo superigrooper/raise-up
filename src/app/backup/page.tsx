@@ -1,14 +1,19 @@
 "use client";
 
 import { type ChangeEvent, useEffect, useState } from "react";
+import AppButton from "@/components/AppButton";
 import AppDialog from "@/components/AppDialog";
+import Footer from "@/components/Footer";
 import {
   type AppBackup,
   createAppBackup,
   parseAppBackup,
   restoreAppBackup,
 } from "@/lib/appBackup";
+import { usePokerStore } from "@/store/usePokerStore";
+import type { Theme } from "@/types/poker";
 import downloadBlob from "@/utils/downloadBlob";
+import getThemeClass from "@/utils/getThemeClass";
 
 type PersistenceStatus =
   | "checking"
@@ -18,10 +23,46 @@ type PersistenceStatus =
   | "unsupported"
   | "error";
 
+type MessageTone = "info" | "success" | "danger";
+
 const panelClass =
-  "rounded-2xl border border-gray-200 bg-white p-5 shadow-sm navy:border-slate-800 navy:bg-[#121224]";
-const buttonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e94560] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#d83b55] disabled:cursor-not-allowed disabled:opacity-50";
+  "min-w-0 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-5 sm:p-6";
+const fieldLabelClass =
+  "mb-2 block text-sm font-semibold text-[var(--ru-color-text)]";
+
+const persistenceText: Record<PersistenceStatus, string> = {
+  checking: "Проверяем настройки браузера…",
+  granted: "Браузер предоставил постоянное хранилище для данных сайта.",
+  available:
+    "Браузер поддерживает запрос постоянного хранилища, но пока его не предоставил.",
+  denied: "Браузер не предоставил постоянное хранилище.",
+  unsupported:
+    "Этот браузер не поддерживает запрос постоянного хранилища. Регулярно сохраняйте резервные копии.",
+  error: "Не удалось проверить разрешение браузера.",
+};
+
+const persistenceStatusClass: Record<PersistenceStatus, string> = {
+  checking:
+    "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]",
+  granted:
+    "border-emerald-600/25 bg-emerald-600/5 text-[var(--ru-color-success)]",
+  available:
+    "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]",
+  denied:
+    "border-amber-600/25 bg-amber-600/5 text-[var(--ru-color-warning)]",
+  unsupported:
+    "border-amber-600/25 bg-amber-600/5 text-[var(--ru-color-warning)]",
+  error:
+    "border-[var(--ru-color-danger)]/25 bg-[var(--ru-color-danger)]/5 text-[var(--ru-color-danger)]",
+};
+
+const messageClass: Record<MessageTone, string> = {
+  info: "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]",
+  success:
+    "border-emerald-600/25 bg-emerald-600/5 text-[var(--ru-color-success)]",
+  danger:
+    "border-[var(--ru-color-danger)]/25 bg-[var(--ru-color-danger)]/5 text-[var(--ru-color-danger)]",
+};
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
@@ -30,13 +71,23 @@ function getErrorMessage(error: unknown): string {
 }
 
 export default function BackupPage() {
+  const theme: Theme = usePokerStore((state) => state.theme);
   const [backupPreview, setBackupPreview] = useState<AppBackup | null>(null);
   const [backupFileName, setBackupFileName] = useState("");
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<MessageTone>("info");
   const [persistenceStatus, setPersistenceStatus] =
     useState<PersistenceStatus>("checking");
   const [isRequestingPersistence, setIsRequestingPersistence] = useState(false);
   const [isRestoreDialogOpen, setIsRestoreDialogOpen] = useState(false);
+
+  const showMessage = (
+    value: string,
+    tone: MessageTone = "info",
+  ) => {
+    setMessage(value);
+    setMessageTone(tone);
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -76,11 +127,14 @@ export default function BackupPage() {
       const date = new Date().toISOString().slice(0, 10);
       downloadBlob(
         new Blob([content], { type: "application/json;charset=utf-8" }),
-        `raise-up-backup-${date}.json`,
+        \`raise-up-backup-\${date}.json\`,
       );
-      setMessage("Резервная копия подготовлена и загружается на устройство.");
+      showMessage(
+        "Резервная копия подготовлена и загружается на устройство.",
+        "success",
+      );
     } catch (error) {
-      setMessage(getErrorMessage(error));
+      showMessage(getErrorMessage(error), "danger");
     }
   };
 
@@ -88,11 +142,11 @@ export default function BackupPage() {
     const file = event.target.files?.[0];
     setBackupPreview(null);
     setBackupFileName("");
-    setMessage("");
+    showMessage("");
 
     if (!file) return;
     if (file.size > 25 * 1024 * 1024) {
-      setMessage("Файл слишком большой. Максимальный размер — 25 МБ.");
+      showMessage("Файл слишком большой. Максимальный размер — 25 МБ.", "danger");
       event.target.value = "";
       return;
     }
@@ -101,9 +155,9 @@ export default function BackupPage() {
       const backup = parseAppBackup(await file.text());
       setBackupPreview(backup);
       setBackupFileName(file.name);
-      setMessage("Файл проверен. Данные готовы к восстановлению.");
+      showMessage("Файл проверен. Данные готовы к восстановлению.", "success");
     } catch (error) {
-      setMessage(getErrorMessage(error));
+      showMessage(getErrorMessage(error), "danger");
     } finally {
       event.target.value = "";
     }
@@ -123,7 +177,7 @@ export default function BackupPage() {
       window.location.reload();
     } catch (error) {
       setIsRestoreDialogOpen(false);
-      setMessage(getErrorMessage(error));
+      showMessage(getErrorMessage(error), "danger");
     }
   };
 
@@ -144,161 +198,243 @@ export default function BackupPage() {
     }
   };
 
-  const persistenceText: Record<PersistenceStatus, string> = {
-    checking: "Проверяем настройки браузера…",
-    granted: "Браузер предоставил постоянное хранилище для данных сайта.",
-    available:
-      "Браузер поддерживает запрос постоянного хранилища, но пока его не предоставил.",
-    denied: "Браузер не предоставил постоянное хранилище.",
-    unsupported:
-      "Этот браузер не поддерживает запрос постоянного хранилища. Регулярно сохраняйте резервные копии.",
-    error: "Не удалось проверить разрешение браузера.",
-  };
-
   const canRequestPersistence =
     persistenceStatus === "available" || persistenceStatus === "denied";
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:py-10">
-      <div className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e94560]">
-          Данные приложения
-        </p>
-        <h1 className="mt-2 text-3xl font-black text-gray-900 navy:text-slate-100">
-          Данные и резервные копии
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600 navy:text-slate-300">
-          Все настройки и результаты RAISE-UP хранятся в браузере на этом
-          устройстве. Резервная копия помогает перенести данные на другое
-          устройство или восстановить их после очистки браузера.
-        </p>
-      </div>
+    <div
+      data-testid="backup-page"
+      className={[
+        "min-h-[calc(100dvh-4rem)] w-full bg-[var(--ru-color-app-bg)] px-3 py-6 font-sans transition-colors duration-200 md:px-6 md:py-7",
+        getThemeClass(theme),
+      ].join(" ")}
+    >
+      <div
+        data-testid="app-content-container"
+        className="mx-auto flex w-full max-w-[1920px] flex-col"
+      >
+        <header
+          data-testid="page-intro"
+          className="mb-6 border-b border-[var(--ru-color-border)] pb-5 sm:mb-7 sm:pb-6"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ru-color-text-subtle)]">
+            Данные приложения
+          </p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--ru-color-text)] sm:text-[28px]">
+            Данные и резервные копии
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--ru-color-text-muted)]">
+            Настройки и результаты TWOSEVENCALL хранятся в браузере на этом
+            устройстве. Резервная копия помогает перенести данные на другое
+            устройство или восстановить их после очистки браузера.
+          </p>
+        </header>
 
-      <div className="grid gap-4">
-        <section className={panelClass}>
-          <h2 className="text-lg font-bold text-gray-900 navy:text-slate-100">
-            Скачать резервную копию
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
-            Один JSON-файл содержит настройки классического таймера и его
-            пользовательские структуры, прогресс и историю H.O.R.S.E., все
-            турниры и шаблоны, а также сохранённые списки игроков.
-          </p>
-          <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
-            Файл формируется прямо в браузере и никуда не отправляется.
-          </p>
-          <button
-            type="button"
-            onClick={handleCreateBackup}
-            className={`${buttonClass} mt-4`}
+        <main
+          data-testid="backup-workspace"
+          className="grid flex-1 grid-cols-1 items-start gap-4 xl:grid-cols-2"
+        >
+          <section
+            data-testid="backup-export-panel"
+            aria-labelledby="backup-export-title"
+            className={panelClass}
           >
-            Скачать резервную копию
-          </button>
-        </section>
-
-        <section className={panelClass}>
-          <h2 className="text-lg font-bold text-gray-900 navy:text-slate-100">
-            Восстановить данные
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
-            Выберите ранее скачанный файл RAISE-UP. Перед записью приложение
-            проверит формат и совместимость резервной копии. Восстановление
-            заменит текущие данные; после него страница перезагрузится.
-          </p>
-          <label
-            htmlFor="backup-file"
-            className="mt-4 block text-sm font-semibold text-gray-700 navy:text-slate-200"
-          >
-            Файл резервной копии
-          </label>
-          <input
-            id="backup-file"
-            data-testid="backup-file-input"
-            type="file"
-            accept=".json,application/json"
-            onChange={handleFileChange}
-            className="mt-2 block w-full rounded-xl border border-gray-300 bg-gray-50 p-3 text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-200 file:px-3 file:py-2 file:text-sm file:font-bold navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:file:bg-slate-700"
-          />
-          {backupPreview && (
-            <div
-              data-testid="backup-preview"
-              className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4 navy:border-slate-700 navy:bg-slate-900"
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--ru-color-accent)]">
+              Экспорт локальных данных
+            </p>
+            <h2
+              id="backup-export-title"
+              className="mt-2 text-lg font-semibold tracking-tight text-[var(--ru-color-text)]"
             >
-              <p className="font-bold text-gray-900 navy:text-slate-100">
-                {backupFileName}
-              </p>
-              <p className="mt-1 text-sm text-gray-600 navy:text-slate-300">
-                Создана:{" "}
-                {new Intl.DateTimeFormat("ru-RU", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                }).format(new Date(backupPreview.createdAt))}
-              </p>
-              <p className="mt-2 text-xs leading-5 text-gray-500 navy:text-slate-400">
-                В файле найдены все четыре раздела локальных данных. При
-                восстановлении отсутствующие в копии хранилища будут очищены.
+              Создать резервную копию
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
+              Один JSON-файл содержит все основные данные приложения:
+            </p>
+
+            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {[
+                "Настройки и структуры классического таймера",
+                "Прогресс и история H.O.R.S.E.",
+                "Турниры, результаты и шаблоны",
+                "Сохранённые списки игроков",
+              ].map((item) => (
+                <div
+                  key={item}
+                  className="flex min-h-11 items-center gap-2 rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs font-medium leading-5 text-[var(--ru-color-text-muted)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 shrink-0 rounded-full bg-[var(--ru-color-accent)]"
+                  />
+                  {item}
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-4 rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-2.5 text-xs leading-5 text-[var(--ru-color-text-muted)]">
+              Файл формируется прямо в браузере и никуда не отправляется.
+            </div>
+
+            <AppButton
+              type="button"
+              onClick={handleCreateBackup}
+              variant="primary"
+              className="mt-5 w-full sm:w-auto"
+            >
+              Скачать резервную копию
+            </AppButton>
+          </section>
+
+          <section
+            data-testid="backup-import-panel"
+            aria-labelledby="backup-import-title"
+            className={panelClass}
+          >
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--ru-color-text-subtle)]">
+              Импорт из файла
+            </p>
+            <h2
+              id="backup-import-title"
+              className="mt-2 text-lg font-semibold tracking-tight text-[var(--ru-color-text)]"
+            >
+              Восстановить данные
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
+              Выберите ранее скачанный файл TWOSEVENCALL. Перед восстановлением
+              приложение проверит его формат и совместимость.
+            </p>
+
+            <label htmlFor="backup-file" className={\`mt-4 \${fieldLabelClass}\`}>
+              Файл резервной копии
+            </label>
+            <div className="rounded-lg border border-dashed border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-3">
+              <input
+                id="backup-file"
+                data-testid="backup-file-input"
+                type="file"
+                accept=".json,application/json"
+                onChange={handleFileChange}
+                className="block min-h-10 w-full min-w-0 cursor-pointer text-sm text-[var(--ru-color-text-muted)] file:mr-3 file:rounded-md file:border file:border-[var(--ru-color-border)] file:bg-[var(--ru-color-surface)] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[var(--ru-color-text)] file:transition-colors hover:file:border-[var(--ru-color-accent)]"
+              />
+              <p className="mt-2 text-[11px] text-[var(--ru-color-text-subtle)]">
+                JSON, не более 25 МБ
               </p>
             </div>
-          )}
-          <button
-            type="button"
-            onClick={handleRestore}
-            disabled={!backupPreview}
-            className={`${buttonClass} mt-4`}
-          >
-            Восстановить из файла
-          </button>
-        </section>
 
-        <section className={panelClass}>
-          <h2 className="text-lg font-bold text-gray-900 navy:text-slate-100">
-            Постоянное хранилище браузера
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
-            Браузер может защищать данные сайта от автоматической очистки при
-            нехватке места. RAISE-UP автоматически запрашивает постоянное
-            хранилище при запуске. Здесь можно повторить запрос вручную. Решение
-            о предоставлении защиты принимает сам браузер.
-          </p>
-          <p
-            data-testid="storage-persistence-status"
-            className="mt-3 text-sm font-semibold text-gray-700 navy:text-slate-200"
-          >
-            {persistenceText[persistenceStatus]}
-          </p>
-          <button
-            type="button"
-            onClick={handleRequestPersistence}
-            disabled={!canRequestPersistence || isRequestingPersistence}
-            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-50 navy:border-slate-700 navy:text-slate-200"
-          >
-            {isRequestingPersistence
-              ? "Отправляем запрос…"
-              : persistenceStatus === "granted"
-                ? "Постоянное хранилище предоставлено"
-                : "Запросить постоянное хранилище"}
-          </button>
-        </section>
+            {backupPreview && (
+              <div
+                data-testid="backup-preview"
+                className="mt-4 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-4"
+              >
+                <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--ru-color-text-subtle)]">
+                      Файл проверен
+                    </p>
+                    <p className="mt-1 break-all text-sm font-semibold text-[var(--ru-color-text)]">
+                      {backupFileName}
+                    </p>
+                  </div>
+                  <span className="rounded-md border border-emerald-600/25 bg-emerald-600/5 px-2 py-1 text-[10px] font-semibold text-[var(--ru-color-success)]">
+                    Готов к импорту
+                  </span>
+                </div>
+                <p className="mt-3 text-xs leading-5 text-[var(--ru-color-text-muted)]">
+                  Создана:{" "}
+                  {new Intl.DateTimeFormat("ru-RU", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  }).format(new Date(backupPreview.createdAt))}
+                </p>
+                <p className="mt-1 text-xs leading-5 text-[var(--ru-color-text-muted)]">
+                  При восстановлении отсутствующие в копии хранилища будут
+                  очищены.
+                </p>
+              </div>
+            )}
 
-        <p className="px-1 text-xs leading-5 text-gray-500 navy:text-slate-400">
-          Постоянное хранилище не является гарантией сохранности данных и может
-          быть недоступно в некоторых браузерах. Храните резервные копии
-          отдельно от устройства, на котором проводится турнир.
-        </p>
+            <AppButton
+              type="button"
+              onClick={handleRestore}
+              disabled={!backupPreview}
+              variant="danger"
+              className="mt-5 w-full sm:w-auto"
+            >
+              Восстановить из файла
+            </AppButton>
+          </section>
+
+          <section
+            data-testid="backup-persistence-panel"
+            aria-labelledby="backup-persistence-title"
+            className={\`\${panelClass} xl:col-span-2\`}
+          >
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="min-w-0 max-w-4xl">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--ru-color-text-subtle)]">
+                  Хранение данных
+                </p>
+                <h2
+                  id="backup-persistence-title"
+                  className="mt-2 text-lg font-semibold tracking-tight text-[var(--ru-color-text)]"
+                >
+                  Постоянное хранилище браузера
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
+                  Браузер может защищать данные сайта от автоматической очистки
+                  при нехватке места. TWOSEVENCALL автоматически проверяет
+                  поддержку постоянного хранилища. Здесь можно повторить запрос
+                  вручную — решение принимает сам браузер.
+                </p>
+                <p
+                  data-testid="storage-persistence-status"
+                  className={\`mt-3 rounded-md border px-3 py-2 text-xs font-semibold leading-5 \${persistenceStatusClass[persistenceStatus]}\`}
+                >
+                  {persistenceText[persistenceStatus]}
+                </p>
+              </div>
+              <AppButton
+                type="button"
+                variant="secondary"
+                onClick={handleRequestPersistence}
+                disabled={!canRequestPersistence || isRequestingPersistence}
+                className="w-full shrink-0 lg:mt-8 lg:w-auto"
+              >
+                {isRequestingPersistence
+                  ? "Отправляем запрос…"
+                  : persistenceStatus === "granted"
+                    ? "Постоянное хранилище предоставлено"
+                    : "Запросить постоянное хранилище"}
+              </AppButton>
+            </div>
+          </section>
+        </main>
 
         {message && (
           <output
+            role="status"
             aria-live="polite"
-            className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
+            data-testid="backup-message"
+            className={\`mt-4 rounded-lg border px-4 py-3 text-sm leading-5 \${messageClass[messageTone]}\`}
           >
             {message}
           </output>
         )}
+
+        <p className="mt-4 max-w-4xl text-xs leading-5 text-[var(--ru-color-text-subtle)]">
+          Постоянное хранилище не является гарантией сохранности данных и может
+          быть недоступно в некоторых браузерах. Храните резервные копии отдельно
+          от устройства, на котором проводится турнир.
+        </p>
+
+        <Footer />
       </div>
+
       {isRestoreDialogOpen && backupPreview && (
         <AppDialog
           title="Восстановить резервную копию?"
-          description={`Восстановить данные из файла «${backupFileName}»? Текущие турниры, настройки, прогресс H.O.R.S.E. и списки игроков будут заменены содержимым резервной копии.`}
+          description={\`Восстановить данные из файла «\${backupFileName}»? Текущие турниры, настройки, прогресс H.O.R.S.E. и списки игроков будут заменены содержимым резервной копии.\`}
           confirmLabel="Восстановить"
           cancelLabel="Отмена"
           danger
@@ -306,6 +442,6 @@ export default function BackupPage() {
           onCancel={() => setIsRestoreDialogOpen(false)}
         />
       )}
-    </main>
+    </div>
   );
 }
