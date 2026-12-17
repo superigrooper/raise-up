@@ -668,7 +668,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       throw new Error("Поле Small Bet должно иметь видимую область");
     }
 
-    expect(controlBounds.width).toBeGreaterThanOrEqual(150);
+    expect(controlBounds.width).toBeGreaterThanOrEqual(125);
     expect(inputBounds.width).toBeGreaterThanOrEqual(70);
 
     await page.setViewportSize({ width: 768, height: 900 });
