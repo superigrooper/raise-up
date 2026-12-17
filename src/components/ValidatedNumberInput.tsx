@@ -88,7 +88,7 @@ export default function ValidatedNumberInput({
         type="button"
         disabled={disabled || value <= min}
         onClick={() => changeByButton(-1)}
-        className="rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-2 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
+        className="rounded-l-md border border-r-0 border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 text-sm font-bold text-[var(--ru-color-text-muted)] transition-colors hover:bg-[var(--ru-color-surface)] hover:text-[var(--ru-color-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] disabled:cursor-not-allowed disabled:opacity-40"
         aria-label={
           controlLabel
             ? `Уменьшить значение поля ${controlLabel}`
@@ -119,7 +119,7 @@ export default function ValidatedNumberInput({
         type="button"
         disabled={disabled || (max !== undefined && value >= max)}
         onClick={() => changeByButton(1)}
-        className="rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-2 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
+        className="rounded-r-md border border-l-0 border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 text-sm font-bold text-[var(--ru-color-text-muted)] transition-colors hover:bg-[var(--ru-color-surface)] hover:text-[var(--ru-color-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] disabled:cursor-not-allowed disabled:opacity-40"
         aria-label={
           controlLabel
             ? `Увеличить значение поля ${controlLabel}`
