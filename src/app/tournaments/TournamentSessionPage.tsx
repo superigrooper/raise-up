@@ -49,10 +49,10 @@ function formatRatio(value: number): string {
 }
 
 const mZoneTextColors: Record<TournamentMZone, string> = {
-  green: "text-emerald-700 navy:text-emerald-300",
-  yellow: "text-amber-700 navy:text-amber-300",
-  orange: "text-orange-700 navy:text-orange-300",
-  red: "text-rose-700 navy:text-rose-300",
+  green: "text-[var(--ru-color-success)] ",
+  yellow: "text-[var(--ru-color-warning)] ",
+  orange: "text-[var(--ru-color-warning)] ",
+  red: "text-[var(--ru-color-danger)] ",
 };
 
 function formatTime(seconds: number): string {
@@ -223,7 +223,7 @@ export default function TournamentSessionPage({
     return (
       <main className={`min-h-[70vh] p-5 md:p-8 ${getThemeClass(theme)}`}>
         <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-4">
-          <p className="text-sm text-[var(--ru-color-text-muted)] ">
+          <p className="text-sm text-[var(--ru-color-text-muted)]">
             Турнир не найден или был удалён.
           </p>
           <div className="flex justify-end">
@@ -569,7 +569,7 @@ export default function TournamentSessionPage({
                   data-testid="timer-wake-lock-indicator"
                   aria-label="Блокировка засыпания экрана активна"
                   aria-hidden={!isWakeLockActive}
-                  className={`hidden min-h-[18px] items-center gap-1 text-[11px] font-semibold text-emerald-700 navy:text-emerald-400 sm:inline-flex ${
+                  className={`hidden min-h-[18px] items-center gap-1 text-[11px] font-semibold text-[var(--ru-color-success)]  sm:inline-flex ${
                     isWakeLockActive ? "visible" : "invisible"
                   }`}
                 >
@@ -581,7 +581,7 @@ export default function TournamentSessionPage({
                     aria-label="Выйти из ТВ-режима"
                     title="Вернуться к управлению турниром"
                     onClick={exitTvMode}
-                    className="inline-flex shrink-0 items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]     sm:px-4"
+                    className="inline-flex shrink-0 items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] sm:px-4"
                   >
                     Выйти из ТВ-режима
                   </button>
@@ -745,7 +745,7 @@ export default function TournamentSessionPage({
                   data-testid="timer-rebuy-status"
                   className={`rounded-xl border p-3 sm:p-4 ${
                     availability.canRebuy
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-300"
+                      ? "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-success)]   "
                       : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]  /60 "
                   }`}
                 >
@@ -765,9 +765,9 @@ export default function TournamentSessionPage({
                   data-testid="timer-addon-status"
                   className={`rounded-xl border p-3 sm:p-4 ${
                     availability.canPurchaseAddon
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-800 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-300"
+                      ? "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-success)]   "
                       : addonIsUpcoming
-                        ? "border-amber-200 bg-amber-50 text-amber-800 navy:border-amber-900 navy:bg-amber-950/30 navy:text-amber-300"
+                        ? "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)]   "
                         : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]  /60 "
                   }`}
                 >
@@ -806,10 +806,10 @@ export default function TournamentSessionPage({
                     : pauseTournament(session.id)
                 }
                 disabled={session.status !== "running"}
-                className={`min-h-11 min-w-0 flex-1 rounded-lg px-1 py-2.5 text-sm font-semibold uppercase tracking-wide text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[7rem] sm:flex-none sm:px-4 md:text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] ${
+                className={`min-h-11 min-w-0 flex-1 rounded-lg px-1 py-2.5 text-sm font-semibold uppercase tracking-wide text-[var(--ru-color-on-accent)] transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[7rem] sm:flex-none sm:px-4 md:text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] ${
                   session.timer.isPaused
-                    ? "bg-[var(--ru-color-success)] hover:brightness-95 navy:text-[#111827]"
-                    : "bg-[var(--ru-color-warning)] hover:brightness-95 navy:text-[#111827]"
+                    ? "bg-[var(--ru-color-success)] hover:brightness-95 "
+                    : "bg-[var(--ru-color-warning)] hover:brightness-95 "
                 }`}
               >
                 {session.timer.isPaused ? "Старт" : "Пауза"}
@@ -843,18 +843,18 @@ export default function TournamentSessionPage({
               }
             >
               <div className={isTvMode ? tvPanelClass : panelClass}>
-                <p className="text-[11px] text-[var(--ru-color-text-muted)] ">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)]">
                   Призовой фонд
                 </p>
-                <p className="mt-1 break-words text-xl font-black text-[var(--ru-color-text)] ">
+                <p className="mt-1 break-words text-xl font-black text-[var(--ru-color-text)]">
                   {formatNumber(exactPrizePool)}
                 </p>
               </div>
               <div className={isTvMode ? tvPanelClass : panelClass}>
-                <p className="text-[11px] text-[var(--ru-color-text-muted)] ">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)]">
                   Осталось игроков
                 </p>
-                <p className="mt-1 text-xl font-black text-[var(--ru-color-text)] ">
+                <p className="mt-1 text-xl font-black text-[var(--ru-color-text)]">
                   {activePlayers.length}/{session.participants.length}
                 </p>
               </div>
@@ -862,17 +862,17 @@ export default function TournamentSessionPage({
                 data-testid="tournament-average-stack"
                 className={isTvMode ? tvPanelClass : panelClass}
               >
-                <p className="text-[11px] text-[var(--ru-color-text-muted)] ">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)]">
                   Средний стек
                 </p>
-                <p className="mt-1 text-lg font-black text-[var(--ru-color-text)] ">
+                <p className="mt-1 text-lg font-black text-[var(--ru-color-text)]">
                   {averageStack === null
                     ? "—"
                     : `${formatNumber(averageStack)} фишек`}
                 </p>
                 <p
                   data-testid="tournament-average-stack-bb"
-                  className="mt-0.5 text-sm font-bold text-[var(--ru-color-text-muted)] "
+                  className="mt-0.5 text-sm font-bold text-[var(--ru-color-text-muted)]"
                 >
                   {averageStackInBigBlinds === null
                     ? "—"
@@ -892,28 +892,28 @@ export default function TournamentSessionPage({
                 </p>
               </div>
               <div className={isTvMode ? tvPanelClass : panelClass}>
-                <p className="text-[11px] text-[var(--ru-color-text-muted)] ">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)]">
                   Фишек в турнире
                 </p>
-                <p className="mt-1 text-xl font-black text-[var(--ru-color-text)] ">
+                <p className="mt-1 text-xl font-black text-[var(--ru-color-text)]">
                   {formatNumber(totalChips)}
                 </p>
               </div>
 
               <div
                 data-testid="tournament-stage-stat"
-                className={`${isTvMode ? tvPanelClass : panelClass} ${isBubble ? "border-rose-300 bg-rose-50 navy:border-rose-900 navy:bg-rose-950/30" : isInTheMoney ? "border-emerald-300 bg-emerald-50 navy:border-emerald-900 navy:bg-emerald-950/30" : ""}`}
+                className={`${isTvMode ? tvPanelClass : panelClass} ${isBubble ? "border-[var(--ru-color-danger)]/30 bg-[var(--ru-color-surface-muted)]  " : isInTheMoney ? "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-surface-muted)]  " : ""}`}
               >
-                <p className="text-[11px] text-[var(--ru-color-text-muted)] ">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)]">
                   Стадия турнира
                 </p>
-                <p className="mt-1 text-base font-black text-[var(--ru-color-text)] ">
+                <p className="mt-1 text-base font-black text-[var(--ru-color-text)]">
                   {tournamentStageLabel}
                 </p>
                 {isFinalTable && (
                   <span
                     data-testid="tournament-final-table-indicator"
-                    className="mt-1 inline-flex rounded-full bg-[#e94560]/10 px-2 py-0.5 text-[10px] font-bold text-[#e94560]"
+                    className="mt-1 inline-flex rounded-full bg-[var(--ru-color-accent)]/10 px-2 py-0.5 text-[10px] font-bold text-[var(--ru-color-accent)]"
                   >
                     Финальный стол · 9 игроков или меньше
                   </span>
@@ -925,11 +925,11 @@ export default function TournamentSessionPage({
               data-testid="tournament-payouts-panel"
               className={isTvMode ? tvPanelClass : panelClass}
             >
-              <h2 className="font-bold text-[var(--ru-color-text)] ">
+              <h2 className="font-bold text-[var(--ru-color-text)]">
                 Призовые места
               </h2>
               <div
-                className={`mt-2 divide-y divide-[var(--ru-color-border)] navy:divide-slate-800 ${isTvMode ? "grid grid-cols-2 gap-x-4" : ""}`}
+                className={`mt-2 divide-y divide-[var(--ru-color-border)]  ${isTvMode ? "grid grid-cols-2 gap-x-4" : ""}`}
               >
                 {session.settings.payouts.rows.map((row, index) => (
                   <div
@@ -953,7 +953,7 @@ export default function TournamentSessionPage({
 
             {availability.canRegisterLate && (
               <section className={panelClass}>
-                <h2 className="font-bold text-[var(--ru-color-text)] ">
+                <h2 className="font-bold text-[var(--ru-color-text)]">
                   Поздняя регистрация
                 </h2>
                 <form
@@ -973,7 +973,7 @@ export default function TournamentSessionPage({
                   <button
                     type="submit"
                     disabled={!latePlayerName.trim()}
-                    className="min-h-10 min-w-10 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--ru-color-accent-hover)] disabled:opacity-40 navy:text-[#111827]"
+                    className="min-h-10 min-w-10 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-semibold text-[var(--ru-color-on-accent)] transition-colors hover:bg-[var(--ru-color-accent-hover)] disabled:opacity-40"
                   >
                     +
                   </button>
@@ -990,16 +990,16 @@ export default function TournamentSessionPage({
               }
             >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-bold text-[var(--ru-color-text)] ">
+                <h2 className="font-bold text-[var(--ru-color-text)]">
                   Участники
                 </h2>
-                <span className="text-xs text-[var(--ru-color-text-muted)] ">
+                <span className="text-xs text-[var(--ru-color-text-muted)]">
                   {session.participants.length} зарегистрировано
                 </span>
               </div>
               <div
                 data-testid="tournament-participants-list"
-                className={`mt-2 min-w-0 divide-y divide-[var(--ru-color-border)] overflow-y-auto navy:divide-slate-800 ${isTvMode ? "min-h-0 flex-1" : "max-h-[42vh]"}`}
+                className={`mt-2 min-w-0 divide-y divide-[var(--ru-color-border)] overflow-y-auto  ${isTvMode ? "min-h-0 flex-1" : "max-h-[42vh]"}`}
               >
                 {sortedParticipants.map((player) => {
                   const rebuyCount = getParticipantRebuyCount(player);
@@ -1078,7 +1078,7 @@ export default function TournamentSessionPage({
                         <span
                           className={`rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 py-0.5 font-semibold ${isTvMode ? "text-[clamp(0.6rem,min(0.7vw,0.9vh),0.85rem)]" : "text-[10px]"} ${
                             isInPlay || isWinner
-                              ? "bg-emerald-100 text-emerald-800 navy:bg-emerald-950/50 navy:text-emerald-300"
+                              ? "bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-success)]  "
                               : "bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]  "
                           }`}
                         >
@@ -1169,7 +1169,7 @@ export default function TournamentSessionPage({
                                 />
                                 <button
                                   type="submit"
-                                  className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[var(--ru-color-accent-hover)] navy:text-[#111827]"
+                                  className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-[11px] font-semibold text-[var(--ru-color-on-accent)] transition-colors hover:bg-[var(--ru-color-accent-hover)]"
                                 >
                                   Сохранить стек
                                 </button>
@@ -1179,7 +1179,7 @@ export default function TournamentSessionPage({
                                     setEditingStackParticipantId(null);
                                     setStackDraft("");
                                   }}
-                                  className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text-muted)]  "
+                                  className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text-muted)]"
                                 >
                                   Отмена
                                 </button>
@@ -1196,7 +1196,7 @@ export default function TournamentSessionPage({
                                       : "",
                                   );
                                 }}
-                                className="min-h-9 rounded-lg border border-[var(--ru-color-border)] px-3 py-1.5 text-[11px] font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]  "
+                                className="min-h-9 rounded-lg border border-[var(--ru-color-border)] px-3 py-1.5 text-[11px] font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]"
                               >
                                 {typeof player.currentStack === "number"
                                   ? "Изменить стек"
@@ -1232,7 +1232,7 @@ export default function TournamentSessionPage({
                                   : "Ребай недоступен.",
                               )
                             }
-                            className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]  "
+                            className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]"
                           >
                             + Ребай
                           </button>
@@ -1247,7 +1247,7 @@ export default function TournamentSessionPage({
                                   : "Аддон недоступен.",
                               )
                             }
-                            className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]  "
+                            className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]"
                           >
                             + Аддон
                           </button>
@@ -1260,7 +1260,7 @@ export default function TournamentSessionPage({
                               onClick={() =>
                                 eliminateParticipant(session.id, player.id)
                               }
-                              className="min-h-10 rounded-lg border border-red-200 px-3 py-2 text-[11px] font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
+                              className="min-h-10 rounded-lg border border-[var(--ru-color-danger)]/30 px-3 py-2 text-[11px] font-bold text-[var(--ru-color-danger)] hover:bg-[var(--ru-color-surface-muted)]"
                             >
                               Выбыл
                             </button>
@@ -1272,7 +1272,7 @@ export default function TournamentSessionPage({
                               onClick={() =>
                                 reinstateParticipant(session.id, player.id)
                               }
-                              className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text-muted)]  "
+                              className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-text-muted)]"
                             >
                               Вернуть
                             </button>
@@ -1285,7 +1285,7 @@ export default function TournamentSessionPage({
             </section>
 
             {message && (
-              <output className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 navy:bg-emerald-950/30 navy:text-emerald-300">
+              <output className="rounded-xl bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs text-[var(--ru-color-success)]">
                 {message}
               </output>
             )}
@@ -1299,16 +1299,16 @@ export default function TournamentSessionPage({
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-black text-[var(--ru-color-text)] ">
+                <h2 className="text-lg font-black text-[var(--ru-color-text)]">
                   Итоги турнира
                 </h2>
-                <p className="mt-1 text-xs text-[var(--ru-color-text-muted)] ">
+                <p className="mt-1 text-xs text-[var(--ru-color-text-muted)]">
                   Призовой фонд: {formatNumber(exactPrizePool)}
                 </p>
                 {session.icmSettlement && (
                   <p
                     data-testid="tournament-icm-settlement-summary"
-                    className="mt-1 text-xs font-semibold text-emerald-700 navy:text-emerald-300"
+                    className="mt-1 text-xs font-semibold text-[var(--ru-color-success)]"
                   >
                     Сделка по ICM · распределено:{" "}
                     {formatNumber(session.icmSettlement.totalPayout)}
@@ -1329,19 +1329,19 @@ export default function TournamentSessionPage({
                       getTournamentResultsFilename(session.name),
                     );
                   }}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text)] transition hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]  "
+                  className="inline-flex min-h-10 items-center rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text)] transition hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]"
                 >
                   Скачать CSV
                 </button>
                 {winner && (
                   <div
                     data-testid="tournament-winner"
-                    className="rounded-xl bg-emerald-50 px-3 py-2 text-sm navy:bg-emerald-950/40"
+                    className="rounded-xl bg-[var(--ru-color-surface-muted)] px-3 py-2 text-sm"
                   >
-                    <span className="block text-[10px] font-bold uppercase tracking-wide text-emerald-700 navy:text-emerald-400">
+                    <span className="block text-[10px] font-bold uppercase tracking-wide text-[var(--ru-color-success)]">
                       Победитель
                     </span>
-                    <strong className="text-emerald-900 navy:text-emerald-200">
+                    <strong className="text-[var(--ru-color-success)]">
                       {winner.name}
                     </strong>
                   </div>
@@ -1349,7 +1349,7 @@ export default function TournamentSessionPage({
               </div>
             </div>
 
-            <div className="mt-4 divide-y divide-[var(--ru-color-border)] navy:divide-slate-800">
+            <div className="mt-4 divide-y divide-[var(--ru-color-border)]">
               {resultParticipants.map((player) => {
                 const investment = player.entries.reduce(
                   (total, entry) => total + entry.amount,
@@ -1370,7 +1370,7 @@ export default function TournamentSessionPage({
                     data-testid="tournament-result-row"
                     className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-2 py-3"
                   >
-                    <span className="text-xs font-bold text-[var(--ru-color-text-muted)] ">
+                    <span className="text-xs font-bold text-[var(--ru-color-text-muted)]">
                       {hasIcmPayout
                         ? "ICM"
                         : player.finishPlace === null
@@ -1378,24 +1378,24 @@ export default function TournamentSessionPage({
                           : `${player.finishPlace} место`}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[var(--ru-color-text)] ">
+                      <p className="truncate text-sm font-bold text-[var(--ru-color-text)]">
                         {player.name}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-[var(--ru-color-text-muted)] ">
+                      <p className="mt-0.5 text-[10px] text-[var(--ru-color-text-muted)]">
                         Внесено: {formatNumber(investment)} · Ребаи:{" "}
                         {rebuyCount} · Аддон: {hasAddon ? "да" : "нет"}
                       </p>
                       {player.finishPlace === null && !hasIcmPayout && (
-                        <p className="mt-0.5 text-[10px] font-semibold text-amber-700 navy:text-amber-300">
+                        <p className="mt-0.5 text-[10px] font-semibold text-[var(--ru-color-warning)]">
                           Место не определено
                         </p>
                       )}
                     </div>
                     <div className="text-right">
-                      <span className="block text-[10px] text-[var(--ru-color-text-muted)] ">
+                      <span className="block text-[10px] text-[var(--ru-color-text-muted)]">
                         Выигрыш
                       </span>
-                      <strong className="text-sm tabular-nums text-[var(--ru-color-text)] ">
+                      <strong className="text-sm tabular-nums text-[var(--ru-color-text)]">
                         {payout === null ? "—" : formatNumber(payout)}
                       </strong>
                     </div>
@@ -1405,7 +1405,7 @@ export default function TournamentSessionPage({
             </div>
 
             {hasUnassignedResults && (
-              <p className="mt-3 rounded-lg bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs text-[var(--ru-color-text-muted)]  ">
+              <p className="mt-3 rounded-lg bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs text-[var(--ru-color-text-muted)]">
                 Турнир завершён досрочно. Места оставшихся игроков не
                 определены, поэтому выплаты им не рассчитаны.
               </p>
