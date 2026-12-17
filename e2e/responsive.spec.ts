@@ -10,17 +10,34 @@ const routes = [
   { path: "/", ready: 'main a[href="/timer"]' },
   { path: "/tournaments", ready: "h1" },
   { path: "/tournaments/new", ready: "h1" },
+  { path: "/tournaments/session", ready: "text=Турнир не найден или был удалён." },
+  { path: "/tournaments/responsive-audit-missing", ready: "text=Турнир не найден или был удалён." },
   { path: "/timer", ready: '[data-testid="timer-level"]' },
+  { path: "/timer/constructor", ready: '[data-testid="timer-level"]' },
   { path: "/horse", ready: "h1" },
   { path: "/tools", ready: "h1" },
+  { path: "/calculator", ready: "h1" },
+  { path: "/color-up", ready: "h1" },
   { path: "/info", ready: "h1" },
   { path: "/contacts", ready: "h1" },
   { path: "/handbook", ready: "h1" },
+  { path: "/handbook/high-card", ready: "h1" },
+  { path: "/handbook/one-pair", ready: "h1" },
+  { path: "/handbook/two-pair", ready: "h1" },
+  { path: "/handbook/three-of-a-kind", ready: "h1" },
+  { path: "/handbook/straight", ready: "h1" },
+  { path: "/handbook/flush", ready: "h1" },
+  { path: "/handbook/full-house", ready: "h1" },
+  { path: "/handbook/four-of-a-kind", ready: "h1" },
+  { path: "/handbook/straight-flush", ready: "h1" },
+  { path: "/handbook/royal-flush", ready: "h1" },
   { path: "/backup", ready: "h1" },
   { path: "/guide", ready: "h1" },
   { path: "/rules", ready: "h1" },
   { path: "/rules/horse", ready: "h1" },
   { path: "/rules/holdem", ready: "h1" },
+  { path: "/rules/omaha", ready: "h1" },
+  { path: "/rules/stud", ready: "h1" },
 ] as const;
 
 async function expectNoHorizontalOverflow(page: Page, route: string) {
@@ -276,4 +293,85 @@ test.describe("Адаптивность интерфейса", () => {
       }
     });
   }
+
+  for (const viewport of viewports) {
+    test(`диалог подтверждения не выходит за границы экрана и сохраняет клавиатурный фокус на ${viewport.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await page.goto("/horse");
+      await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
+      await page.getByRole("button", { name: "Начать турнир" }).click();
+      await page.getByRole("button", { name: /Раздача завершена/ }).click();
+
+      const resetButton = page.getByRole("button", {
+        name: "Сбросить",
+        exact: true,
+      });
+      await resetButton.click();
+
+      const dialog = page.getByRole("alertdialog");
+      const panel = dialog.getByTestId("app-dialog-panel");
+      const cancelButton = dialog.getByRole("button", { name: "Отмена" });
+      const confirmButton = dialog.getByRole("button", {
+        name: "Сбросить турнир",
+      });
+
+      await expect(dialog).toBeVisible();
+      await expect(cancelButton).toBeFocused();
+      await expectInsideViewport(panel, viewport.width);
+      const panelDimensions = await panel.evaluate((element) => ({
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+      }));
+      expect(panelDimensions.scrollWidth).toBeLessThanOrEqual(
+        panelDimensions.clientWidth + 1,
+      );
+      await expectInsideViewport(cancelButton, viewport.width);
+      await expectInsideViewport(confirmButton, viewport.width);
+
+      await page.keyboard.press("Shift+Tab");
+      await expect(confirmButton).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(cancelButton).toBeFocused();
+      await page.keyboard.press("Escape");
+
+      await expect(dialog).toHaveCount(0);
+      await expect(resetButton).toBeFocused();
+    });
+  }
+
+  test("общая кнопка имеет заметные hover- и focus-состояния", async ({
+    page,
+  }) => {
+    await page.goto("/backup");
+
+    const button = page.getByRole("button", {
+      name: "Скачать резервную копию",
+    });
+    const idleBackground = await button.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+
+    await button.hover();
+    await expect
+      .poll(() =>
+        button.evaluate((element) => getComputedStyle(element).backgroundColor),
+      )
+      .not.toBe(idleBackground);
+
+    await button.focus();
+    const focusStyle = await button.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth),
+      };
+    });
+    expect(focusStyle.outlineStyle).not.toBe("none");
+    expect(focusStyle.outlineWidth).toBeGreaterThanOrEqual(2);
+  });
 });
