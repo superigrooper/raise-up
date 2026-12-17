@@ -567,6 +567,36 @@ test.describe("Базовая дизайн-система", () => {
           themeTokens.text,
         );
 
+        const legacyClasses = await rulesPage
+          .locator("[class]")
+          .evaluateAll((elements) =>
+            elements
+              .flatMap((element) =>
+                (element.getAttribute("class") ?? "").split(/\\s+/),
+              )
+              .filter((className) =>
+                /(?:^|:)(?:bg|text|border|divide)-(?:white|gray|slate|red|amber|emerald|cyan)-|(?:^|:)navy:|#e94560/i.test(
+                  className,
+                ),
+              ),
+          );
+        expect(legacyClasses).toEqual([]);
+
+        const warningPanel = rulesPage
+          .locator('.rules-article [class*="--ru-color-warning"]')
+          .first();
+        await expect(warningPanel).toBeVisible();
+
+        for (const width of [320, 768, 1280]) {
+          await page.setViewportSize({ width, height: 1000 });
+          const overflow = await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth >
+              document.documentElement.clientWidth,
+          );
+          expect(overflow).toBe(false);
+        }
+
         const backLink = page.getByRole("link", { name: "К списку" });
         await expect(backLink).toBeVisible();
         await backLink.hover();
