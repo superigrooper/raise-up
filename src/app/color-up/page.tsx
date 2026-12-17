@@ -230,7 +230,7 @@ export default function ColorUpPage() {
             <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--ru-color-text)] sm:text-[28px]">
               Убрать мелкие фишки
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500 navy:text-slate-400">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ru-color-text-muted)]">
               Рассчитайте обмен всех номиналов ниже выбранного на фишки
               следующего номинала. Остатки для chip race будут показаны
               отдельно.
@@ -453,7 +453,7 @@ export default function ColorUpPage() {
 
           {calculation.error ? (
             <p
-              className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 navy:border-amber-900/60 navy:bg-amber-950/30 navy:text-amber-200"
+              className="rounded-lg border border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-surface-muted)] px-4 py-3 text-sm text-[var(--ru-color-text-muted)]"
               role="alert"
               data-testid="color-up-error"
             >

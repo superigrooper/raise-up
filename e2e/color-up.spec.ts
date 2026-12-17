@@ -65,6 +65,88 @@ test.describe("Color-up", () => {
     );
   });
 
+  test("uses shared theme tokens and stays within the viewport", async ({
+    page,
+  }) => {
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/color-up");
+
+      const title = page.getByRole("heading", {
+        name: "Убрать мелкие фишки",
+      });
+      const firstPanel = page
+        .getByTestId("app-content-container")
+        .locator(":scope > section")
+        .first();
+      const firstChipCount = page.getByRole("spinbutton", {
+        name: "Количество фишек 5 у игрока 1",
+        exact: true,
+      });
+      const decreaseButton = page.getByRole("button", {
+        name: "Уменьшить значение поля Количество фишек 5 у игрока 1",
+      });
+
+      await page.getByRole("button", { name: "Темно: темная тема" }).click();
+      await expect(title).toHaveCSS("color", "rgb(243, 244, 246)");
+      await expect(firstPanel).toHaveCSS(
+        "background-color",
+        "rgb(31, 41, 55)",
+      );
+      await expect(firstChipCount).toHaveCSS(
+        "background-color",
+        "rgb(31, 41, 55)",
+      );
+      await expect(firstChipCount).toHaveCSS("color", "rgb(243, 244, 246)");
+
+      await firstChipCount.fill("2");
+      await firstChipCount.press("Tab");
+      await expect(decreaseButton).toBeEnabled();
+      await expect(decreaseButton).toHaveCSS(
+        "background-color",
+        "rgb(39, 52, 73)",
+      );
+      await decreaseButton.hover();
+      await expect(decreaseButton).toHaveCSS(
+        "background-color",
+        "rgb(31, 41, 55)",
+      );
+
+      const darkDimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: Math.max(
+          document.documentElement.scrollWidth,
+          document.body.scrollWidth,
+        ),
+      }));
+      expect(darkDimensions.document).toBeLessThanOrEqual(
+        darkDimensions.viewport + 1,
+      );
+
+      await page.getByRole("button", { name: "Светло: светлая тема" }).click();
+      await expect(title).toHaveCSS("color", "rgb(23, 33, 47)");
+      await expect(firstPanel).toHaveCSS(
+        "background-color",
+        "rgb(255, 255, 255)",
+      );
+      await expect(firstChipCount).toHaveCSS(
+        "background-color",
+        "rgb(255, 255, 255)",
+      );
+
+      const lightDimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: Math.max(
+          document.documentElement.scrollWidth,
+          document.body.scrollWidth,
+        ),
+      }));
+      expect(lightDimensions.document).toBeLessThanOrEqual(
+        lightDimensions.viewport + 1,
+      );
+    }
+  });
+
   test("supports changing the denomination to remove", async ({ page }) => {
     await page.goto("/color-up");
     const targetSelect = page.getByLabel("Самый маленький остающийся номинал");
@@ -74,7 +156,9 @@ test.describe("Color-up", () => {
     const removedDenomination = page.getByRole("columnheader", {
       name: "100",
     });
-    await expect(removedDenomination).toHaveClass(/text-gray-900/);
+    await expect(removedDenomination).toHaveClass(
+      /text-\[var\(--ru-color-text\)\]/,
+    );
     await expect(removedDenomination).toHaveClass(/underline/);
     await expect(removedDenomination).toHaveClass(/decoration-dotted/);
   });
