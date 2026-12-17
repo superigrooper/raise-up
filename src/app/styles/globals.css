@@ -1254,12 +1254,6 @@ html.light #main-content > div {
   margin-bottom: 28px;
 }
 
-.rules-page .rules-article h2,
-.rules-page .rules-article h3,
-.rules-page .rules-article h4 {
-  color: var(--ru-color-text);
-}
-
 .rules-page .rules-article p,
 .rules-page .rules-article li {
   line-height: 1.7;
