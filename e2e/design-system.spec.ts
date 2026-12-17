@@ -655,11 +655,14 @@ test.describe("Базовая дизайн-система", () => {
       const legacyClasses = await page.locator("[class]").evaluateAll(
         (elements) =>
           elements
-            .flatMap((element) => (element.getAttribute("class") ?? "").split(/\\s+/))
+            .flatMap((element) =>
+              (element.getAttribute("class") ?? "").split(/\s+/),
+            )
             .filter((className) =>
               /(?:^|:)(?:bg|border|text)-(?:red|rose|pink|violet|indigo|cyan)-|#e94560/i.test(
                 className,
               ),
+            ),
       );
       expect(legacyClasses).toEqual([]);
 
@@ -748,11 +751,14 @@ test.describe("Базовая дизайн-система", () => {
       const legacyClasses = await page.locator("[class]").evaluateAll(
         (elements) =>
           elements
-            .flatMap((element) => (element.getAttribute("class") ?? "").split(/\\s+/))
+            .flatMap((element) =>
+              (element.getAttribute("class") ?? "").split(/\s+/),
+            )
             .filter((className) =>
               /(?:^|:)(?:bg|border|text)-(?:red|rose|pink|violet|indigo|cyan|emerald)-|#e94560/i.test(
                 className,
               ),
+            ),
       );
       expect(legacyClasses).toEqual([]);
 
