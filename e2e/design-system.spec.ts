@@ -246,7 +246,9 @@ test.describe("Базовая дизайн-система", () => {
 
     const intro = page.getByTestId("page-intro");
     await expect(intro).toBeVisible();
-    await expect(intro.getByRole("heading", { name: "Правила покера" })).toBeVisible();
+    await expect(
+      intro.getByRole("heading", { name: "Правила покера" }),
+    ).toBeVisible();
 
     const cards = page.getByTestId("section-navigation-card");
     await expect(cards).toHaveCount(4);
