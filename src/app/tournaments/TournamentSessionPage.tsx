@@ -710,7 +710,7 @@ export default function TournamentSessionPage({
               }`}
             >
               <div
-                className={`flex gap-3 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-3  /40 ${
+                className={`flex gap-3 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-3 ${
                   isTvMode
                     ? "flex-col items-center justify-center py-4 text-center sm:py-5"
                     : "items-center justify-between"
@@ -746,7 +746,7 @@ export default function TournamentSessionPage({
                   className={`rounded-xl border p-3 sm:p-4 ${
                     availability.canRebuy
                       ? "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-success)]   "
-                      : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]  /60 "
+                      : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)] "
                   }`}
                 >
                   <p
@@ -768,7 +768,7 @@ export default function TournamentSessionPage({
                       ? "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-success)]   "
                       : addonIsUpcoming
                         ? "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)]   "
-                        : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]  /60 "
+                        : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)] "
                   }`}
                 >
                   <p
