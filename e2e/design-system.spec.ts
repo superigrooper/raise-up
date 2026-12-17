@@ -510,7 +510,12 @@ test.describe("Базовая дизайн-система", () => {
       await expect(confirmButton).toBeVisible();
 
       const colors = await page.evaluate(() => {
-        const root = getComputedStyle(document.documentElement);
+        const horsePage = document.querySelector(".horse-page");
+        if (!horsePage) {
+          throw new Error("H.O.R.S.E. theme root is missing");
+        }
+
+        const horseTheme = getComputedStyle(horsePage);
         const resolveColor = (value: string) => {
           const probe = document.createElement("span");
           probe.style.color = value.trim();
@@ -521,8 +526,10 @@ test.describe("Базовая дизайн-система", () => {
         };
 
         return {
-          accent: resolveColor(root.getPropertyValue("--ru-color-accent")),
-          onAccent: resolveColor(root.getPropertyValue("--ru-color-on-accent")),
+          accent: resolveColor(horseTheme.getPropertyValue("--ru-color-accent")),
+          onAccent: resolveColor(
+            horseTheme.getPropertyValue("--ru-color-on-accent"),
+          ),
         };
       });
 
