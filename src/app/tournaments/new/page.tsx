@@ -908,7 +908,7 @@ export default function NewTournamentPage() {
                     <article
                       key={list.id}
                       data-testid="saved-player-list-card"
-                      className="min-w-0 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)]/70 p-3 /60"
+                      className="min-w-0 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)]/70 p-3"
                     >
                       <div className="min-w-0">
                         <h4 className="truncate text-sm font-bold text-[var(--ru-color-text)]">
