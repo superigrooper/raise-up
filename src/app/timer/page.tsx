@@ -98,24 +98,24 @@ export default function Home() {
     <div
       data-testid="timer-page"
       ref={timerPageRef}
-      className={`${isTvMode ? "h-dvh w-full min-h-0 min-w-0 overflow-hidden p-2 md:p-3 items-stretch" : isTheaterMode ? "h-dvh w-full min-h-0 min-w-0 overflow-y-auto p-2 md:p-4 items-stretch" : "min-h-screen w-full px-4 py-5 md:px-8 md:py-7 items-center"}
+      className={`${isTvMode ? "h-dvh w-full min-h-0 min-w-0 overflow-hidden p-2 md:p-3 items-stretch" : isTheaterMode ? "h-dvh w-full min-h-0 min-w-0 overflow-y-auto p-2 md:p-4 items-stretch" : "min-h-screen w-full items-center bg-[var(--ru-color-app-bg)] px-3 py-5 text-[var(--ru-color-text)] sm:px-5 md:px-8 md:py-7"}
       flex
-      flex-col transition-colors duration-200 ${getThemeClass(theme)}`}
+      flex-col transition-colors duration-200 bg-[var(--ru-color-app-bg)] text-[var(--ru-color-text)] ${getThemeClass(theme)}`}
     >
       {isTheaterMode && (
-        <div className="mb-2 flex w-full min-w-0 max-w-none items-center justify-between gap-3 border-b border-gray-200 pb-2 navy:border-slate-850">
+        <div className="mb-2 flex w-full min-w-0 max-w-none items-center justify-between gap-3 border-b border-[var(--ru-color-border)] pb-2">
           <Link
             href="/"
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-bold text-gray-600 hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:text-slate-300"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)]"
           >
-            ⌂ На главную
+            На главную
           </Link>
           <div className="flex items-center gap-3">
             <ThemeSelector />
             <button
               type="button"
               onClick={exitTheaterMode}
-              className="rounded-lg border border-[#e94560] px-4 py-1.5 text-xs font-bold text-[#e94560] transition-all hover:bg-[#e94560] hover:text-white"
+              className="inline-flex min-h-9 items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)]"
             >
               ↩ Выйти из полноэкранного режима
             </button>
@@ -134,7 +134,7 @@ export default function Home() {
         <h1 className="sr-only">Быстрая игра</h1>
         {!isTheaterMode && !isTvMode && (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <button
                 ref={presetsButtonRef}
                 type="button"
@@ -144,7 +144,7 @@ export default function Home() {
                   )
                 }
                 aria-pressed={activePanel === "presets"}
-                className={`rounded-xl border px-4 py-3 text-sm font-bold transition-all ${activePanel === "presets" ? "border-[#e94560] bg-[#e94560] text-white shadow-md" : "border-gray-200 bg-white text-gray-700 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-800 navy:bg-[#121224] navy:text-slate-200"}`}
+                className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${activePanel === "presets" ? "border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)]" : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)]"}`}
               >
                 Пресеты
               </button>
@@ -157,7 +157,7 @@ export default function Home() {
                   )
                 }
                 aria-pressed={activePanel === "settings"}
-                className={`rounded-xl border px-4 py-3 text-sm font-bold transition-all ${activePanel === "settings" ? "border-violet-500 bg-violet-500 text-white shadow-md" : "border-gray-200 bg-white text-gray-700 hover:border-violet-500 hover:text-violet-600 navy:border-slate-800 navy:bg-[#121224] navy:text-slate-200"}`}
+                className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${activePanel === "settings" ? "border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)]" : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)]"}`}
               >
                 Настройки
               </button>

@@ -249,9 +249,9 @@ export function TimerDisplay({
     return (
       <div
         className="
-        w-full p-6 text-center text-gray-400
-        bg-white navy:bg-[#121224]
-        rounded-xl border border-gray-800"
+        w-full p-6 text-center text-[var(--ru-color-text-subtle)]
+        bg-[var(--ru-color-surface)] 
+        rounded-xl border border-[var(--ru-color-border)]"
       >
         Генерация сетки...
       </div>
@@ -266,16 +266,16 @@ export function TimerDisplay({
     return (
       <section
         data-testid="timer-tv-card"
-        className="flex h-full min-h-0 w-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 shadow-xl navy:border-slate-800 navy:bg-[#121224] sm:gap-5 sm:p-6 lg:p-8"
+        className="flex h-full min-h-0 w-full flex-col justify-between gap-4 overflow-hidden rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 sm:gap-5 sm:p-6 lg:p-8"
       >
         <header className="flex shrink-0 items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500 sm:text-sm lg:text-base">
+            <div className="text-xs font-semibold tracking-wide text-[var(--ru-color-text-muted)]  sm:text-sm lg:text-base">
               {structureName}
             </div>
             <div
               data-testid="timer-level"
-              className="mt-1 text-sm font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 sm:text-lg lg:text-xl"
+              className="mt-1 text-sm font-bold uppercase tracking-[0.16em] text-[var(--ru-color-text-muted)]  sm:text-lg lg:text-xl"
             >
               {currentData.isBreak
                 ? "СЕЙЧАС ПЕРЕРЫВ"
@@ -288,7 +288,7 @@ export function TimerDisplay({
               data-testid="timer-tv-wake-lock-indicator"
               aria-label="Блокировка засыпания экрана активна"
               aria-hidden={!isWakeLockActive}
-              className={`hidden min-w-[156px] items-center justify-end gap-1 text-xs font-semibold text-emerald-700 navy:text-emerald-400 lg:text-sm sm:inline-flex ${
+              className={`hidden min-w-[156px] items-center justify-end gap-1 text-xs font-semibold text-[var(--ru-color-success)]  lg:text-sm sm:inline-flex ${
                 isWakeLockActive ? "visible" : "invisible"
               }`}
             >
@@ -297,7 +297,7 @@ export function TimerDisplay({
             <button
               type="button"
               onClick={onExitTvMode}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300 sm:px-4 sm:text-sm"
+              className="rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]   sm:px-4 sm:text-sm"
             >
               Выйти из ТВ-режима
             </button>
@@ -306,12 +306,12 @@ export function TimerDisplay({
 
         <div className="grid min-h-0 flex-1 grid-cols-1 items-center gap-3 py-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)_minmax(0,1fr)] sm:gap-5 lg:gap-8">
           <div className="flex min-w-0 flex-col items-center justify-center">
-            <span className="text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)] font-bold tracking-[0.16em] text-gray-500 navy:text-slate-400">
+            <span className="text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)] font-bold tracking-[0.16em] text-[var(--ru-color-text-muted)] ">
               МАЛЫЙ БЛАЙНД
             </span>
             <span
               data-testid="timer-tv-small-blind"
-              className="mt-1 text-[clamp(3rem,min(7.5vw,18vh),18rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
+              className="mt-1 text-[clamp(3rem,min(7.5vw,18vh),18rem)] font-black leading-none tracking-tight text-[var(--ru-color-text)] "
             >
               {currentData.isBreak ? "—" : currentData.sb}
             </span>
@@ -320,11 +320,11 @@ export function TimerDisplay({
           <div className="flex min-w-0 flex-col items-center justify-center text-center">
             <div
               data-testid="timer-tv-clock"
-              className="select-none whitespace-nowrap font-mono text-[clamp(5rem,min(13.1vw,24vh),36rem)] font-black leading-none tracking-[-0.06em] text-[#e94560] drop-shadow-[0_0_35px_rgba(233,69,96,0.35)]"
+              className="select-none whitespace-nowrap font-mono text-[clamp(5rem,min(13.1vw,24vh),36rem)] font-black leading-none tracking-[-0.06em] text-[var(--ru-color-accent)]"
             >
               {formatTime(secondsLeft)}
             </div>
-            <div className="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-gray-500 navy:text-slate-400 sm:text-sm lg:text-base">
+            <div className="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-[var(--ru-color-text-muted)]  sm:text-sm lg:text-base">
               {currentData.isBreak
                 ? `ПЕРЕРЫВ · ${currentData.duration} МИН`
                 : typeof currentData.ante === "number" && currentData.ante > 0
@@ -336,12 +336,12 @@ export function TimerDisplay({
           </div>
 
           <div className="flex min-w-0 flex-col items-center justify-center">
-            <span className="text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)] font-bold tracking-[0.16em] text-gray-500 navy:text-slate-400">
+            <span className="text-[clamp(0.75rem,min(1.4vw,2.1vh),1.75rem)] font-bold tracking-[0.16em] text-[var(--ru-color-text-muted)] ">
               БОЛЬШОЙ БЛАЙНД
             </span>
             <span
               data-testid="timer-tv-big-blind"
-              className="mt-1 text-[clamp(3rem,min(7.5vw,18vh),18rem)] font-black leading-none tracking-tight text-gray-900 navy:text-slate-100"
+              className="mt-1 text-[clamp(3rem,min(7.5vw,18vh),18rem)] font-black leading-none tracking-tight text-[var(--ru-color-text)] "
             >
               {currentData.isBreak ? "—" : currentData.bb}
             </span>
@@ -351,12 +351,12 @@ export function TimerDisplay({
         <footer className="flex shrink-0 flex-col items-center gap-4 sm:gap-5">
           <div
             data-testid="timer-tv-next"
-            className="flex w-full max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-gray-200 pt-3 text-center navy:border-slate-800 sm:pt-4"
+            className="flex w-full max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-[var(--ru-color-border)] pt-3 text-center  sm:pt-4"
           >
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 navy:text-slate-400 sm:text-sm lg:text-base">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ru-color-text-muted)]  sm:text-sm lg:text-base">
               Следующий уровень
             </span>
-            <span className="text-xl font-extrabold text-gray-900 navy:text-slate-100 sm:text-2xl lg:text-4xl">
+            <span className="text-xl font-extrabold text-[var(--ru-color-text)]  sm:text-2xl lg:text-4xl">
               {immediateNextData?.isBreak
                 ? "ПЕРЕРЫВ"
                 : immediateNextData
@@ -374,17 +374,17 @@ export function TimerDisplay({
               aria-label="Предыдущий уровень"
               disabled={currentIndex === 0}
               onClick={previousLevel}
-              className="min-w-0 rounded-xl bg-gray-200 px-2 py-3 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-[#521929] navy:text-slate-200 navy:hover:bg-[#6e2137] sm:py-4 sm:text-base lg:text-lg"
+              className="min-w-0 rounded-xl bg-[var(--ru-color-surface-muted)] px-2 py-3 text-sm font-bold text-[var(--ru-color-text)] transition-colors hover:bg-[var(--ru-color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-40    sm:py-4 sm:text-base lg:text-lg"
             >
               Пред. уровень
             </button>
             <button
               type="button"
               onClick={() => setIsPaused(!isPaused)}
-              className={`min-w-0 rounded-xl px-2 py-3 text-base font-bold text-white transition-colors sm:py-4 sm:text-lg lg:text-xl ${
+              className={`min-w-0 rounded-lg border px-2 py-3 text-base font-semibold transition-colors sm:py-4 sm:text-lg lg:text-xl ${
                 isPaused
-                  ? "bg-emerald-600 hover:bg-emerald-500"
-                  : "bg-amber-600 hover:bg-amber-500"
+                  ? "border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)] hover:bg-[var(--ru-color-accent-hover)]"
+                  : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)]"
               }`}
             >
               {isPaused ? "Старт" : "Пауза"}
@@ -393,7 +393,7 @@ export function TimerDisplay({
               type="button"
               aria-label="Следующий уровень"
               onClick={() => nextLevel(false)}
-              className="min-w-0 rounded-xl bg-gray-200 px-2 py-3 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-300 navy:bg-[#521929] navy:text-slate-200 navy:hover:bg-[#6e2137] sm:py-4 sm:text-base lg:text-lg"
+              className="min-w-0 rounded-xl bg-[var(--ru-color-surface-muted)] px-2 py-3 text-sm font-bold text-[var(--ru-color-text)] transition-colors hover:bg-[var(--ru-color-surface-muted)]    sm:py-4 sm:text-base lg:text-lg"
             >
               След. уровень
             </button>
@@ -407,14 +407,11 @@ export function TimerDisplay({
     <div
       data-testid="timer-card"
       className={`
-      w-full min-w-0 p-6 rounded-xl flex flex-col items-center shadow-lg border
-      transition-all duration-300
-      bg-white bg-[#161625] navy:bg-[#121224]
-      border-gray-200 navy:border-slate-800
+      w-full min-w-0 rounded-xl flex flex-col items-center gap-1 border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 shadow-sm transition-colors sm:p-6
       ${theater ? "min-h-0 flex-1 justify-between py-4 px-4 sm:px-6" : "py-6"}`}
     >
       <div className="mb-3 flex flex-col items-center gap-1">
-        <div className="text-xs font-semibold tracking-wide text-gray-500 navy:text-slate-500">
+        <div className="text-xs font-semibold tracking-wide text-[var(--ru-color-text-muted)] ">
           {structureName}
         </div>
         <a
@@ -422,7 +419,7 @@ export function TimerDisplay({
           target="_blank"
           rel="noopener noreferrer"
           title="Открыть справочник игрока в новой вкладке"
-          className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-600 transition-colors hover:border-indigo-500 hover:text-indigo-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-indigo-300"
+          className="inline-flex items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-indigo-500 hover:text-indigo-600    "
         >
           Открыть справочник в новой вкладке ↗
         </a>
@@ -435,7 +432,7 @@ export function TimerDisplay({
               type="button"
               aria-label="Режим для телевизора"
               title="Открыть отдельный режим для телевизора"
-              className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-violet-300"
+              className="inline-flex items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]    "
               onClick={onToggleTv}
             >
               ТВ-режим
@@ -444,7 +441,7 @@ export function TimerDisplay({
               type="button"
               aria-label="Перейти в полноэкранный режим"
               title="Открыть обычный полноэкранный режим"
-              className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-violet-300"
+              className="inline-flex items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]    "
               onClick={onToggleTheater}
             >
               ⛶ Полный экран
@@ -455,7 +452,7 @@ export function TimerDisplay({
           data-testid="timer-wake-lock-indicator"
           aria-label="Блокировка засыпания экрана активна"
           aria-hidden={!isWakeLockActive}
-          className={`inline-flex min-h-[18px] items-center gap-1 text-[11px] font-semibold text-emerald-700 navy:text-emerald-400 ${
+          className={`inline-flex min-h-[18px] items-center gap-1 text-[11px] font-semibold text-[var(--ru-color-success)]  ${
             isWakeLockActive ? "visible" : "invisible"
           }`}
         >
@@ -467,7 +464,7 @@ export function TimerDisplay({
         data-testid="timer-level"
         className={`
         font-bold tracking-widest uppercase
-        text-gray-400 navy:text-slate-500
+        text-[var(--ru-color-text-subtle)] 
         ${theater ? "text-lg tracking-[0.2em]" : "text-sm"}`}
       >
         {currentData.isBreak
@@ -478,7 +475,7 @@ export function TimerDisplay({
       <div
         className={`
         font-extrabold my-4 tracking-tight leading-none text-center
-        text-gray-900 navy:text-slate-100
+        text-[var(--ru-color-text)] 
         ${theater ? "text-5xl sm:text-6xl lg:text-7xl my-3" : "text-4xl md:text-5xl"}`}
       >
         {currentData.isBreak
@@ -494,7 +491,7 @@ export function TimerDisplay({
         ${theater ? "text-lg sm:text-xl mb-3" : "text-base mb-6"}
         `}
       >
-        <span className="text-yellow-600 navy:text-amber-500">
+        <span className="text-[var(--ru-color-warning)] ">
           {currentData.isBreak
             ? `Длительность: ${currentData.duration} мин`
             : typeof currentData.ante === "number" && currentData.ante > 0
@@ -509,8 +506,7 @@ export function TimerDisplay({
       <div
         data-testid="timer-clock"
         className={`
-        font-mono text-[#e94560] font-black select-none leading-none
-        drop-shadow-[0_0_35px_rgba(233,69,96,0.4)]
+        font-mono text-[var(--ru-color-accent)] font-black select-none leading-none
         transition-all
         ${theater ? "text-7xl sm:text-8xl lg:text-[10rem] mb-5" : "text-7xl md:text-8xl mb-6"}`}
       >
@@ -528,13 +524,12 @@ export function TimerDisplay({
           aria-description="Возвращает к предыдущей строке структуры, включая перерыв"
           disabled={currentIndex === 0}
           className={`
-            flex-1 min-w-0 whitespace-nowrap px-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
-            text-xs md:text-sm uppercase tracking-wider shadow-md
-            disabled:cursor-not-allowed disabled:opacity-40
+            min-w-0 flex-1 whitespace-nowrap rounded-lg border px-2 ${theater ? "py-3" : "py-4"} font-semibold transition-colors
+            text-xs md:text-sm disabled:cursor-not-allowed disabled:opacity-40
             ${
               currentIndex === 0
-                ? "bg-gray-100 text-gray-400 navy:bg-[#0b0b14] navy:text-slate-600"
-                : "bg-gray-300 navy:bg-[#521929] text-gray-800 navy:text-slate-200 hover:bg-gray-400 navy:hover:bg-[#6e2137] cursor-pointer"
+                ? "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-subtle)]"
+                : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)]"
             }`}
           onClick={previousLevel}
         >
@@ -544,12 +539,12 @@ export function TimerDisplay({
         <button
           type="button"
           className={`
-            flex-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
-            text-sm md:text-base uppercase tracking-wider cursor-pointer shadow-md
+            min-w-0 flex-1 rounded-lg border px-3 ${theater ? "py-3" : "py-4"} font-semibold transition-colors
+            text-sm md:text-base
             ${
               isPaused
-                ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-                : "bg-amber-600 hover:bg-amber-500 text-white"
+                ? "border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)] hover:bg-[var(--ru-color-accent-hover)]"
+                : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)]"
             }`}
           onClick={() => setIsPaused(!isPaused)}
         >
@@ -560,11 +555,8 @@ export function TimerDisplay({
           type="button"
           aria-description="Переходит к следующему уровню ставок"
           className={`
-            flex-1 ${theater ? "py-3" : "py-4"} font-bold rounded-xl transition-colors
-            text-xs md:text-sm uppercase tracking-wider cursor-pointer shadow-md
-            bg-gray-300 navy:bg-[#521929]
-            text-gray-800 navy:text-slate-200
-            hover:bg-gray-400 navy:hover:bg-[#6e2137]`}
+            min-w-0 flex-1 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 ${theater ? "py-3" : "py-4"} font-semibold transition-colors
+            text-xs md:text-sm text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)]`}
           onClick={() => nextLevel(false)}
         >
           След. Ур.
@@ -575,23 +567,23 @@ export function TimerDisplay({
       <div
         className={`
         w-full border-t pt-5 space-y-3 transition-all max-w-xl
-        border-gray-200 navy:border-slate-900/60
-        text-gray-500 navy:text-slate-400
+        border-[var(--ru-color-border)] 
+        text-[var(--ru-color-text-muted)] 
         ${theater ? "mt-4 text-base" : "mt-8 text-sm"}`}
       >
         <div
           className={`
           flex justify-between items-center rounded-xl border
           ${theater ? "p-2" : "p-3"}
-          bg-gray-50 navy:bg-[#0b0b14]/40
-          border-gray-100 navy:border-slate-900/30`}
+          bg-[var(--ru-color-surface-muted)] 
+          border-[var(--ru-color-border)] `}
         >
           <span className="font-medium tracking-wide">Следующий уровень:</span>
           <span
             className={`
             font-extrabold transition-all
-            text-gray-900 navy:text-slate-200
-            ${theater ? "text-2xl sm:text-3xl tracking-tight text-[#e94560]" : "text-xl"}`}
+            text-[var(--ru-color-text)] 
+            ${theater ? "text-2xl sm:text-3xl tracking-tight text-[var(--ru-color-accent)]" : "text-xl"}`}
           >
             {immediateNextData?.isBreak
               ? "ПЕРЕРЫВ"

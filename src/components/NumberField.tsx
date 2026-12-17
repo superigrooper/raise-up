@@ -2,11 +2,9 @@ import type { NumberFieldProps } from "@/types/poker";
 import ValidatedNumberInput from "./ValidatedNumberInput";
 
 const INPUT_CLASS = `
-  w-24 text-center py-1.5 px-3 rounded-md border outline-none
-  bg-gray-50 navy:bg-[#0b0b14]
-  border-gray-300 navy:border-slate-800
-  text-gray-900 navy:text-slate-100
-  focus:border-[#e94560] transition-colors
+  w-24 rounded-lg border bg-[var(--ru-color-surface-muted)] px-3 py-2 text-center
+  text-[var(--ru-color-text)] outline-none transition-colors
+  border-[var(--ru-color-border)] focus:border-[var(--ru-color-accent)]
 `;
 
 export default function NumberField({
@@ -21,13 +19,10 @@ export default function NumberField({
   onChange,
 }: NumberFieldProps) {
   return (
-    <div className="flex justify-between items-center">
+    <div className="flex min-w-0 items-center justify-between gap-3">
       <label
         htmlFor={id}
-        className="
-        text-sm
-        text-gray-600
-        navy:text-slate-400"
+        className="min-w-0 text-sm font-medium text-[var(--ru-color-text-muted)]"
       >
         {label}
       </label>

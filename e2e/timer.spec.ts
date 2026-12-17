@@ -11,6 +11,53 @@ test.describe("Классический таймер", () => {
     await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
   });
 
+  test(
+    "использует общие цвета темы и не создаёт горизонтальную прокрутку",
+    async ({ page }) => {
+      const timerCard = page.getByTestId("timer-card");
+      const themeSelector = page.getByRole("group", { name: "Выбор темы" });
+
+      for (const theme of [
+        { name: "Темно: темная тема", className: "navy" },
+        { name: "Светло: светлая тема", className: "light" },
+      ]) {
+        await themeSelector.getByRole("button", { name: theme.name }).click();
+        await expect(page.locator("html")).toHaveClass(
+          new RegExp(theme.className),
+        );
+        await expect(timerCard).toHaveClass(
+          /bg-\[var\(--ru-color-surface\)\]/,
+        );
+        await expect(timerCard).toHaveClass(
+          /border-\[var\(--ru-color-border\)\]/,
+        );
+
+        for (const width of [320, 768, 1280]) {
+          await page.setViewportSize({ width, height: 900 });
+          const scrollWidth = await page.evaluate(
+            () => document.documentElement.scrollWidth,
+          );
+          expect(scrollWidth).toBeLessThanOrEqual(width);
+        }
+      }
+
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.getByRole("button", { name: "Настройки" }).click();
+      const settingsPanel = page.getByTestId("timer-config-panel");
+      await expect(settingsPanel).toBeVisible();
+      await expect(settingsPanel.getByLabel("Стартовый ББ:")).toBeVisible();
+      await expect(
+        settingsPanel.getByRole("button", { name: /Применить настройки/ }),
+      ).toBeVisible();
+
+      await page.setViewportSize({ width: 320, height: 900 });
+      const narrowScrollWidth = await page.evaluate(
+        () => document.documentElement.scrollWidth,
+      );
+      expect(narrowScrollWidth).toBeLessThanOrEqual(320);
+    },
+  );
+
   test("запускается, отсчитывает время и ставится на паузу", async ({
     page,
   }) => {

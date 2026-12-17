@@ -141,15 +141,15 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
 
   const panelHeader = (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-100">
+      <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--ru-color-text)] ">
         {mode === "presets" ? "Выбор пресета" : "Настройки турнира"}
       </h3>
       <button
         type="button"
         onClick={onClose}
-        className="cursor-pointer rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700"
+        className="cursor-pointer rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] "
       >
-        ← К таймеру
+        К таймеру
       </button>
     </div>
   );
@@ -162,14 +162,14 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     const previewIsActive = previewPreset?.id === activePresetId;
 
     return (
-      <section className="w-full rounded-xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224]">
+      <section data-testid="timer-config-panel" className="w-full rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 shadow-sm sm:p-5">
         {panelHeader}
-        <div className="mb-5 flex gap-2 border-b border-gray-200 navy:border-slate-800">
+        <div className="mb-5 flex gap-2 border-b border-[var(--ru-color-border)] ">
           <button
             type="button"
             onClick={() => setPresetView("standard")}
             aria-pressed={presetView === "standard"}
-            className={`border-b-2 px-3 py-2 text-xs font-bold transition-colors ${presetView === "standard" ? "border-[#e94560] text-[#e94560]" : "border-transparent text-gray-500 hover:text-gray-800 navy:text-slate-400 navy:hover:text-slate-200"}`}
+            className={`border-b-2 px-3 py-2 text-xs font-bold transition-colors ${presetView === "standard" ? "border-[var(--ru-color-accent)] text-[var(--ru-color-accent)]" : "border-transparent text-[var(--ru-color-text-muted)] hover:text-[var(--ru-color-text)]  "}`}
           >
             Стандартные
           </button>
@@ -178,14 +178,14 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
             type="button"
             onClick={() => setPresetView("mine")}
             aria-pressed={presetView === "mine"}
-            className={`border-b-2 px-3 py-2 text-xs font-bold transition-colors ${presetView === "mine" ? "border-[#e94560] text-[#e94560]" : "border-transparent text-gray-500 hover:text-gray-800 navy:text-slate-400 navy:hover:text-slate-200"}`}
+            className={`border-b-2 px-3 py-2 text-xs font-bold transition-colors ${presetView === "mine" ? "border-[var(--ru-color-accent)] text-[var(--ru-color-accent)]" : "border-transparent text-[var(--ru-color-text-muted)] hover:text-[var(--ru-color-text)]  "}`}
           >
             Мои структуры ({customPresets.length})
           </button>
         </div>
         {presetView === "standard" ? (
           <>
-            <p className="mb-5 text-xs text-gray-500 navy:text-slate-400">
+            <p className="mb-5 text-xs text-[var(--ru-color-text-muted)] ">
               Выбери пресет, чтобы посмотреть его параметры и полную структуру
               уровней.
             </p>
@@ -201,12 +201,12 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                     type="button"
                     onClick={() => setPreviewPresetId(preset.id)}
                     aria-pressed={isPreviewed}
-                    className={`min-h-16 rounded-lg border px-3 py-3 text-xs font-bold transition-all ${isPreviewed ? "border-[#e94560] bg-[#e94560] text-white shadow-md" : "border-gray-200 bg-gray-50 text-gray-600 hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-800 navy:bg-[#0b0b14] navy:text-slate-300"}`}
+                    className={`min-h-16 rounded-lg border px-3 py-3 text-xs font-bold transition-all ${isPreviewed ? "border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)] shadow-md" : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]   "}`}
                   >
                     <span className="block">{preset.name.trim()}</span>
                     {isActive && (
                       <span
-                        className={`mt-1 block text-[9px] font-semibold ${isPreviewed ? "text-white/80" : "text-emerald-600 navy:text-emerald-400"}`}
+                        className={`mt-1 block text-[9px] font-semibold ${isPreviewed ? "text-[var(--ru-color-on-accent)]/80" : "text-[var(--ru-color-success)] "}`}
                       >
                         Уже применён
                       </span>
@@ -217,13 +217,13 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
             </div>
 
             {previewPreset && previewConfig && previewSchedule && (
-              <div className="mt-5 rounded-xl border border-gray-200 bg-gray-50 p-4 navy:border-slate-800 navy:bg-[#0b0b14] sm:p-5">
+              <div className="mt-5 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-4   sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h4 className="text-lg font-extrabold text-gray-900 navy:text-slate-100">
+                    <h4 className="text-lg font-extrabold text-[var(--ru-color-text)] ">
                       {previewPreset.name.trim()}
                     </h4>
-                    <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                    <p className="mt-1 text-xs text-[var(--ru-color-text-muted)] ">
                       {previewIsActive
                         ? "Этот пресет сейчас используется в турнире."
                         : "Предварительный просмотр. Настройки турнира пока не изменены."}
@@ -236,18 +236,18 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                       onClose();
                     }}
                     disabled={previewIsActive}
-                    className="rounded-lg bg-[#e94560] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#ff5270] disabled:cursor-default disabled:bg-gray-300 disabled:text-gray-600 navy:disabled:bg-slate-700 navy:disabled:text-slate-400"
+                    className="rounded-lg bg-[var(--ru-color-accent)] px-4 py-2.5 text-xs font-bold text-[var(--ru-color-on-accent)] transition-colors hover:bg-[var(--ru-color-accent-hover)] disabled:cursor-default disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)]  "
                   >
                     {previewIsActive ? "Пресет уже выбран" : "Выбрать пресет"}
                   </button>
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-                  <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">
+                  <div className="rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ru-color-text-subtle)] ">
                       Стартовые блайнды
                     </p>
-                    <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">
+                    <p className="mt-1 text-base font-extrabold text-[var(--ru-color-text)] ">
                       {formatNumber(
                         Number(
                           scheduleRows.find((row) => !row.isBreak)?.sb ?? 0,
@@ -261,48 +261,48 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                       )}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">
+                  <div className="rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ru-color-text-subtle)] ">
                       Время уровня
                     </p>
-                    <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">
+                    <p className="mt-1 text-base font-extrabold text-[var(--ru-color-text)] ">
                       {previewConfig.levelDuration} мин
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">
+                  <div className="rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ru-color-text-subtle)] ">
                       Игровые уровни
                     </p>
-                    <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">
+                    <p className="mt-1 text-base font-extrabold text-[var(--ru-color-text)] ">
                       {gameLevels}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">
+                  <div className="rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ru-color-text-subtle)] ">
                       Общее время
                     </p>
-                    <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">
+                    <p className="mt-1 text-base font-extrabold text-[var(--ru-color-text)] ">
                       {formatDuration(previewSchedule.totalMinutes)}
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
-                    <p className="text-xs font-bold text-gray-700 navy:text-slate-200">
+                  <div className="rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                    <p className="text-xs font-bold text-[var(--ru-color-text)] ">
                       Анте
                     </p>
-                    <p className="mt-1 text-xs text-gray-600 navy:text-slate-400">
+                    <p className="mt-1 text-xs text-[var(--ru-color-text-muted)] ">
                       {previewConfig.useAnte
                         ? `${previewConfig.anteMode === "bb" ? "BB Ante — 1 ББ" : "Обычное — 10% ББ"}, начиная с ${formatNumber(previewConfig.anteStartBB)} ББ`
                         : "Не используется"}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
-                    <p className="text-xs font-bold text-gray-700 navy:text-slate-200">
+                  <div className="rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                    <p className="text-xs font-bold text-[var(--ru-color-text)] ">
                       Перерывы
                     </p>
-                    <p className="mt-1 text-xs text-gray-600 navy:text-slate-400">
+                    <p className="mt-1 text-xs text-[var(--ru-color-text-muted)] ">
                       Каждые {previewConfig.breakEvery} уровня ·{" "}
                       {previewConfig.breakDuration} мин · {breakCount}{" "}
                       {breakCount === 1
@@ -312,11 +312,11 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                           : "перерывов"}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
-                    <p className="text-xs font-bold text-gray-700 navy:text-slate-200">
+                  <div className="rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                    <p className="text-xs font-bold text-[var(--ru-color-text)] ">
                       Предупреждение
                     </p>
-                    <p className="mt-1 text-xs text-gray-600 navy:text-slate-400">
+                    <p className="mt-1 text-xs text-[var(--ru-color-text-muted)] ">
                       За {previewConfig.warningTime} сек. до конца уровня
                     </p>
                   </div>
@@ -324,16 +324,16 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
 
                 <div className="mt-5">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-gray-600 navy:text-slate-300">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-[var(--ru-color-text-muted)] ">
                       Полная структура блайндов
                     </h5>
-                    <span className="text-[10px] text-gray-400 navy:text-slate-500">
+                    <span className="text-[10px] text-[var(--ru-color-text-subtle)] ">
                       {gameLevels} уровней · {breakCount} перерывов
                     </span>
                   </div>
-                  <div className="max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white navy:border-slate-800 navy:bg-[#121224]">
+                  <div className="max-h-72 overflow-y-auto rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)]  ">
                     <table className="w-full border-collapse text-left text-xs">
-                      <thead className="sticky top-0 bg-gray-100 text-[10px] uppercase tracking-wider text-gray-500 navy:bg-slate-900 navy:text-slate-400">
+                      <thead className="sticky top-0 bg-[var(--ru-color-surface-muted)] text-[10px] uppercase tracking-wider text-[var(--ru-color-text-muted)]  ">
                         <tr>
                           <th className="px-3 py-2 font-bold">Уровень</th>
                           <th className="px-3 py-2 font-bold">SB</th>
@@ -354,8 +354,8 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                             }
                             className={
                               row.isBreak
-                                ? "bg-amber-50 text-amber-800 navy:bg-amber-500/10 navy:text-amber-300"
-                                : "border-t border-gray-100 text-gray-700 navy:border-slate-800 navy:text-slate-300"
+                                ? "bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)]  "
+                                : "border-t border-[var(--ru-color-border)] text-[var(--ru-color-text)]  "
                             }
                           >
                             <td className="px-3 py-2 font-semibold">
@@ -386,7 +386,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
           </>
         ) : (
           <div>
-            <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-3 text-xs leading-relaxed text-blue-900 navy:border-slate-800 navy:bg-slate-900/50 navy:text-slate-300">
+            <div className="mb-4 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-3 text-xs leading-relaxed text-[var(--ru-color-text-muted)]   ">
               <p className="font-bold">Ваша библиотека турнирных структур</p>
               <p className="mt-1">
                 В редакторе настроек можно сохранить любую настроенную сетку под
@@ -403,11 +403,11 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
               </p>
             </div>
             {customPresets.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-10 text-center navy:border-slate-700 navy:bg-[#0b0b14]">
-                <p className="text-sm font-bold text-gray-700 navy:text-slate-200">
+              <div className="rounded-xl border border-dashed border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-4 py-10 text-center  ">
+                <p className="text-sm font-bold text-[var(--ru-color-text)] ">
                   Пока нет сохранённых структур
                 </p>
-                <p className="mx-auto mt-2 max-w-md text-xs text-gray-500 navy:text-slate-400">
+                <p className="mx-auto mt-2 max-w-md text-xs text-[var(--ru-color-text-muted)] ">
                   Создай структуру в редакторе настроек и сохрани её под своим
                   названием. Она появится здесь.
                 </p>
@@ -427,7 +427,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                     return (
                       <div
                         key={preset.id}
-                        className={`rounded-lg border p-3 transition-colors ${isPreviewed ? "border-[#e94560] bg-[#e94560]/5" : "border-gray-200 bg-white navy:border-slate-800 navy:bg-[#0b0b14]"}`}
+                        className={`rounded-lg border p-3 transition-colors ${isPreviewed ? "border-[var(--ru-color-accent)] bg-[var(--ru-color-surface-muted)]" : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)]  "}`}
                       >
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           {isEditing ? (
@@ -450,7 +450,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                     finishCustomPresetRename(preset.id, false);
                                   }
                                 }}
-                                className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-slate-100"
+                                className="min-w-0 flex-1 rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-sm text-[var(--ru-color-text)] outline-none focus:border-[var(--ru-color-accent)]   "
                               />
                               <button
                                 type="button"
@@ -458,7 +458,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                 onClick={() =>
                                   finishCustomPresetRename(preset.id, true)
                                 }
-                                className="rounded-md bg-[#e94560] px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                                className="rounded-md bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-bold text-[var(--ru-color-on-accent)] disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 Сохранить
                               </button>
@@ -467,7 +467,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                 onClick={() =>
                                   finishCustomPresetRename(preset.id, false)
                                 }
-                                className="rounded-md border border-gray-300 px-3 py-2 text-xs font-bold text-gray-500 navy:border-slate-700 navy:text-slate-300"
+                                className="rounded-md border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)]  "
                               >
                                 Отмена
                               </button>
@@ -482,10 +482,10 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                               aria-pressed={isPreviewed}
                               className="min-w-0 flex-1 text-left"
                             >
-                              <span className="block truncate text-sm font-bold text-gray-800 navy:text-slate-100">
+                              <span className="block truncate text-sm font-bold text-[var(--ru-color-text)] ">
                                 {preset.name}
                               </span>
-                              <span className="mt-1 block text-[11px] text-gray-500 navy:text-slate-400">
+                              <span className="mt-1 block text-[11px] text-[var(--ru-color-text-muted)] ">
                                 {gameLevels} уровней ·{" "}
                                 {
                                   preset.grid.filter((row) => row.isBreak)
@@ -508,7 +508,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                   setEditingCustomPresetName(preset.name);
                                   setConfirmDeleteCustomPresetId(null);
                                 }}
-                                className="rounded-md border border-gray-300 px-2.5 py-1.5 text-[10px] font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300"
+                                className="rounded-md border border-[var(--ru-color-border)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]  "
                               >
                                 Переименовать
                               </button>
@@ -527,7 +527,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                     Подтверждение удаления структуры «
                                     {preset.name}»
                                   </legend>
-                                  <span className="text-[10px] font-semibold text-red-600 navy:text-red-400">
+                                  <span className="text-[10px] font-semibold text-[var(--ru-color-danger)] ">
                                     Удалить?
                                   </span>
                                   <button
@@ -535,7 +535,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                     onClick={() =>
                                       confirmCustomPresetDelete(preset.id)
                                     }
-                                    className="rounded-md bg-red-600 px-2.5 py-1.5 text-[10px] font-bold text-white"
+                                    className="rounded-md bg-[var(--ru-color-danger)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--ru-color-on-danger)]"
                                   >
                                     Да
                                   </button>
@@ -549,7 +549,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                     onClick={() =>
                                       cancelCustomPresetDelete(preset.id)
                                     }
-                                    className="rounded-md border border-gray-300 px-2.5 py-1.5 text-[10px] font-bold text-gray-500 navy:border-slate-700 navy:text-slate-300"
+                                    className="rounded-md border border-[var(--ru-color-border)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--ru-color-text-muted)]  "
                                   >
                                     Нет
                                   </button>
@@ -565,7 +565,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                     setConfirmDeleteCustomPresetId(preset.id);
                                     setEditingCustomPresetId(null);
                                   }}
-                                  className="rounded-md border border-gray-300 px-2.5 py-1.5 text-[10px] font-bold text-gray-500 transition-colors hover:border-red-500 hover:text-red-600 navy:border-slate-700 navy:text-slate-300"
+                                  className="rounded-md border border-[var(--ru-color-border)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)]  "
                                 >
                                   Удалить
                                 </button>
@@ -579,13 +579,13 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                 </div>
 
                 {previewCustomPreset && (
-                  <div className="mt-5 rounded-xl border border-gray-200 bg-gray-50 p-4 navy:border-slate-800 navy:bg-[#0b0b14] sm:p-5">
+                  <div className="mt-5 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-4   sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <h4 className="text-lg font-extrabold text-gray-900 navy:text-slate-100">
+                        <h4 className="text-lg font-extrabold text-[var(--ru-color-text)] ">
                           {previewCustomPreset.name}
                         </h4>
-                        <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                        <p className="mt-1 text-xs text-[var(--ru-color-text-muted)] ">
                           Предварительный просмотр сохранённой структуры.
                         </p>
                       </div>
@@ -595,18 +595,18 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                           selectUserPreset(previewCustomPreset.id);
                           onClose();
                         }}
-                        className="rounded-lg bg-[#e94560] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#ff5270]"
+                        className="rounded-lg bg-[var(--ru-color-accent)] px-4 py-2.5 text-xs font-bold text-[var(--ru-color-on-accent)] transition-colors hover:bg-[var(--ru-color-accent-hover)]"
                       >
                         Выбрать структуру
                       </button>
                     </div>
 
                     <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">
+                      <div className="rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ru-color-text-subtle)] ">
                           Стартовые блайнды
                         </p>
-                        <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">
+                        <p className="mt-1 text-base font-extrabold text-[var(--ru-color-text)] ">
                           {formatNumber(
                             Number(
                               customPreviewRows.find((row) => !row.isBreak)
@@ -622,40 +622,40 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                           )}
                         </p>
                       </div>
-                      <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">
+                      <div className="rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ru-color-text-subtle)] ">
                           Игровые уровни
                         </p>
-                        <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">
+                        <p className="mt-1 text-base font-extrabold text-[var(--ru-color-text)] ">
                           {customPreviewGameLevels}
                         </p>
                       </div>
-                      <div className="rounded-lg bg-white p-3 navy:bg-[#121224]">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">
+                      <div className="rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ru-color-text-subtle)] ">
                           Общее время
                         </p>
-                        <p className="mt-1 text-base font-extrabold text-gray-900 navy:text-slate-100">
+                        <p className="mt-1 text-base font-extrabold text-[var(--ru-color-text)] ">
                           {formatDuration(customPreviewTotalMinutes)}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-3 rounded-lg bg-white p-3 navy:bg-[#121224]">
-                      <p className="text-xs font-bold text-gray-700 navy:text-slate-200">
+                    <div className="mt-3 rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                      <p className="text-xs font-bold text-[var(--ru-color-text)] ">
                         Анте
                       </p>
-                      <p className="mt-1 text-xs text-gray-600 navy:text-slate-400">
+                      <p className="mt-1 text-xs text-[var(--ru-color-text-muted)] ">
                         {previewCustomPreset.config.useAnte
                           ? `${previewCustomPreset.config.anteMode === "bb" ? "BB Ante — 1 ББ" : "Обычное — 10% ББ"}, начиная с ${formatNumber(previewCustomPreset.config.anteStartBB)} ББ`
                           : "Не используется"}
                       </p>
                     </div>
 
-                    <div className="mt-3 rounded-lg bg-white p-3 navy:bg-[#121224]">
-                      <p className="text-xs font-bold text-gray-700 navy:text-slate-200">
+                    <div className="mt-3 rounded-lg bg-[var(--ru-color-surface)] p-3 ">
+                      <p className="text-xs font-bold text-[var(--ru-color-text)] ">
                         Режим блайндов
                       </p>
-                      <p className="mt-1 text-xs text-gray-600 navy:text-slate-400">
+                      <p className="mt-1 text-xs text-[var(--ru-color-text-muted)] ">
                         {previewCustomPreset.customBlindValues
                           ? "Разрешены любые целые значения"
                           : "Только значения стандартной сетки"}
@@ -664,17 +664,17 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
 
                     <div className="mt-5">
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                        <h5 className="text-xs font-bold uppercase tracking-wider text-gray-600 navy:text-slate-300">
+                        <h5 className="text-xs font-bold uppercase tracking-wider text-[var(--ru-color-text-muted)] ">
                           Полная структура блайндов
                         </h5>
-                        <span className="text-[10px] text-gray-400 navy:text-slate-500">
+                        <span className="text-[10px] text-[var(--ru-color-text-subtle)] ">
                           {customPreviewGameLevels} уровней ·{" "}
                           {customPreviewBreakCount} перерывов
                         </span>
                       </div>
-                      <div className="max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white navy:border-slate-800 navy:bg-[#121224]">
+                      <div className="max-h-72 overflow-y-auto rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)]  ">
                         <table className="w-full border-collapse text-left text-xs">
-                          <thead className="sticky top-0 bg-gray-100 text-[10px] uppercase tracking-wider text-gray-500 navy:bg-slate-900 navy:text-slate-400">
+                          <thead className="sticky top-0 bg-[var(--ru-color-surface-muted)] text-[10px] uppercase tracking-wider text-[var(--ru-color-text-muted)]  ">
                             <tr>
                               <th className="px-3 py-2 font-bold">Уровень</th>
                               <th className="px-3 py-2 font-bold">SB</th>
@@ -695,8 +695,8 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                                 }
                                 className={
                                   row.isBreak
-                                    ? "bg-amber-50 text-amber-800 navy:bg-amber-500/10 navy:text-amber-300"
-                                    : "border-t border-gray-100 text-gray-700 navy:border-slate-800 navy:text-slate-300"
+                                    ? "bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)]  "
+                                    : "border-t border-[var(--ru-color-border)] text-[var(--ru-color-text)]  "
                                 }
                               >
                                 <td className="px-3 py-2 font-semibold">
@@ -737,22 +737,22 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   }
 
   return (
-    <section className="w-full rounded-xl border border-gray-200 bg-white p-5 shadow-lg navy:border-slate-800 navy:bg-[#121224]">
+    <section data-testid="timer-config-panel" className="w-full rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 shadow-sm sm:p-5">
       {panelHeader}
 
-      <div className="mb-4 border-t border-gray-100 pt-4 navy:border-slate-900/50">
-        <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-600 navy:text-slate-300">
+      <div className="mb-4 border-t border-[var(--ru-color-border)] pt-4 ">
+        <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm font-medium text-[var(--ru-color-text-muted)] ">
           <input
             type="checkbox"
             checked={customBlindValues}
             onChange={(event) =>
               handleCustomBlindValuesChange(event.target.checked)
             }
-            className="h-4 w-4 cursor-pointer accent-[#e94560]"
+            className="h-4 w-4 cursor-pointer accent-[var(--ru-color-accent)]"
           />
           Кастомные значения блайндов
         </label>
-        <div className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400 navy:text-slate-500">
+        <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--ru-color-text-subtle)] ">
           Основные параметры
         </div>
 
@@ -778,7 +778,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
           <div className="flex items-center justify-between py-1">
             <label
               htmlFor="useAnte"
-              className="text-sm font-medium text-gray-600 navy:text-slate-400"
+              className="text-sm font-medium text-[var(--ru-color-text-muted)] "
             >
               Использовать анте:
             </label>
@@ -789,7 +789,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
               onChange={(event) =>
                 handleChange("useAnte", event.target.checked)
               }
-              className="h-5 w-5 cursor-pointer accent-[#e94560]"
+              className="h-5 w-5 cursor-pointer accent-[var(--ru-color-accent)]"
             />
           </div>
 
@@ -798,7 +798,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
               <div className="flex items-center justify-between gap-4">
                 <label
                   htmlFor="anteMode"
-                  className="text-sm font-medium text-gray-600 navy:text-slate-400"
+                  className="text-sm font-medium text-[var(--ru-color-text-muted)] "
                 >
                   Режим анте:
                 </label>
@@ -811,7 +811,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                       event.target.value as TournamentConfig["anteMode"],
                     )
                   }
-                  className="max-w-[220px] rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-[#0b0b14] navy:text-slate-100"
+                  className="max-w-[220px] rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-2 text-sm text-[var(--ru-color-text)] outline-none focus:border-[var(--ru-color-accent)]   "
                 >
                   <option value="standard">Обычное (10% ББ)</option>
                   <option value="bb">BB Ante (1 ББ)</option>
@@ -850,11 +850,11 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
         <button
           type="button"
           onClick={handleApply}
-          className="mt-5 w-full cursor-pointer rounded-lg bg-[#e94560] py-3 text-sm font-bold text-white transition-colors hover:bg-[#ff5270]"
+          className="mt-5 w-full cursor-pointer rounded-lg bg-[var(--ru-color-accent)] py-3 text-sm font-bold text-[var(--ru-color-on-accent)] transition-colors hover:bg-[var(--ru-color-accent-hover)]"
         >
           Применить настройки и вернуться к таймеру
         </button>
-        <p className="mt-2 text-xs text-gray-500 navy:text-slate-400">
+        <p className="mt-2 text-xs text-[var(--ru-color-text-muted)] ">
           Применение параметров пересоздаст расписание и сбросит таймер к
           первому блоку.
         </p>
