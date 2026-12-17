@@ -578,7 +578,7 @@ test.describe("Базовая дизайн-система", () => {
                 (element.getAttribute("class") ?? "").split(/\s+/),
               )
               .filter((className) =>
-                /(?:^|:)(?:bg|text|border|divide)-(?:white|gray|slate|red|amber|emerald|cyan)-|(?:^|:)navy:|#e94560/i.test(
+                /(?:^|:)(?:bg|text|border|divide)-(?:white|gray|slate|red|rose|pink|purple|violet|indigo|blue|sky|cyan|teal|emerald|green|lime|yellow|amber|orange)(?:-|\\/|$)|(?:^|:)navy:|#e94560/i.test(
                   className,
                 ),
               ),
