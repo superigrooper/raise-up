@@ -21,9 +21,12 @@ export const StructureTable: React.FC = () => {
   }, [currentIndex, grid]);
 
   return (
-    <div className="max-h-[380px] overflow-y-auto border rounded-xl transition-colors duration-200 border-gray-200 navy:border-slate-800 bg-gray-50 navy:bg-[#0b0b14]">
-      <table className="w-full border-collapse text-sm text-center">
-        <thead className="sticky top-0 border-b border-gray-200 navy:border-slate-800 bg-gray-100 navy:bg-[#07070f] text-gray-500 navy:text-slate-400 z-10">
+    <div
+      data-testid="structure-table"
+      className="max-h-[380px] overflow-y-auto rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] transition-colors"
+    >
+      <table className="w-full border-collapse text-center text-sm">
+        <thead className="sticky top-0 z-10 border-b border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-subtle)]">
           <tr>
             <th className="p-3 font-semibold">Ур.</th>
             <th className="p-3 font-semibold">Время</th>
@@ -32,7 +35,7 @@ export const StructureTable: React.FC = () => {
             <th className="p-3 font-semibold">Анте</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-200 navy:divide-slate-900/50">
+        <tbody className="divide-y divide-[var(--ru-color-border)]">
           {grid.map((row: TournamentRow, index: number) => {
             const isActive = index === currentIndex;
             return (
@@ -45,26 +48,30 @@ export const StructureTable: React.FC = () => {
                 ref={isActive ? activeRowRef : null}
                 className={`transition-colors ${
                   row.isBreak
-                    ? "bg-yellow-500/5 text-yellow-600 font-medium"
-                    : "text-gray-700 navy:text-slate-300"
-                } ${isActive ? "bg-red-500/10 text-red-600 font-bold" : ""}`}
+                    ? "bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)] font-medium"
+                    : "text-[var(--ru-color-text)]"
+                } ${
+                  isActive
+                    ? "bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-accent)] font-bold"
+                    : ""
+                }`}
               >
                 {row.isBreak ? (
                   <td
                     colSpan={5}
-                    className="p-3 text-center tracking-wide text-xs"
+                    className="p-3 text-center text-xs tracking-wide"
                   >
                     ПЕРЕРЫВ ({row.duration} мин)
                   </td>
                 ) : (
                   <>
                     <td className="p-3">{row.levelNum}</td>
-                    <td className="p-3 text-gray-400 navy:text-slate-500">
+                    <td className="p-3 text-[var(--ru-color-text-subtle)]">
                       {row.duration} м
                     </td>
                     <td className="p-3">{row.sb}</td>
                     <td className="p-3">{row.bb}</td>
-                    <td className="p-3 text-yellow-600 navy:text-amber-500/80">
+                    <td className="p-3 text-[var(--ru-color-warning)]">
                       {row.ante || "—"}
                     </td>
                   </>
