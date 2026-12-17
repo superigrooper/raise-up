@@ -901,7 +901,7 @@ html.light #main-content > div {
   }
   .horse-page .horse-structure-table-header,
   .horse-page .horse-structure-row {
-    grid-template-columns: 27px minmax(0, 1.1fr) minmax(0, 1fr) 28px;
+    grid-template-columns: 27px minmax(0, 1fr) 28px;
     gap: 5px;
   }
   .horse-page .horse-number-step {

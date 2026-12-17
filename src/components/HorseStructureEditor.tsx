@@ -289,10 +289,13 @@ export default function HorseStructureEditor({
             </div>
 
             <div className="horse-structure-table mt-3 overflow-hidden rounded-xl border">
-              <div className="horse-structure-table-header grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider sm:gap-3 sm:px-4">
+              <div className="horse-structure-table-header grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider sm:gap-3 sm:px-4 md:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem]">
                 <span>Ур.</span>
-                <span>Small Bet</span>
-                <span>Big Bet</span>
+                <span>
+                  <span className="md:hidden">Small / Big Bet</span>
+                  <span className="hidden md:inline">Small Bet</span>
+                </span>
+                <span className="hidden md:block">Big Bet</span>
                 <span className="sr-only">Действия</span>
               </div>
 
@@ -310,7 +313,7 @@ export default function HorseStructureEditor({
                     return (
                       <div
                         key={value}
-                        className="horse-structure-row grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 rounded-lg border px-2 py-2 sm:gap-3 sm:px-3"
+                        className="horse-structure-row grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 rounded-lg border px-2 py-2 sm:gap-3 sm:px-3 md:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem]"
                       >
                         <span className="horse-level-number text-center text-xs font-bold tabular-nums">
                           {index + 1}
@@ -326,8 +329,14 @@ export default function HorseStructureEditor({
                             }
                             className="text-center tabular-nums"
                           />
+                          <div className="horse-big-bet-value horse-big-bet-mobile mt-2 flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs font-semibold tabular-nums md:hidden">
+                            <span className="horse-muted text-[10px] font-bold uppercase tracking-wide">
+                              Big Bet
+                            </span>
+                            <span>{bigBet}</span>
+                          </div>
                         </div>
-                        <div className="horse-big-bet-value rounded-md px-2 py-2 text-center text-sm font-semibold tabular-nums">
+                        <div className="horse-big-bet-value horse-big-bet-desktop hidden rounded-md px-2 py-2 text-center text-sm font-semibold tabular-nums md:block">
                           {bigBet}
                         </div>
                         <button
@@ -335,7 +344,7 @@ export default function HorseStructureEditor({
                           onClick={() => removeLevel(index)}
                           aria-label={`Удалить уровень ${index + 1}`}
                           title="Удалить уровень"
-                          className="horse-remove-level flex h-9 w-9 items-center justify-center rounded-md transition-colors"
+                          className="horse-remove-level col-start-3 flex h-9 w-9 items-center justify-center rounded-md transition-colors md:col-start-4"
                         >
                           <span aria-hidden="true">×</span>
                         </button>

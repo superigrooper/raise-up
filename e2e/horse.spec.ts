@@ -646,6 +646,36 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     }
   });
 
+  test("сохраняет читаемую ширину Small Bet в мобильной сетке", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto("/horse");
+
+    const firstRow = page.locator(".horse-structure-row").first();
+    const smallBetInput = getHorseNumberInput(page, "Small Bet, уровень 1");
+    const smallBetControl = smallBetInput.locator("xpath=..");
+
+    await expect(firstRow).toBeVisible();
+    await expect(firstRow.locator(".horse-big-bet-mobile")).toBeVisible();
+    await expect(firstRow.locator(".horse-big-bet-desktop")).toBeHidden();
+
+    const [controlBounds, inputBounds] = await Promise.all([
+      smallBetControl.boundingBox(),
+      smallBetInput.boundingBox(),
+    ]);
+    if (!controlBounds || !inputBounds) {
+      throw new Error("Поле Small Bet должно иметь видимую область");
+    }
+
+    expect(controlBounds.width).toBeGreaterThanOrEqual(125);
+    expect(inputBounds.width).toBeGreaterThanOrEqual(70);
+
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(firstRow.locator(".horse-big-bet-mobile")).toBeHidden();
+    await expect(firstRow.locator(".horse-big-bet-desktop")).toBeVisible();
+  });
+
   test("использует собственную палитру в обеих темах и сохраняет мобильную ширину", async ({
     page,
   }) => {
