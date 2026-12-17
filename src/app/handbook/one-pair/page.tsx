@@ -71,20 +71,20 @@ export default function StudRules() {
               </span>
               <div className="flex gap-2 text-xl sm:text-2xl font-mono font-bold tracking-wider">
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  A♥️
+                  A♥
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  A♦️
+                  A♦
                 </span>
                 <span className="border-l border-[var(--ru-color-border)] pl-2 flex gap-2">
                   <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                    K♠️
+                    K♠
                   </span>
                   <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                    J♣️
+                    J♣
                   </span>
                   <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                    4♠️
+                    4♠
                   </span>
                 </span>
               </div>
@@ -119,7 +119,7 @@ export default function StudRules() {
                 <li>
                   <strong>Игрок 1</strong> удерживает карманные{" "}
                   <span className="font-mono font-bold text-[var(--ru-color-danger)]">
-                    A♣️ J♦️
+                    A♣ J♦
                   </span>
                   . Его лучшая пятикарточная рука — это пара валетов со старшим
                   кикером Тузом:{" "}
@@ -128,7 +128,7 @@ export default function StudRules() {
                 <li>
                   <strong>Игрок 2</strong> удерживает карманные{" "}
                   <span className="font-mono font-bold text-[var(--ru-color-text)]">
-                    K♠️ J♣️
+                    K♠ J♣
                   </span>
                   . Его лучшая рука — пара валетов с кикером Королем:{" "}
                   <span className="font-mono font-bold">J-J-K-9-8</span>.
@@ -245,7 +245,7 @@ export default function StudRules() {
           {/* Стратегический совет */}
           <footer className="p-6 rounded-2xl bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)]">
             <h3 className="text-lg font-bold text-[var(--ru-color-text)] mb-2">
-              💡 Совет: Градация пар на постфлопе
+              Совет: Градация пар на постфлопе
             </h3>
             <p className="text-sm text-[var(--ru-color-text)]">
               В зависимости от того, как соотносится ваша пара с картами на
