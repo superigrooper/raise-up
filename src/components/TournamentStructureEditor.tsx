@@ -459,7 +459,7 @@ export default function TournamentStructureEditor({
               ? "rotate-45 border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)]"
               : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text-muted)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]"
           }`}
-          aria-label={`${isOpen ? "Закрыть" : "Открыть"} меню добавления строк ${positionLabel}`}
+          aria-label={`Открыть меню добавления строк ${positionLabel}`}
           aria-expanded={isOpen}
           aria-controls={isOpen ? menuId : undefined}
         >
