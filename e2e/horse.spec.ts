@@ -508,9 +508,16 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
   });
 
-  test("сохраняет состояние игры и настройки при входе в полноэкранный режим", async ({
+  test("ТВ-режим увеличивает игровой экран, скрывает настройки и сохраняет прогресс", async ({
     page,
   }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(Element.prototype, "requestFullscreen", {
+        configurable: true,
+        value: () => Promise.reject(new Error("Fullscreen недоступен")),
+      });
+    });
+
     await page.goto("/horse");
     await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
     await getHorseNumberInput(page, "Bring-in (% Small Bet)").fill("40");
@@ -523,27 +530,40 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await page.getByRole("button", { name: "Следующая дисциплина" }).click();
     await expect(page.getByText("Bring-in: 4", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: /На весь экран/ }).click();
-    const exitFullscreen = page.getByRole("button", {
-      name: "Выйти из полного экрана",
-    });
-    await expect(exitFullscreen).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "ТВ-режим" }).click();
+    const horsePage = page.locator(".horse-page");
+    await expect(horsePage).toHaveClass(/tv-mode/);
+    await expect(
+      page.getByRole("button", { name: "Выйти из ТВ-режима" }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Настройки H.O.R.S.E." }),
     ).toHaveCount(0);
     await expect(page.getByText("Bring-in: 4", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("progressbar", {
+        name: "Прогресс раздач текущей дисциплины",
+      }),
+    ).toHaveAttribute("aria-valuenow", "0");
+
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+    }
 
     await completeHands(page, 2);
     await page.getByRole("button", { name: "Следующая дисциплина" }).click();
     await expect(
       page.getByRole("heading", { name: disciplines[3], exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Bring-in: 4", { exact: true })).toBeVisible();
 
-    await exitFullscreen.click();
-    await expect(
-      page.getByRole("button", { name: "На весь экран" }),
-    ).toHaveAttribute("aria-pressed", "false");
+    await page.getByRole("button", { name: "Выйти из ТВ-режима" }).click();
+    await expect(horsePage).not.toHaveClass(/tv-mode/);
     await expect(
       page.getByRole("heading", { name: "Настройки H.O.R.S.E." }),
     ).toBeVisible();

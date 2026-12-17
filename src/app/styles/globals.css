@@ -370,16 +370,6 @@ html.light #main-content > div {
   margin: 0 auto;
   padding: 27px clamp(12px, 2.2vw, 36px) 36px;
 }
-.horse-page.is-fullscreen {
-  height: 100vh;
-  min-height: 100vh;
-  overflow-y: auto;
-  padding: 0;
-}
-.horse-page.is-fullscreen .horse-shell {
-  max-width: none;
-  padding: 20px clamp(12px, 2vw, 32px);
-}
 .horse-page-header {
   align-items: center;
   border-bottom: 1px solid var(--horse-border);
@@ -1008,4 +998,173 @@ html.light #main-content > div {
 }
 .horse-page .horse-button-secondary:hover:not(:disabled) {
   filter: none;
+}
+
+
+/* H.O.R.S.E. TV mode — a dedicated, high-visibility table display. */
+.horse-page.tv-mode {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: auto;
+  padding: 0;
+}
+
+.horse-page.tv-mode .horse-shell {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 100%;
+  flex-direction: column;
+  padding: clamp(12px, 1.8vh, 22px) clamp(12px, 2vw, 32px);
+}
+
+.horse-page.tv-mode .horse-page-header {
+  flex-shrink: 0;
+  padding-bottom: clamp(10px, 1.3vh, 16px);
+  margin-bottom: clamp(12px, 1.8vh, 22px);
+}
+
+.horse-page.tv-mode .horse-wordmark {
+  font-size: clamp(24px, 2.4vw, 36px);
+}
+
+.horse-page.tv-mode .horse-main {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.horse-page.tv-mode .horse-tv-panel {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  align-content: space-between;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+  gap: clamp(10px, 1.7vh, 20px) clamp(12px, 1.8vw, 24px);
+  padding: clamp(14px, 1.8vw, 30px);
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-current-title {
+  font-size: clamp(28px, 3.2vw, 54px);
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-discipline-step {
+  min-height: clamp(68px, 9.5vh, 118px);
+  gap: 7px;
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-discipline-letter {
+  font-size: clamp(24px, 3.8vh, 42px);
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-discipline-name {
+  font-size: clamp(9px, 1vw, 13px);
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-stakes-panel {
+  min-height: clamp(190px, 30vh, 360px);
+  padding: clamp(18px, 3vw, 42px);
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-stakes-caption,
+.horse-page.tv-mode .horse-tv-panel .horse-overline {
+  font-size: clamp(10px, 1vw, 14px);
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-stakes-value {
+  font-size: clamp(3rem, min(8vw, 16vh), 10rem);
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-detail-title {
+  font-size: clamp(15px, 1.5vw, 23px);
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-progress-heading,
+.horse-page.tv-mode .horse-tv-panel .horse-facts-row {
+  font-size: clamp(11px, 1vw, 14px);
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-progress-track {
+  height: 10px;
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-primary-action {
+  min-height: clamp(52px, 7vh, 72px);
+  flex: 0 1 min(100%, 560px);
+  font-size: clamp(14px, 1.2vw, 19px);
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-action-row {
+  justify-content: center;
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-break-panel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.horse-page.tv-mode .horse-tv-panel .horse-clock-value {
+  font-size: clamp(56px, 12vh, 128px);
+}
+
+@media (max-width: 900px) {
+  .horse-page.tv-mode .horse-shell {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .horse-page.tv-mode .horse-main {
+    min-height: auto;
+    flex: initial;
+  }
+
+  .horse-page.tv-mode .horse-tv-panel {
+    min-height: auto;
+    flex: initial;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .horse-page.tv-mode .horse-tv-panel .horse-stakes-panel,
+  .horse-page.tv-mode .horse-tv-panel .horse-next-grid {
+    grid-column: 1;
+  }
+
+  .horse-page.tv-mode .horse-tv-panel .horse-stakes-panel {
+    min-height: 180px;
+  }
+}
+
+@media (max-width: 640px) {
+  .horse-page.tv-mode .horse-page-header {
+    align-items: flex-start;
+  }
+
+  .horse-page.tv-mode .horse-wordmark {
+    font-size: 25px;
+  }
+
+  .horse-page.tv-mode .horse-tv-panel {
+    padding: 12px;
+  }
+
+  .horse-page.tv-mode .horse-tv-panel .horse-discipline-step {
+    min-height: 58px;
+  }
+
+  .horse-page.tv-mode .horse-tv-panel .horse-stakes-panel {
+    min-height: 150px;
+    padding: 16px;
+  }
+
+  .horse-page.tv-mode .horse-tv-panel .horse-action-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

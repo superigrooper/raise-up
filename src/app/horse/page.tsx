@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
@@ -80,9 +79,9 @@ export default function HorsePage() {
   const [pendingAction, setPendingAction] = useState<PendingHorseAction | null>(
     null,
   );
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isTvMode, setIsTvMode] = useState(false);
   const [now, setNow] = useState<number | null>(null);
-  const fullscreenRef = useRef<HTMLDivElement>(null);
+  const tvModeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!hasHorseHydrated) {
@@ -104,7 +103,9 @@ export default function HorsePage() {
 
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(document.fullscreenElement === fullscreenRef.current);
+      if (!document.fullscreenElement) {
+        setIsTvMode(false);
+      }
     };
 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
@@ -169,19 +170,20 @@ export default function HorsePage() {
           ? "Начать перерыв"
           : "Следующий уровень";
 
-  const handleFullscreenToggle = async () => {
-    const element = fullscreenRef.current;
-    if (!element) return;
+  const handleTvModeToggle = () => {
+    setIsTvMode(true);
 
-    try {
-      if (document.fullscreenElement === element) {
-        await document.exitFullscreen();
-      } else {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        await element.requestFullscreen();
-      }
-    } catch {
-      // Fullscreen can be unavailable when the browser blocks the request.
+    const element = tvModeRef.current;
+    if (element && document.fullscreenEnabled && !document.fullscreenElement) {
+      // The TV layout remains usable when native fullscreen is unavailable.
+      void element.requestFullscreen().catch(() => {});
+    }
+  };
+
+  const handleTvModeExit = () => {
+    setIsTvMode(false);
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
     }
   };
   const hasTournamentProgress =
@@ -273,8 +275,8 @@ export default function HorsePage() {
 
   return (
     <div
-      ref={fullscreenRef}
-      className={`horse-page ${theme === "navy" ? "navy" : "light"}${isFullscreen ? " is-fullscreen" : ""}`}
+      ref={tvModeRef}
+      className={`horse-page ${theme === "navy" ? "navy" : "light"}${isTvMode ? " tv-mode" : ""}`}
     >
       <div className="horse-shell">
         <header className="horse-page-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -288,33 +290,43 @@ export default function HorsePage() {
                 Экран не засыпает
               </output>
             )}
-            {!isFullscreen && (
+            {!isTvMode && (
               <p className="horse-page-subtitle">
                 Турнирный режим с переходами по количеству раздач
               </p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-            {isFullscreen && (
-              <Link href="/" className="horse-button horse-button-secondary">
-                На главную
-              </Link>
+            {isTvMode ? (
+              <>
+                <ThemeSelector />
+                <button
+                  type="button"
+                  onClick={handleTvModeExit}
+                  className="horse-button horse-button-secondary"
+                >
+                  Выйти из ТВ-режима
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={handleTvModeToggle}
+                aria-label="Режим для телевизора"
+                title="Открыть экран H.O.R.S.E. для телевизора"
+                aria-pressed={false}
+                className="horse-button horse-button-secondary"
+              >
+                ТВ-режим
+              </button>
             )}
-            <button
-              type="button"
-              onClick={handleFullscreenToggle}
-              aria-pressed={isFullscreen}
-              className="horse-button horse-button-secondary"
-            >
-              <span aria-hidden="true" className="mr-1 text-base"></span>
-              {isFullscreen ? "Выйти из полного экрана" : "На весь экран"}
-            </button>
-            {isFullscreen && <ThemeSelector />}
           </div>
         </header>
 
-        <main className="space-y-6">
-          <section className="horse-panel horse-current-panel">
+        <main className={`horse-main space-y-6${isTvMode ? " horse-tv-main" : ""}`}>
+          <section
+            className={`horse-panel horse-current-panel${isTvMode ? " horse-tv-panel" : ""}`}
+          >
             <div className="horse-panel-heading horse-current-heading">
               <div>
                 <p className="horse-overline">
@@ -542,13 +554,15 @@ export default function HorsePage() {
                       Раздача завершена
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={handleResetClick}
-                    className="horse-button horse-button-secondary"
-                  >
-                    Сбросить
-                  </button>
+{!isTvMode && (
+                    <button
+                      type="button"
+                      onClick={handleResetClick}
+                      className="horse-button horse-button-secondary"
+                    >
+                      Сбросить
+                    </button>
+                  )}
                 </div>
                 <p className="horse-footnote mt-3 text-center">
                   Раздачу отмечает дилер или организатор после её завершения.
@@ -557,7 +571,7 @@ export default function HorsePage() {
             )}
           </section>
 
-          {!isFullscreen && (
+          {!isTvMode && (
             <section className="horse-panel horse-settings-panel">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="horse-section-title">Настройки H.O.R.S.E.</h2>
@@ -661,7 +675,7 @@ export default function HorsePage() {
             </section>
           )}
 
-          {!isFullscreen && (
+          {!isTvMode && (
             <HorseHistoryPanel
               history={tournamentHistory}
               currentStats={disciplineStats}
@@ -695,7 +709,7 @@ export default function HorsePage() {
           />
         )}
 
-        {!isFullscreen && <Footer />}
+        {!isTvMode && <Footer />}
       </div>
     </div>
   );
