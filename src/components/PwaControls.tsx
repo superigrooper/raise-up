@@ -208,8 +208,8 @@ export default function PwaControls({
           }
           className={
             isOnline
-              ? "inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-1 text-xs font-bold text-emerald-700 navy:bg-emerald-950/40 navy:text-emerald-300 sm:px-2"
-              : "inline-flex items-center gap-1 rounded-full bg-amber-100 px-1.5 py-1 text-xs font-bold text-amber-800 navy:bg-amber-950/50 navy:text-amber-300 sm:px-2"
+              ? "inline-flex items-center gap-1 rounded-full bg-[var(--ru-color-surface-muted)] px-1.5 py-1 text-xs font-bold text-[var(--ru-color-success)]   sm:px-2"
+              : "inline-flex items-center gap-1 rounded-full bg-[var(--ru-color-surface-muted)] px-1.5 py-1 text-xs font-bold text-[var(--ru-color-warning)]   sm:px-2"
           }
         >
           <span aria-hidden="true">●</span>
