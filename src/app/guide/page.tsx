@@ -112,7 +112,7 @@ export default function GuidePage() {
             </p>
             <div className="mt-4 grid gap-3 md:grid-cols-2">
               <div className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-4">
-                <h3 className="mb-1 font-bold text-[var(--ru-color-text)]">
+                <h3 className="mb-1 font-semibold text-[var(--ru-color-text)]">
                   Турнирный таймер
                 </h3>
                 <p className="text-sm leading-6 text-[var(--ru-color-text-muted)]">
@@ -121,7 +121,7 @@ export default function GuidePage() {
                 </p>
               </div>
               <div className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-4">
-                <h3 className="mb-1 font-bold text-[var(--ru-color-text)]">
+                <h3 className="mb-1 font-semibold text-[var(--ru-color-text)]">
                   H.O.R.S.E.
                 </h3>
                 <p className="text-sm leading-6 text-[var(--ru-color-text-muted)]">
@@ -143,7 +143,7 @@ export default function GuidePage() {
               скрывает карточку, но не останавливает отсчёт.
             </p>
 
-            <h3 className="mt-5 font-bold text-[var(--ru-color-text)]">
+            <h3 className="mt-5 font-semibold text-[var(--ru-color-text)]">
               Управление
             </h3>
             <ul className={listClass}>
@@ -171,7 +171,7 @@ export default function GuidePage() {
               использовать экранную кнопку или клавишу Escape.
             </p>
 
-            <h3 className="mt-5 font-bold text-[var(--ru-color-text)]">
+            <h3 className="mt-5 font-semibold text-[var(--ru-color-text)]">
               Основные настройки
             </h3>
             <ul className={listClass}>
@@ -211,7 +211,7 @@ export default function GuidePage() {
               начала, а таймер ставится на паузу.
             </p>
 
-            <h3 className="mt-5 font-bold text-[var(--ru-color-text)]">
+            <h3 className="mt-5 font-semibold text-[var(--ru-color-text)]">
               Библиотека «Мои структуры»
             </h3>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ru-color-text-muted)]">
@@ -238,7 +238,7 @@ export default function GuidePage() {
               числе в полноэкранном режиме.
             </p>
 
-            <h3 className="mt-5 font-bold text-[var(--ru-color-text)]">
+            <h3 className="mt-5 font-semibold text-[var(--ru-color-text)]">
               Ручное редактирование
             </h3>
             <ul className={listClass}>
@@ -301,7 +301,7 @@ export default function GuidePage() {
               </li>
             </ul>
 
-            <h3 className="mt-5 font-bold text-[var(--ru-color-text)]">
+            <h3 className="mt-5 font-semibold text-[var(--ru-color-text)]">
               Настройки, сброс и история
             </h3>
             <p className={paragraphClass}>
@@ -323,8 +323,8 @@ export default function GuidePage() {
           <section id="other" className={sectionClass}>
             <h2 className={headingClass}>Другие возможности</h2>
             <div className="grid gap-3 md:grid-cols-3">
-              <div className="rounded-xl border border-[var(--ru-color-border)] p-4">
-                <h3 className="font-bold text-[var(--ru-color-text)]">
+              <div className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4">
+                <h3 className="font-semibold text-[var(--ru-color-text)]">
                   Инфо
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
@@ -337,8 +337,8 @@ export default function GuidePage() {
                   Открыть Инфо →
                 </Link>
               </div>
-              <div className="rounded-xl border border-[var(--ru-color-border)] p-4">
-                <h3 className="font-bold text-[var(--ru-color-text)]">
+              <div className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4">
+                <h3 className="font-semibold text-[var(--ru-color-text)]">
                   Инструменты
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
@@ -351,8 +351,8 @@ export default function GuidePage() {
                   Открыть инструменты →
                 </Link>
               </div>
-              <div className="rounded-xl border border-[var(--ru-color-border)] p-4">
-                <h3 className="font-bold text-[var(--ru-color-text)]">
+              <div className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4">
+                <h3 className="font-semibold text-[var(--ru-color-text)]">
                   Данные и резервные копии
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
@@ -376,7 +376,6 @@ export default function GuidePage() {
         </main>
       </div>
       <Footer />
-      </div>
     </div>
   );
 }
