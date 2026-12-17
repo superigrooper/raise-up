@@ -55,12 +55,17 @@ test.describe("Сохранённые списки игроков", () => {
     const addPlayerButton = page.getByRole("button", {
       name: /Добавить игрока/,
     });
+    await expect(addPlayerButton).toHaveCSS("color", "rgb(203, 213, 225)");
+    await expect(addPlayerButton).toHaveCSS(
+      "background-color",
+      "rgb(39, 52, 73)",
+    );
+    await page.getByLabel("Имя нового игрока").fill("Анна");
     await expect(addPlayerButton).toHaveCSS("color", "rgb(17, 24, 39)");
     await expect(addPlayerButton).toHaveCSS(
       "background-color",
       "rgb(134, 170, 168)",
     );
-    await page.getByLabel("Имя нового игрока").fill("Анна");
     await addPlayerButton.click();
 
     await page

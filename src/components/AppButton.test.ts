@@ -67,6 +67,12 @@ describe("AppButton", () => {
 
     const button = screen.getByRole("button", { name: "Недоступно" });
     expect((button as HTMLButtonElement).disabled).toBe(true);
+    expect(button.className).toContain(
+      "disabled:bg-[var(--ru-color-surface-muted)]",
+    );
+    expect(button.className).toContain(
+      "disabled:text-[var(--ru-color-text-muted)]",
+    );
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });

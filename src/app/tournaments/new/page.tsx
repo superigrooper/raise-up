@@ -767,7 +767,7 @@ export default function NewTournamentPage() {
                 <button
                   type="submit"
                   disabled={!newPlayerName.trim()}
-                  className="min-h-11 rounded-xl bg-[var(--ru-color-accent)] px-4 py-2.5 text-sm font-bold text-[var(--ru-color-on-accent)] hover:bg-[var(--ru-color-accent-hover)] disabled:opacity-40  "
+                  className="min-h-11 rounded-xl bg-[var(--ru-color-accent)] px-4 py-2.5 text-sm font-bold text-[var(--ru-color-on-accent)] hover:bg-[var(--ru-color-accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)] disabled:border-[var(--ru-color-border)] disabled:opacity-100  "
                 >
                   + Добавить игрока
                 </button>
@@ -841,7 +841,7 @@ export default function NewTournamentPage() {
                       setNewPlayerListName("");
                       setPlayerListFeedback("");
                     }}
-                    className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] disabled:cursor-not-allowed disabled:opacity-40  "
+                    className="min-h-10 rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)] disabled:border-[var(--ru-color-border)] disabled:opacity-100  "
                   >
                     Сохранить список игроков
                   </button>
@@ -850,7 +850,7 @@ export default function NewTournamentPage() {
                       type="button"
                       disabled={players.every((player) => !player.name.trim())}
                       onClick={updateActivePlayerList}
-                      className="min-h-10 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-200"
+                      className="min-h-10 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40 navy:border-emerald-900 navy:bg-emerald-950/30 navy:text-emerald-200 disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)] disabled:border-[var(--ru-color-border)] disabled:opacity-100"
                     >
                       Обновить список
                     </button>
@@ -882,7 +882,7 @@ export default function NewTournamentPage() {
                       !newPlayerListName.trim() ||
                       players.every((player) => !player.name.trim())
                     }
-                    className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-4 py-2 text-xs font-bold text-[var(--ru-color-on-accent)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-4 py-2 text-xs font-bold text-[var(--ru-color-on-accent)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)] disabled:border-[var(--ru-color-border)] disabled:opacity-100"
                   >
                     Сохранить список
                   </button>
@@ -1057,7 +1057,7 @@ export default function NewTournamentPage() {
                           )
                         }
                         onClick={saveEditedPlayerList}
-                        className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-bold text-[var(--ru-color-on-accent)] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-bold text-[var(--ru-color-on-accent)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)] disabled:border-[var(--ru-color-border)] disabled:opacity-100"
                       >
                         Сохранить изменения
                       </button>
@@ -1985,7 +1985,7 @@ export default function NewTournamentPage() {
               type="button"
               onClick={handleStart}
               disabled={validationErrors.length > 0}
-              className="min-h-11 rounded-xl bg-emerald-700 px-6 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-emerald-300 navy:text-[#111827] navy:hover:bg-emerald-200"
+              className="min-h-11 rounded-xl bg-emerald-700 px-6 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-emerald-300 navy:text-[#111827] navy:hover:bg-emerald-200 disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)] disabled:border-[var(--ru-color-border)] disabled:opacity-100"
             >
               Начать турнир
             </button>

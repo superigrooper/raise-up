@@ -16,7 +16,7 @@ const variantClasses: Record<AppButtonVariant, string> = {
 };
 
 const baseClass =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold leading-snug transition-colors disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold leading-snug transition-colors disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)] disabled:border-[var(--ru-color-border)] disabled:opacity-100";
 
 export default function AppButton({
   variant = "primary",
