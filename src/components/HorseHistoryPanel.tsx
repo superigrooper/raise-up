@@ -63,7 +63,7 @@ export default function HorseHistoryPanel({
   );
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 navy:border-slate-800 navy:bg-[#121224] sm:p-6">
+    <section className="horse-panel horse-history-panel">
       <div className="mb-5">
         <h2 className="text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-200">
           История и статистика H.O.R.S.E.
@@ -75,7 +75,7 @@ export default function HorseHistoryPanel({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl bg-violet-500/5 p-4 navy:bg-violet-500/10">
+        <div className="horse-stat-card rounded-xl p-4">
           <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
             Турниров в истории
           </p>
@@ -120,10 +120,10 @@ export default function HorseHistoryPanel({
             return (
               <div
                 key={discipline.id}
-                className="rounded-xl border border-gray-200 p-3 navy:border-slate-800"
+                className="horse-discipline-stat rounded-xl border p-3"
               >
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500 text-xs font-black text-white">
+                  <span className="horse-stat-letter flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black">
                     {discipline.letter}
                   </span>
                   <p className="min-w-0 text-xs font-bold text-gray-800 navy:text-slate-100">
@@ -146,7 +146,7 @@ export default function HorseHistoryPanel({
       </div>
 
       {currentTotalHands > 0 && !isTournamentFinished && (
-        <div className="mt-4 rounded-xl border border-dashed border-violet-500/30 p-3">
+        <div className="horse-current-history-note mt-4 rounded-xl border border-dashed p-3">
           <p className="text-xs font-bold text-gray-700 navy:text-slate-200">
             Текущий незавершённый турнир
           </p>
@@ -162,7 +162,7 @@ export default function HorseHistoryPanel({
           Последние завершённые турниры
         </h3>
         {history.length === 0 ? (
-          <p className="rounded-xl bg-gray-50 px-4 py-6 text-center text-sm text-gray-500 navy:bg-slate-900 navy:text-slate-400">
+          <p className="horse-empty-state rounded-xl px-4 py-6 text-center text-sm">
             Пока нет завершённых турниров. Первый результат появится здесь после
             прохождения всей структуры.
           </p>
@@ -172,7 +172,7 @@ export default function HorseHistoryPanel({
               <details
                 key={entry.id}
                 data-testid="horse-history-entry"
-                className="group rounded-xl border border-gray-200 navy:border-slate-800"
+                className="horse-history-entry group rounded-xl border"
               >
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-3">
                   <div className="min-w-0">
@@ -201,7 +201,7 @@ export default function HorseHistoryPanel({
                       return (
                         <div
                           key={discipline.id}
-                          className="rounded-lg bg-gray-50 p-2 navy:bg-slate-900"
+                          className="horse-history-discipline rounded-lg p-2"
                         >
                           <p className="text-[10px] font-bold text-gray-700 navy:text-slate-200">
                             {discipline.letter} · {discipline.name}

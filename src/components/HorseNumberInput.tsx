@@ -13,8 +13,7 @@ interface HorseNumberInputProps {
   disabled?: boolean;
 }
 
-const buttonBaseClassName =
-  "flex w-8 shrink-0 items-center justify-center border border-gray-300 bg-gray-100 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300";
+const buttonBaseClassName = "horse-number-step";
 
 export default function HorseNumberInput({
   label,
@@ -100,7 +99,7 @@ export default function HorseNumberInput({
           if (event.key === "Enter") event.currentTarget.blur();
         }}
         aria-label={label}
-        className={`min-w-0 flex-1 rounded-none border-y border-x-0 border-gray-300 bg-white px-2 py-2 text-center text-sm font-bold text-gray-900 outline-none transition-colors focus:border-violet-500 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none navy:bg-slate-900 navy:text-slate-100 ${className}`}
+        className={`horse-field horse-number-value min-w-0 flex-1 rounded-none border-y border-x-0 px-2 py-2 text-center text-sm font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${className}`}
       />
       <button
         type="button"

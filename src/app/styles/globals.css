@@ -313,3 +313,159 @@ html.navy #main-content > div {
 html.light #main-content > div {
   background-color: var(--ru-color-app-bg);
 }
+
+/* H.O.R.S.E. — standalone mixed-game console with a restrained warm palette. */
+.horse-page {
+  --horse-bg: #f0eee7;
+  --horse-surface: #fbfaf6;
+  --horse-raised: #f3f0e8;
+  --horse-inset: #e9e6dc;
+  --horse-text: #202a25;
+  --horse-muted: #5d6861;
+  --horse-subtle: #707a73;
+  --horse-border: #d7d5ca;
+  --horse-accent: #705a35;
+  --horse-accent-hover: #5b4729;
+  --horse-accent-soft: rgb(112 90 53 / 10%);
+  --horse-accent-border: rgb(112 90 53 / 30%);
+  --horse-on-accent: #fffdf7;
+  --horse-success: #456b59;
+  --horse-success-soft: rgb(69 107 89 / 10%);
+  --horse-warning: #8a612e;
+  --ru-color-app-bg: var(--horse-bg);
+  --ru-color-surface: var(--horse-surface);
+  --ru-color-surface-muted: var(--horse-raised);
+  --ru-color-text: var(--horse-text);
+  --ru-color-text-muted: var(--horse-muted);
+  --ru-color-border: var(--horse-border);
+  --ru-color-accent: var(--horse-accent);
+  --ru-color-accent-hover: var(--horse-accent-hover);
+  --ru-color-on-accent: var(--horse-on-accent);
+  --ru-color-focus: var(--horse-accent);
+  min-height: calc(100vh - 64px);
+  background: var(--horse-bg);
+  color: var(--horse-text);
+}
+.horse-page.navy {
+  --horse-bg: #111915;
+  --horse-surface: #19231e;
+  --horse-raised: #202b25;
+  --horse-inset: #27332c;
+  --horse-text: #edf0e8;
+  --horse-muted: #b4beb4;
+  --horse-subtle: #91a096;
+  --horse-border: #3a473e;
+  --horse-accent: #c1a66f;
+  --horse-accent-hover: #d0b982;
+  --horse-accent-soft: rgb(193 166 111 / 13%);
+  --horse-accent-border: rgb(193 166 111 / 35%);
+  --horse-on-accent: #1d241e;
+  --horse-success: #91b39b;
+  --horse-success-soft: rgb(145 179 155 / 12%);
+  --horse-warning: #d0ad72;
+}
+.horse-shell { width:100%; max-width:1760px; margin:0 auto; padding:27px clamp(12px,2.2vw,36px) 36px; }
+.horse-page.is-fullscreen { height:100vh; min-height:100vh; overflow-y:auto; padding:0; }
+.horse-page.is-fullscreen .horse-shell { max-width:none; padding:20px clamp(12px,2vw,32px); }
+.horse-page-header { align-items:center; border-bottom:1px solid var(--horse-border); padding-bottom:20px; margin-bottom:22px; }
+.horse-page-header > div:first-child::before { display:block; margin-bottom:7px; color:var(--horse-accent); content:"MIXED-GAME TOURNAMENT"; font-size:9px; font-weight:800; letter-spacing:.2em; }
+.horse-wordmark { margin-top:5px; color:var(--horse-text); font-size:clamp(30px,4vw,44px); font-weight:800; letter-spacing:.13em; line-height:1; }
+.horse-page-subtitle { margin-top:8px; color:var(--horse-muted); font-size:12px; }
+.horse-live-status { display:inline-flex; margin-top:8px; border-left:2px solid var(--horse-success); padding-left:9px; color:var(--horse-success); font-size:11px; font-weight:700; }
+.horse-page .horse-button { display:inline-flex; min-height:39px; align-items:center; justify-content:center; border:1px solid transparent; border-radius:8px; padding:8px 14px; font-size:12px; font-weight:750; line-height:1.25; transition:color 150ms ease,background-color 150ms ease,border-color 150ms ease; }
+.horse-page .horse-button-primary { border-color:var(--horse-accent); background:var(--horse-accent); color:var(--horse-on-accent); }
+.horse-page .horse-button-primary:hover:not(:disabled) { border-color:var(--horse-accent-hover); background:var(--horse-accent-hover); }
+.horse-page .horse-button-secondary { border-color:var(--horse-border); background:var(--horse-surface); color:var(--horse-text); }
+.horse-page .horse-button-secondary:hover:not(:disabled) { border-color:var(--horse-accent); background:var(--horse-raised); color:var(--horse-accent); }
+.horse-page .horse-button:disabled { cursor:not-allowed; opacity:.42; }
+.horse-page .horse-panel { border:1px solid var(--horse-border); border-radius:14px; background:var(--horse-surface); padding:clamp(16px,2vw,27px); }
+.horse-page .horse-current-panel { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(250px,.72fr); align-items:start; gap:18px 20px; border-top:3px solid var(--horse-accent); }
+.horse-page .horse-current-heading { grid-column:1/-1; align-items:center; border-bottom:1px solid var(--horse-border); padding-bottom:17px; margin-bottom:0; }
+.horse-page .horse-overline { color:var(--horse-accent); font-size:9px; font-weight:800; letter-spacing:.18em; line-height:1.4; }
+.horse-current-title { margin-top:5px; color:var(--horse-text); font-size:clamp(24px,3vw,34px); font-weight:750; letter-spacing:-.035em; line-height:1.1; }
+.horse-page .horse-level-card { display:grid; min-width:112px; justify-items:center; gap:3px; border:1px solid var(--horse-accent-border); border-radius:9px; background:var(--horse-accent-soft); padding:9px 13px; text-align:center; }
+.horse-page .horse-level-label { color:var(--horse-accent); font-size:9px; font-weight:800; letter-spacing:.1em; }
+.horse-page .horse-level-value { color:var(--horse-text); font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.1; }
+.horse-page .horse-discipline-track { grid-column:1/-1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:0; text-align:center; }
+.horse-page .horse-discipline-step { display:flex; min-width:0; min-height:66px; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:1px solid var(--horse-border); border-radius:9px; background:var(--horse-raised); color:var(--horse-muted); padding:7px 4px; }
+.horse-page .horse-discipline-step[data-state="current"] { border-color:var(--horse-accent); background:var(--horse-accent); color:var(--horse-on-accent); }
+.horse-page .horse-discipline-step[data-state="complete"] { border-color:rgb(69 107 89 / 35%); background:var(--horse-success-soft); color:var(--horse-success); }
+.horse-page .horse-discipline-letter { font-size:20px; font-weight:850; line-height:1; }
+.horse-page .horse-discipline-name { overflow:hidden; max-width:100%; font-size:9px; font-weight:700; line-height:1.15; text-overflow:ellipsis; white-space:nowrap; }
+.horse-page .horse-stakes-panel { grid-column:1; align-self:stretch; display:flex; min-height:146px; flex-direction:column; justify-content:center; border:1px solid var(--horse-border); border-radius:11px; background:var(--horse-raised); padding:20px; text-align:center; }
+.horse-page .horse-stakes-caption { color:var(--horse-muted); font-size:9px; font-weight:800; letter-spacing:.17em; }
+.horse-page .horse-stakes-value { margin-top:9px; color:var(--horse-text); font-size:clamp(34px,5vw,52px); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.045em; line-height:1.05; overflow-wrap:anywhere; }
+.horse-page .horse-facts-row { display:flex; flex-wrap:wrap; justify-content:center; gap:7px 15px; margin:10px 0 0; color:var(--horse-muted); font-size:10px; font-weight:650; }
+.horse-page .horse-next-grid { grid-column:2; display:grid; align-content:start; gap:9px; margin:0; }
+.horse-page .horse-detail-card,.horse-page .horse-next-grid > div { border:1px solid var(--horse-border); border-radius:9px; background:var(--horse-raised); padding:14px; }
+.horse-page .horse-detail-warning { border-color:var(--horse-warning) !important; }
+.horse-page .horse-detail-title { margin-top:7px; color:var(--horse-text); font-size:13px; font-weight:750; line-height:1.4; }
+.horse-page .horse-detail-caption,.horse-page .horse-detail-note { margin-top:6px; color:var(--horse-muted); font-size:10px; line-height:1.45; }
+.horse-page .horse-detail-note { color:var(--horse-warning); font-weight:700; }
+.horse-page .horse-progress-wrapper { grid-column:1/-1; margin:0; }
+.horse-page .horse-progress-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--horse-muted); font-size:10px; }
+.horse-page .horse-progress-heading strong,.horse-page .horse-progress-count { color:var(--horse-text); font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; }
+.horse-page .horse-progress-track { height:7px; overflow:hidden; border-radius:999px; background:var(--horse-inset); }
+.horse-page .horse-progress-value { height:100%; border-radius:inherit; background:var(--horse-accent); transition:width 180ms ease; }
+.horse-page .horse-action-row { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:9px; margin:0; }
+.horse-page .horse-primary-action { min-height:46px; flex:1; font-size:13px; }
+.horse-page .horse-footnote,.horse-page .horse-muted { color:var(--horse-muted); font-size:10px; line-height:1.5; }
+.horse-page .horse-footnote { grid-column:1/-1; margin:-10px 0 0; text-align:left; }
+.horse-page .horse-break-panel { grid-column:1/-1; border:1px solid var(--horse-accent-border); border-radius:11px; background:var(--horse-raised); padding:22px; text-align:center; }
+.horse-page .horse-break-clock { margin-top:16px; border:1px solid var(--horse-accent-border); border-radius:9px; background:var(--horse-accent-soft); padding:17px; }
+.horse-page .horse-clock-value { margin:5px 0; color:var(--horse-text); font-size:clamp(42px,7vw,64px); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.045em; }
+.horse-page .horse-settings-panel,.horse-page .horse-history-panel { padding:clamp(16px,2vw,26px); }
+.horse-page .horse-section-title { margin-top:4px; color:var(--horse-text); font-size:16px; font-weight:750; }
+.horse-page .horse-preset-select { width:min(100%,300px); min-height:39px; border:1px solid var(--horse-border); border-radius:7px; background:var(--horse-surface); color:var(--horse-text); }
+.horse-page .horse-field-label { display:block; margin-bottom:7px; color:var(--horse-muted); font-size:10px; font-weight:750; }
+.horse-page .horse-field-help { display:block; margin-top:5px; color:var(--horse-subtle); font-size:9px; line-height:1.4; }
+.horse-page .horse-number-step { width:34px; flex:0 0 34px; border:1px solid var(--horse-border); background:var(--horse-raised); color:var(--horse-text); }
+.horse-page .horse-number-step:hover:not(:disabled) { border-color:var(--horse-accent); background:var(--horse-accent-soft); color:var(--horse-accent); }
+.horse-page .horse-number-value { min-width:0; border-color:var(--horse-border); border-radius:0; background:var(--horse-surface); color:var(--horse-text); }
+.horse-page .horse-structure-editor { margin-top:24px; border-top-color:var(--horse-border); padding-top:20px; }
+.horse-page .horse-builder-panel { border:1px solid var(--horse-border); border-radius:9px; background:var(--horse-raised); padding:14px; }
+.horse-page .horse-segmented-option { min-height:39px; border-color:var(--horse-border); background:var(--horse-surface); color:var(--horse-muted); font-size:11px; }
+.horse-page .horse-segmented-option[aria-pressed="true"] { border-color:var(--horse-accent); background:var(--horse-accent); color:var(--horse-on-accent); }
+.horse-page .horse-builder-footer { border-top-color:var(--horse-border); }
+.horse-page .horse-structure-table { border-color:var(--horse-border); }
+.horse-page .horse-structure-table-header { background:var(--horse-inset); color:var(--horse-muted); }
+.horse-page .horse-structure-rows { background:var(--horse-surface); }
+.horse-page .horse-structure-row { border-color:var(--horse-border); background:var(--horse-raised); }
+.horse-page .horse-big-bet-value { border:1px solid var(--horse-border); background:var(--horse-surface); color:var(--horse-text); }
+.horse-page .horse-stat-card { border:1px solid var(--horse-border); border-radius:9px; background:var(--horse-raised); }
+.horse-page .horse-stat-card p { color:var(--horse-muted); }
+.horse-page .horse-stat-card strong { color:var(--horse-text); }
+.horse-page .horse-discipline-stat { border-color:var(--horse-border); background:var(--horse-surface); }
+.horse-page .horse-stat-letter { border:1px solid var(--horse-accent-border); background:var(--horse-accent-soft); color:var(--horse-accent); }
+.horse-page .horse-discipline-stat-name,.horse-page .horse-discipline-stat-total { color:var(--horse-text); }
+.horse-page .horse-history-entry { border-color:var(--horse-border); background:var(--horse-surface); }
+.horse-page .horse-history-discipline { background:var(--horse-raised); color:var(--horse-text); }
+.horse-page .horse-settings-note,.horse-page .horse-current-history-note { border:1px solid var(--horse-accent-border); border-radius:8px; background:var(--horse-accent-soft); color:var(--horse-muted); padding:11px 13px; }
+@media (max-width:900px) {
+  .horse-page .horse-current-panel { grid-template-columns:minmax(0,1fr); }
+  .horse-page .horse-next-grid,.horse-page .horse-stakes-panel,.horse-page .horse-facts-row { grid-column:1; }
+  .horse-page .horse-next-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:640px) {
+  .horse-shell { padding-top:18px; }
+  .horse-page-header { gap:12px; padding-bottom:15px; margin-bottom:16px; }
+  .horse-wordmark { font-size:30px; }
+  .horse-page-subtitle { max-width:240px; font-size:10px; }
+  .horse-page .horse-current-heading { gap:10px; }
+  .horse-page .horse-level-card { min-width:84px; padding:8px; }
+  .horse-page .horse-discipline-track { gap:4px; }
+  .horse-page .horse-discipline-step { min-height:58px; padding:5px 2px; }
+  .horse-page .horse-discipline-letter { font-size:17px; }
+  .horse-page .horse-discipline-name { font-size:8px; }
+  .horse-page .horse-next-grid { grid-template-columns:minmax(0,1fr); }
+  .horse-page .horse-action-row { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+  .horse-page .horse-primary-action { min-width:0; }
+  .horse-page .horse-structure-table-header,.horse-page .horse-structure-row { grid-template-columns:27px minmax(0,1.1fr) minmax(0,1fr) 28px; gap:5px; }
+  .horse-page .horse-number-step { width:29px; flex-basis:29px; }
+  .horse-page .horse-history-summary { grid-template-columns:minmax(0,1fr); }
+  .horse-page .horse-discipline-stats,.horse-page .horse-history-discipline-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .horse-page .horse-settings-panel .max-w-full { width:100%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .horse-page,.horse-page *,.horse-page *::before,.horse-page *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
+}

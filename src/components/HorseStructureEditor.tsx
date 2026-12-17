@@ -14,8 +14,7 @@ interface HorseStructureEditorProps {
   onApply: (levels: number[]) => void;
 }
 
-const inputClassName =
-  "bg-white text-sm font-bold text-gray-900 outline-none transition-colors focus:border-violet-500 navy:bg-slate-900 navy:text-slate-100";
+const inputClassName = "horse-field horse-structure-number";
 const maximumSmallBet = Math.floor(Number.MAX_SAFE_INTEGER / 2);
 
 function formatNumber(value: number): string {
@@ -150,7 +149,7 @@ export default function HorseStructureEditor({
   };
 
   return (
-    <section className="mt-5 border-t border-gray-100 pt-5 navy:border-slate-900/50">
+    <section className="horse-structure-editor mt-5 border-t border-gray-100 pt-5 navy:border-slate-900/50">
       <div className="mb-4">
         <h3 className="text-sm font-bold text-gray-800 navy:text-slate-100">
           Структура Small Bet
@@ -161,8 +160,8 @@ export default function HorseStructureEditor({
         </p>
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-4 navy:border-slate-800 navy:bg-[#0b0b14]/40">
-        <div className="mb-3 text-[11px] font-bold uppercase tracking-wider text-gray-500 navy:text-slate-400">
+      <div className="horse-builder-panel rounded-xl border p-4">
+        <div className="horse-field-label">
           Способ построения
         </div>
 
@@ -171,7 +170,7 @@ export default function HorseStructureEditor({
             type="button"
             onClick={() => setGenerationMode("standard")}
             aria-pressed={generationMode === "standard"}
-            className={`rounded-lg border px-3 py-2.5 text-xs font-bold transition-colors ${
+            className={`horse-segmented-option rounded-lg border px-3 py-2.5 text-xs font-bold transition-colors ${
               generationMode === "standard"
                 ? "border-violet-500 bg-violet-600 text-white shadow-sm"
                 : "border-gray-200 bg-white text-gray-600 hover:border-violet-400 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-300"
@@ -245,7 +244,7 @@ export default function HorseStructureEditor({
           )}
         </div>
 
-        <div className="mt-4 flex flex-col gap-3 border-t border-gray-200 pt-3 sm:flex-row sm:items-center sm:justify-between navy:border-slate-800">
+        <div className="horse-builder-footer mt-4 flex flex-col gap-3 border-t border-gray-200 pt-3 sm:flex-row sm:items-center sm:justify-between navy:border-slate-800">
           <p className="text-xs leading-relaxed text-gray-500 navy:text-slate-400">
             {generationMode === "standard"
               ? `Для этого старта доступно уровней в стандартной лестнице: ${standardLevels.length}.`
@@ -255,7 +254,7 @@ export default function HorseStructureEditor({
             type="button"
             onClick={handleGenerate}
             disabled={!generatedLevels}
-            className="rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
+            className="horse-button horse-button-primary"
           >
             Сформировать черновик
           </button>
@@ -291,8 +290,8 @@ export default function HorseStructureEditor({
         </button>
       </div>
 
-      <div className="mt-3 overflow-hidden rounded-xl border border-gray-200 navy:border-slate-800">
-        <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 bg-gray-100 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 navy:bg-slate-900 navy:text-slate-400 sm:gap-3 sm:px-4">
+      <div className="horse-structure-table mt-3 overflow-hidden rounded-xl border">
+        <div className="horse-structure-table-header grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider sm:gap-3 sm:px-4">
           <span>Ур.</span>
           <span>Small Bet</span>
           <span>Big Bet</span>
@@ -300,7 +299,7 @@ export default function HorseStructureEditor({
         </div>
 
         {draftValues.length > 0 ? (
-          <div className="max-h-[420px] space-y-1 overflow-y-auto bg-white p-2 navy:bg-[#121224] sm:p-3">
+          <div className="horse-structure-rows max-h-[420px] space-y-1 overflow-y-auto bg-white p-2 navy:bg-[#121224] sm:p-3">
             {draftValues.map((value, index) => {
               const parsedValue = Number(value);
               const bigBet =
@@ -313,7 +312,7 @@ export default function HorseStructureEditor({
               return (
                 <div
                   key={value}
-                  className="grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 rounded-lg border border-gray-100 bg-gray-50/70 px-2 py-2 navy:border-slate-800/80 navy:bg-[#0b0b14]/50 sm:gap-3 sm:px-3"
+                  className="horse-structure-row grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 rounded-lg border px-2 py-2 sm:gap-3 sm:px-3"
                 >
                   <span className="text-center text-xs font-bold tabular-nums text-gray-400">
                     {index + 1}
@@ -328,7 +327,7 @@ export default function HorseStructureEditor({
                       className="text-center tabular-nums"
                     />
                   </div>
-                  <div className="rounded-md bg-violet-500/5 px-2 py-2 text-center text-sm font-semibold tabular-nums text-violet-700 navy:text-violet-200">
+                  <div className="horse-big-bet-value rounded-md px-2 py-2 text-center text-sm font-semibold tabular-nums">
                     {bigBet}
                   </div>
                   <button
@@ -336,7 +335,7 @@ export default function HorseStructureEditor({
                     onClick={() => removeLevel(index)}
                     aria-label={`Удалить уровень ${index + 1}`}
                     title="Удалить уровень"
-                    className="flex h-9 w-9 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-red-500/10 hover:text-red-500"
+                    className="horse-remove-level flex h-9 w-9 items-center justify-center rounded-md transition-colors"
                   >
                     <span aria-hidden="true">×</span>
                   </button>
@@ -362,7 +361,7 @@ export default function HorseStructureEditor({
                 !Number.isSafeInteger(Number(startSmallBet) * 2)
               : !isDraftValid
           }
-          className="flex-1 rounded-xl border border-gray-300 bg-gray-50 py-3 text-xs font-bold text-gray-700 transition-colors hover:border-violet-500 hover:text-violet-600 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
+          className="horse-button horse-button-secondary flex-1"
         >
           + Добавить уровень
         </button>
@@ -370,7 +369,7 @@ export default function HorseStructureEditor({
           type="button"
           onClick={() => parsedDraftLevels && onApply(parsedDraftLevels)}
           disabled={!isDraftValid || isUnchanged}
-          className="flex-1 rounded-xl bg-violet-600 py-3 text-xs font-bold text-white transition-colors hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
+          className="horse-button horse-button-primary flex-1"
         >
           Применить структуру и начать заново
         </button>

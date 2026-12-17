@@ -313,7 +313,7 @@ export default function HorsePage() {
               type="button"
               onClick={handleFullscreenToggle}
               aria-pressed={isFullscreen}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:text-slate-300"
+              className="horse-button horse-button-secondary"
             >
               <span aria-hidden="true" className="mr-1 text-base">
                  
@@ -399,7 +399,7 @@ export default function HorsePage() {
               </div>
             ) : (
               <>
-                <div className="horse-discipline-track">
+                <div className="horse-discipline-track" aria-label="Последовательность дисциплин H.O.R.S.E.">
                   {HORSE_DISCIPLINES.map((discipline, index) => {
                     const isCurrent = index === currentDisciplineIndex;
                     const isComplete = index < currentDisciplineIndex;
@@ -437,7 +437,7 @@ export default function HorsePage() {
                     Small Bet / Big Bet
                   </div>
                   <div
-                    className={`my-2 font-black tracking-tight text-gray-900 navy:text-slate-100 ${isFullscreen ? "text-5xl md:text-7xl" : "text-4xl sm:text-5xl"}`}
+                    className="horse-stakes-value"
                   >
                     {smallBet === undefined || bigBet === null
                       ? "—"
@@ -469,10 +469,10 @@ export default function HorsePage() {
                     </p>
                   </div>
                   <div
-                    className={`rounded-xl border p-3 ${shouldBreakAfterCurrentLevel ? "border-amber-500/30 bg-amber-500/5" : "border-gray-200 bg-gray-50 navy:border-slate-800 navy:bg-slate-900/50"}`}
+                    className={`horse-detail-card ${shouldBreakAfterCurrentLevel ? "horse-detail-warning" : ""}`}
                   >
                     <p
-                      className={`text-[10px] font-bold uppercase tracking-wider ${shouldBreakAfterCurrentLevel ? "text-amber-600 navy:text-amber-300" : "text-gray-500 navy:text-slate-400"}`}
+                      className="horse-overline"
                     >
                       {isLastBlindLevel
                         ? "После текущего уровня"
@@ -483,7 +483,7 @@ export default function HorsePage() {
                     <p className="horse-muted horse-detail-caption">
                       После завершения всех дисциплин и кругов
                     </p>
-                    <p className="mt-1 text-sm font-bold text-gray-900 navy:text-slate-100">
+                    <p className="horse-detail-title">
                       {isLastBlindLevel
                         ? "Завершение турнира"
                         : shouldBreakAfterCurrentLevel
@@ -539,7 +539,7 @@ export default function HorsePage() {
                     <button
                       type="button"
                       onClick={startTournament}
-                      className="flex-1 rounded-xl bg-emerald-600 px-5 py-4 text-sm font-bold text-white transition-colors hover:bg-emerald-500"
+                      className="horse-button horse-button-primary horse-primary-action"
                     >
                       {isFinished ? "Начать заново" : "Начать турнир"}
                     </button>
