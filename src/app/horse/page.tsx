@@ -274,18 +274,12 @@ export default function HorsePage() {
   return (
     <div
       ref={fullscreenRef}
-      className={"horse-page " + (theme === "navy" ? "navy" : "light") + (isFullscreen ? " is-fullscreen" : "")}
+      className={`horse-page ${theme === "navy" ? "navy" : "light"}${isFullscreen ? " is-fullscreen" : ""}`}
     >
       <div className="horse-shell">
-        <header
-          className="horse-page-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-        >
+        <header className="horse-page-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-2">
-            <h1
-              className="horse-wordmark"
-            >
-              H.O.R.S.E.
-            </h1>
+            <h1 className="horse-wordmark">H.O.R.S.E.</h1>
             {isWakeLockActive && (
               <output
                 aria-label="Блокировка засыпания экрана активна"
@@ -302,10 +296,7 @@ export default function HorsePage() {
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             {isFullscreen && (
-              <Link
-                href="/"
-                className="horse-button horse-button-secondary"
-              >
+              <Link href="/" className="horse-button horse-button-secondary">
                 На главную
               </Link>
             )}
@@ -315,9 +306,7 @@ export default function HorsePage() {
               aria-pressed={isFullscreen}
               className="horse-button horse-button-secondary"
             >
-              <span aria-hidden="true" className="mr-1 text-base">
-                 
-              </span>
+              <span aria-hidden="true" className="mr-1 text-base"></span>
               {isFullscreen ? "Выйти из полного экрана" : "На весь экран"}
             </button>
             {isFullscreen && <ThemeSelector />}
@@ -325,9 +314,7 @@ export default function HorsePage() {
         </header>
 
         <main className="space-y-6">
-          <section
-            className="horse-panel horse-current-panel"
-          >
+          <section className="horse-panel horse-current-panel">
             <div className="horse-panel-heading horse-current-heading">
               <div>
                 <p className="horse-overline">
@@ -366,9 +353,7 @@ export default function HorsePage() {
                     : `Следующий уровень ${currentBlindLevelNumber + 1}: ${formatNumber(nextSmallBet)} / ${formatNumber(nextSmallBet * 2)}`}
                 </p>
                 <div className="horse-break-clock">
-                  <p className="horse-overline">
-                    До конца перерыва
-                  </p>
+                  <p className="horse-overline">До конца перерыва</p>
                   <p
                     role="timer"
                     aria-label={
@@ -399,15 +384,23 @@ export default function HorsePage() {
               </div>
             ) : (
               <>
-                <div className="horse-discipline-track" role="list" aria-label="Последовательность дисциплин H.O.R.S.E.">
+                <ol
+                  className="horse-discipline-track"
+                  aria-label="Последовательность дисциплин H.O.R.S.E."
+                >
                   {HORSE_DISCIPLINES.map((discipline, index) => {
                     const isCurrent = index === currentDisciplineIndex;
                     const isComplete = index < currentDisciplineIndex;
                     return (
-                      <div
+                      <li
                         key={discipline.id}
-                        role="listitem"
-                        data-state={isCurrent ? "current" : isComplete ? "complete" : "upcoming"}
+                        data-state={
+                          isCurrent
+                            ? "current"
+                            : isComplete
+                              ? "complete"
+                              : "upcoming"
+                        }
                         className={`horse-discipline-step rounded-xl border px-1 py-3 transition-colors ${
                           isCurrent
                             ? "border-violet-500 bg-violet-500 text-white shadow-sm"
@@ -428,18 +421,16 @@ export default function HorsePage() {
                                 ? "Hold’em"
                                 : discipline.name}
                         </div>
-                      </div>
+                      </li>
                     );
                   })}
-                </div>
+                </ol>
 
                 <div className="horse-stakes-panel">
                   <div className="horse-stakes-caption">
                     Small Bet / Big Bet
                   </div>
-                  <div
-                    className="horse-stakes-value"
-                  >
+                  <div className="horse-stakes-value">
                     {smallBet === undefined || bigBet === null
                       ? "—"
                       : `${formatNumber(smallBet)} / ${formatNumber(bigBet)}`}
@@ -472,9 +463,7 @@ export default function HorsePage() {
                   <div
                     className={`horse-detail-card ${shouldBreakAfterCurrentLevel ? "horse-detail-warning" : ""}`}
                   >
-                    <p
-                      className="horse-overline"
-                    >
+                    <p className="horse-overline">
                       {isLastBlindLevel
                         ? "После текущего уровня"
                         : shouldBreakAfterCurrentLevel
@@ -571,9 +560,7 @@ export default function HorsePage() {
           {!isFullscreen && (
             <section className="horse-panel horse-settings-panel">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="horse-section-title">
-                  Настройки H.O.R.S.E.
-                </h2>
+                <h2 className="horse-section-title">Настройки H.O.R.S.E.</h2>
                 <select
                   value={activePresetId}
                   onChange={(event) => handlePresetChange(event.target.value)}
@@ -593,9 +580,7 @@ export default function HorsePage() {
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 <div className="block">
-                  <span className="horse-field-label">
-                    Игроков за столом
-                  </span>
+                  <span className="horse-field-label">Игроков за столом</span>
                   <HorseNumberInput
                     label="Игроков за столом"
                     value={config.playersCount}

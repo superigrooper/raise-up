@@ -517,6 +517,8 @@ html.light #main-content > div {
 }
 .horse-page .horse-discipline-track {
   grid-column: 1 / -1;
+  list-style: none;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 7px;

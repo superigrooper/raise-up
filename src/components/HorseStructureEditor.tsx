@@ -161,9 +161,7 @@ export default function HorseStructureEditor({
       </div>
 
       <div className="horse-builder-panel rounded-xl border p-4">
-        <div className="horse-field-label">
-          Способ построения
-        </div>
+        <div className="horse-field-label">Способ построения</div>
 
         <div className="mb-4 grid grid-cols-2 gap-2">
           <button
@@ -194,9 +192,7 @@ export default function HorseStructureEditor({
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="block">
-            <span className="horse-field-label">
-              Стартовый Small Bet
-            </span>
+            <span className="horse-field-label">Стартовый Small Bet</span>
             <HorseNumberInput
               label="Стартовый Small Bet"
               value={startSmallBet}
@@ -270,9 +266,7 @@ export default function HorseStructureEditor({
 
       <div className="horse-preview-heading mt-5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="horse-field-label">
-            Предпросмотр структуры
-          </h4>
+          <h4 className="horse-field-label">Предпросмотр структуры</h4>
           <p className="horse-muted mt-1 text-xs">
             Всего уровней: {draftValues.length}
           </p>

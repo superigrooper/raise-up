@@ -65,9 +65,7 @@ export default function HorseHistoryPanel({
   return (
     <section className="horse-panel horse-history-panel">
       <div className="mb-5">
-        <h2 className="horse-section-title">
-          История и статистика H.O.R.S.E.
-        </h2>
+        <h2 className="horse-section-title">История и статистика H.O.R.S.E.</h2>
         <p className="horse-muted mt-1 text-xs">
           В сводке и истории отображаются последние 20 полностью завершённых
           турниров, сохранённых в этом браузере.
@@ -97,7 +95,7 @@ export default function HorseHistoryPanel({
             {formatNumber(totalHands)}
           </p>
         </div>
-        <div className="rounded-xl bg-violet-500/5 p-4 navy:bg-violet-500/10">
+        <div className="horse-stat-card rounded-xl p-4">
           <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
             Завершено отрезков
           </p>
