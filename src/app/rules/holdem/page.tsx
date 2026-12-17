@@ -19,20 +19,20 @@ export default function HoldemRules() {
 
   return (
     <div
-      className={`min-h-screen transition-colors duration-200 p-4 md:p-8 flex flex-col items-center justify-center font-sans ${getThemeClass(theme)}`}
+      className={`rules-page min-h-screen w-full bg-[var(--ru-color-app-bg)] text-[var(--ru-color-text)] transition-colors duration-200 p-3 sm:p-4 md:p-6 flex flex-col items-stretch font-sans ${getThemeClass(theme)}`}
     >
-      <div className="w-full max-w-screen-2xl bg-white navy:bg-[#121224] p-6 rounded-2xl shadow-lg border border-gray-200 navy:border-slate-800">
-        <header className="mb-6 flex flex-col gap-3 border-b pb-4 border-gray-100 navy:border-slate-900/60 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rules-shell w-full max-w-screen-2xl p-4 sm:p-5 md:p-7">
+        <header className="rules-page-header mb-6 flex flex-col gap-3 border-b pb-4 border-gray-100 navy:border-slate-900/60 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-xl font-black">Безлимитный Техасский Холдем</h1>
           <Link
             href="/rules"
-            className="ml-auto shrink-0 text-sm font-bold text-[#e94560] hover:underline"
+            className="rules-back-link ml-auto shrink-0 text-sm font-semibold text-[var(--ru-color-accent)] hover:underline"
           >
             К списку
           </Link>
         </header>
-        <article className="space-y-4 text-xs md:text-sm text-gray-600 navy:text-slate-300 leading-relaxed">
-          <header className="border-b border-slate-200 navy:border-slate-700 pb-6 mb-8">
+        <article className="rules-article space-y-4 text-xs md:text-sm text-gray-600 navy:text-slate-300 leading-relaxed">
+          <header className="rules-article-intro border-b border-slate-200 navy:border-slate-700 pb-6 mb-8">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 navy:text-white tracking-tight mb-4">
               Правила Безлимитного Холдема
             </h2>
