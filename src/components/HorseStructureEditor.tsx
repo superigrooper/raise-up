@@ -329,14 +329,14 @@ export default function HorseStructureEditor({
                             }
                             className="text-center tabular-nums"
                           />
-                          <div className="horse-big-bet-value mt-2 flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs font-semibold tabular-nums md:hidden">
+                          <div className="horse-big-bet-value horse-big-bet-mobile mt-2 flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs font-semibold tabular-nums md:hidden">
                             <span className="horse-muted text-[10px] font-bold uppercase tracking-wide">
                               Big Bet
                             </span>
                             <span>{bigBet}</span>
                           </div>
                         </div>
-                        <div className="horse-big-bet-value hidden rounded-md px-2 py-2 text-center text-sm font-semibold tabular-nums md:block">
+                        <div className="horse-big-bet-value horse-big-bet-desktop hidden rounded-md px-2 py-2 text-center text-sm font-semibold tabular-nums md:block">
                           {bigBet}
                         </div>
                         <button
