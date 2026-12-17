@@ -70,19 +70,19 @@ export default function StudRules() {
               </span>
               <div className="flex gap-2 text-xl sm:text-2xl font-mono font-bold tracking-wider">
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                  5♣️
+                  5♣
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  6♥️
+                  6♥
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  7♦️
+                  7♦
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                  8♠️
+                  8♠
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  9♥️
+                  9♥
                 </span>
               </div>
             </div>
@@ -126,7 +126,7 @@ export default function StudRules() {
             </div>
 
             <div className="mt-4 p-4 rounded-xl bg-[var(--ru-color-surface-muted)] border-l-4 border-[var(--ru-color-warning)] text-sm text-[var(--ru-color-warning)]">
-              <strong>⚠️ Круговые стриты строго запрещены!</strong>{" "}
+              <strong>Важно: Круговые стриты строго запрещены!</strong>{" "}
               Последовательность карт не может перешагивать через Туза посреди
               цепочки. Руки вида{" "}
               <code className="bg-[var(--ru-color-surface-muted)] px-1 rounded font-mono font-bold">
@@ -235,7 +235,7 @@ export default function StudRules() {
           {/* Стратегический совет */}
           <footer className="p-6 rounded-2xl bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)]">
             <h3 className="text-lg font-bold text-[var(--ru-color-text)] mb-2">
-              💡 Совет: Осторожность
+              Совет: Осторожность
             </h3>
             <p className="text-sm text-[var(--ru-color-text)]">
               Будьте предельно осторожны, когда на доске лежит Стрит из четырех
