@@ -321,7 +321,9 @@ export default function HorsePage() {
           </div>
         </header>
 
-        <main className={`horse-main space-y-6${isTvMode ? " horse-tv-main" : ""}`}>
+        <main
+          className={`horse-main space-y-6${isTvMode ? " horse-tv-main" : ""}`}
+        >
           <section
             className={`horse-panel horse-current-panel${isTvMode ? " horse-tv-panel" : ""}`}
           >
