@@ -359,14 +359,8 @@ test.describe("Базовая дизайн-система", () => {
       });
       await skipLink.focus();
       await expect(skipLink).toBeVisible();
-      await expect(skipLink).toHaveCSS(
-        "border-top-color",
-        shellTokens.accent,
-      );
-      await expect(skipLink).toHaveCSS(
-        "background-color",
-        shellTokens.surface,
-      );
+      await expect(skipLink).toHaveCSS("border-top-color", shellTokens.accent);
+      await expect(skipLink).toHaveCSS("background-color", shellTokens.surface);
       await expect(skipLink).toHaveCSS("color", shellTokens.text);
 
       const footer = page.getByTestId("app-footer");
@@ -374,10 +368,12 @@ test.describe("Базовая дизайн-система", () => {
       await expect(footer).toContainText(/v \d+\.\d+\.\d+/);
 
       await page.goto("/timer");
-      const hasSelectedTheme = await page.locator("html").evaluate(
-        (element, themeId) => element.classList.contains(themeId),
-        theme.id,
-      );
+      const hasSelectedTheme = await page
+        .locator("html")
+        .evaluate(
+          (element, themeId) => element.classList.contains(themeId),
+          theme.id,
+        );
       if (!hasSelectedTheme) {
         await page.getByRole("button", { name: theme.button }).click();
       }
@@ -414,10 +410,7 @@ test.describe("Базовая дизайн-система", () => {
         "border-top-color",
         stepperTokens.border,
       );
-      await expect(increaseButton).toHaveCSS(
-        "color",
-        stepperTokens.textMuted,
-      );
+      await expect(increaseButton).toHaveCSS("color", stepperTokens.textMuted);
     });
   }
 
