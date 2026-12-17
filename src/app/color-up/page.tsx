@@ -378,10 +378,7 @@ export default function ColorUpPage() {
               </thead>
               <tbody>
                 {players.map((player, index) => (
-                  <tr
-                    key={player.id}
-                    className={tableRowClass}
-                  >
+                  <tr key={player.id} className={tableRowClass}>
                     <th className="min-w-40 px-2 py-2 text-left font-medium">
                       <input
                         aria-label={["Имя игрока ", String(index + 1)].join("")}
@@ -485,10 +482,7 @@ export default function ColorUpPage() {
                   </thead>
                   <tbody>
                     {calculation.result.players.map((player) => (
-                      <tr
-                        key={player.id}
-                        className={tableRowClass}
-                      >
+                      <tr key={player.id} className={tableRowClass}>
                         <th className="px-2 py-3 font-semibold text-[var(--ru-color-text)]">
                           {player.name}
                         </th>
