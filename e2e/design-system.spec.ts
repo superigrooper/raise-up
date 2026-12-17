@@ -315,7 +315,6 @@ test.describe("Базовая дизайн-система", () => {
     ).toHaveCount(0);
   });
 
-
   for (const theme of themeCases) {
     test(`ссылка на справочник таймера использует акцент темы при наведении в ${theme.label} теме`, async ({
       page,
