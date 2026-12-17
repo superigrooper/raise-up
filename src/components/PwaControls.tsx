@@ -252,7 +252,7 @@ export default function PwaControls({
         <div
           id="pwa-install-help"
           role="dialog"
-          aria-labelledby="pwa-install-help-title"
+          aria-label="Как установить TWOSEVENCALL"
           className="fixed left-1/2 top-20 z-[60] w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 text-sm text-[var(--ru-color-text-muted)] shadow-lg md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:translate-x-0"
         >
           <p
