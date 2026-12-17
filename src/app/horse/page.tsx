@@ -702,7 +702,7 @@ export default function HorsePage() {
               },
               {
                 label: confirmationContent.confirmLabel,
-                variant: "danger",
+                variant: "primary",
                 onClick: confirmPendingAction,
               },
             ]}
