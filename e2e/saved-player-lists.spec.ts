@@ -51,53 +51,56 @@ test.describe("Сохранённые списки игроков", () => {
   test(
     "сохраняет контраст текста на кнопках и ссылках в тёмной теме",
     async ({ page }) => {
-    await page.goto("/tournaments/new");
-    await page
-      .getByRole("button", { name: "Темно: темная тема" })
-      .click();
+      await page.goto("/tournaments/new");
+      await page
+        .getByRole("button", { name: "Темно: темная тема" })
+        .click();
 
-    const addPlayerButton = page.getByRole("button", {
-      name: /Добавить игрока/,
-    });
-    await expect(addPlayerButton).toHaveCSS("color", "rgb(17, 24, 39)");
-    await expect(addPlayerButton).toHaveCSS(
-      "background-color",
-      "rgb(134, 170, 168)",
-    );
-    await page.getByLabel("Имя нового игрока").fill("Анна");
-    await addPlayerButton.click();
+      const addPlayerButton = page.getByRole("button", {
+        name: /Добавить игрока/,
+      });
+      await expect(addPlayerButton).toHaveCSS("color", "rgb(17, 24, 39)");
+      await expect(addPlayerButton).toHaveCSS(
+        "background-color",
+        "rgb(134, 170, 168)",
+      );
+      await page.getByLabel("Имя нового игрока").fill("Анна");
+      await addPlayerButton.click();
 
-    await page
-      .getByRole("button", { name: "Сохранить список игроков" })
-      .click();
-    await page
-      .getByLabel("Название списка игроков")
-      .fill("Контроль контраста");
+      await page
+        .getByRole("button", { name: "Сохранить список игроков" })
+        .click();
+      await page
+        .getByLabel("Название списка игроков")
+        .fill("Контроль контраста");
 
-    const saveListButton = page.getByRole("button", {
-      name: "Сохранить список",
-      exact: true,
-    });
-    await expect(saveListButton).toHaveCSS("color", "rgb(17, 24, 39)");
-    await saveListButton.click();
+      const saveListButton = page.getByRole("button", {
+        name: "Сохранить список",
+        exact: true,
+      });
+      await expect(saveListButton).toHaveCSS("color", "rgb(17, 24, 39)");
+      await saveListButton.click();
 
-    const loadListButton = page.getByRole("button", {
-      name: "Загрузить «Контроль контраста»",
-    });
-    await expect(loadListButton).toHaveCSS("color", "rgb(17, 24, 39)");
-    await expect(loadListButton).toHaveCSS(
-      "background-color",
-      "rgb(134, 170, 168)",
-    );
+      const loadListButton = page.getByRole("button", {
+        name: "Загрузить «Контроль контраста»",
+      });
+      await expect(loadListButton).toHaveCSS("color", "rgb(17, 24, 39)");
+      await expect(loadListButton).toHaveCSS(
+        "background-color",
+        "rgb(134, 170, 168)",
+      );
 
-    const deleteListButton = page.getByRole("button", {
-      name: "Удалить «Контроль контраста»",
-    });
-    await expect(deleteListButton).toHaveCSS("color", "rgb(253, 164, 175)");
+      const deleteListButton = page.getByRole("button", {
+        name: "Удалить «Контроль контраста»",
+      });
+      await expect(deleteListButton).toHaveCSS(
+        "color",
+        "rgb(253, 164, 175)",
+      );
 
-    const backLink = page.getByRole("link", { name: /К списку турниров/ });
-    await backLink.hover();
-    await expect(backLink).toHaveCSS("color", "rgb(134, 170, 168)");
+      const backLink = page.getByRole("link", { name: /К списку турниров/ });
+      await backLink.hover();
+      await expect(backLink).toHaveCSS("color", "rgb(134, 170, 168)");
     },
   );
 
