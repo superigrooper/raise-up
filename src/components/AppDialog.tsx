@@ -26,6 +26,7 @@ interface AppDialogProps {
   children?: ReactNode;
   wide?: boolean;
   dialogRole?: "dialog" | "alertdialog";
+  closeOnBackdrop?: boolean;
 }
 
 export default function AppDialog({
@@ -44,6 +45,7 @@ export default function AppDialog({
   children,
   wide = false,
   dialogRole = "dialog",
+  closeOnBackdrop = false,
 }: AppDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
@@ -64,7 +66,15 @@ export default function AppDialog({
 
   return (
     <div className="fixed inset-0 z-[100] overflow-y-auto bg-black/55 p-4 sm:p-6">
-      <div className="grid min-h-full w-full place-items-center py-2">
+      {closeOnBackdrop && (
+        <button
+          type="button"
+          aria-label="Закрыть окно подтверждения"
+          className="absolute inset-0 h-full w-full cursor-default"
+          onClick={onCancel}
+        />
+      )}
+      <div className="relative z-10 grid min-h-full w-full place-items-center py-2">
         <section
           role={dialogRole}
           aria-modal="true"

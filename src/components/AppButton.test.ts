@@ -120,6 +120,26 @@ describe("AppDialog buttons", () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
+  it("closes on backdrop when enabled", () => {
+    const onCancel = vi.fn();
+
+    render(
+      createElement(AppDialog, {
+        title: "Сбросить турнир?",
+        description: "Прогресс будет сброшен.",
+        confirmLabel: "Сбросить",
+        onConfirm: vi.fn(),
+        onCancel,
+        closeOnBackdrop: true,
+      }),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Закрыть окно подтверждения" }),
+    );
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+
   it("uses shared variants for secondary and danger actions", () => {
     render(
       createElement(AppDialog, {

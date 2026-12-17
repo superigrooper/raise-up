@@ -687,6 +687,7 @@ export default function HorsePage() {
         {pendingAction && confirmationContent && (
           <AppDialog
             dialogRole="alertdialog"
+            closeOnBackdrop
             title={confirmationContent.title}
             description={confirmationContent.description}
             confirmLabel={confirmationContent.confirmLabel}
