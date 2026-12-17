@@ -48,8 +48,7 @@ const persistenceStatusClass: Record<PersistenceStatus, string> = {
     "border-emerald-600/25 bg-emerald-600/5 text-[var(--ru-color-success)]",
   available:
     "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]",
-  denied:
-    "border-amber-600/25 bg-amber-600/5 text-[var(--ru-color-warning)]",
+  denied: "border-amber-600/25 bg-amber-600/5 text-[var(--ru-color-warning)]",
   unsupported:
     "border-amber-600/25 bg-amber-600/5 text-[var(--ru-color-warning)]",
   error:
@@ -413,7 +412,6 @@ export default function BackupPage() {
 
         {message && (
           <output
-            role="status"
             aria-live="polite"
             data-testid="backup-message"
             className={`mt-4 rounded-lg border px-4 py-3 text-sm leading-5 ${messageClass[messageTone]}`}
