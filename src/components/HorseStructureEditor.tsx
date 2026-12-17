@@ -200,65 +200,65 @@ export default function HorseStructureEditor({
                 />
           </div>
 
-          <div className="block">
-            <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
-              Количество уровней
-            </span>
-            <HorseNumberInput
-              label="Количество уровней"
-              value={levelCount}
-              min={1}
-              max={HORSE_MAX_GENERATED_LEVELS}
-              onChange={setLevelCount}
-              className={inputClassName}
-            />
-          </div>
+              <div className="block">
+                <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
+                  Количество уровней
+                </span>
+                <HorseNumberInput
+                  label="Количество уровней"
+                  value={levelCount}
+                  min={1}
+                  max={HORSE_MAX_GENERATED_LEVELS}
+                  onChange={setLevelCount}
+                  className={inputClassName}
+                />
+              </div>
 
-          {generationMode === "step" ? (
-            <div className="block">
-              <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
-                Шаг Small Bet
-              </span>
-              <HorseNumberInput
-                label="Шаг Small Bet"
-                value={step}
-                min={1}
-                max={maximumSmallBet}
-                onChange={setStep}
-                className={inputClassName}
-              />
+              {generationMode === "step" ? (
+                <div className="block">
+                  <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
+                    Шаг Small Bet
+                  </span>
+                  <HorseNumberInput
+                    label="Шаг Small Bet"
+                    value={step}
+                    min={1}
+                    max={maximumSmallBet}
+                    onChange={setStep}
+                    className={inputClassName}
+                  />
+                </div>
+              ) : (
+                <div className="flex items-end">
+                  <p className="horse-muted pb-2 text-xs">
+                    Следующие значения берутся из стандартной лестницы приложения.
+                  </p>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="flex items-end">
-              <p className="horse-muted pb-2 text-xs">
-                Следующие значения берутся из стандартной лестницы приложения.
+
+            <div className="horse-builder-footer mt-4 flex flex-col gap-3 border-t border-gray-200 pt-3 sm:flex-row sm:items-center sm:justify-between navy:border-slate-800">
+              <p className="text-xs leading-relaxed text-gray-500 navy:text-slate-400">
+                {generationMode === "standard"
+                  ? `Для этого старта доступно уровней в стандартной лестнице: ${standardLevels.length}.`
+                  : "Каждый следующий уровень будет увеличиваться на заданный шаг."}
               </p>
+              <button
+                type="button"
+                onClick={handleGenerate}
+                disabled={!generatedLevels}
+                className="horse-button horse-button-primary"
+              >
+                Сформировать черновик
+              </button>
             </div>
-          )}
-        </div>
-
-        <div className="horse-builder-footer mt-4 flex flex-col gap-3 border-t border-gray-200 pt-3 sm:flex-row sm:items-center sm:justify-between navy:border-slate-800">
-          <p className="text-xs leading-relaxed text-gray-500 navy:text-slate-400">
-            {generationMode === "standard"
-              ? `Для этого старта доступно уровней в стандартной лестнице: ${standardLevels.length}.`
-              : "Каждый следующий уровень будет увеличиваться на заданный шаг."}
-          </p>
-          <button
-            type="button"
-            onClick={handleGenerate}
-            disabled={!generatedLevels}
-            className="horse-button horse-button-primary"
-          >
-            Сформировать черновик
-          </button>
-        </div>
-        {!generatedLevels && (
-          <p className="horse-validation-message mt-2 text-xs font-medium">
-            {generationMode === "standard"
-              ? "Проверь стартовое значение и количество уровней: стандартная лестница не содержит столько уровней для выбранного старта."
-              : "Проверь стартовое значение, количество уровней и шаг. Нужны целые положительные числа."}
-          </p>
-        )}
+            {!generatedLevels && (
+              <p className="horse-validation-message mt-2 text-xs font-medium">
+                {generationMode === "standard"
+                  ? "Проверь стартовое значение и количество уровней: стандартная лестница не содержит столько уровней для выбранного старта."
+                  : "Проверь стартовое значение, количество уровней и шаг. Нужны целые положительные числа."}
+              </p>
+            )}
           </div>
 
           <div
@@ -272,20 +272,20 @@ export default function HorseStructureEditor({
                   Всего уровней: {draftValues.length}
                 </p>
               </div>
-          <button
-            type="button"
-            onClick={restoreSavedLevels}
-            disabled={
-              draftValues.length === levels.length &&
-              draftValues.every(
-                (value, index) => value === String(levels[index]),
-              )
-            }
-            className="horse-button horse-button-secondary horse-button-compact"
-          >
-            Отменить правки
-          </button>
-        </div>
+              <button
+                type="button"
+                onClick={restoreSavedLevels}
+                disabled={
+                  draftValues.length === levels.length &&
+                  draftValues.every(
+                    (value, index) => value === String(levels[index]),
+                  )
+                }
+                className="horse-button horse-button-secondary horse-button-compact"
+              >
+                Отменить правки
+              </button>
+            </div>
 
             <div className="horse-structure-table mt-3 overflow-hidden rounded-xl border">
               <div className="horse-structure-table-header grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider sm:gap-3 sm:px-4">
@@ -295,58 +295,58 @@ export default function HorseStructureEditor({
                 <span className="sr-only">Действия</span>
               </div>
 
-          {draftValues.length > 0 ? (
-            <div className="horse-structure-rows max-h-[420px] space-y-1 overflow-y-auto bg-white p-2 navy:bg-[#121224] sm:p-3">
-              {draftValues.map((value, index) => {
-                const parsedValue = Number(value);
-                const bigBet =
-                  Number.isSafeInteger(parsedValue) &&
-                  parsedValue > 0 &&
-                  Number.isSafeInteger(parsedValue * 2)
-                    ? formatNumber(parsedValue * 2)
-                    : "—";
+              {draftValues.length > 0 ? (
+                <div className="horse-structure-rows max-h-[420px] space-y-1 overflow-y-auto bg-white p-2 navy:bg-[#121224] sm:p-3">
+                  {draftValues.map((value, index) => {
+                    const parsedValue = Number(value);
+                    const bigBet =
+                      Number.isSafeInteger(parsedValue) &&
+                      parsedValue > 0 &&
+                      Number.isSafeInteger(parsedValue * 2)
+                        ? formatNumber(parsedValue * 2)
+                        : "—";
 
-                return (
-                  <div
-                    key={value}
-                    className="horse-structure-row grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 rounded-lg border px-2 py-2 sm:gap-3 sm:px-3"
-                  >
-                    <span className="horse-level-number text-center text-xs font-bold tabular-nums">
-                      {index + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <HorseNumberInput
-                        label={`Small Bet, уровень ${index + 1}`}
-                        value={value}
-                        min={1}
-                        max={maximumSmallBet}
-                        onChange={(nextValue) => updateLevel(index, nextValue)}
-                        className="text-center tabular-nums"
-                      />
-                    </div>
-                    <div className="horse-big-bet-value rounded-md px-2 py-2 text-center text-sm font-semibold tabular-nums">
-                      {bigBet}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => removeLevel(index)}
-                      aria-label={`Удалить уровень ${index + 1}`}
-                      title="Удалить уровень"
-                      className="horse-remove-level flex h-9 w-9 items-center justify-center rounded-md transition-colors"
-                    >
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  </div>
-                );
-              })}
+                    return (
+                      <div
+                        key={value}
+                        className="horse-structure-row grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 rounded-lg border px-2 py-2 sm:gap-3 sm:px-3"
+                      >
+                        <span className="horse-level-number text-center text-xs font-bold tabular-nums">
+                          {index + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <HorseNumberInput
+                            label={`Small Bet, уровень ${index + 1}`}
+                            value={value}
+                            min={1}
+                            max={maximumSmallBet}
+                            onChange={(nextValue) => updateLevel(index, nextValue)}
+                            className="text-center tabular-nums"
+                          />
+                        </div>
+                        <div className="horse-big-bet-value rounded-md px-2 py-2 text-center text-sm font-semibold tabular-nums">
+                          {bigBet}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeLevel(index)}
+                          aria-label={`Удалить уровень ${index + 1}`}
+                          title="Удалить уровень"
+                          className="horse-remove-level flex h-9 w-9 items-center justify-center rounded-md transition-colors"
+                        >
+                          <span aria-hidden="true">×</span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="horse-empty-state px-4 py-8 text-center text-sm">
+                  В черновике нет уровней. Сформируй сетку или добавь уровень
+                  вручную.
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="horse-empty-state px-4 py-8 text-center text-sm">
-              В черновике нет уровней. Сформируй сетку или добавь уровень
-              вручную.
-            </div>
-          )}
-        </div>
 
             <div className="horse-structure-actions mt-3 flex flex-col gap-3 sm:flex-row">
               <button
