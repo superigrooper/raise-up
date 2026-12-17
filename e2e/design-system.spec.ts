@@ -629,14 +629,8 @@ test.describe("Базовая дизайн-система", () => {
 
       const intro = page.getByTestId("page-intro");
       await expect(intro).toBeVisible();
-      await expect(intro).toHaveCSS(
-        "border-bottom-color",
-        theme.tokens.border,
-      );
-      await expect(intro).toHaveCSS(
-        "background-color",
-        "rgba(0, 0, 0, 0)",
-      );
+      await expect(intro).toHaveCSS("border-bottom-color", theme.tokens.border);
+      await expect(intro).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
       const startSection = page.locator("#start");
       await expect(startSection).toHaveCSS(
@@ -652,8 +646,9 @@ test.describe("Базовая дизайн-система", () => {
       );
       await expect(quickPlayLink).toHaveCSS("color", theme.tokens.accent);
 
-      const legacyClasses = await page.locator("[class]").evaluateAll(
-        (elements) =>
+      const legacyClasses = await page
+        .locator("[class]")
+        .evaluateAll((elements) =>
           elements
             .flatMap((element) =>
               (element.getAttribute("class") ?? "").split(/\s+/),
@@ -663,7 +658,7 @@ test.describe("Базовая дизайн-система", () => {
                 className,
               ),
             ),
-      );
+        );
       expect(legacyClasses).toEqual([]);
 
       for (const width of [320, 768, 1280]) {
@@ -714,10 +709,7 @@ test.describe("Базовая дизайн-система", () => {
         name: "Основы покера",
       });
       await expect(activeSection).toHaveAttribute("aria-pressed", "true");
-      await expect(activeSection).toHaveCSS(
-        "background-color",
-        colors.accent,
-      );
+      await expect(activeSection).toHaveCSS("background-color", colors.accent);
       await expect(activeSection).toHaveCSS("color", colors.onAccent);
 
       const activeView = page.getByRole("button", {
@@ -748,8 +740,9 @@ test.describe("Базовая дизайн-система", () => {
       await expect(termCard).toBeVisible();
       await expect(termCard).toContainText("Эквити");
 
-      const legacyClasses = await page.locator("[class]").evaluateAll(
-        (elements) =>
+      const legacyClasses = await page
+        .locator("[class]")
+        .evaluateAll((elements) =>
           elements
             .flatMap((element) =>
               (element.getAttribute("class") ?? "").split(/\s+/),
@@ -759,7 +752,7 @@ test.describe("Базовая дизайн-система", () => {
                 className,
               ),
             ),
-      );
+        );
       expect(legacyClasses).toEqual([]);
 
       for (const width of [320, 768, 1280]) {
@@ -773,5 +766,4 @@ test.describe("Базовая дизайн-система", () => {
       }
     });
   }
-
 });
