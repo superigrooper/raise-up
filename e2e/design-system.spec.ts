@@ -152,9 +152,7 @@ test.describe("Базовая дизайн-система", () => {
       const levelAction = menu.getByRole("button", {
         name: /Добавить уровень перед первым блоком/,
       });
-      await levelAction.hover();
-      const hoverColors = await levelAction.evaluate((element) => {
-        const styles = getComputedStyle(element);
+      const hoverTokens = await page.evaluate(() => {
         const root = getComputedStyle(document.documentElement);
         const resolveColor = (value: string) => {
           const probe = document.createElement("span");
@@ -166,17 +164,19 @@ test.describe("Базовая дизайн-система", () => {
         };
 
         return {
-          background: styles.backgroundColor,
           surfaceMuted: resolveColor(
             root.getPropertyValue("--ru-color-surface-muted"),
           ),
-          color: styles.color,
           accent: resolveColor(root.getPropertyValue("--ru-color-accent")),
         };
       });
 
-      expect(hoverColors.background).toBe(hoverColors.surfaceMuted);
-      expect(hoverColors.color).toBe(hoverColors.accent);
+      await levelAction.hover();
+      await expect(levelAction).toHaveCSS(
+        "background-color",
+        hoverTokens.surfaceMuted,
+      );
+      await expect(levelAction).toHaveCSS("color", hoverTokens.accent);
     });
   }
 
