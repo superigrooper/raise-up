@@ -1,5 +1,27 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+async function getThemeTokenColor(page: Page, tokenName: string) {
+  return page.evaluate((token) => {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${token})`;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, tokenName);
+}
+
+async function expectTextTokenColor(
+  page: Page,
+  locator: Locator,
+  tokenName: string,
+) {
+  await expect(locator).toHaveCSS(
+    "color",
+    await getThemeTokenColor(page, tokenName),
+  );
+}
+
 async function createTournament(
   page: Page,
   addonLevel?: number,
@@ -344,9 +366,15 @@ test.describe("Статистика турнира и учёт стеков", ()
     const averageM = page.getByTestId("tournament-average-m-ratio");
     await expect(averageM).not.toHaveText("—");
     await expect(averageM).not.toContainText(",");
-    await expect(page.getByTestId("tournament-average-m-ratio")).toHaveClass(
-      /text-(emerald|amber|orange|rose)-700/,
+    const averageMColor = await averageM.evaluate(
+      (element) => getComputedStyle(element).color,
     );
+    const mZoneColors = await Promise.all(
+      ["--ru-color-success", "--ru-color-warning", "--ru-color-danger"].map(
+        (token) => getThemeTokenColor(page, token),
+      ),
+    );
+    expect(mZoneColors).toContain(averageMColor);
     await expect(page.getByTestId("tournament-m-guidance")).toHaveCount(0);
     await expect(
       page.getByTestId("tournament-average-effective-m"),
@@ -445,11 +473,11 @@ test.describe("Поправка M для короткого стола", () => {
     await annaRow.getByRole("button", { name: "Сохранить стек" }).click();
 
     const annaM = annaRow.locator('[data-testid^="participant-m-stats-"]');
-    await expect(annaM).toHaveClass(/text-emerald-700/);
+    await expectTextTokenColor(page, annaM, "--ru-color-success");
 
     await findRow("Борис").getByRole("button", { name: "Выбыл" }).click();
 
-    await expect(annaM).toHaveClass(/text-amber-700/);
+    await expectTextTokenColor(page, annaM, "--ru-color-warning");
   });
 });
 
