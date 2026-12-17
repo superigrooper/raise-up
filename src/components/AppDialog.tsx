@@ -78,8 +78,9 @@ export default function AppDialog({
       ).filter((element) => element.getClientRects().length > 0);
 
     const initialFocus =
-      dialog.querySelector<HTMLElement>("[data-dialog-initial-focus]:not([disabled])") ??
-      getFocusableElements()[0];
+      dialog.querySelector<HTMLElement>(
+        "[data-dialog-initial-focus]:not([disabled])",
+      ) ?? getFocusableElements()[0];
     (initialFocus ?? dialog).focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
