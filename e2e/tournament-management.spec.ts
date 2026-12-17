@@ -920,7 +920,6 @@ test.describe("Экран запущенного турнира", () => {
       .getByRole("button", { name: "Завершить турнир", exact: true })
       .click();
 
-    const dialog = page.getByRole("dialog");
     const panel = page.getByTestId("app-dialog-panel");
     const actions = panel.getByTestId("app-dialog-actions");
     const buttons = actions.getByRole("button");

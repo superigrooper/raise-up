@@ -89,10 +89,7 @@ test.describe("Color-up", () => {
 
       await page.getByRole("button", { name: "Темно: темная тема" }).click();
       await expect(title).toHaveCSS("color", "rgb(243, 244, 246)");
-      await expect(firstPanel).toHaveCSS(
-        "background-color",
-        "rgb(31, 41, 55)",
-      );
+      await expect(firstPanel).toHaveCSS("background-color", "rgb(31, 41, 55)");
       await expect(firstChipCount).toHaveCSS(
         "background-color",
         "rgb(31, 41, 55)",
