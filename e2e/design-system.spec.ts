@@ -681,10 +681,7 @@ test.describe("Базовая дизайн-система", () => {
 
       const intro = page.getByTestId("page-intro");
       await expect(intro).toBeVisible();
-      await expect(intro).toHaveCSS(
-        "border-bottom-color",
-        theme.tokens.border,
-      );
+      await expect(intro).toHaveCSS("border-bottom-color", theme.tokens.border);
 
       const colors = await page.evaluate(() => {
         const root = getComputedStyle(document.documentElement);
