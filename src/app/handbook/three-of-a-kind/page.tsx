@@ -74,20 +74,20 @@ export default function StudRules() {
               </span>
               <div className="flex gap-2 text-xl sm:text-2xl font-mono font-bold tracking-wider">
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                  J♠️
+                  J♠
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  J♥️
+                  J♥
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  J♦️
+                  J♦
                 </span>
                 <span className="border-l border-[var(--ru-color-border)] pl-2 flex gap-2">
                   <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                    A♥️
+                    A♥
                   </span>
                   <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                    5♣️
+                    5♣
                   </span>
                 </span>
               </div>
@@ -117,11 +117,11 @@ export default function StudRules() {
                 <div className="text-xs space-y-1 bg-[var(--ru-color-surface-muted)] p-3 rounded">
                   <div>
                     <span className="font-semibold">Ваши карты:</span>{" "}
-                    <span className="font-mono">7♣️ 7♦️</span>
+                    <span className="font-mono">7♣ 7♦</span>
                   </div>
                   <div>
                     <span className="font-semibold">Стол (Флоп):</span>{" "}
-                    <span className="font-mono">7♠️ K♥️ 2♣️</span>
+                    <span className="font-mono">7♠ K♥ 2♣</span>
                   </div>
                   <div className="text-[var(--ru-color-accent)] font-medium mt-1">
                     Итог: Скрытая, мощная ловушка для оппонента.
@@ -140,11 +140,11 @@ export default function StudRules() {
                 <div className="text-xs space-y-1 bg-[var(--ru-color-surface-muted)] p-3 rounded">
                   <div>
                     <span className="font-semibold">Ваши карты:</span>{" "}
-                    <span className="font-mono">A♠️ J♣️</span>
+                    <span className="font-mono">A♠ J♣</span>
                   </div>
                   <div>
                     <span className="font-semibold">Стол (Флоп):</span>{" "}
-                    <span className="font-mono">J♥️ J♦️ 4♠️</span>
+                    <span className="font-mono">J♥ J♦ 4♠</span>
                   </div>
                   <div className="text-[var(--ru-color-warning)] font-medium mt-1">
                     Итог: Очевидная рука. Оппоненты видят пару и играют
@@ -274,12 +274,12 @@ export default function StudRules() {
 
           <footer className="p-6 rounded-2xl bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)]">
             <h3 className="text-lg font-bold text-[var(--ru-color-text)] mb-2">
-              💡 Совет: Коварство Трипса со слабым кикером
+              Совет: Коварство Трипса со слабым кикером
             </h3>
             <p className="text-sm text-[var(--ru-color-text)]">
               Главная ловушка для новичков — это розыгрыш Трипса со слабым
-              кикером. Если вы зашли в раздачу с картами K♣️ 4♣️, а на флоп вышли
-              K♥ K♦️ 8♠️, радоваться рано. У вас Трипс королей, но ваш кикер —
+              кикером. Если вы зашли в раздачу с картами K♣ 4♣, а на флоп вышли
+              K♥ K♦ 8♠, радоваться рано. У вас Трипс королей, но ваш кикер —
               четверка. Если у любого другого соперника окажется король с более
               высокой картой (например, K-Q или K-10), вы проиграете огромный
               стек. Именно поэтому Сет (на карманной паре) разыгрывать гораздо
