@@ -43,7 +43,11 @@ test("создаёт структуру в мастере турнира и пр
   await page.getByRole("button", { name: /Пресеты/ }).click();
   await page.getByRole("button", { name: /Мои структуры/ }).click();
   await page.getByRole("button", { name: "Удалить" }).click();
-  await page.getByRole("button", { name: "Да", exact: true }).click();
+  const deleteDialog = page.getByRole("alertdialog", {
+    name: `Удалить структуру «${renamedName}»?`,
+  });
+  await expect(deleteDialog).toBeVisible();
+  await deleteDialog.getByRole("button", { name: "Удалить" }).click();
   await expect(page.getByText("Пока нет сохранённых структур")).toBeVisible();
   await page.getByRole("button", { name: "← К таймеру" }).click();
 });
