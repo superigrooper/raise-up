@@ -572,7 +572,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     for (const width of [320, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
       );
       expect(overflow).toBe(false);
     }
@@ -587,7 +589,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     expect(darkAccent).not.toBe(lightAccent);
 
     const darkOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
     );
     expect(darkOverflow).toBe(false);
   });
