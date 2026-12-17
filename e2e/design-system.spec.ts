@@ -114,9 +114,9 @@ test.describe("Базовая дизайн-система", () => {
 
     const homeCards = page.getByTestId("section-navigation-card");
     await expect(homeCards).toHaveCount(7);
-    const featuredHomeCardMinHeight = await homeCards.first().evaluate(
-      (element) => getComputedStyle(element).minHeight,
-    );
+    const featuredHomeCardMinHeight = await homeCards
+      .first()
+      .evaluate((element) => getComputedStyle(element).minHeight);
     const homeCardStyle = await homeCards.nth(1).evaluate((element) => {
       const styles = getComputedStyle(element);
       return {
