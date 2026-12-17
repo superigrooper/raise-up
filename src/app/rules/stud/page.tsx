@@ -84,7 +84,7 @@ export default function StudRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] mb-1">
  3-я улица (Старт раздачи)
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)] mb-2">
+ <p className="text-sm text-[var(--ru-color-text-muted)] mb-2">
  Все игроки ставят обязательную небольшую ставку —{" "}
  <strong>Анте (Ante)</strong>. Дилер сдает каждому по{" "}
  <strong>3 карты</strong>: две в закрытую (рубашкой вверх) и
@@ -124,7 +124,7 @@ export default function StudRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] mb-1">
  4-я, 5-я и 6-я улицы (Развитие руки)
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  На каждой из этих улиц оставшиеся в раздаче игроки получают по{" "}
  <strong>одной открытой карте</strong>, после чего проводится
  раунд торгов. Первым действует игрок с самой сильной
@@ -140,7 +140,7 @@ export default function StudRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] mb-1">
  7-я улица (Финальный аккорд)
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  Каждому оставшемуся игроку сдается седьмая и последняя карта в
  закрытую. После неё проводится финальный раунд торгов и, если
  осталось несколько игроков, шоудаун. В итоге у игрока семь
@@ -165,7 +165,7 @@ export default function StudRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] mb-1">
  3-я улица
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  Первым действует игрок с самой младшей открытой картой: он
  ставит бринг-ин или дополняет его до полной малой ставки.
  Дальше ход идёт по часовой стрелке.
@@ -175,7 +175,7 @@ export default function StudRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] mb-1">
  4-я–7-я улицы
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  Первым действует игрок с сильнейшей комбинацией среди открытых
  карт. Это правило сохраняется и при игре один на один: первым
  может оказаться любой из двух игроков, в зависимости от их
@@ -183,7 +183,7 @@ export default function StudRules() {
  </p>
  </div>
  </div>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)] mt-3">
+ <p className="text-sm text-[var(--ru-color-text-muted)] mt-3">
  На третьей улице после обязательного бринг-ина игроки могут
  сбросить карты, уравнять его или дополнить до полной малой ставки;
  после completion доступны колл и рейз. На четвёртой–седьмой улицах
@@ -213,7 +213,7 @@ export default function StudRules() {
  <th className="p-4">Правило размера ставки</th>
  </tr>
  </thead>
- <tbody className="divide-y divide-slate-200 navy:divide-slate-800">
+ <tbody className="divide-y divide-[var(--ru-color-border)] ">
  <tr>
  <td className="p-4 font-bold text-[var(--ru-color-text)] ">
  3-я и 4-я улицы
