@@ -1168,7 +1168,6 @@ html.light #main-content > div {
   }
 }
 
-
 /* Legacy brand-red borders now follow the current petrol accent in both themes. */
 [class~="border-[#e94560]"] {
   border-color: var(--ru-color-accent);
