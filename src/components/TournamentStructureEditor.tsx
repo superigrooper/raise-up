@@ -454,7 +454,11 @@ export default function TournamentStructureEditor({
             event.stopPropagation();
             setActiveMobileMenuIndex(isOpen ? null : index);
           }}
-          className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border text-xs font-semibold shadow-sm transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] md:hidden ${isOpen ? "rotate-45 border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)]" : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text-muted)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]"}`}
+          className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border text-xs font-semibold shadow-sm transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] md:hidden ${
+            isOpen
+              ? "rotate-45 border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)]"
+              : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text-muted)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]"
+          }`}
           aria-label={`${isOpen ? "Закрыть" : "Открыть"} меню добавления строк ${positionLabel}`}
           aria-expanded={isOpen}
           aria-controls={isOpen ? menuId : undefined}
