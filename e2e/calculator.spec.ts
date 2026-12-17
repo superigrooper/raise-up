@@ -36,84 +36,68 @@ test.describe("ICM-калькулятор", () => {
     await expect(dealCells.nth(1)).toHaveText("31,50");
   });
 
-  test(
-    "использует общие цвета в обеих темах и не переполняет экран",
-    async ({ page }) => {
-      for (const width of [320, 768, 1280]) {
-        await page.setViewportSize({ width, height: 900 });
-        await page.goto("/calculator");
+  test("использует общие цвета в обеих темах и не переполняет экран", async ({
+    page,
+  }) => {
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/calculator");
 
-        await page
-          .getByRole("button", { name: "Темно: темная тема" })
-          .click();
+      await page.getByRole("button", { name: "Темно: темная тема" }).click();
 
-        const pageSurface = page.getByTestId("calculator-page");
-        const firstPanel = page
-          .getByTestId("app-content-container")
-          .locator(":scope > section")
-          .first();
-        const heading = page.getByRole("heading", {
-          name: "ICM-калькулятор",
-        });
-        const firstStack = page.getByRole("spinbutton", {
-          name: "Стек игрока 1",
-          exact: true,
-        });
-        const increaseStack = page.getByRole("button", {
-          name: "Увеличить значение поля Стек игрока 1",
-        });
+      const pageSurface = page.getByTestId("calculator-page");
+      const firstPanel = page
+        .getByTestId("app-content-container")
+        .locator(":scope > section")
+        .first();
+      const heading = page.getByRole("heading", {
+        name: "ICM-калькулятор",
+      });
+      const firstStack = page.getByRole("spinbutton", {
+        name: "Стек игрока 1",
+        exact: true,
+      });
+      const increaseStack = page.getByRole("button", {
+        name: "Увеличить значение поля Стек игрока 1",
+      });
 
-        await expect(pageSurface).toHaveCSS(
-          "background-color",
-          "rgb(17, 24, 39)",
-        );
-        await expect(heading).toHaveCSS("color", "rgb(243, 244, 246)");
-        await expect(firstPanel).toHaveCSS(
-          "background-color",
-          "rgb(31, 41, 55)",
-        );
-        await expect(firstPanel).toHaveCSS(
-          "border-top-color",
-          "rgb(55, 65, 81)",
-        );
-        await expect(firstStack).toHaveCSS(
-          "background-color",
-          "rgb(31, 41, 55)",
-        );
-        await expect(firstStack).toHaveCSS("color", "rgb(243, 244, 246)");
-        await expect(increaseStack).toHaveCSS(
-          "background-color",
-          "rgb(39, 52, 73)",
-        );
-        await increaseStack.hover();
-        await expect(increaseStack).toHaveCSS(
-          "background-color",
-          "rgb(31, 41, 55)",
-        );
+      await expect(pageSurface).toHaveCSS(
+        "background-color",
+        "rgb(17, 24, 39)",
+      );
+      await expect(heading).toHaveCSS("color", "rgb(243, 244, 246)");
+      await expect(firstPanel).toHaveCSS("background-color", "rgb(31, 41, 55)");
+      await expect(firstPanel).toHaveCSS("border-top-color", "rgb(55, 65, 81)");
+      await expect(firstStack).toHaveCSS("background-color", "rgb(31, 41, 55)");
+      await expect(firstStack).toHaveCSS("color", "rgb(243, 244, 246)");
+      await expect(increaseStack).toHaveCSS(
+        "background-color",
+        "rgb(39, 52, 73)",
+      );
+      await increaseStack.hover();
+      await expect(increaseStack).toHaveCSS(
+        "background-color",
+        "rgb(31, 41, 55)",
+      );
 
-        const dimensions = await page.evaluate(() => ({
-          viewport: document.documentElement.clientWidth,
-          document: Math.max(
-            document.documentElement.scrollWidth,
-            document.body.scrollWidth,
-          ),
-        }));
-        expect(dimensions.document).toBeLessThanOrEqual(
-          dimensions.viewport + 1,
-        );
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: Math.max(
+          document.documentElement.scrollWidth,
+          document.body.scrollWidth,
+        ),
+      }));
+      expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 
-        await page
-          .getByRole("button", { name: "Светло: светлая тема" })
-          .click();
-        await expect(heading).toHaveCSS("color", "rgb(23, 33, 47)");
-        await expect(firstPanel).toHaveCSS(
-          "background-color",
-          "rgb(255, 255, 255)",
-        );
-        await expect(firstStack).toHaveCSS("color", "rgb(23, 33, 47)");
-      }
-    },
-  );
+      await page.getByRole("button", { name: "Светло: светлая тема" }).click();
+      await expect(heading).toHaveCSS("color", "rgb(23, 33, 47)");
+      await expect(firstPanel).toHaveCSS(
+        "background-color",
+        "rgb(255, 255, 255)",
+      );
+      await expect(firstStack).toHaveCSS("color", "rgb(23, 33, 47)");
+    }
+  });
 
   test("не показывает расчёт для пустых или нулевых данных", async ({
     page,
