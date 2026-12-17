@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import AppDialog from "@/components/AppDialog";
 import Footer from "@/components/Footer";
 import HorseHistoryPanel from "@/components/HorseHistoryPanel";
 import HorseNumberInput from "@/components/HorseNumberInput";
@@ -111,17 +112,6 @@ export default function HorsePage() {
     return () =>
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
-
-  useEffect(() => {
-    if (!pendingAction) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPendingAction(null);
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [pendingAction]);
 
   if (!hasThemeHydrated || !hasHorseHydrated) return null;
 
@@ -695,50 +685,27 @@ export default function HorsePage() {
         </main>
 
         {pendingAction && confirmationContent && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <button
-              type="button"
-              aria-label="Закрыть окно подтверждения"
-              className="absolute inset-0 h-full w-full cursor-default bg-black/60"
-              onClick={() => setPendingAction(null)}
-            />
-            <div
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="horse-confirm-title"
-              aria-describedby="horse-confirm-description"
-              className="relative z-10 w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl navy:border-slate-700 navy:bg-[#121224]"
-            >
-              <h2
-                id="horse-confirm-title"
-                className="text-lg font-extrabold text-gray-900 navy:text-slate-100"
-              >
-                {confirmationContent.title}
-              </h2>
-              <p
-                id="horse-confirm-description"
-                className="mt-2 text-sm leading-relaxed text-gray-600 navy:text-slate-300"
-              >
-                {confirmationContent.description}
-              </p>
-              <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  onClick={() => setPendingAction(null)}
-                  className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-50 navy:border-slate-700 navy:text-slate-200 navy:hover:bg-slate-800"
-                >
-                  Отмена
-                </button>
-                <button
-                  type="button"
-                  onClick={confirmPendingAction}
-                  className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-violet-500"
-                >
-                  {confirmationContent.confirmLabel}
-                </button>
-              </div>
-            </div>
-          </div>
+          <AppDialog
+            dialogRole="alertdialog"
+            title={confirmationContent.title}
+            description={confirmationContent.description}
+            confirmLabel={confirmationContent.confirmLabel}
+            cancelLabel={undefined}
+            onCancel={() => setPendingAction(null)}
+            onConfirm={confirmPendingAction}
+            actions={[
+              {
+                label: "Отмена",
+                variant: "secondary",
+                onClick: () => setPendingAction(null),
+              },
+              {
+                label: confirmationContent.confirmLabel,
+                variant: "danger",
+                onClick: confirmPendingAction,
+              },
+            ]}
+          />
         )}
 
         {!isFullscreen && <Footer />}

@@ -912,6 +912,63 @@ test.describe("Экран запущенного турнира", () => {
     expect(fourKFontSize).toBeGreaterThan(fullHdFontSize);
   });
 
+  test("окно завершения удобно читается на мобильном и широком экране", async ({
+    page,
+  }) => {
+    await createTournament(page);
+    await page
+      .getByRole("button", { name: "Завершить турнир", exact: true })
+      .click();
+
+    const dialog = page.getByRole("dialog");
+    const panel = dialog.getByTestId("app-dialog-panel");
+    const actions = dialog.getByTestId("app-dialog-actions");
+    const buttons = actions.getByRole("button");
+    await expect(buttons).toHaveCount(3);
+    await expect(actions).toHaveCSS("display", "grid");
+
+    for (const width of [320, 375, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(panel).toBeVisible();
+
+      const [panelBounds, ...buttonBounds] = await Promise.all([
+        panel.boundingBox(),
+        ...(await buttons.all()).map((button) => button.boundingBox()),
+      ]);
+      if (!panelBounds || buttonBounds.some((bounds) => bounds === null)) {
+        throw new Error("Диалог и все его действия должны иметь размеры");
+      }
+
+      expect(panelBounds.x).toBeGreaterThanOrEqual(0);
+      expect(panelBounds.x + panelBounds.width).toBeLessThanOrEqual(width + 1);
+      expect(panelBounds.width).toBeLessThanOrEqual(576);
+      const measuredButtons = buttonBounds.filter(
+        (bounds): bounds is NonNullable<typeof bounds> => bounds !== null,
+      );
+      expect(measuredButtons).toHaveLength(3);
+      for (let index = 0; index < measuredButtons.length; index += 1) {
+        expect(measuredButtons[index].width).toBeGreaterThan(200);
+        expect(measuredButtons[index].width).toBeLessThanOrEqual(
+          panelBounds.width - 40 + 1,
+        );
+        if (index > 0) {
+          expect(measuredButtons[index].y).toBeGreaterThan(
+            measuredButtons[index - 1].y,
+          );
+        }
+      }
+
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: Math.max(
+          document.documentElement.scrollWidth,
+          document.body.scrollWidth,
+        ),
+      }));
+      expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+    }
+  });
+
   test("возвращает к игре из окна завершения турнира", async ({ page }) => {
     await createTournament(page);
 

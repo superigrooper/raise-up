@@ -219,7 +219,7 @@ export default function PwaControls({
           }
           aria-expanded={showInstallHelp}
           aria-controls="pwa-install-help"
-          className="inline-flex min-h-9 min-w-8 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 px-1.5 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200 navy:hover:text-rose-300 lg:min-h-10 lg:min-w-9 lg:px-3 lg:text-sm"
+          className="inline-flex min-h-9 min-w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-1.5 text-xs font-semibold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] lg:min-h-10 lg:min-w-9 lg:px-3 lg:text-sm"
         >
           <span className="hidden lg:inline">
             {installPrompt ? "Установить" : "Как установить"}
@@ -235,16 +235,16 @@ export default function PwaControls({
           id="pwa-install-help"
           role="dialog"
           aria-label="Как установить TWOSEVENCALL"
-          className="fixed left-1/2 top-20 z-[60] w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-700 shadow-xl navy:border-slate-700 navy:bg-[#121224] navy:text-slate-200 md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:translate-x-0"
+          className="fixed left-1/2 top-20 z-[60] w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 text-sm text-[var(--ru-color-text-muted)] shadow-lg md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:translate-x-0"
         >
-          <p className="font-bold text-gray-900 navy:text-white">
+          <p className="font-semibold text-[var(--ru-color-text)]">
             Установка TWOSEVENCALL
           </p>
           <p className="mt-2 leading-relaxed">{installInstructions}</p>
           <button
             type="button"
             onClick={() => setShowInstallHelp(false)}
-            className="mt-3 rounded-lg px-3 py-2 text-xs font-bold text-[#e94560] hover:bg-rose-50 navy:hover:bg-rose-950/30"
+            className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--ru-color-accent)] transition-colors hover:bg-[var(--ru-color-surface-muted)]"
           >
             Понятно
           </button>

@@ -1416,11 +1416,12 @@ export default function TournamentSessionPage({
         {finishDialog && (
           <AppDialog
             title="Завершить турнир?"
-            description="Вы можете вернуться к игре, поставить турнир на паузу и выйти в меню или перейти к ICM-калькулятору. При переходе к расчёту данные турнира сохраняются, а таймер приостанавливается."
+            description="Можно вернуться к игре, приостановить турнир и выйти в меню или перейти к расчёту ICM. При переходе к калькулятору данные сохраняются, а таймер останавливается."
             confirmLabel=""
             cancelLabel={undefined}
             onCancel={() => setFinishDialog(false)}
             onConfirm={() => setFinishDialog(false)}
+            wide
             actions={[
               {
                 label: "Вернуться в игру",

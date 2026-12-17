@@ -70,6 +70,56 @@ describe("AppButton", () => {
 });
 
 describe("AppDialog buttons", () => {
+  it("widens and stacks three dialog actions", () => {
+    render(
+      createElement(AppDialog, {
+        title: "Завершить турнир?",
+        description: "Выберите дальнейшее действие.",
+        confirmLabel: "Перейти к ICM",
+        onConfirm: vi.fn(),
+        onCancel: vi.fn(),
+        actions: [
+          { label: "Вернуться в игру", variant: "secondary", onClick: vi.fn() },
+          {
+            label: "Пауза и выйти в меню турниров",
+            variant: "secondary",
+            onClick: vi.fn(),
+          },
+          { label: "Рассчитать выигрыш по ICM", onClick: vi.fn() },
+        ],
+      }),
+    );
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.className).toContain("max-w-xl");
+    const actions = screen.getByTestId("app-dialog-actions");
+    expect(actions.className).toContain("grid-cols-1");
+    expect(
+      screen.getByRole("button", { name: "Пауза и выйти в меню турниров" })
+        .className,
+    ).toContain("whitespace-normal");
+    expect(screen.getAllByRole("button")).toHaveLength(3);
+  });
+
+  it("supports alertdialog semantics and closes on Escape", () => {
+    const onCancel = vi.fn();
+
+    render(
+      createElement(AppDialog, {
+        title: "Сбросить турнир?",
+        description: "Прогресс будет сброшен.",
+        confirmLabel: "Сбросить",
+        dialogRole: "alertdialog",
+        onConfirm: vi.fn(),
+        onCancel,
+      }),
+    );
+
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+
   it("uses shared variants for secondary and danger actions", () => {
     render(
       createElement(AppDialog, {
