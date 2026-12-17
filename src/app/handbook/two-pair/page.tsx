@@ -73,21 +73,21 @@ export default function StudRules() {
               </span>
               <div className="flex gap-2 text-xl sm:text-2xl font-mono font-bold tracking-wider">
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  A♥️
+                  A♥
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                  A♠️
+                  A♠
                 </span>
                 <span className="border-l border-[var(--ru-color-border)] pl-2 flex gap-2">
                   <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                    10♣️
+                    10♣
                   </span>
                   <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                    10♥️
+                    10♥
                   </span>
                 </span>
                 <span className="border-l border-[var(--ru-color-border)] pl-2 text-[var(--ru-color-warning)] bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm">
-                  K♠️
+                  K♠
                 </span>
               </div>
             </div>
@@ -258,7 +258,7 @@ export default function StudRules() {
 
           <footer className="p-6 rounded-2xl bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)]">
             <h3 className="text-lg font-bold text-[var(--ru-color-text)] mb-2">
-              💡 Совет: Обманчивая сила руки
+              Совет: Обманчивая сила руки
             </h3>
             <p className="text-sm text-[var(--ru-color-text)]">
               Две пары часто называют «рукой для проигрыша больших стеков».
