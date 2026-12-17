@@ -531,23 +531,23 @@ export default function TournamentStructureEditor({
   return (
     <section
       data-testid="tournament-structure-editor"
-      className="mt-6 border-t border-gray-100 pt-5 navy:border-slate-900/50"
+      className="mt-6 border-t border-[var(--ru-color-border)] pt-5"
     >
       <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div>
-          <h4 className="text-sm font-bold text-gray-800 navy:text-slate-100">
+          <h4 className="text-sm font-bold text-[var(--ru-color-text)]">
             Ручная настройка структуры
           </h4>
-          <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+          <p className="mt-1 text-xs text-[var(--ru-color-text-subtle)]">
             Настраивай правило роста, количество уровней, длительность, анте и
             перерывы. Любой пересчёт выполняется только по твоей команде.
           </p>
         </div>
       </div>
 
-      <div className="mb-4 grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3 navy:border-slate-800 navy:bg-[#0b0b14] sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-4 grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="min-w-0">
-          <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">
+          <span className="mb-1 block text-[11px] font-bold uppercase text-[var(--ru-color-text-subtle)]">
             Правило роста ББ
           </span>
           <select
@@ -566,7 +566,7 @@ export default function TournamentStructureEditor({
               }));
               if (mode !== "standard") setDraftCustomBlindValues(true);
             }}
-            className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+            className="w-full rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-2 py-2 text-xs text-[var(--ru-color-text)]"
           >
             <option value="standard">Стандартная лестница</option>
             <option value="increment">Фиксированный шаг</option>
@@ -575,7 +575,7 @@ export default function TournamentStructureEditor({
           </select>
         </label>
         <div className="min-w-0">
-          <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">
+          <span className="mb-1 block text-[11px] font-bold uppercase text-[var(--ru-color-text-subtle)]">
             {draftGenerationRule.mode === "increment"
               ? "Добавлять к ББ"
               : draftGenerationRule.mode === "percentage"
@@ -596,11 +596,11 @@ export default function TournamentStructureEditor({
                 value: Number(value),
               }))
             }
-            className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 disabled:opacity-40 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+            className="w-full rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-2 py-2 text-xs text-[var(--ru-color-text)] disabled:opacity-40"
           />
         </div>
         <div className="min-w-0">
-          <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">
+          <span className="mb-1 block text-[11px] font-bold uppercase text-[var(--ru-color-text-subtle)]">
             Игровых уровней
           </span>
           <DraftNumberInput
@@ -614,11 +614,11 @@ export default function TournamentStructureEditor({
                 levelCount: Number(value),
               }))
             }
-            className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+            className="w-full rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-2 py-2 text-xs text-[var(--ru-color-text)]"
           />
         </div>
         <div className="min-w-0">
-          <span className="mb-1 block text-[11px] font-bold uppercase text-gray-500 navy:text-slate-400">
+          <span className="mb-1 block text-[11px] font-bold uppercase text-[var(--ru-color-text-subtle)]">
             Округлять до
           </span>
           <DraftNumberInput
@@ -631,25 +631,25 @@ export default function TournamentStructureEditor({
                 roundTo: Number(value),
               }))
             }
-            className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-100"
+            className="w-full rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-2 py-2 text-xs text-[var(--ru-color-text)]"
           />
         </div>
         <div className="sm:col-span-2 lg:col-span-4">
           <button
             type="button"
             onClick={resetDraftGrid}
-            className="w-full rounded-lg bg-[#e94560] px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#d63b55]"
+            className="w-full rounded-lg bg-[var(--ru-color-accent)] px-3 py-2.5 text-xs font-bold text-[var(--ru-color-on-accent)] transition-colors hover:bg-[var(--ru-color-accent-hover)]"
           >
             Сформировать сетку по выбранному правилу
           </button>
-          <p className="mt-2 text-[11px] text-gray-500 navy:text-slate-400">
+          <p className="mt-2 text-[11px] text-[var(--ru-color-text-subtle)]">
             Сетка пересоздаётся только по нажатию кнопки. Ручные изменения не
             пересчитываются автоматически.
           </p>
         </div>
       </div>
 
-      <label className="mb-3 flex cursor-pointer items-center gap-2 text-xs font-semibold text-gray-600 navy:text-slate-300">
+      <label className="mb-3 flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--ru-color-text-muted)]">
         <input
           type="checkbox"
           checked={draftCustomBlindValues}
@@ -662,15 +662,15 @@ export default function TournamentStructureEditor({
               }));
             }
           }}
-          className="h-4 w-4 accent-[#e94560]"
+          className="h-4 w-4 accent-[var(--ru-color-accent)]"
         />
         Разрешить нестандартные значения блайндов
       </label>
 
-      <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-500 navy:border-slate-900/50 navy:bg-[#0b0b14]/40">
+      <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--ru-color-text-subtle)]">
         <span>
           Всего блоков:{" "}
-          <strong className="text-gray-900 navy:text-slate-100">
+          <strong className="text-[var(--ru-color-text)]">
             {draftGrid.length}
           </strong>
         </span>
@@ -683,7 +683,7 @@ export default function TournamentStructureEditor({
 
       <div
         data-testid="tournament-structure-list"
-        className="max-h-[500px] min-w-0 space-y-1 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-gray-100 bg-gray-50/50 p-2 navy:border-slate-900/50 navy:bg-[#0b0b14]/20 sm:p-3 lg:p-4"
+        className="max-h-[500px] min-w-0 space-y-1 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-2 sm:p-3 lg:p-4"
       >
         <InsertionBar index={0} />
         {draftGrid.map((row, index) => {
@@ -711,10 +711,10 @@ export default function TournamentStructureEditor({
               className="group space-y-1"
             >
               <div
-                className={`grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 rounded-xl border p-3 transition-colors ${row.isBreak ? "border-amber-500/20 bg-amber-500/5 text-amber-500" : "border-gray-200 bg-white navy:border-slate-850 navy:bg-[#0b0b14]"}`}
+                className={`grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 rounded-xl border p-3 transition-colors ${row.isBreak ? "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)]" : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)]  "}`}
               >
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="max-w-full truncate rounded-md bg-gray-100 px-2 py-1 text-xs font-black uppercase text-gray-700 navy:bg-slate-900 navy:text-slate-300">
+                  <span className="max-w-full truncate rounded-md bg-[var(--ru-color-surface-muted)] px-2 py-1 text-xs font-black uppercase text-[var(--ru-color-text-muted)]">
                     {row.labelText}
                   </span>
                 </div>
@@ -725,7 +725,7 @@ export default function TournamentStructureEditor({
                   }}
                   type="button"
                   onClick={() => removeDraftRow(index)}
-                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-gray-100 text-xs font-bold text-gray-400 transition-all hover:border-red-500/20 hover:text-[#e94560] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:bg-slate-900"
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-[var(--ru-color-surface-muted)] text-xs font-bold text-[var(--ru-color-text-subtle)] transition-all hover:border-[var(--ru-color-danger)]/30 hover:text-[var(--ru-color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]"
                   title="Удалить эту строку"
                   aria-label={removeControlLabel}
                 >
@@ -734,11 +734,11 @@ export default function TournamentStructureEditor({
 
                 {row.isBreak ? (
                   <div className="col-span-2 grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2">
-                    <div className="flex min-h-9 min-w-0 items-center rounded-md bg-amber-500/10 px-3 text-xs font-bold uppercase tracking-wider text-amber-500/80">
+                    <div className="flex min-h-9 min-w-0 items-center rounded-md bg-[var(--ru-color-surface-muted)] px-3 text-xs font-bold uppercase tracking-wider text-[var(--ru-color-warning)]">
                       Перерыв
                     </div>
                     <div className="min-w-0">
-                      <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
+                      <span className="mb-1 block text-[11px] font-bold uppercase text-[var(--ru-color-text-subtle)]">
                         Мин:
                       </span>
                       <ValidatedNumberInput
@@ -751,14 +751,14 @@ export default function TournamentStructureEditor({
                         onChange={(duration) =>
                           updateDraftRow(index, { duration })
                         }
-                        className="w-14 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
+                        className="w-14 rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] py-1 text-center text-xs text-[var(--ru-color-text)] outline-none focus:border-[var(--ru-color-focus)]"
                       />
                     </div>
                   </div>
                 ) : (
                   <div className="col-span-2 grid min-w-0 grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="min-w-0">
-                      <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
+                      <span className="mb-1 block text-[11px] font-bold uppercase text-[var(--ru-color-text-subtle)]">
                         ББ:
                       </span>
                       <ValidatedNumberInput
@@ -771,12 +771,12 @@ export default function TournamentStructureEditor({
                         blindScale
                         customValues={draftCustomBlindValues}
                         onChange={(bb) => updateDraftRow(index, { bb })}
-                        className="w-16 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs font-extrabold text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
+                        className="w-16 rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] py-1 text-center text-xs font-extrabold text-[var(--ru-color-text)] outline-none focus:border-[var(--ru-color-focus)]"
                       />
                     </div>
 
                     <div className="min-w-0">
-                      <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
+                      <span className="mb-1 block text-[11px] font-bold uppercase text-[var(--ru-color-text-subtle)]">
                         МБ:
                       </span>
                       <ValidatedNumberInput
@@ -786,12 +786,12 @@ export default function TournamentStructureEditor({
                         step={0.5}
                         allowDecimal
                         onChange={(sb) => updateDraftRow(index, { sb })}
-                        className="w-16 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
+                        className="w-16 rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] py-1 text-center text-xs text-[var(--ru-color-text)] outline-none focus:border-[var(--ru-color-focus)]"
                       />
                     </div>
 
                     <div className="min-w-0">
-                      <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
+                      <span className="mb-1 block text-[11px] font-bold uppercase text-[var(--ru-color-text-subtle)]">
                         {draftConfig.anteMode === "bb" ? "BB Ante:" : "Анте:"}
                       </span>
                       <ValidatedNumberInput
@@ -800,12 +800,12 @@ export default function TournamentStructureEditor({
                         min={0}
                         disabled={!draftConfig.useAnte}
                         onChange={(ante) => updateDraftRow(index, { ante })}
-                        className="w-14 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-amber-500 disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
+                        className="w-14 rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] py-1 text-center text-xs text-[var(--ru-color-text)] outline-none focus:border-[var(--ru-color-focus)] disabled:cursor-not-allowed disabled:opacity-30"
                       />
                     </div>
 
                     <div className="min-w-0">
-                      <span className="mb-1 block text-[11px] font-bold uppercase text-gray-400">
+                      <span className="mb-1 block text-[11px] font-bold uppercase text-[var(--ru-color-text-subtle)]">
                         Мин:
                       </span>
                       <ValidatedNumberInput
@@ -818,7 +818,7 @@ export default function TournamentStructureEditor({
                         onChange={(duration) =>
                           updateDraftRow(index, { duration })
                         }
-                        className="w-14 rounded-md border border-gray-200 bg-gray-50 py-1 text-center text-xs text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-100"
+                        className="w-14 rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] py-1 text-center text-xs text-[var(--ru-color-text)] outline-none focus:border-[var(--ru-color-focus)]"
                       />
                     </div>
 
@@ -837,7 +837,7 @@ export default function TournamentStructureEditor({
                             ? "Пересчитать последующие ББ с шагом 1"
                             : "Пересчитать последующие ББ по стандартной сетке"
                         }
-                        className="min-h-8 w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-1 text-[10px] font-bold text-gray-500 transition-colors hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-400 sm:w-auto"
+                        className="min-h-8 w-full rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1 text-[10px] font-bold text-[var(--ru-color-text-subtle)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] disabled:cursor-not-allowed disabled:opacity-30 sm:w-auto"
                       >
                         Пересчитать ниже
                       </button>
@@ -856,21 +856,21 @@ export default function TournamentStructureEditor({
           ref={addLevelAtEndButtonRef}
           type="button"
           onClick={() => insertDraftRow(draftGrid.length, false)}
-          className="flex-1 cursor-pointer rounded-xl border border-gray-300 bg-gray-100 py-3 text-xs font-bold uppercase tracking-wider text-gray-700 transition-all hover:border-emerald-500 hover:text-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
+          className="flex-1 cursor-pointer rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] py-3 text-xs font-bold uppercase tracking-wider text-[var(--ru-color-text-muted)] transition-all hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]"
         >
           Добавить уровень в конец списка
         </button>
         <button
           type="button"
           onClick={() => insertDraftRow(draftGrid.length, true)}
-          className="flex-1 cursor-pointer rounded-xl border border-gray-300 bg-gray-100 py-3 text-xs font-bold uppercase tracking-wider text-gray-700 transition-all hover:border-amber-500 hover:text-amber-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] navy:border-slate-800 navy:bg-slate-900 navy:text-slate-300"
+          className="flex-1 cursor-pointer rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] py-3 text-xs font-bold uppercase tracking-wider text-[var(--ru-color-text-muted)] transition-all hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-warning)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]"
         >
           Добавить перерыв в конец списка
         </button>
       </div>
 
-      <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-3 navy:border-slate-800 navy:bg-[#0b0b14]">
-        <h5 className="text-xs font-bold uppercase tracking-wider text-gray-600 navy:text-slate-300">
+      <div className="mt-4 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-3">
+        <h5 className="text-xs font-bold uppercase tracking-wider text-[var(--ru-color-text-muted)]">
           Перенос структуры
         </h5>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -878,14 +878,14 @@ export default function TournamentStructureEditor({
             type="button"
             onClick={exportStructureJson}
             disabled={draftGrid.length === 0 || draftGrid.length > 200}
-            className="min-h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:bg-[#121224] navy:text-slate-200"
+            className="min-h-10 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             ↓ Скачать JSON
           </button>
           <button
             type="button"
             onClick={() => structureFileInputRef.current?.click()}
-            className="min-h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-slate-200"
+            className="min-h-10 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]"
           >
             ↑ Загрузить JSON
           </button>
@@ -912,24 +912,24 @@ export default function TournamentStructureEditor({
           aria-live="polite"
           className={`mt-3 min-h-16 text-xs leading-relaxed ${
             structureFileMessage.kind === "error"
-              ? "text-red-600 navy:text-red-400"
+              ? "text-[var(--ru-color-danger)] "
               : structureFileMessage.kind === "success"
-                ? "text-emerald-700 navy:text-emerald-400"
-                : "text-gray-500 navy:text-slate-400"
+                ? "text-[var(--ru-color-success)] "
+                : "text-[var(--ru-color-text-subtle)] "
           }`}
         >
           {structureFileMessage.text}
         </p>
-        <p className="text-[11px] leading-relaxed text-gray-500 navy:text-slate-500">
+        <p className="text-[11px] leading-relaxed text-[var(--ru-color-text-subtle)]">
           Импорт заменит черновик сетки и параметры редактора. Для применения
           нажми «Сохранить сетку для турнира».
         </p>
       </div>
 
-      <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-3 navy:border-slate-800 navy:bg-[#0b0b14]">
+      <div className="mt-4 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-3">
         <label
           htmlFor="userPresetName"
-          className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500 navy:text-slate-400"
+          className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--ru-color-text-subtle)]"
         >
           Сохранить структуру в «Мои структуры»
         </label>
@@ -947,23 +947,23 @@ export default function TournamentStructureEditor({
               if (event.key === "Enter") handleSaveUserPreset();
             }}
             placeholder="Название структуры"
-            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#e94560] navy:border-slate-700 navy:bg-[#121224] navy:text-slate-100"
+            className="min-w-0 flex-1 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-sm text-[var(--ru-color-text)] outline-none focus:border-[var(--ru-color-focus)]"
           />
           <button
             type="button"
             onClick={handleSaveUserPreset}
             disabled={!presetName.trim()}
-            className="rounded-lg border border-[#e94560] px-4 py-2 text-xs font-bold text-[#e94560] transition-colors hover:bg-[#e94560] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg border border-[var(--ru-color-accent)] px-4 py-2 text-xs font-bold text-[var(--ru-color-accent)] transition-colors hover:bg-[var(--ru-color-accent)] hover:text-[var(--ru-color-on-accent)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Сохранить пресет
           </button>
         </div>
-        <p className="mt-2 text-[11px] text-gray-500 navy:text-slate-500">
+        <p className="mt-2 text-[11px] text-[var(--ru-color-text-subtle)]">
           Сохраняется копия всей структуры вместе с параметрами турнира. Текущий
           таймер не изменяется.
         </p>
         {savedPresetName && (
-          <output className="mt-2 block text-xs font-semibold text-emerald-600 navy:text-emerald-400">
+          <output className="mt-2 block text-xs font-semibold text-[var(--ru-color-success)]">
             Структура «{savedPresetName}» сохранена.
           </output>
         )}
@@ -980,7 +980,7 @@ export default function TournamentStructureEditor({
             buildDraftStructureSpec(),
           )
         }
-        className="mt-4 w-full cursor-pointer rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-emerald-500"
+        className="mt-4 w-full cursor-pointer rounded-xl bg-[var(--ru-color-accent)] py-3 text-sm font-bold text-[var(--ru-color-on-accent)] shadow-md transition-colors hover:bg-[var(--ru-color-accent-hover)]"
       >
         Сохранить сетку для турнира
       </button>

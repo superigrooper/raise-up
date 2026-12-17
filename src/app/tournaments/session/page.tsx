@@ -14,7 +14,7 @@ export default function TournamentSessionRoutePage() {
     <Suspense
       fallback={
         <main className="min-h-[70vh] p-5 md:p-8">
-          <p className="mx-auto max-w-5xl text-sm text-gray-500">
+          <p className="mx-auto max-w-5xl text-sm text-[var(--ru-color-text-muted)]">
             Загружаем турнир…
           </p>
         </main>
