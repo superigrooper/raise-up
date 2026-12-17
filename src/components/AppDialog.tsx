@@ -49,7 +49,7 @@ export default function AppDialog({
 }: AppDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
-  const dialogRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const onCancelRef = useRef(onCancel);
   onCancelRef.current = onCancel;
   const hasStackedActions = Boolean(actions && actions.length > 2);
@@ -223,33 +223,18 @@ export default function AppDialog({
         />
       )}
       <div className="relative z-10 grid min-h-full w-full place-items-center py-2">
-        {dialogRole === "alertdialog" ? (
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={descriptionId}
-            ref={dialogRef}
-            tabIndex={-1}
-            data-testid="app-dialog-panel"
-            className={panelClassName}
-          >
-            {panelContent}
-          </div>
-        ) : (
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={descriptionId}
-            ref={dialogRef}
-            tabIndex={-1}
-            data-testid="app-dialog-panel"
-            className={panelClassName}
-          >
-            {panelContent}
-          </section>
-        )}
+        <div
+          role={dialogRole}
+          aria-modal="true"
+          aria-labelledby={titleId}
+          aria-describedby={descriptionId}
+          ref={dialogRef}
+          tabIndex={-1}
+          data-testid="app-dialog-panel"
+          className={panelClassName}
+        >
+          {panelContent}
+        </div>
       </div>
     </div>
   );
