@@ -12,16 +12,8 @@ const variants: [AppButtonVariant, string, string][] = [
     "bg-[var(--ru-color-accent)]",
     "text-[var(--ru-color-on-accent)]",
   ],
-  [
-    "secondary",
-    "bg-[var(--ru-color-surface)]",
-    "text-[var(--ru-color-text)]",
-  ],
-  [
-    "danger",
-    "bg-[var(--ru-color-danger)]",
-    "text-[var(--ru-color-on-danger)]",
-  ],
+  ["secondary", "bg-[var(--ru-color-surface)]", "text-[var(--ru-color-text)]"],
+  ["danger", "bg-[var(--ru-color-danger)]", "text-[var(--ru-color-on-danger)]"],
 ];
 
 afterEach(() => {
@@ -29,17 +21,16 @@ afterEach(() => {
 });
 
 describe("AppButton", () => {
-  it.each(variants)(
-    "applies the %s visual variant",
-    (variant, expectedClass, expectedTextClass) => {
-      render(createElement(AppButton, { variant }, "Продолжить"));
+  it.each(
+    variants,
+  )("applies the %s visual variant", (variant, expectedClass, expectedTextClass) => {
+    render(createElement(AppButton, { variant }, "Продолжить"));
 
-      const button = screen.getByRole("button", { name: "Продолжить" });
-      expect(button.className).toContain(expectedClass);
-      expect(button.className).toContain(expectedTextClass);
-      expect(button.getAttribute("type")).toBe("button");
-    },
-  );
+    const button = screen.getByRole("button", { name: "Продолжить" });
+    expect(button.className).toContain(expectedClass);
+    expect(button.className).toContain(expectedTextClass);
+    expect(button.getAttribute("type")).toBe("button");
+  });
 
   it("forwards custom attributes and handles clicks", () => {
     const onClick = vi.fn();
