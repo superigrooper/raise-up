@@ -549,6 +549,9 @@ test.describe("Базовая дизайн-система", () => {
               root.getPropertyValue("--ru-color-app-bg"),
             ),
             surface: resolveColor(root.getPropertyValue("--ru-color-surface")),
+            surfaceMuted: resolveColor(
+              root.getPropertyValue("--ru-color-surface-muted"),
+            ),
             accent: resolveColor(root.getPropertyValue("--ru-color-accent")),
             text: resolveColor(root.getPropertyValue("--ru-color-text")),
           };
@@ -572,7 +575,7 @@ test.describe("Базовая дизайн-система", () => {
           .evaluateAll((elements) =>
             elements
               .flatMap((element) =>
-                (element.getAttribute("class") ?? "").split(/\\s+/),
+                (element.getAttribute("class") ?? "").split(/\s+/),
               )
               .filter((className) =>
                 /(?:^|:)(?:bg|text|border|divide)-(?:white|gray|slate|red|amber|emerald|cyan)-|(?:^|:)navy:|#e94560/i.test(
@@ -586,6 +589,10 @@ test.describe("Базовая дизайн-система", () => {
           .locator('.rules-article [class*="--ru-color-warning"]')
           .first();
         await expect(warningPanel).toBeVisible();
+        await expect(warningPanel).toHaveCSS(
+          "background-color",
+          themeTokens.surfaceMuted,
+        );
 
         for (const width of [320, 768, 1280]) {
           await page.setViewportSize({ width, height: 1000 });
