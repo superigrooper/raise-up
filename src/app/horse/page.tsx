@@ -399,13 +399,14 @@ export default function HorsePage() {
               </div>
             ) : (
               <>
-                <div className="horse-discipline-track" aria-label="Последовательность дисциплин H.O.R.S.E.">
+                <div className="horse-discipline-track" role="list" aria-label="Последовательность дисциплин H.O.R.S.E.">
                   {HORSE_DISCIPLINES.map((discipline, index) => {
                     const isCurrent = index === currentDisciplineIndex;
                     const isComplete = index < currentDisciplineIndex;
                     return (
                       <div
                         key={discipline.id}
+                        role="listitem"
                         data-state={isCurrent ? "current" : isComplete ? "complete" : "upcoming"}
                         className={`horse-discipline-step rounded-xl border px-1 py-3 transition-colors ${
                           isCurrent

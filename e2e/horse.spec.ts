@@ -556,4 +556,40 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await bringIn.blur();
     await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
   });
+
+  test("использует собственную палитру в обеих темах и сохраняет мобильную ширину", async ({
+    page,
+  }) => {
+    await page.goto("/horse");
+    const horsePage = page.locator(".horse-page");
+    await expect(horsePage).toBeVisible();
+
+    const lightAccent = await horsePage.evaluate((element) =>
+      getComputedStyle(element).getPropertyValue("--horse-accent").trim(),
+    );
+    expect(lightAccent).toBe("#705a35");
+
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+    }
+
+    await page.getByRole("button", { name: "Темно: темная тема" }).click();
+    await expect(horsePage).toHaveClass(/navy/);
+
+    const darkAccent = await horsePage.evaluate((element) =>
+      getComputedStyle(element).getPropertyValue("--horse-accent").trim(),
+    );
+    expect(darkAccent).toBe("#c1a66f");
+    expect(darkAccent).not.toBe(lightAccent);
+
+    const darkOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(darkOverflow).toBe(false);
+  });
+
 });

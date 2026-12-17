@@ -469,3 +469,74 @@ html.light #main-content > div {
 @media (prefers-reduced-motion:reduce) {
   .horse-page,.horse-page *,.horse-page *::before,.horse-page *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
 }
+
+/* Fine alignment and secondary surfaces in the H.O.R.S.E. console. */
+.horse-page .horse-current-heading {
+  display: flex;
+  justify-content: space-between;
+}
+.horse-page .horse-field {
+  min-width: 0;
+  border-color: var(--horse-border);
+  background: var(--horse-surface);
+  color: var(--horse-text);
+  outline: none;
+}
+.horse-page .horse-field:focus {
+  border-color: var(--horse-accent);
+}
+.horse-page .horse-number-value {
+  border-top: 1px solid var(--horse-border);
+  border-bottom: 1px solid var(--horse-border);
+}
+.horse-page .horse-stat-label {
+  color: var(--horse-accent);
+}
+.horse-page .horse-subsection-title {
+  color: var(--horse-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.horse-page .horse-history-entry-title {
+  color: var(--horse-text);
+}
+.horse-page .horse-history-entry-total {
+  color: var(--horse-accent);
+}
+.horse-page .horse-history-entry-detail {
+  border-top-color: var(--horse-border);
+}
+.horse-page .horse-empty-state {
+  border: 1px dashed var(--horse-border);
+  border-radius: 8px;
+  background: var(--horse-raised);
+  color: var(--horse-muted);
+  line-height: 1.5;
+}
+.horse-page .horse-level-number {
+  color: var(--horse-subtle);
+}
+.horse-page .horse-remove-level:hover {
+  border-color: var(--horse-border);
+  background: var(--horse-inset);
+  color: var(--horse-text);
+}
+.horse-page .horse-validation-message {
+  color: var(--horse-warning);
+}
+.horse-page .horse-page-header a,
+.horse-page .horse-page-header button,
+.horse-page button {
+  outline-color: var(--horse-accent);
+}
+.horse-page button:not(:disabled):hover {
+  filter: none;
+}
+.horse-page .horse-button-primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.horse-page .horse-button-secondary:hover:not(:disabled) {
+  filter: none;
+}

@@ -194,7 +194,7 @@ export default function HorseStructureEditor({
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="block">
-            <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
+            <span className="horse-field-label">
               Стартовый Small Bet
             </span>
             <HorseNumberInput
@@ -237,7 +237,7 @@ export default function HorseStructureEditor({
             </div>
           ) : (
             <div className="flex items-end">
-              <p className="pb-2 text-xs leading-relaxed text-gray-500 navy:text-slate-400">
+              <p className="horse-muted pb-2 text-xs">
                 Следующие значения берутся из стандартной лестницы приложения.
               </p>
             </div>
@@ -260,7 +260,7 @@ export default function HorseStructureEditor({
           </button>
         </div>
         {!generatedLevels && (
-          <p className="mt-2 text-xs font-medium text-amber-600 navy:text-amber-400">
+          <p className="horse-validation-message mt-2 text-xs font-medium">
             {generationMode === "standard"
               ? "Проверь стартовое значение и количество уровней: стандартная лестница не содержит столько уровней для выбранного старта."
               : "Проверь стартовое значение, количество уровней и шаг. Нужны целые положительные числа."}
@@ -268,12 +268,12 @@ export default function HorseStructureEditor({
         )}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+      <div className="horse-preview-heading mt-5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-gray-600 navy:text-slate-300">
+          <h4 className="horse-field-label">
             Предпросмотр структуры
           </h4>
-          <p className="mt-1 text-[11px] text-gray-400 navy:text-slate-500">
+          <p className="horse-muted mt-1 text-xs">
             Всего уровней: {draftValues.length}
           </p>
         </div>
@@ -284,7 +284,7 @@ export default function HorseStructureEditor({
             draftValues.length === levels.length &&
             draftValues.every((value, index) => value === String(levels[index]))
           }
-          className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-500 transition-colors hover:border-violet-500 hover:text-violet-600 disabled:cursor-not-allowed disabled:opacity-40 navy:border-slate-700 navy:text-slate-300"
+          className="horse-button horse-button-secondary horse-button-compact"
         >
           Отменить правки
         </button>
@@ -314,7 +314,7 @@ export default function HorseStructureEditor({
                   key={value}
                   className="horse-structure-row grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 rounded-lg border px-2 py-2 sm:gap-3 sm:px-3"
                 >
-                  <span className="text-center text-xs font-bold tabular-nums text-gray-400">
+                  <span className="horse-level-number text-center text-xs font-bold tabular-nums">
                     {index + 1}
                   </span>
                   <div className="min-w-0">
@@ -344,13 +344,13 @@ export default function HorseStructureEditor({
             })}
           </div>
         ) : (
-          <div className="bg-white px-4 py-8 text-center text-sm text-gray-500 navy:bg-[#121224] navy:text-slate-400">
+          <div className="horse-empty-state px-4 py-8 text-center text-sm">
             В черновике нет уровней. Сформируй сетку или добавь уровень вручную.
           </div>
         )}
       </div>
 
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+      <div className="horse-structure-actions mt-3 flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
           onClick={addLevel}
@@ -375,7 +375,7 @@ export default function HorseStructureEditor({
         </button>
       </div>
 
-      <p className="mt-2 text-xs text-gray-500 navy:text-slate-400">
+      <p className="horse-muted mt-3 text-xs">
         {validationMessage ??
           (isUnchanged
             ? "Структура совпадает с сохранённой."

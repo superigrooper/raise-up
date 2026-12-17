@@ -65,10 +65,10 @@ export default function HorseHistoryPanel({
   return (
     <section className="horse-panel horse-history-panel">
       <div className="mb-5">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-200">
+        <h2 className="horse-section-title">
           История и статистика H.O.R.S.E.
         </h2>
-        <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+        <p className="horse-muted mt-1 text-xs">
           В сводке и истории отображаются последние 20 полностью завершённых
           турниров, сохранённых в этом браузере.
         </p>
@@ -76,7 +76,7 @@ export default function HorseHistoryPanel({
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="horse-stat-card rounded-xl p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
+          <p className="horse-stat-label text-[10px] font-bold uppercase tracking-wider">
             Турниров в истории
           </p>
           <p
@@ -86,7 +86,7 @@ export default function HorseHistoryPanel({
             {history.length}
           </p>
         </div>
-        <div className="rounded-xl bg-violet-500/5 p-4 navy:bg-violet-500/10">
+        <div className="horse-stat-card rounded-xl p-4">
           <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
             Всего раздач
           </p>
@@ -110,8 +110,8 @@ export default function HorseHistoryPanel({
         </div>
       </div>
 
-      <div className="mt-5">
-        <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-600 navy:text-slate-300">
+      <div className="mt-6">
+        <h3 className="horse-subsection-title mb-3">
           Статистика по дисциплинам
         </h3>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
@@ -126,11 +126,11 @@ export default function HorseHistoryPanel({
                   <span className="horse-stat-letter flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black">
                     {discipline.letter}
                   </span>
-                  <p className="min-w-0 text-xs font-bold text-gray-800 navy:text-slate-100">
+                  <p className="horse-discipline-stat-name min-w-0 text-xs font-bold">
                     {discipline.name}
                   </p>
                 </div>
-                <p className="mt-3 text-lg font-black tabular-nums text-gray-900 navy:text-slate-100">
+                <p className="horse-discipline-stat-total mt-3 text-lg font-black tabular-nums">
                   {formatNumber(stat.hands)}
                   <span className="ml-1 text-[10px] font-semibold text-gray-400">
                     раздач
@@ -176,17 +176,17 @@ export default function HorseHistoryPanel({
               >
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-gray-900 navy:text-slate-100">
+                    <p className="horse-history-entry-title text-sm font-bold">
                       {entry.presetName}
                     </p>
-                    <p className="mt-1 text-[11px] text-gray-500 navy:text-slate-400">
+                    <p className="horse-muted mt-1 text-xs">
                       {formatDate(entry.completedAt)} ·{" "}
                       {entry.playersCountAtStart} игроков ·{" "}
                       {formatDuration(entry.durationMs)}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-black tabular-nums text-violet-700 navy:text-violet-300">
+                    <p className="horse-history-entry-total text-sm font-black tabular-nums">
                       {formatNumber(entry.totalHands)} раздач
                     </p>
                     <p className="text-[10px] text-gray-400">
@@ -194,8 +194,8 @@ export default function HorseHistoryPanel({
                     </p>
                   </div>
                 </summary>
-                <div className="border-t border-gray-100 px-3 py-3 navy:border-slate-800">
-                  <div className="grid gap-2 sm:grid-cols-5">
+                <div className="horse-history-entry-detail border-t px-3 py-3">
+                  <div className="horse-history-discipline-grid grid gap-2 sm:grid-cols-5">
                     {HORSE_DISCIPLINES.map((discipline) => {
                       const stat = entry.disciplineStats[discipline.id];
                       return (
@@ -203,7 +203,7 @@ export default function HorseHistoryPanel({
                           key={discipline.id}
                           className="horse-history-discipline rounded-lg p-2"
                         >
-                          <p className="text-[10px] font-bold text-gray-700 navy:text-slate-200">
+                          <p className="text-[10px] font-bold">
                             {discipline.letter} · {discipline.name}
                           </p>
                           <p className="mt-1 text-xs font-black tabular-nums text-gray-900 navy:text-slate-100">
