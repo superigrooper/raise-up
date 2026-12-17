@@ -119,8 +119,8 @@ export default function StudRules() {
                   Если у <strong>Игрока 1</strong> в карманных картах есть{" "}
                   <span className="font-mono font-bold text-[var(--ru-color-danger)]">
                     A♦
-                  </span>,
-                  его пятикарточная рука:{" "}
+                  </span>
+                  , его пятикарточная рука:{" "}
                   <span className="font-mono">8-8-8-8-A</span>.
                 </li>
                 <li>
