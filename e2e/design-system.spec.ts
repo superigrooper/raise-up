@@ -8,7 +8,7 @@ const themeCases = [
     tokens: {
       background: "rgb(243, 245, 247)",
       surface: "rgb(255, 255, 255)",
-      accent: "rgb(166, 61, 82)",
+      accent: "rgb(49, 93, 99)",
       border: "rgb(216, 222, 231)",
     },
   },
@@ -19,7 +19,7 @@ const themeCases = [
     tokens: {
       background: "rgb(17, 24, 39)",
       surface: "rgb(31, 41, 55)",
-      accent: "rgb(220, 110, 132)",
+      accent: "rgb(134, 170, 168)",
       border: "rgb(55, 65, 81)",
     },
   },
