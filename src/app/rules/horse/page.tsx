@@ -186,7 +186,9 @@ export default function HorseRules() {
 
             <div className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface)] ">
               <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                <span className="text-2xl font-black text-[var(--ru-color-accent)]">H</span>
+                <span className="text-2xl font-black text-[var(--ru-color-accent)]">
+                  H
+                </span>
                 <h3 className="text-xl font-bold text-[var(--ru-color-text)] ">
                   Fixed Limit Texas Hold’em
                 </h3>
@@ -237,7 +239,9 @@ export default function HorseRules() {
 
             <div className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface)] ">
               <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                <span className="text-2xl font-black text-[var(--ru-color-accent)]">O</span>
+                <span className="text-2xl font-black text-[var(--ru-color-accent)]">
+                  O
+                </span>
                 <h3 className="text-xl font-bold text-[var(--ru-color-text)] ">
                   Fixed Limit Omaha Hi-Lo 8 or Better
                 </h3>
@@ -297,7 +301,9 @@ export default function HorseRules() {
 
             <div className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface)] ">
               <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                <span className="text-2xl font-black text-[var(--ru-color-accent)]">R</span>
+                <span className="text-2xl font-black text-[var(--ru-color-accent)]">
+                  R
+                </span>
                 <h3 className="text-xl font-bold text-[var(--ru-color-text)] ">
                   Razz (Seven Card Stud Low)
                 </h3>
@@ -355,7 +361,9 @@ export default function HorseRules() {
 
             <div className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface)] ">
               <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                <span className="text-2xl font-black text-[var(--ru-color-accent)]">S</span>
+                <span className="text-2xl font-black text-[var(--ru-color-accent)]">
+                  S
+                </span>
                 <h3 className="text-xl font-bold text-[var(--ru-color-text)] ">
                   Seven Card Stud — High
                 </h3>
@@ -409,7 +417,9 @@ export default function HorseRules() {
 
             <div className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface)] ">
               <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                <span className="text-2xl font-black text-[var(--ru-color-accent)]">E</span>
+                <span className="text-2xl font-black text-[var(--ru-color-accent)]">
+                  E
+                </span>
                 <h3 className="text-xl font-bold text-[var(--ru-color-text)] ">
                   Seven Card Stud Hi-Lo Eight-or-Better
                 </h3>
