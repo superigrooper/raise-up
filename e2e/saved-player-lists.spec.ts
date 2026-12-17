@@ -92,10 +92,7 @@ test.describe("Сохранённые списки игроков", () => {
     const deleteListButton = page.getByRole("button", {
       name: "Удалить «Контроль контраста»",
     });
-    await expect(deleteListButton).toHaveCSS(
-      "color",
-      "rgb(253, 164, 175)",
-    );
+    await expect(deleteListButton).toHaveCSS("color", "rgb(253, 164, 175)");
 
     const backLink = page.getByRole("link", { name: /К списку турниров/ });
     await backLink.hover();
