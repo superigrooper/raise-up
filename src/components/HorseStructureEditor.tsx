@@ -198,7 +198,7 @@ export default function HorseStructureEditor({
                   onChange={setStartSmallBet}
                   className={inputClassName}
                 />
-          </div>
+              </div>
 
               <div className="block">
                 <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
