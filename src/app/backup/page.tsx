@@ -316,7 +316,7 @@ export default function BackupPage() {
                 onChange={handleFileChange}
                 className="block min-h-10 w-full min-w-0 cursor-pointer text-sm text-[var(--ru-color-text-muted)] file:mr-3 file:rounded-md file:border file:border-[var(--ru-color-border)] file:bg-[var(--ru-color-surface)] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[var(--ru-color-text)] file:transition-colors hover:file:border-[var(--ru-color-accent)]"
               />
-              <p className="mt-2 text-[11px] text-[var(--ru-color-text-subtle)]">
+              <p className="mt-2 text-xs text-[var(--ru-color-text-muted)]">
                 JSON, не более 25 МБ
               </p>
             </div>
