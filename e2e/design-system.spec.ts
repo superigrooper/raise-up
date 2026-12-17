@@ -426,6 +426,127 @@ test.describe("Базовая дизайн-система", () => {
     });
   }
 
+
+  for (const theme of themeCases) {
+    test(`подробные страницы правил используют единую поверхность в ${theme.label} теме`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+
+      for (const route of [
+        "/rules/holdem",
+        "/rules/omaha",
+        "/rules/stud",
+        "/rules/horse",
+      ]) {
+        await page.goto(route);
+        await page.getByRole("button", { name: theme.button }).click();
+
+        const rulesPage = page.locator(".rules-page");
+        const rulesShell = page.locator(".rules-shell");
+        await expect(rulesPage).toBeVisible();
+        await expect(rulesShell).toBeVisible();
+
+        const themeTokens = await page.evaluate(() => {
+          const root = getComputedStyle(document.documentElement);
+          const resolveColor = (value: string) => {
+            const probe = document.createElement("span");
+            probe.style.color = value.trim();
+            document.body.append(probe);
+            const color = getComputedStyle(probe).color;
+            probe.remove();
+            return color;
+          };
+
+          return {
+            background: resolveColor(root.getPropertyValue("--ru-color-app-bg")),
+            surface: resolveColor(root.getPropertyValue("--ru-color-surface")),
+            accent: resolveColor(root.getPropertyValue("--ru-color-accent")),
+          };
+        });
+
+        await expect(rulesPage).toHaveCSS("background-color", themeTokens.background);
+        await expect(rulesShell).toHaveCSS("background-color", themeTokens.surface);
+
+        const backLink = page.getByRole("link", { name: "К списку" });
+        await expect(backLink).toBeVisible();
+        await backLink.hover();
+        await expect(backLink).toHaveCSS("border-top-color", themeTokens.accent);
+        await expect(backLink).toHaveCSS("color", themeTokens.accent);
+        await expect(backLink).toHaveCSS("background-color", themeTokens.surface);
+      }
+    });
+
+    test(`подтверждение сброса H.O.R.S.E. использует основной акцент в ${theme.label} теме`, async ({
+      page,
+    }) => {
+      await page.goto("/horse");
+      await page.getByRole("button", { name: theme.button }).click();
+      await page.getByRole("button", { name: "Сбросить", exact: true }).click();
+
+      const confirmation = page.getByRole("alertdialog");
+      await expect(confirmation).toBeVisible();
+      const confirmButton = confirmation.getByRole("button", {
+        name: "Сбросить турнир",
+      });
+      await expect(confirmButton).toBeVisible();
+
+      const colors = await page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement);
+        const resolveColor = (value: string) => {
+          const probe = document.createElement("span");
+          probe.style.color = value.trim();
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+
+        return {
+          accent: resolveColor(root.getPropertyValue("--ru-color-accent")),
+          onAccent: resolveColor(root.getPropertyValue("--ru-color-on-accent")),
+        };
+      });
+
+      await expect(confirmButton).toHaveCSS("background-color", colors.accent);
+      await expect(confirmButton).toHaveCSS("color", colors.onAccent);
+    });
+  }
+
+  test("устаревшие красные hover-рамки используют фирменный акцент", async ({
+    page,
+  }) => {
+    await page.goto("/rules/holdem");
+
+    await page.evaluate(() => {
+      const probe = document.createElement("button");
+      probe.type = "button";
+      probe.textContent = "Проверка рамки";
+      probe.className =
+        "hover:border-red-500 border-[#e94560] hover:border-[#e94560]";
+      probe.style.borderWidth = "1px";
+      probe.style.borderStyle = "solid";
+      probe.style.padding = "8px";
+      document.body.append(probe);
+    });
+
+    const probe = page.getByRole("button", { name: "Проверка рамки" });
+    const accent = await page.evaluate(() => {
+      const value = getComputedStyle(document.documentElement)
+        .getPropertyValue("--ru-color-accent")
+        .trim();
+      const element = document.createElement("span");
+      element.style.color = value;
+      document.body.append(element);
+      const color = getComputedStyle(element).color;
+      element.remove();
+      return color;
+    });
+
+    await probe.hover();
+    await expect(probe).toHaveCSS("border-top-color", accent);
+  });
+
   test("числовые поля классического таймера не показывают стрелки браузера и имеют кнопки − / +", async ({
     page,
   }) => {
