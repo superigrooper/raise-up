@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import AppButton from "@/components/AppButton";
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -218,6 +219,7 @@ export default function PwaControls({
               : "Как установить приложение"
           }
           aria-expanded={showInstallHelp}
+          aria-haspopup="dialog"
           aria-controls="pwa-install-help"
           className="inline-flex min-h-9 min-w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-1.5 text-xs font-semibold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] lg:min-h-10 lg:min-w-9 lg:px-3 lg:text-sm"
         >
@@ -234,20 +236,23 @@ export default function PwaControls({
         <div
           id="pwa-install-help"
           role="dialog"
-          aria-label="Как установить TWOSEVENCALL"
-          className="fixed left-1/2 top-20 z-[60] w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 text-sm text-[var(--ru-color-text-muted)] shadow-lg md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:translate-x-0"
+          aria-labelledby="pwa-install-help-title"
+          className="fixed left-1/2 top-20 z-[60] w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 text-sm text-[var(--ru-color-text-muted)] shadow-lg md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:translate-x-0"
         >
-          <p className="font-semibold text-[var(--ru-color-text)]">
+          <p
+            id="pwa-install-help-title"
+            className="font-semibold text-[var(--ru-color-text)]"
+          >
             Установка TWOSEVENCALL
           </p>
           <p className="mt-2 leading-relaxed">{installInstructions}</p>
-          <button
-            type="button"
+          <AppButton
+            variant="secondary"
             onClick={() => setShowInstallHelp(false)}
-            className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--ru-color-accent)] transition-colors hover:bg-[var(--ru-color-surface-muted)]"
+            className="mt-3"
           >
             Понятно
-          </button>
+          </AppButton>
         </div>
       )}
     </div>
