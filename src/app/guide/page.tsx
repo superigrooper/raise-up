@@ -8,12 +8,12 @@ import type { Theme } from "@/types/poker";
 import getThemeClass from "@/utils/getThemeClass";
 
 const sectionClass =
-  "scroll-mt-24 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm navy:border-slate-800 navy:bg-[#121224] sm:p-7";
+  "scroll-mt-24 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-5 sm:p-6";
 const headingClass =
-  "mb-3 text-xl font-black text-gray-900 navy:text-slate-100 sm:text-2xl";
-const paragraphClass = "text-sm leading-7 text-gray-600 navy:text-slate-300";
+  "mb-3 text-lg font-semibold tracking-tight text-[var(--ru-color-text)] sm:text-xl";
+const paragraphClass = "text-sm leading-7 text-[var(--ru-color-text-muted)]";
 const listClass =
-  "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600 navy:text-slate-300";
+  "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ru-color-text-muted)]";
 
 const guideSections = [
   { href: "#start", label: "Начало работы" },
@@ -35,44 +35,50 @@ export default function GuidePage() {
 
   return (
     <div
-      className={`flex min-h-screen flex-col items-center px-4 py-5 font-sans transition-colors duration-200 md:px-8 md:py-7 ${getThemeClass(theme)}`}
+      className={`min-h-[calc(100dvh-4rem)] w-full bg-[var(--ru-color-app-bg)] px-3 py-6 font-sans transition-colors duration-200 md:px-6 md:py-7 ${getThemeClass(theme)}`}
     >
-      <div className="w-full max-w-screen-xl">
-        <header className="mb-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm navy:border-slate-800 navy:bg-[#121224] sm:p-8">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-700 navy:text-cyan-300">
+      <div
+        data-testid="app-content-container"
+        className="mx-auto flex w-full max-w-[1920px] flex-col"
+      >
+        <header
+          data-testid="page-intro"
+          className="mb-6 border-b border-[var(--ru-color-border)] pb-5 sm:mb-7 sm:pb-6"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ru-color-text-subtle)]">
             Центр помощи
           </p>
-          <h1 className="text-3xl font-black tracking-tight text-gray-900 navy:text-slate-100 sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--ru-color-text)] sm:text-[28px]">
             Справка TWOSEVENCALL
           </h1>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-600 navy:text-slate-300">
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--ru-color-text-muted)]">
             Здесь собраны инструкции по основным функциям приложения: от запуска
             турнирного таймера и настройки структуры до проведения турнира
             H.O.R.S.E. и сохранения пользовательских данных.
           </p>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <Link
               href="/timer"
-              className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-100"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-4 py-3 text-sm font-medium text-[var(--ru-color-text)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]"
             >
               Быстрая игра
             </Link>
             <Link
               href="/horse"
-              className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-100"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-4 py-3 text-sm font-medium text-[var(--ru-color-text)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]"
             >
               Открыть H.O.R.S.E.
             </Link>
             <Link
               href="/handbook"
-              className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 transition-colors hover:border-indigo-500 hover:text-indigo-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-100"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-4 py-3 text-sm font-medium text-[var(--ru-color-text)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]"
             >
               Справочник игрока
             </Link>
             <Link
               href="/rules"
-              className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 transition-colors hover:border-amber-500 hover:text-amber-600 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-100"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-4 py-3 text-sm font-medium text-[var(--ru-color-text)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]"
             >
               Правила покера
             </Link>
@@ -81,20 +87,20 @@ export default function GuidePage() {
 
         <nav
           aria-label="Разделы справки"
-          className="mb-6 flex flex-wrap gap-2 rounded-2xl border border-gray-200 bg-white p-3 navy:border-slate-800 navy:bg-[#121224]"
+          className="mb-6 flex flex-wrap gap-2 border-b border-[var(--ru-color-border)] pb-4"
         >
           {guideSections.map((section) => (
             <a
               key={section.href}
               href={section.href}
-              className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-cyan-500 hover:text-cyan-700 navy:border-slate-700 navy:bg-[#0b0b14] navy:text-slate-300 navy:hover:text-cyan-300"
+              className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-xs font-medium text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]"
             >
               {section.label}
             </a>
           ))}
         </nav>
 
-        <main className="space-y-5">
+        <main className="flex-1 space-y-4 sm:space-y-5">
           <section id="start" className={sectionClass}>
             <h2 className={headingClass}>Начало работы</h2>
             <p className={paragraphClass}>
@@ -105,20 +111,20 @@ export default function GuidePage() {
               игровой прогресс.
             </p>
             <div className="mt-4 grid gap-3 md:grid-cols-2">
-              <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 navy:border-rose-900/50 navy:bg-rose-950/20">
-                <h3 className="mb-1 font-bold text-gray-900 navy:text-slate-100">
+              <div className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-4">
+                <h3 className="mb-1 font-semibold text-[var(--ru-color-text)]">
                   Турнирный таймер
                 </h3>
-                <p className="text-sm leading-6 text-gray-600 navy:text-slate-300">
+                <p className="text-sm leading-6 text-[var(--ru-color-text-muted)]">
                   Уровни блайндов, анте, автоматические перерывы, пресеты и
                   ручное редактирование расписания.
                 </p>
               </div>
-              <div className="rounded-xl border border-violet-200 bg-violet-50/70 p-4 navy:border-violet-900/50 navy:bg-violet-950/20">
-                <h3 className="mb-1 font-bold text-gray-900 navy:text-slate-100">
+              <div className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-4">
+                <h3 className="mb-1 font-semibold text-[var(--ru-color-text)]">
                   H.O.R.S.E.
                 </h3>
-                <p className="text-sm leading-6 text-gray-600 navy:text-slate-300">
+                <p className="text-sm leading-6 text-[var(--ru-color-text-muted)]">
                   Учёт раздач, последовательная смена пяти дисциплин, уровни
                   Small Bet / Big Bet, перерывы и история турниров.
                 </p>
@@ -137,7 +143,7 @@ export default function GuidePage() {
               скрывает карточку, но не останавливает отсчёт.
             </p>
 
-            <h3 className="mt-5 font-bold text-gray-900 navy:text-slate-100">
+            <h3 className="mt-5 font-semibold text-[var(--ru-color-text)]">
               Управление
             </h3>
             <ul className={listClass}>
@@ -165,7 +171,7 @@ export default function GuidePage() {
               использовать экранную кнопку или клавишу Escape.
             </p>
 
-            <h3 className="mt-5 font-bold text-gray-900 navy:text-slate-100">
+            <h3 className="mt-5 font-semibold text-[var(--ru-color-text)]">
               Основные настройки
             </h3>
             <ul className={listClass}>
@@ -205,10 +211,10 @@ export default function GuidePage() {
               начала, а таймер ставится на паузу.
             </p>
 
-            <h3 className="mt-5 font-bold text-gray-900 navy:text-slate-100">
+            <h3 className="mt-5 font-semibold text-[var(--ru-color-text)]">
               Библиотека «Мои структуры»
             </h3>
-            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-7 text-gray-600 navy:text-slate-300">
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ru-color-text-muted)]">
               <li>Откройте «Настройки» и перейдите к редактору структуры.</li>
               <li>
                 Настройте уровни, блайнды, анте и перерывы. При необходимости
@@ -232,7 +238,7 @@ export default function GuidePage() {
               числе в полноэкранном режиме.
             </p>
 
-            <h3 className="mt-5 font-bold text-gray-900 navy:text-slate-100">
+            <h3 className="mt-5 font-semibold text-[var(--ru-color-text)]">
               Ручное редактирование
             </h3>
             <ul className={listClass}>
@@ -295,7 +301,7 @@ export default function GuidePage() {
               </li>
             </ul>
 
-            <h3 className="mt-5 font-bold text-gray-900 navy:text-slate-100">
+            <h3 className="mt-5 font-semibold text-[var(--ru-color-text)]">
               Настройки, сброс и история
             </h3>
             <p className={paragraphClass}>
@@ -317,44 +323,44 @@ export default function GuidePage() {
           <section id="other" className={sectionClass}>
             <h2 className={headingClass}>Другие возможности</h2>
             <div className="grid gap-3 md:grid-cols-3">
-              <div className="rounded-xl border border-gray-200 p-4 navy:border-slate-700">
-                <h3 className="font-bold text-gray-900 navy:text-slate-100">
+              <div className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4">
+                <h3 className="font-semibold text-[var(--ru-color-text)]">
                   Инфо
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
+                <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
                   Справочник игрока, правила покера и материалы о приложении.
                 </p>
                 <Link
                   href="/info"
-                  className="mt-3 inline-block text-sm font-bold text-[#e94560] hover:underline"
+                  className="mt-3 inline-block text-sm font-bold text-[var(--ru-color-accent)] hover:underline"
                 >
                   Открыть Инфо →
                 </Link>
               </div>
-              <div className="rounded-xl border border-gray-200 p-4 navy:border-slate-700">
-                <h3 className="font-bold text-gray-900 navy:text-slate-100">
+              <div className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4">
+                <h3 className="font-semibold text-[var(--ru-color-text)]">
                   Инструменты
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
+                <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
                   Калькулятор ICM и расчёт разделения мелких фишек.
                 </p>
                 <Link
                   href="/tools"
-                  className="mt-3 inline-block text-sm font-bold text-[#e94560] hover:underline"
+                  className="mt-3 inline-block text-sm font-bold text-[var(--ru-color-accent)] hover:underline"
                 >
                   Открыть инструменты →
                 </Link>
               </div>
-              <div className="rounded-xl border border-gray-200 p-4 navy:border-slate-700">
-                <h3 className="font-bold text-gray-900 navy:text-slate-100">
+              <div className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4">
+                <h3 className="font-semibold text-[var(--ru-color-text)]">
                   Данные и резервные копии
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-gray-600 navy:text-slate-300">
+                <p className="mt-2 text-sm leading-6 text-[var(--ru-color-text-muted)]">
                   Сохранение и восстановление данных приложения.
                 </p>
                 <Link
                   href="/backup"
-                  className="mt-3 inline-block text-sm font-bold text-[#e94560] hover:underline"
+                  className="mt-3 inline-block text-sm font-bold text-[var(--ru-color-accent)] hover:underline"
                 >
                   Открыть раздел →
                 </Link>
@@ -362,7 +368,7 @@ export default function GuidePage() {
             </div>
           </section>
 
-          <p className="px-2 pb-2 text-xs leading-6 text-gray-400 navy:text-slate-500">
+          <p className="px-2 pb-2 text-xs leading-6 text-[var(--ru-color-text-subtle)]">
             Настройки, пресеты и история хранятся локально в браузере и не
             синхронизируются между устройствами. Справочные материалы объясняют
             работу приложения, но не заменяют регламент конкретного турнира.

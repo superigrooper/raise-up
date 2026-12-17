@@ -618,4 +618,153 @@ test.describe("Базовая дизайн-система", () => {
     await stepperButtons.nth(0).click();
     await expect(durationInput).toHaveValue("17");
   });
+
+  for (const theme of themeCases) {
+    test(`страница инструкции использует токены темы в ${theme.label} теме`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await page.goto("/guide");
+      await page.getByRole("button", { name: theme.button }).click();
+
+      const intro = page.getByTestId("page-intro");
+      await expect(intro).toBeVisible();
+      await expect(intro).toHaveCSS("border-bottom-color", theme.tokens.border);
+      await expect(intro).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+      const startSection = page.locator("#start");
+      await expect(startSection).toHaveCSS(
+        "background-color",
+        theme.tokens.surface,
+      );
+
+      const quickPlayLink = page.getByTestId("page-intro").getByRole("link", {
+        name: "Быстрая игра",
+      });
+      await quickPlayLink.hover();
+      await expect(quickPlayLink).toHaveCSS(
+        "border-top-color",
+        theme.tokens.accent,
+      );
+      await expect(quickPlayLink).toHaveCSS("color", theme.tokens.accent);
+
+      const legacyClasses = await page
+        .getByTestId("app-content-container")
+        .locator("[class]")
+        .evaluateAll((elements) =>
+          elements
+            .flatMap((element) =>
+              (element.getAttribute("class") ?? "").split(/\s+/),
+            )
+            .filter((className) =>
+              /(?:^|:)(?:bg|border|text)-(?:red|rose|pink|violet|indigo|cyan)-|#e94560/i.test(
+                className,
+              ),
+            ),
+        );
+      expect(legacyClasses).toEqual([]);
+
+      for (const width of [320, 768, 1280]) {
+        await page.setViewportSize({ width, height: 1000 });
+        const overflow = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth >
+            document.documentElement.clientWidth,
+        );
+        expect(overflow).toBe(false);
+      }
+    });
+
+    test(`справочник игрока использует токены и сохраняет поиск в ${theme.label} теме`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await page.goto("/handbook");
+      await page.getByRole("button", { name: theme.button }).click();
+
+      const intro = page.getByTestId("page-intro");
+      await expect(intro).toBeVisible();
+      await expect(intro).toHaveCSS("border-bottom-color", theme.tokens.border);
+
+      const colors = await page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement);
+        const resolveColor = (tokenName: string) => {
+          const value = root.getPropertyValue(tokenName).trim();
+          const probe = document.createElement("span");
+          probe.style.color = value;
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+
+        return {
+          accent: resolveColor("--ru-color-accent"),
+          onAccent: resolveColor("--ru-color-on-accent"),
+          focus: resolveColor("--ru-color-focus"),
+        };
+      });
+
+      const activeSection = page.getByRole("button", {
+        name: "Основы покера",
+      });
+      await expect(activeSection).toHaveAttribute("aria-pressed", "true");
+      await expect(activeSection).toHaveCSS("background-color", colors.accent);
+      await expect(activeSection).toHaveCSS("color", colors.onAccent);
+
+      const activeView = page.getByRole("button", {
+        name: "Понятия и математика",
+      });
+      await expect(activeView).toHaveAttribute("aria-pressed", "true");
+      await expect(activeView).toHaveCSS("background-color", colors.accent);
+
+      const search = page.getByRole("searchbox", {
+        name: "Поиск по термину или определению",
+      });
+      await search.focus();
+      await expect(search).toHaveCSS("border-top-color", colors.focus);
+      await search.fill("Пот-оддсы");
+
+      const termCard = page.getByTestId("handbook-term-card").first();
+      await expect(termCard).toBeVisible();
+      await expect(termCard).toHaveCSS(
+        "background-color",
+        theme.tokens.surface,
+      );
+      await expect(termCard).toContainText("Пот-оддсы");
+
+      const mathematicsCategory = page
+        .getByTestId("handbook-category-tabs")
+        .getByRole("button", { name: "Математика" });
+      await mathematicsCategory.click();
+      await expect(termCard).toBeVisible();
+      await expect(termCard).toContainText("Пот-оддсы");
+
+      const legacyClasses = await page
+        .getByTestId("app-content-container")
+        .locator("[class]")
+        .evaluateAll((elements) =>
+          elements
+            .flatMap((element) =>
+              (element.getAttribute("class") ?? "").split(/\s+/),
+            )
+            .filter((className) =>
+              /(?:^|:)(?:bg|border|text)-(?:red|rose|pink|violet|indigo|cyan|emerald)-|#e94560/i.test(
+                className,
+              ),
+            ),
+        );
+      expect(legacyClasses).toEqual([]);
+
+      for (const width of [320, 768, 1280]) {
+        await page.setViewportSize({ width, height: 1000 });
+        const overflow = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth >
+            document.documentElement.clientWidth,
+        );
+        expect(overflow).toBe(false);
+      }
+    });
+  }
 });
