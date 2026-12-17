@@ -35,7 +35,9 @@ test.describe("Данные и резервные копии — оформле�
 
       if (width >= 1280) {
         expect(importBounds.x).toBeGreaterThan(exportBounds.x);
-        expect(Math.abs(importBounds.y - exportBounds.y)).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(importBounds.y - exportBounds.y),
+        ).toBeLessThanOrEqual(1);
       } else {
         expect(importBounds.y).toBeGreaterThan(exportBounds.y);
       }
