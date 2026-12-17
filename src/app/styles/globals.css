@@ -162,12 +162,7 @@ body {
 
 /* Единая обратная связь для интерактивных элементов приложения. */
 :where(a[href], button) {
-  transition-property:
-    color,
-    background-color,
-    border-color,
-    box-shadow,
-    filter,
+  transition-property: color, background-color, border-color, box-shadow, filter,
     text-decoration-color;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
@@ -183,7 +178,9 @@ button:not(:disabled):not([class*="hover:"]):hover {
 }
 
 /* Обычные текстовые ссылки подчёркиваются и принимают фирменный оттенок. */
-a[href]:not([class*="hover:"]):not([class*="bg-"]):not([data-testid="app-brand-link"]):hover {
+a[href]:not([class*="hover:"]):not([class*="bg-"]):not(
+    [data-testid="app-brand-link"]
+  ):hover {
   color: var(--ru-color-accent);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
