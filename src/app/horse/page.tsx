@@ -312,9 +312,7 @@ export default function HorsePage() {
               <button
                 type="button"
                 onClick={handleTvModeToggle}
-                aria-label="Режим для телевизора"
                 title="Открыть экран H.O.R.S.E. для телевизора"
-                aria-pressed={false}
                 className="horse-button horse-button-secondary"
               >
                 ТВ-режим
@@ -554,7 +552,7 @@ export default function HorsePage() {
                       Раздача завершена
                     </button>
                   )}
-{!isTvMode && (
+                  {!isTvMode && (
                     <button
                       type="button"
                       onClick={handleResetClick}

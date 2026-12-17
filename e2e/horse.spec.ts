@@ -539,6 +539,9 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await expect(
       page.getByRole("heading", { name: "Настройки H.O.R.S.E." }),
     ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Сбросить", exact: true }),
+    ).toHaveCount(0);
     await expect(page.getByText("Bring-in: 4", { exact: true })).toBeVisible();
     await expect(
       page.getByRole("progressbar", {
