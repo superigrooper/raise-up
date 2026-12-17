@@ -258,12 +258,17 @@ test.describe("Клавиатурное управление сеткой тур
     await deleteButton.focus();
     await page.keyboard.press("Enter");
 
-    const confirmation = page.getByRole("group", {
-      name: `Подтверждение удаления структуры «${presetName}»`,
+    const confirmation = page.getByRole("alertdialog", {
+      name: `Удалить структуру «${presetName}»?`,
     });
     await expect(confirmation).toBeVisible();
 
-    const cancelButton = confirmation.getByRole("button", { name: "Нет" });
+    const cancelButton = confirmation.getByRole("button", {
+      name: "Отмена",
+    });
+    const confirmButton = confirmation.getByRole("button", {
+      name: "Удалить",
+    });
     await expect(cancelButton).toBeFocused();
     await page.keyboard.press("Escape");
 
@@ -273,8 +278,10 @@ test.describe("Клавиатурное управление сеткой тур
     await page.keyboard.press("Enter");
     await expect(cancelButton).toBeFocused();
     await page.keyboard.press("Shift+Tab");
-
-    const confirmButton = confirmation.getByRole("button", { name: "Да" });
+    await expect(confirmButton).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(cancelButton).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
     await expect(confirmButton).toBeFocused();
     await page.keyboard.press("Enter");
 
