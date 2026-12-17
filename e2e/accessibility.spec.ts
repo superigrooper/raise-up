@@ -6,6 +6,7 @@ const axeRoutes = [
   { path: "/tools", label: "Инструменты" },
   { path: "/info", label: "Инфо" },
   { path: "/contacts", label: "Контакты" },
+  { path: "/backup", label: "Данные и резервные копии" },
   { path: "/timer", label: "Таймер", openSettings: true },
   {
     path: "/tournaments/new",
@@ -59,6 +60,7 @@ const headingRoutes = [
   "/tools",
   "/info",
   "/contacts",
+  "/backup",
   "/timer",
   "/tournaments/new",
   "/horse",
@@ -253,6 +255,7 @@ test.describe("Доступность интерфейса", () => {
       "/tools",
       "/info",
       "/contacts",
+      "/backup",
       "/timer",
       "/tournaments/new",
       "/horse",
