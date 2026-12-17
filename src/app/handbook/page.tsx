@@ -84,8 +84,7 @@ export default function HandbookPage() {
           <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--ru-color-text)] sm:text-[28px]">
             Справочник игрока
           </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--ru-color-text-muted)]"
-          >
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--ru-color-text-muted)]">
             От базовых понятий до тонкостей кэш-игры и турнирной стратегии.
           </p>
         </header>
@@ -117,7 +116,10 @@ export default function HandbookPage() {
           ))}
         </nav>
 
-        <main data-testid="handbook-content" className="min-h-[350px] flex-1 space-y-6">
+        <main
+          data-testid="handbook-content"
+          className="min-h-[350px] flex-1 space-y-6"
+        >
           <header className="border-b border-[var(--ru-color-border)] pb-5">
             <h2 className="mb-2 text-xl font-semibold tracking-tight text-[var(--ru-color-text)] sm:text-2xl">
               {activeSectionInfo.label}
@@ -168,7 +170,7 @@ export default function HandbookPage() {
                         className="flex flex-col gap-2 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div>
-                          <h3 className="text-lg font-black text-[var(--ru-color-text)]">
+                          <h3 className="text-lg font-semibold text-[var(--ru-color-text)]">
                             {combination.name}
                           </h3>
                           <p className="text-xs text-[var(--ru-color-text-subtle)] mt-0.5">
@@ -200,7 +202,7 @@ export default function HandbookPage() {
                   key={item.pos}
                   className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4"
                 >
-                  <h3 className="text-sm font-black mb-1.5">{item.pos}</h3>
+                  <h3 className="text-sm font-semibold mb-1.5">{item.pos}</h3>
                   <div className="mb-2 break-all rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-2.5 font-mono text-xs font-semibold text-[var(--ru-color-accent)]">
                     Пример диапазона: {item.hands}
                   </div>
