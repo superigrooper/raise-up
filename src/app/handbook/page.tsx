@@ -84,7 +84,8 @@ export default function HandbookPage() {
           <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--ru-color-text)] sm:text-[28px]">
             Справочник игрока
           </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--ru-color-text-muted)]
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--ru-color-text-muted)]"
+          >
             От базовых понятий до тонкостей кэш-игры и турнирной стратегии.
           </p>
         </header>
