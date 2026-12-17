@@ -75,20 +75,20 @@ export default function StudRules() {
               </span>
               <div className="flex gap-2 text-xl sm:text-2xl font-mono font-bold tracking-wider">
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                  K♠️
+                  K♠
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  K♥️
+                  K♥
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  K♦️
+                  K♦
                 </span>
                 <span className="border-l border-[var(--ru-color-border)] pl-2 flex gap-2">
                   <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-text)]">
-                    10♣️
+                    10♣
                   </span>
                   <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                    10♥️
+                    10♥
                   </span>
                 </span>
               </div>
@@ -230,7 +230,7 @@ export default function StudRules() {
           {/* Стратегический совет */}
           <footer className="p-6 rounded-2xl bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)]">
             <h3 className="text-lg font-bold text-[var(--ru-color-text)] mb-2">
-              💡 Совет: Ловушка общего стола
+              Совет: Ловушка общего стола
             </h3>
             <p className="text-sm text-[var(--ru-color-text)]">
               Особую осторожность стоит проявлять, когда спаренные карты лежат
