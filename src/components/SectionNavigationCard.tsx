@@ -76,10 +76,10 @@ export default function SectionNavigationCard({
   variant = "default",
 }: SectionNavigationCardProps) {
   const cardClass = [
-    "group flex h-full flex-col justify-between rounded-lg border bg-[var(--ru-color-surface)] px-5 py-4 transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)]/40 sm:py-5",
+    "group flex h-full flex-col justify-between rounded-lg border bg-[var(--ru-color-surface)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)]/40",
     variant === "primary"
       ? "min-h-52 border-[var(--ru-color-border)] border-l-4 border-l-[var(--ru-color-accent)] p-6"
-      : "min-h-36 border-[var(--ru-color-border)]",
+      : "min-h-36 border-[var(--ru-color-border)] px-5 py-4 sm:py-5",
   ].join(" ");
 
   const content = (
