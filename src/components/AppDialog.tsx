@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useId } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 import AppButton from "@/components/AppButton";
 
 interface AppDialogAction {
@@ -49,24 +49,85 @@ export default function AppDialog({
 }: AppDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const onCancelRef = useRef(onCancel);
+  onCancelRef.current = onCancel;
   const hasStackedActions = Boolean(actions && actions.length > 2);
   const isWide = wide || hasStackedActions;
   const panelClassName = [
-    "max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-5 shadow-2xl sm:p-6",
+    "max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-2xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-5 shadow-xl sm:p-6",
     isWide ? "max-w-xl" : "max-w-md",
   ].join(" ");
 
   useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const getFocusableElements = () =>
+      Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+
+    const initialFocus =
+      dialog.querySelector<HTMLElement>("[data-dialog-initial-focus]") ??
+      getFocusableElements()[0];
+    (initialFocus ?? dialog).focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onCancel();
+        onCancelRef.current();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusableElements = getFocusableElements();
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusableElements[0];
+      const last = focusableElements[focusableElements.length - 1];
+      const activeElement = document.activeElement;
+
+      if (
+        event.shiftKey &&
+        (activeElement === first || !dialog.contains(activeElement))
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        (activeElement === last || !dialog.contains(activeElement))
+      ) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onCancel]);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousBodyOverflow;
+      if (previouslyFocused?.isConnected) {
+        window.requestAnimationFrame(() => {
+          if (previouslyFocused.isConnected) previouslyFocused.focus();
+        });
+      }
+    };
+  }, []);
 
   const panelContent = (
     <>
@@ -87,6 +148,7 @@ export default function AppDialog({
         <label className="mt-4 block text-sm font-semibold text-[var(--ru-color-text)]">
           {inputLabel}
           <input
+            data-dialog-initial-focus="true"
             value={inputValue}
             onChange={(event) => onInputChange?.(event.target.value)}
             placeholder={inputPlaceholder}
@@ -103,12 +165,13 @@ export default function AppDialog({
               : "mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
           }
         >
-          {actions.map((action) => (
+          {actions.map((action, index) => (
             <AppButton
               key={action.label}
               variant={action.variant ?? "primary"}
               onClick={action.onClick}
               disabled={action.disabled}
+              data-dialog-initial-focus={index === 0 ? "true" : undefined}
               className={
                 hasStackedActions
                   ? "min-h-11 w-full whitespace-normal px-4 py-3 leading-snug"
@@ -128,6 +191,7 @@ export default function AppDialog({
             <AppButton
               variant="secondary"
               onClick={onCancel}
+              data-dialog-initial-focus="true"
               className="w-full sm:w-auto"
             >
               {cancelLabel}
@@ -136,6 +200,7 @@ export default function AppDialog({
           <AppButton
             variant={danger ? "danger" : "primary"}
             onClick={onConfirm}
+            data-dialog-initial-focus={cancelLabel ? undefined : "true"}
             disabled={inputValue !== undefined && !inputValue.trim()}
             className="w-full sm:w-auto"
           >
@@ -163,6 +228,8 @@ export default function AppDialog({
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
+            ref={dialogRef}
+            tabIndex={-1}
             data-testid="app-dialog-panel"
             className={panelClassName}
           >
@@ -174,6 +241,8 @@ export default function AppDialog({
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
+            ref={dialogRef}
+            tabIndex={-1}
             data-testid="app-dialog-panel"
             className={panelClassName}
           >
