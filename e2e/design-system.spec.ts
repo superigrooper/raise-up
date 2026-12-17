@@ -327,6 +327,93 @@ test.describe("Базовая дизайн-система", () => {
     }
   });
 
+  for (const theme of themeCases) {
+    test(`общая оболочка и числовой ввод используют токены в ${theme.label} теме`, async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await page.getByRole("button", { name: theme.button }).click();
+
+      const shellTokens = await page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement);
+        const resolveColor = (tokenName: string) => {
+          const value = root.getPropertyValue(tokenName).trim();
+          const probe = document.createElement("span");
+          probe.style.color = value;
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+
+        return {
+          accent: resolveColor("--ru-color-accent"),
+          surface: resolveColor("--ru-color-surface"),
+          text: resolveColor("--ru-color-text"),
+          textMuted: resolveColor("--ru-color-text-muted"),
+        };
+      });
+
+      const skipLink = page.getByRole("link", {
+        name: "Перейти к содержимому",
+      });
+      await skipLink.focus();
+      await expect(skipLink).toBeVisible();
+      await expect(skipLink).toHaveCSS("border-top-color", shellTokens.accent);
+      await expect(skipLink).toHaveCSS("background-color", shellTokens.surface);
+      await expect(skipLink).toHaveCSS("color", shellTokens.text);
+
+      const footer = page.getByTestId("app-footer");
+      await expect(footer).toHaveCSS("color", shellTokens.textMuted);
+      await expect(footer).toContainText(/v \d+\.\d+\.\d+/);
+
+      await page.goto("/timer");
+      const hasSelectedTheme = await page
+        .locator("html")
+        .evaluate(
+          (element, themeId) => element.classList.contains(themeId),
+          theme.id,
+        );
+      if (!hasSelectedTheme) {
+        await page.getByRole("button", { name: theme.button }).click();
+      }
+
+      await page.getByRole("button", { name: /Настройки/ }).click();
+      const stepperTokens = await page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement);
+        const resolveColor = (tokenName: string) => {
+          const value = root.getPropertyValue(tokenName).trim();
+          const probe = document.createElement("span");
+          probe.style.color = value;
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+
+        return {
+          surfaceMuted: resolveColor("--ru-color-surface-muted"),
+          textMuted: resolveColor("--ru-color-text-muted"),
+          border: resolveColor("--ru-color-border"),
+        };
+      });
+
+      const increaseButton = page
+        .getByRole("button", { name: /Увеличить значение поля/ })
+        .first();
+      await expect(increaseButton).toBeVisible();
+      await expect(increaseButton).toHaveCSS(
+        "background-color",
+        stepperTokens.surfaceMuted,
+      );
+      await expect(increaseButton).toHaveCSS(
+        "border-top-color",
+        stepperTokens.border,
+      );
+      await expect(increaseButton).toHaveCSS("color", stepperTokens.textMuted);
+    });
+  }
+
   test("логотип ведёт на главную, а верхняя панель содержит только статус и тему", async ({
     page,
   }) => {
