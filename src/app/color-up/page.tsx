@@ -11,82 +11,32 @@ import getThemeClass from "@/utils/getThemeClass";
 
 const DEFAULT_DENOMINATIONS = [5, 25, 100, 500, 1000, 5000];
 
-function getDenominationStyle(denomination: number): {
-  chip: string;
-  label: string;
-  input: string;
-} {
-  const styles: Record<number, { chip: string; label: string; input: string }> =
-    {
-      1: {
-        chip: "bg-white border-gray-400",
-        label: "text-gray-700 navy:text-slate-100",
-        input: "border-gray-300 bg-gray-50 navy:border-slate-500",
-      },
-      5: {
-        chip: "bg-red-600 border-red-700",
-        label: "text-red-700 navy:text-red-300",
-        input:
-          "border-red-200 bg-red-50/50 navy:border-red-900/70 navy:bg-red-950/20",
-      },
-      10: {
-        chip: "bg-blue-600 border-blue-700",
-        label: "text-blue-700 navy:text-blue-300",
-        input:
-          "border-blue-200 bg-blue-50/50 navy:border-blue-900/70 navy:bg-blue-950/20",
-      },
-      25: {
-        chip: "bg-green-600 border-green-700",
-        label: "text-green-700 navy:text-green-300",
-        input:
-          "border-green-200 bg-green-50/50 navy:border-green-900/70 navy:bg-green-950/20",
-      },
-      100: {
-        chip: "bg-gray-950 border-black",
-        label: "text-gray-900 navy:text-slate-100",
-        input:
-          "border-gray-400 bg-gray-100/70 navy:border-slate-500 navy:bg-slate-800/70",
-      },
-      500: {
-        chip: "bg-purple-600 border-purple-700",
-        label: "text-purple-700 navy:text-purple-300",
-        input:
-          "border-purple-200 bg-purple-50/50 navy:border-purple-900/70 navy:bg-purple-950/20",
-      },
-      1000: {
-        chip: "bg-amber-400 border-amber-500",
-        label: "text-amber-700 navy:text-amber-300",
-        input:
-          "border-amber-200 bg-amber-50/60 navy:border-amber-900/70 navy:bg-amber-950/20",
-      },
-      5000: {
-        chip: "bg-pink-500 border-pink-600",
-        label: "text-pink-700 navy:text-pink-300",
-        input:
-          "border-pink-200 bg-pink-50/50 navy:border-pink-900/70 navy:bg-pink-950/20",
-      },
-      10000: {
-        chip: "bg-cyan-400 border-cyan-500",
-        label: "text-cyan-700 navy:text-cyan-300",
-        input:
-          "border-cyan-200 bg-cyan-50/50 navy:border-cyan-900/70 navy:bg-cyan-950/20",
-      },
-    };
+function getDenominationChipStyle(denomination: number): string {
+  const styles: Record<number, string> = {
+    1: "bg-white border-gray-400",
+    5: "bg-red-600 border-red-700",
+    10: "bg-blue-600 border-blue-700",
+    25: "bg-green-600 border-green-700",
+    100: "bg-gray-950 border-black",
+    500: "bg-purple-600 border-purple-700",
+    1000: "bg-amber-400 border-amber-500",
+    5000: "bg-pink-500 border-pink-600",
+    10000: "bg-cyan-400 border-cyan-500",
+  };
 
-  return (
-    styles[denomination] ?? {
-      chip: "bg-slate-500 border-slate-600",
-      label: "text-slate-700 navy:text-slate-300",
-      input:
-        "border-slate-200 bg-slate-50/50 navy:border-slate-700 navy:bg-slate-800/30",
-    }
-  );
+  return styles[denomination] ?? "bg-slate-500 border-slate-600";
 }
 
 const inputClass =
-  "min-h-10 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-[#e94560] focus:ring-2 focus:ring-[#e94560]/15 navy:border-slate-700 navy:bg-[#18182d] navy:text-slate-100";
+  "min-h-10 w-full rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-sm text-[var(--ru-color-text)] outline-none transition focus:border-[var(--ru-color-focus)] focus:ring-2 focus:ring-[var(--ru-color-focus)]/15 disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)]";
 const secondaryButtonClass =
-  "inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-50 navy:border-slate-700 navy:bg-[#18182d] navy:text-slate-200";
+  "inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-sm font-semibold text-[var(--ru-color-text)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-text)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)] disabled:border-[var(--ru-color-border)] disabled:opacity-100";
+const panelClass =
+  "rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 md:p-5";
+const tableHeaderClass =
+  "border-b border-[var(--ru-color-border)] text-left text-xs text-[var(--ru-color-text-subtle)]";
+const tableRowClass =
+  "border-b border-[var(--ru-color-border)] transition-colors hover:bg-[var(--ru-color-surface-muted)]/40 last:border-0";
 
 type ColorUpPagePlayer = ColorUpPlayer & { tournamentStack?: number };
 
@@ -272,12 +222,12 @@ export default function ColorUpPage() {
         data-testid="app-content-container"
         className="mx-auto flex w-full max-w-[1920px] flex-col gap-6"
       >
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <header className="flex flex-col gap-3 border-b border-[var(--ru-color-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e94560]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ru-color-text-subtle)]">
               Инструменты турнира
             </p>
-            <h1 className="mt-2 text-3xl font-black text-gray-900 navy:text-slate-100">
+            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--ru-color-text)] sm:text-[28px]">
               Убрать мелкие фишки
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500 navy:text-slate-400">
@@ -288,13 +238,13 @@ export default function ColorUpPage() {
           </div>
         </header>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
+        <section className={panelClass}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-base font-bold text-gray-900 navy:text-slate-100">
+              <h2 className="text-base font-semibold text-[var(--ru-color-text)]">
                 Номиналы фишек
               </h2>
-              <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
+              <p className="mt-1 text-sm leading-6 text-[var(--ru-color-text-muted)]">
                 Удаляются все номиналы меньше выбранного. Выбранный и более
                 крупные номиналы остаются в игре.
               </p>
@@ -312,11 +262,11 @@ export default function ColorUpPage() {
             {sortedDenominations.map((denomination) => (
               <span
                 key={denomination}
-                className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm font-semibold tabular-nums text-gray-800 navy:border-slate-700 navy:bg-slate-800 navy:text-slate-100"
+                className="inline-flex items-center gap-2 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-sm font-semibold tabular-nums text-[var(--ru-color-text)]"
               >
                 <span
                   aria-hidden="true"
-                  className={`h-4 w-4 rounded-full border shadow-inner ${getDenominationStyle(denomination).chip}`}
+                  className={`h-4 w-4 rounded-full border shadow-inner ${getDenominationChipStyle(denomination)}`}
                 />
                 {formatNumber(denomination)}
                 <button
@@ -324,7 +274,7 @@ export default function ColorUpPage() {
                   aria-label={`Удалить номинал ${String(denomination)}`}
                   disabled={denominations.length <= 2}
                   onClick={() => removeDenomination(denomination)}
-                  className="text-gray-400 transition hover:text-red-600 disabled:opacity-30 navy:text-slate-400"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-base font-semibold text-[var(--ru-color-text-subtle)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)] disabled:cursor-not-allowed disabled:text-[var(--ru-color-text-subtle)] disabled:opacity-100"
                 >
                   ×
                 </button>
@@ -333,7 +283,7 @@ export default function ColorUpPage() {
           </div>
 
           <label className="mt-5 block max-w-sm">
-            <span className="mb-1.5 block text-sm font-semibold text-gray-700 navy:text-slate-300">
+            <span className="mb-1.5 block text-sm font-semibold text-[var(--ru-color-text)]">
               Самый маленький остающийся номинал
             </span>
             <select
@@ -353,13 +303,13 @@ export default function ColorUpPage() {
           </label>
         </section>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
+        <section className={panelClass}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-gray-900 navy:text-slate-100">
+              <h2 className="text-base font-semibold text-[var(--ru-color-text)]">
                 Стеки игроков
               </h2>
-              <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
+              <p className="mt-1 text-sm leading-6 text-[var(--ru-color-text-muted)]">
                 Загрузите игроков и их общие стеки из активного турнира, затем
                 вручную укажите количество фишек каждого номинала.
               </p>
@@ -385,11 +335,11 @@ export default function ColorUpPage() {
           </div>
 
           {!activeTournament ? (
-            <p className="mb-3 text-xs text-gray-500 navy:text-slate-400">
+            <p className="mb-3 text-xs text-[var(--ru-color-text-muted)]">
               Нет активного турнира. Игроков можно добавить вручную.
             </p>
           ) : (
-            <p className="mb-3 text-xs text-gray-500 navy:text-slate-400">
+            <p className="mb-3 text-xs text-[var(--ru-color-text-muted)]">
               Источник: {activeTournament.name}. При загрузке список игроков
               будет заменён; количество фишек по номиналам нужно заполнить
               вручную.
@@ -399,7 +349,7 @@ export default function ColorUpPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] border-collapse text-sm">
               <thead>
-                <tr className="border-b border-gray-200 text-left text-xs text-gray-500 navy:border-slate-700 navy:text-slate-400">
+                <tr className={tableHeaderClass}>
                   <th className="px-2 py-3 font-semibold">Игрок</th>
                   <th className="px-2 py-3 text-right font-semibold">
                     Стек в турнире
@@ -408,14 +358,19 @@ export default function ColorUpPage() {
                     <th
                       key={denomination}
                       className={[
-                        "px-2 py-3 text-right font-semibold",
-                        getDenominationStyle(denomination).label,
+                        "px-2 py-3 text-right font-semibold text-[var(--ru-color-text)]",
                         denomination < targetDenomination
                           ? "underline decoration-dotted underline-offset-4"
                           : "",
                       ].join(" ")}
                     >
-                      {formatNumber(denomination)}
+                      <span className="inline-flex items-center justify-end gap-1.5">
+                        <span
+                          aria-hidden="true"
+                          className={`h-3 w-3 rounded-full border ${getDenominationChipStyle(denomination)}`}
+                        />
+                        {formatNumber(denomination)}
+                      </span>
                     </th>
                   ))}
                   <th className="px-2 py-3" />
@@ -425,7 +380,7 @@ export default function ColorUpPage() {
                 {players.map((player, index) => (
                   <tr
                     key={player.id}
-                    className="border-b border-gray-100 last:border-0 navy:border-slate-800"
+                    className={tableRowClass}
                   >
                     <th className="min-w-40 px-2 py-2 text-left font-medium">
                       <input
@@ -438,7 +393,7 @@ export default function ColorUpPage() {
                         placeholder={["Игрок ", String(index + 1)].join("")}
                       />
                     </th>
-                    <td className="px-2 py-2 text-right tabular-nums text-gray-600 navy:text-slate-300">
+                    <td className="px-2 py-2 text-right tabular-nums text-[var(--ru-color-text-muted)]">
                       {typeof player.tournamentStack === "number"
                         ? formatNumber(player.tournamentStack)
                         : "—"}
@@ -454,7 +409,6 @@ export default function ColorUpPage() {
                           ].join("")}
                           className={[
                             inputClass,
-                            getDenominationStyle(denomination).input,
                             "text-right tabular-nums",
                           ].join(" ")}
                           min={0}
@@ -473,7 +427,7 @@ export default function ColorUpPage() {
                         )}
                         disabled={players.length <= 1}
                         onClick={() => removePlayer(player.id)}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-lg font-bold text-gray-500 transition hover:border-red-300 hover:text-red-600 disabled:opacity-30 navy:border-slate-700 navy:text-slate-300"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] text-lg font-semibold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-subtle)] disabled:border-[var(--ru-color-border)] disabled:opacity-100"
                       >
                         ×
                       </button>
@@ -485,12 +439,12 @@ export default function ColorUpPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
+        <section className={panelClass}>
           <div className="mb-4">
-            <h2 className="text-base font-bold text-gray-900 navy:text-slate-100">
+            <h2 className="text-base font-semibold text-[var(--ru-color-text)]">
               Результат обмена
             </h2>
-            <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
+            <p className="mt-1 text-sm leading-6 text-[var(--ru-color-text-muted)]">
               Все мелкие номиналы суммируются отдельно у каждого игрока и
               обмениваются на максимально возможное число фишек номиналом{" "}
               {formatNumber(targetDenomination)}.
@@ -510,7 +464,7 @@ export default function ColorUpPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 text-xs text-gray-500 navy:border-slate-700 navy:text-slate-400">
+                    <tr className={tableHeaderClass}>
                       <th className="px-2 py-3 font-semibold">Игрок</th>
                       <th className="px-2 py-3 text-right font-semibold">
                         Стек до
@@ -533,35 +487,35 @@ export default function ColorUpPage() {
                     {calculation.result.players.map((player) => (
                       <tr
                         key={player.id}
-                        className="border-b border-gray-100 last:border-0 navy:border-slate-800"
+                        className={tableRowClass}
                       >
-                        <th className="px-2 py-3 font-semibold text-gray-900 navy:text-slate-100">
+                        <th className="px-2 py-3 font-semibold text-[var(--ru-color-text)]">
                           {player.name}
                         </th>
-                        <td className="px-2 py-3 text-right tabular-nums text-gray-700 navy:text-slate-300">
+                        <td className="px-2 py-3 text-right tabular-nums text-[var(--ru-color-text-muted)]">
                           {formatNumber(player.originalStackValue)}
                         </td>
-                        <td className="px-2 py-3 text-right tabular-nums text-gray-700 navy:text-slate-300">
+                        <td className="px-2 py-3 text-right tabular-nums text-[var(--ru-color-text-muted)]">
                           {formatNumber(player.removedChipValue)}
                         </td>
                         <td
-                          className="px-2 py-3 text-right font-semibold tabular-nums text-gray-900 navy:text-slate-100"
+                          className="px-2 py-3 text-right font-semibold tabular-nums text-[var(--ru-color-text)]"
                           data-testid={`color-up-new-chips-${player.id}`}
                         >
                           {formatNumber(player.newTargetChips)}
                         </td>
-                        <td className="px-2 py-3 text-right tabular-nums text-amber-700 navy:text-amber-300">
+                        <td className="px-2 py-3 text-right tabular-nums text-[var(--ru-color-warning)]">
                           {formatNumber(player.raceRemainder)}
                         </td>
-                        <td className="px-2 py-3 text-right font-semibold tabular-nums text-gray-900 navy:text-slate-100">
+                        <td className="px-2 py-3 text-right font-semibold tabular-nums text-[var(--ru-color-text)]">
                           {formatNumber(player.stackValueAfterExchange)}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t border-gray-200 navy:border-slate-700">
-                      <th className="px-2 py-3 font-bold text-gray-900 navy:text-slate-100">
+                    <tr className="border-t border-[var(--ru-color-border)]">
+                      <th className="px-2 py-3 font-bold text-[var(--ru-color-text)]">
                         Всего
                       </th>
                       <td className="px-2 py-3 text-right font-bold tabular-nums">
@@ -576,7 +530,7 @@ export default function ColorUpPage() {
                         {formatNumber(calculation.result.totalNewTargetChips)}
                       </td>
                       <td
-                        className="px-2 py-3 text-right font-bold tabular-nums text-amber-700 navy:text-amber-300"
+                        className="px-2 py-3 text-right font-bold tabular-nums text-[var(--ru-color-warning)]"
                         data-testid="color-up-total-race-remainder"
                       >
                         {formatNumber(calculation.result.totalRaceRemainder)}
@@ -591,7 +545,7 @@ export default function ColorUpPage() {
                 </table>
               </div>
 
-              <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-900 navy:bg-amber-950/30 navy:text-amber-200">
+              <p className="mt-4 rounded-lg border border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-surface-muted)] px-3 py-3 text-sm leading-6 text-[var(--ru-color-text-muted)]">
                 Остаток для chip race — стоимость мелких фишек, которую нельзя
                 обменять на целую фишку нового номинала. Проведите chip race по
                 правилам вашего турнира и отдельно зафиксируйте, кому достались
@@ -603,7 +557,7 @@ export default function ColorUpPage() {
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-gray-400 navy:text-slate-500">
+          <span className="text-xs text-[var(--ru-color-text-subtle)]">
             Расчёт справочный; перед выдачей фишек сверяйте фактические стеки.
           </span>
           <BackToListLink href="/tournaments" label="К списку турниров" />
