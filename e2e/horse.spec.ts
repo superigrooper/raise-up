@@ -568,14 +568,16 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     ).toBeVisible();
 
     const settingsAndGrid = editor.locator(".horse-builder-panel");
-    await expect(settingsAndGrid.getByText("Способ построения")).toBeVisible();
+    const settingsPanel = page.getByTestId("horse-bet-size-settings");
+    const gridPanel = page.getByTestId("horse-blind-grid-panel");
+    await expect(settingsPanel.getByText("Способ построения")).toBeVisible();
     await expect(
-      settingsAndGrid.getByRole("heading", {
+      gridPanel.getByRole("heading", {
         name: "Сетка Small Bet / Big Bet",
       }),
     ).toBeVisible();
 
-    const structureTable = settingsAndGrid.locator(".horse-structure-table");
+    const structureTable = gridPanel.locator(".horse-structure-table");
     await expect(structureTable).toBeVisible();
     await expect(
       structureTable.locator(".horse-structure-table-header"),
@@ -591,6 +593,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
 
     for (const width of [320, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
+
       const dimensions = await settingsAndGrid.evaluate((element) => ({
         clientWidth: element.clientWidth,
         scrollWidth: element.scrollWidth,
@@ -598,6 +601,25 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
       expect(dimensions.scrollWidth).toBeLessThanOrEqual(
         dimensions.clientWidth + 1,
       );
+
+      const [settingsBounds, gridBounds] = await Promise.all([
+        settingsPanel.boundingBox(),
+        gridPanel.boundingBox(),
+      ]);
+      if (!settingsBounds || !gridBounds) {
+        throw new Error("Параметры ставок и сетка должны иметь размеры");
+      }
+
+      if (width >= 1280) {
+        expect(gridBounds.x).toBeGreaterThanOrEqual(
+          settingsBounds.x + settingsBounds.width - 1,
+        );
+        expect(Math.abs(gridBounds.y - settingsBounds.y)).toBeLessThanOrEqual(
+          1,
+        );
+      } else {
+        expect(gridBounds.y).toBeGreaterThan(settingsBounds.y);
+      }
     }
   });
 

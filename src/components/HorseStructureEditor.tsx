@@ -155,13 +155,21 @@ export default function HorseStructureEditor({
           Структура ставок
         </h3>
         <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-          Настрой Small Bet, сформируй сетку уровней и проверь Big Bet. Big Bet
-          автоматически равен двум Small Bet.
+          Задай параметры построения и проверь получившуюся лестницу Small Bet
+          / Big Bet. Big Bet автоматически равен двум Small Bet.
         </p>
       </div>
 
       <div className="horse-builder-panel rounded-xl border p-4">
-        <div className="horse-field-label">Способ построения</div>
+        <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(250px,0.85fr)_minmax(0,1.75fr)]">
+          <div
+            data-testid="horse-bet-size-settings"
+            className="min-w-0"
+          >
+            <div className="horse-field-label mb-3">
+              Параметры размера ставок
+            </div>
+            <div className="horse-field-label">Способ построения</div>
 
         <div className="mb-4 grid grid-cols-2 gap-2">
           <button
@@ -182,7 +190,7 @@ export default function HorseStructureEditor({
           </button>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="block">
             <span className="horse-field-label">Стартовый Small Bet</span>
             <HorseNumberInput
@@ -254,7 +262,13 @@ export default function HorseStructureEditor({
               : "Проверь стартовое значение, количество уровней и шаг. Нужны целые положительные числа."}
           </p>
         )}
-        <div className="horse-preview-heading mt-5 flex flex-wrap items-center justify-between gap-2">
+          </div>
+
+          <div
+            data-testid="horse-blind-grid-panel"
+            className="min-w-0 xl:border-l xl:border-[var(--horse-border)] xl:pl-5"
+          >
+            <div className="horse-preview-heading flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="horse-field-label">Сетка Small Bet / Big Bet</h4>
             <p className="horse-muted mt-1 text-xs">
@@ -362,12 +376,14 @@ export default function HorseStructureEditor({
           </button>
         </div>
 
-        <p className="horse-muted mt-3 text-xs">
-          {validationMessage ??
-            (isUnchanged
-              ? "Структура совпадает с сохранённой."
-              : "Черновик ещё не сохранён. Применение новой структуры начнёт турнир заново.")}
-        </p>
+            <p className="horse-muted mt-3 text-xs">
+              {validationMessage ??
+                (isUnchanged
+                  ? "Структура совпадает с сохранённой."
+                  : "Черновик ещё не сохранён. Применение новой структуры начнёт турнир заново.")}
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );
