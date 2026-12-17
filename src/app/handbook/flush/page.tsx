@@ -235,11 +235,13 @@ export default function StudRules() {
           {/* Стратегический совет */}
           <footer className="p-6 rounded-2xl bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)]">
             <h3 className="text-lg font-bold text-[var(--ru-color-text)] mb-2">
-              💡 Совет: Коварство младших Флешей
+              Совет: Коварство младших Флешей
             </h3>
             <p className="text-sm text-[var(--ru-color-text)]">
               Для новичков одномастные карты вроде{" "}
-              <span className="font-mono font-bold text-[var(--ru-color-danger)]">3♥️ 4♥️</span>{" "}
+              <span className="font-mono font-bold text-[var(--ru-color-danger)]">
+                3♥️ 4♥️
+              </span>{" "}
               выглядят привлекательно, но они таят в себе скрытую угрозу. Если
               вы соберете Флеш со столь низкими картами, вы рискуете попасть под
               «кулер» — ситуацию, когда у вашего оппонента окажется Флеш той же
