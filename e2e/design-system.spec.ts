@@ -371,7 +371,7 @@ test.describe("Базовая дизайн-система", () => {
 
       const footer = page.getByTestId("app-footer");
       await expect(footer).toHaveCSS("color", shellTokens.textSubtle);
-      await expect(footer).toContainText(/v \\d+\\.\\d+\\.\\d+/);
+      await expect(footer).toContainText(/v \d+\.\d+\.\d+/);
 
       await page.goto("/timer");
       const hasSelectedTheme = await page.locator("html").evaluate(
