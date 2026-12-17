@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import AppDialog from "@/components/AppDialog";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { TournamentConfig } from "@/types/poker";
 import generateBlindsGrid, {
@@ -45,9 +46,6 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   );
   const renameButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const deleteButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const cancelDeleteButtonRefs = useRef<
-    Record<string, HTMLButtonElement | null>
-  >({});
   const myStructuresTabRef = useRef<HTMLButtonElement | null>(null);
   const editingCustomPresetInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -58,6 +56,9 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   const previewCustomPreset =
     customPresets.find((preset) => preset.id === previewCustomPresetId) ??
     customPresets[0];
+  const pendingDeletePreset = customPresets.find(
+    (preset) => preset.id === confirmDeleteCustomPresetId,
+  );
   const customPreviewRows = previewCustomPreset?.grid ?? [];
   const customPreviewGameLevels = customPreviewRows.filter(
     (row) => !row.isBreak,
@@ -113,17 +114,6 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   useEffect(() => {
     if (editingCustomPresetId) editingCustomPresetInputRef.current?.focus();
   }, [editingCustomPresetId]);
-
-  useEffect(() => {
-    if (confirmDeleteCustomPresetId) {
-      cancelDeleteButtonRefs.current[confirmDeleteCustomPresetId]?.focus();
-    }
-  }, [confirmDeleteCustomPresetId]);
-
-  const cancelCustomPresetDelete = (presetId: string) => {
-    setConfirmDeleteCustomPresetId(null);
-    requestAnimationFrame(() => deleteButtonRefs.current[presetId]?.focus());
-  };
 
   const confirmCustomPresetDelete = (presetId: string) => {
     const nextPreset = customPresets.find((preset) => preset.id !== presetId);
@@ -421,8 +411,6 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                   {customPresets.map((preset) => {
                     const isPreviewed = previewCustomPreset?.id === preset.id;
                     const isEditing = editingCustomPresetId === preset.id;
-                    const isConfirmingDelete =
-                      confirmDeleteCustomPresetId === preset.id;
                     const gameLevels = preset.grid.filter(
                       (row) => !row.isBreak,
                     ).length;
@@ -515,64 +503,19 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
                               >
                                 Переименовать
                               </button>
-                              {isConfirmingDelete ? (
-                                <fieldset
-                                  aria-label={`Подтверждение удаления структуры «${preset.name}»`}
-                                  onKeyDown={(event) => {
-                                    if (event.key === "Escape") {
-                                      event.preventDefault();
-                                      cancelCustomPresetDelete(preset.id);
-                                    }
-                                  }}
-                                  className="flex items-center gap-2"
-                                >
-                                  <legend className="sr-only">
-                                    Подтверждение удаления структуры «
-                                    {preset.name}»
-                                  </legend>
-                                  <span className="text-[10px] font-semibold text-[var(--ru-color-danger)] ">
-                                    Удалить?
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      confirmCustomPresetDelete(preset.id)
-                                    }
-                                    className="rounded-md bg-[var(--ru-color-danger)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--ru-color-on-danger)]"
-                                  >
-                                    Да
-                                  </button>
-                                  <button
-                                    ref={(element) => {
-                                      cancelDeleteButtonRefs.current[
-                                        preset.id
-                                      ] = element;
-                                    }}
-                                    type="button"
-                                    onClick={() =>
-                                      cancelCustomPresetDelete(preset.id)
-                                    }
-                                    className="rounded-md border border-[var(--ru-color-border)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--ru-color-text-muted)]  "
-                                  >
-                                    Нет
-                                  </button>
-                                </fieldset>
-                              ) : (
-                                <button
-                                  ref={(element) => {
-                                    deleteButtonRefs.current[preset.id] =
-                                      element;
-                                  }}
-                                  type="button"
-                                  onClick={() => {
-                                    setConfirmDeleteCustomPresetId(preset.id);
-                                    setEditingCustomPresetId(null);
-                                  }}
-                                  className="rounded-md border border-[var(--ru-color-border)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)]  "
-                                >
-                                  Удалить
-                                </button>
-                              )}
+                              <button
+                                ref={(element) => {
+                                  deleteButtonRefs.current[preset.id] = element;
+                                }}
+                                type="button"
+                                onClick={() => {
+                                  setConfirmDeleteCustomPresetId(preset.id);
+                                  setEditingCustomPresetId(null);
+                                }}
+                                className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-semibold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)]"
+                              >
+                                Удалить
+                              </button>
                             </div>
                           )}
                         </div>
@@ -734,6 +677,19 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
               </>
             )}
           </div>
+        )}
+        {pendingDeletePreset && (
+          <AppDialog
+            dialogRole="alertdialog"
+            closeOnBackdrop
+            title={`Удалить структуру «${pendingDeletePreset.name}»?`}
+            description="Структура и сохранённая сетка уровней будут удалены без возможности восстановления."
+            confirmLabel="Удалить"
+            cancelLabel="Отмена"
+            danger
+            onCancel={() => setConfirmDeleteCustomPresetId(null)}
+            onConfirm={() => confirmCustomPresetDelete(pendingDeletePreset.id)}
+          />
         )}
       </section>
     );
