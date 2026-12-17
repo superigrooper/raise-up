@@ -80,10 +80,7 @@ export default function BackupPage() {
   const [isRequestingPersistence, setIsRequestingPersistence] = useState(false);
   const [isRestoreDialogOpen, setIsRestoreDialogOpen] = useState(false);
 
-  const showMessage = (
-    value: string,
-    tone: MessageTone = "info",
-  ) => {
+  const showMessage = (value: string, tone: MessageTone = "info") => {
     setMessage(value);
     setMessageTone(tone);
   };
@@ -145,7 +142,10 @@ export default function BackupPage() {
 
     if (!file) return;
     if (file.size > 25 * 1024 * 1024) {
-      showMessage("Файл слишком большой. Максимальный размер — 25 МБ.", "danger");
+      showMessage(
+        "Файл слишком большой. Максимальный размер — 25 МБ.",
+        "danger",
+      );
       event.target.value = "";
       return;
     }
@@ -422,8 +422,8 @@ export default function BackupPage() {
 
         <p className="mt-4 max-w-4xl text-xs leading-5 text-[var(--ru-color-text-subtle)]">
           Постоянное хранилище не является гарантией сохранности данных и может
-          быть недоступно в некоторых браузерах. Храните резервные копии отдельно
-          от устройства, на котором проводится турнир.
+          быть недоступно в некоторых браузерах. Храните резервные копии
+          отдельно от устройства, на котором проводится турнир.
         </p>
 
         <Footer />

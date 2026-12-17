@@ -557,6 +557,50 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await expect(page.getByText("Bring-in: 3", { exact: true })).toBeVisible();
   });
 
+  test("объединяет настройки Small Bet и сетку Small Bet / Big Bet в одной панели", async ({
+    page,
+  }) => {
+    await page.goto("/horse");
+
+    const editor = page.locator(".horse-structure-editor");
+    await expect(
+      editor.getByRole("heading", { name: "Структура ставок" }),
+    ).toBeVisible();
+
+    const settingsAndGrid = editor.locator(".horse-builder-panel");
+    await expect(settingsAndGrid.getByText("Способ построения")).toBeVisible();
+    await expect(
+      settingsAndGrid.getByRole("heading", {
+        name: "Сетка Small Bet / Big Bet",
+      }),
+    ).toBeVisible();
+
+    const structureTable = settingsAndGrid.locator(".horse-structure-table");
+    await expect(structureTable).toBeVisible();
+    await expect(
+      structureTable.locator(".horse-structure-table-header"),
+    ).toContainText("Small Bet");
+    await expect(
+      structureTable.locator(".horse-structure-table-header"),
+    ).toContainText("Big Bet");
+
+    const isInSamePanel = await structureTable.evaluate(
+      (element) => element.closest(".horse-builder-panel") !== null,
+    );
+    expect(isInSamePanel).toBe(true);
+
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const dimensions = await settingsAndGrid.evaluate((element) => ({
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+      }));
+      expect(dimensions.scrollWidth).toBeLessThanOrEqual(
+        dimensions.clientWidth + 1,
+      );
+    }
+  });
+
   test("использует собственную палитру в обеих темах и сохраняет мобильную ширину", async ({
     page,
   }) => {
