@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AppButton from "@/components/AppButton";
 
 interface InstallPromptEvent extends Event {
@@ -37,6 +37,21 @@ export default function PwaControls({
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [platform, setPlatform] = useState<InstallPlatform>("desktop");
   const [isInstalled, setIsInstalled] = useState(false);
+  const installButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!showInstallHelp) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setShowInstallHelp(false);
+      window.requestAnimationFrame(() => installButtonRef.current?.focus());
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showInstallHelp]);
 
   useEffect(() => {
     const updateConnection = () => setIsOnline(navigator.onLine);
@@ -206,6 +221,7 @@ export default function PwaControls({
 
       {showInstallButton && !isInstalled && (
         <button
+          ref={installButtonRef}
           type="button"
           onClick={installApp}
           aria-label={
