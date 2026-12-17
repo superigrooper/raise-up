@@ -17,7 +17,6 @@ import { defaultHorsePresets } from "@/db/horsePresets";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { useHorseStore } from "@/store/useHorseStore";
 import { usePokerStore } from "@/store/usePokerStore";
-import getThemeClass from "@/utils/getThemeClass";
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat("ru-RU").format(value);
@@ -275,28 +274,28 @@ export default function HorsePage() {
   return (
     <div
       ref={fullscreenRef}
-      className={`flex min-h-screen flex-col items-center transition-colors duration-200 ${getThemeClass(theme)} ${isFullscreen ? "h-screen overflow-y-auto p-4 md:p-6" : "px-4 py-5 md:px-8 md:py-7"}`}
+      className={"horse-page " + (theme === "navy" ? "navy" : "light") + (isFullscreen ? " is-fullscreen" : "")}
     >
-      <div className="w-full max-w-screen-2xl">
+      <div className="horse-shell">
         <header
-          className={`flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center sm:justify-between navy:border-slate-850 ${isFullscreen ? "mb-4" : "mb-8"}`}
+          className="horse-page-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex flex-col gap-2">
             <h1
-              className={`${isFullscreen ? "text-2xl md:text-3xl" : "text-3xl"} font-black tracking-tight text-gray-900 navy:text-slate-100`}
+              className="horse-wordmark"
             >
               H.O.R.S.E.
             </h1>
             {isWakeLockActive && (
               <output
                 aria-label="Блокировка засыпания экрана активна"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 navy:text-emerald-400"
+                className="horse-live-status"
               >
                 Экран не засыпает
               </output>
             )}
             {!isFullscreen && (
-              <p className="text-sm text-gray-500 navy:text-slate-400">
+              <p className="horse-page-subtitle">
                 Турнирный режим с переходами по количеству раздач
               </p>
             )}
@@ -305,9 +304,9 @@ export default function HorsePage() {
             {isFullscreen && (
               <Link
                 href="/"
-                className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:text-slate-300"
+                className="horse-button horse-button-secondary"
               >
-                ⌂ На главную
+                На главную
               </Link>
             )}
             <button
@@ -317,7 +316,7 @@ export default function HorsePage() {
               className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-600 transition-colors hover:border-violet-500 hover:text-violet-600 navy:border-slate-700 navy:text-slate-300"
             >
               <span aria-hidden="true" className="mr-1 text-base">
-                ⛶
+                 
               </span>
               {isFullscreen ? "Выйти из полного экрана" : "На весь экран"}
             </button>
@@ -327,28 +326,28 @@ export default function HorsePage() {
 
         <main className="space-y-6">
           <section
-            className={`rounded-2xl border border-violet-500/30 bg-white shadow-sm navy:bg-[#121224] ${isFullscreen ? "p-5 md:p-8" : "p-5 sm:p-6"}`}
+            className="horse-panel horse-current-panel"
           >
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="horse-panel-heading horse-current-heading">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-600 navy:text-violet-300">
+                <p className="horse-overline">
                   {isFinished
                     ? "Турнир завершён"
                     : isOnBreak
                       ? "Перерыв"
                       : "Текущая дисциплина"}
                 </p>
-                <h2 className="mt-1 text-xl font-extrabold text-gray-900 navy:text-slate-100 sm:text-2xl">
+                <h2 className="horse-current-title">
                   {isOnBreak
                     ? `Перерыв после уровня ${currentBlindLevelNumber}`
                     : currentDiscipline.name}
                 </h2>
               </div>
-              <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 px-4 py-2 text-center">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-violet-500">
+              <div className="horse-level-card">
+                <div className="horse-level-label">
                   {isOnBreak ? "Следующий уровень" : "Уровень блайндов"}
                 </div>
-                <div className="text-2xl font-black text-violet-700 navy:text-violet-200">
+                <div className="horse-level-value">
                   {isOnBreak
                     ? currentBlindLevelNumber + 1
                     : currentBlindLevelNumber}
@@ -357,7 +356,7 @@ export default function HorsePage() {
             </div>
 
             {isOnBreak ? (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-center">
+              <div className="horse-break-panel">
                 <p className="text-sm text-gray-600 navy:text-slate-300">
                   Все дисциплины текущего уровня завершены.
                 </p>
@@ -366,8 +365,8 @@ export default function HorsePage() {
                     ? "Структура завершена"
                     : `Следующий уровень ${currentBlindLevelNumber + 1}: ${formatNumber(nextSmallBet)} / ${formatNumber(nextSmallBet * 2)}`}
                 </p>
-                <div className="mt-5 rounded-2xl bg-white/80 px-5 py-4 navy:bg-slate-950/50">
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-700 navy:text-amber-300">
+                <div className="horse-break-clock">
+                  <p className="horse-overline">
                     До конца перерыва
                   </p>
                   <p
@@ -377,7 +376,7 @@ export default function HorsePage() {
                         ? "Перерыв завершён"
                         : "Обратный отсчёт перерыва"
                     }
-                    className="my-1 text-5xl font-black tabular-nums tracking-tight text-gray-900 navy:text-slate-100"
+                    className="horse-clock-value"
                   >
                     {breakTimeLabel}
                   </p>
@@ -390,7 +389,7 @@ export default function HorsePage() {
                 <button
                   type="button"
                   onClick={continueFromBreak}
-                  className="mt-5 w-full rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-500 sm:w-auto"
+                  className="horse-button horse-button-primary mt-5"
                 >
                   Продолжить турнир
                 </button>
@@ -400,14 +399,15 @@ export default function HorsePage() {
               </div>
             ) : (
               <>
-                <div className="mb-5 grid grid-cols-5 gap-2 text-center">
+                <div className="horse-discipline-track">
                   {HORSE_DISCIPLINES.map((discipline, index) => {
                     const isCurrent = index === currentDisciplineIndex;
                     const isComplete = index < currentDisciplineIndex;
                     return (
                       <div
                         key={discipline.id}
-                        className={`rounded-xl border px-1 py-3 transition-colors ${
+                        data-state={isCurrent ? "current" : isComplete ? "complete" : "upcoming"}
+                        className={`horse-discipline-step rounded-xl border px-1 py-3 transition-colors ${
                           isCurrent
                             ? "border-violet-500 bg-violet-500 text-white shadow-sm"
                             : isComplete
@@ -415,10 +415,10 @@ export default function HorsePage() {
                               : "border-gray-200 bg-gray-50 text-gray-400 navy:border-slate-800 navy:bg-slate-900 navy:text-slate-500"
                         }`}
                       >
-                        <div className="text-xl font-black">
+                        <div className="horse-discipline-letter">
                           {discipline.letter}
                         </div>
-                        <div className="mt-1 text-[9px] font-semibold leading-tight sm:text-[10px]">
+                        <div className="horse-discipline-name">
                           {discipline.id === "omahaHiLo"
                             ? "Omaha"
                             : discipline.id === "studHiLo"
@@ -432,8 +432,8 @@ export default function HorsePage() {
                   })}
                 </div>
 
-                <div className="rounded-2xl bg-gray-50 p-5 text-center navy:bg-[#0b0b14] sm:p-7">
-                  <div className="text-xs font-bold uppercase tracking-[0.18em] text-gray-400 navy:text-slate-500">
+                <div className="horse-stakes-panel">
+                  <div className="horse-stakes-caption">
                     Small Bet / Big Bet
                   </div>
                   <div
@@ -443,7 +443,7 @@ export default function HorsePage() {
                       ? "—"
                       : `${formatNumber(smallBet)} / ${formatNumber(bigBet)}`}
                   </div>
-                  <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-semibold text-gray-500 navy:text-slate-400">
+                  <div className="horse-facts-row">
                     <span>
                       Круг {currentCycleNumber} из {config.cyclesPerBlindLevel}
                     </span>
@@ -453,16 +453,16 @@ export default function HorsePage() {
                   </div>
                 </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-3 navy:bg-violet-500/10">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600 navy:text-violet-300">
+                <div className="horse-next-grid">
+                  <div className="horse-detail-card">
+                    <p className="horse-overline">
                       {isFinished || willFinishAfterCurrentLevel
                         ? "Статус турнира"
                         : willBreakAfterCurrentLevelNow
                           ? "Дисциплина после перерыва"
                           : "Следующая дисциплина"}
                     </p>
-                    <p className="mt-1 text-sm font-bold text-gray-900 navy:text-slate-100">
+                    <p className="horse-detail-title">
                       {isFinished || willFinishAfterCurrentLevel
                         ? "Турнир будет завершён"
                         : nextDisciplineForDisplay.name}
@@ -480,7 +480,7 @@ export default function HorsePage() {
                           ? "Следующий этап"
                           : "Следующий уровень ставок"}
                     </p>
-                    <p className="mt-1 text-[10px] text-gray-400 navy:text-slate-500">
+                    <p className="horse-muted horse-detail-caption">
                       После завершения всех дисциплин и кругов
                     </p>
                     <p className="mt-1 text-sm font-bold text-gray-900 navy:text-slate-100">
@@ -494,7 +494,7 @@ export default function HorsePage() {
                     </p>
                     {shouldBreakAfterCurrentLevel &&
                       upcomingSmallBet !== undefined && (
-                        <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                        <p className="horse-detail-note">
                           После перерыва: {formatNumber(upcomingSmallBet)} /{" "}
                           {formatNumber(upcomingSmallBet * 2)}
                         </p>
@@ -502,17 +502,17 @@ export default function HorsePage() {
                   </div>
                 </div>
 
-                <div className="mt-5">
-                  <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                <div className="horse-progress-wrapper mt-5">
+                  <div className="horse-progress-heading mb-2 flex items-center justify-between gap-3 text-sm">
                     <span className="font-semibold text-gray-600 navy:text-slate-300">
                       Завершено раздач
                     </span>
-                    <span className="font-black tabular-nums text-gray-900 navy:text-slate-100">
+                    <span className="horse-progress-count">
                       {handsCompleted} / {handsTarget}
                     </span>
                   </div>
                   <div
-                    className="h-3 overflow-hidden rounded-full bg-gray-200 navy:bg-slate-800"
+                    className="horse-progress-track"
                     role="progressbar"
                     aria-label="Прогресс раздач текущей дисциплины"
                     aria-valuemin={0}
@@ -520,18 +520,18 @@ export default function HorsePage() {
                     aria-valuenow={handsCompleted}
                   >
                     <div
-                      className="h-full rounded-full bg-violet-500 transition-all"
+                      className="horse-progress-value"
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <div className="horse-action-row mt-5 flex flex-col gap-3 sm:flex-row">
                   {isAwaitingNextDiscipline ? (
                     <button
                       type="button"
                       onClick={advanceDiscipline}
-                      className="flex-1 rounded-xl bg-emerald-600 px-5 py-4 text-sm font-bold text-white transition-colors hover:bg-emerald-500"
+                      className="horse-button horse-button-primary horse-primary-action"
                     >
                       {advanceButtonLabel}
                     </button>
@@ -547,20 +547,20 @@ export default function HorsePage() {
                     <button
                       type="button"
                       onClick={completeHand}
-                      className="flex-1 rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white transition-colors hover:bg-violet-500"
+                      className="horse-button horse-button-primary horse-primary-action"
                     >
-                      ✓ Раздача завершена
+                      Раздача завершена
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={handleResetClick}
-                    className="rounded-xl border border-gray-300 px-5 py-4 text-sm font-bold text-gray-600 transition-colors hover:border-[#e94560] hover:text-[#e94560] navy:border-slate-700 navy:text-slate-300 sm:flex-none"
+                    className="horse-button horse-button-secondary"
                   >
                     Сбросить
                   </button>
                 </div>
-                <p className="mt-3 text-center text-xs text-gray-400 navy:text-slate-500">
+                <p className="horse-footnote mt-3 text-center">
                   Раздачу отмечает дилер или организатор после её завершения.
                 </p>
               </>
@@ -568,15 +568,15 @@ export default function HorsePage() {
           </section>
 
           {!isFullscreen && (
-            <section className="rounded-2xl border border-gray-200 bg-white p-5 navy:border-slate-800 navy:bg-[#121224] sm:p-6">
+            <section className="horse-panel horse-settings-panel">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-gray-700 navy:text-slate-200">
+                <h2 className="horse-section-title">
                   Настройки H.O.R.S.E.
                 </h2>
                 <select
                   value={activePresetId}
                   onChange={(event) => handlePresetChange(event.target.value)}
-                  className="max-w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-violet-500 navy:border-slate-700 navy:bg-slate-900 navy:text-slate-200"
+                  className="horse-field horse-preset-select max-w-full px-3 py-2 text-sm font-semibold"
                   aria-label="Пресет H.O.R.S.E."
                 >
                   <option value="custom" disabled>
@@ -592,7 +592,7 @@ export default function HorsePage() {
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 <div className="block">
-                  <span className="mb-2 block text-xs font-bold text-gray-500 navy:text-slate-400">
+                  <span className="horse-field-label">
                     Игроков за столом
                   </span>
                   <HorseNumberInput
@@ -614,7 +614,7 @@ export default function HorsePage() {
                     max={99}
                     onChange={(value) => setBringInPercent(Number(value))}
                   />
-                  <span className="mt-1 block text-[10px] text-gray-400">
+                  <span className="horse-field-help">
                     Для Razz, Stud и Stud Hi-Lo; по умолчанию 50%.
                   </span>
                 </div>
@@ -667,7 +667,7 @@ export default function HorsePage() {
                 onApply={handleApplyStructure}
               />
 
-              <p className="mt-5 rounded-lg bg-violet-500/5 p-3 text-xs leading-relaxed text-gray-600 navy:text-slate-300">
+              <p className="horse-settings-note mt-5">
                 Количество раздач в текущей дисциплине фиксируется при её
                 начале. Если изменить число игроков во время дисциплины, новое
                 значение применяется со следующей дисциплины.
