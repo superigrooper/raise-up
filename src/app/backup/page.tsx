@@ -45,12 +45,12 @@ const persistenceStatusClass: Record<PersistenceStatus, string> = {
   checking:
     "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]",
   granted:
-    "border-emerald-600/25 bg-emerald-600/5 text-[var(--ru-color-success)]",
+    "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-success)]",
   available:
     "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]",
-  denied: "border-amber-600/25 bg-amber-600/5 text-[var(--ru-color-warning)]",
+  denied: "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)]",
   unsupported:
-    "border-amber-600/25 bg-amber-600/5 text-[var(--ru-color-warning)]",
+    "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)]",
   error:
     "border-[var(--ru-color-danger)]/25 bg-[var(--ru-color-danger)]/5 text-[var(--ru-color-danger)]",
 };
@@ -58,7 +58,7 @@ const persistenceStatusClass: Record<PersistenceStatus, string> = {
 const messageClass: Record<MessageTone, string> = {
   info: "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]",
   success:
-    "border-emerald-600/25 bg-emerald-600/5 text-[var(--ru-color-success)]",
+    "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-success)]",
   danger:
     "border-[var(--ru-color-danger)]/25 bg-[var(--ru-color-danger)]/5 text-[var(--ru-color-danger)]",
 };
@@ -335,7 +335,7 @@ export default function BackupPage() {
                       {backupFileName}
                     </p>
                   </div>
-                  <span className="rounded-md border border-emerald-600/25 bg-emerald-600/5 px-2 py-1 text-[10px] font-semibold text-[var(--ru-color-success)]">
+                  <span className="rounded-md border border-[var(--ru-color-success)]/30 bg-[var(--ru-color-surface-muted)] px-2 py-1 text-[10px] font-semibold text-[var(--ru-color-success)]">
                     Готов к импорту
                   </span>
                 </div>
