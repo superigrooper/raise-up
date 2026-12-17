@@ -78,7 +78,7 @@ export default function AppDialog({
       ).filter((element) => element.getClientRects().length > 0);
 
     const initialFocus =
-      dialog.querySelector<HTMLElement>("[data-dialog-initial-focus]") ??
+      dialog.querySelector<HTMLElement>("[data-dialog-initial-focus]:not([disabled])") ??
       getFocusableElements()[0];
     (initialFocus ?? dialog).focus();
 
