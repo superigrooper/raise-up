@@ -94,14 +94,14 @@ export default function OmahaRules() {
  <h3 className="font-bold text-[var(--ru-color-text-muted)] mb-2">
  Классическая ловушка для новичков
  </h3>
- <p className="text-sm mb-3 text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm mb-3 text-[var(--ru-color-text-muted)] ">
  На доске лежат 4 пиковые карты:{" "}
- <span className="font-mono bg-[var(--ru-color-surface-muted)] navy:bg-slate-900 p-0.5 rounded">
+ <span className="font-mono bg-[var(--ru-color-surface-muted)] p-0.5 rounded">
  A♠ - K♠ - 8♠ - 2♠ - J♣
  </span>
  .
  <br />У вас на руках одна пиковая карта:{" "}
- <span className="font-mono bg-[var(--ru-color-surface-muted)] navy:bg-slate-900 p-0.5 rounded">
+ <span className="font-mono bg-[var(--ru-color-surface-muted)] p-0.5 rounded">
  Q♠ - 9♣ - 7♥ - 4♦
  </span>
  .
@@ -133,7 +133,7 @@ export default function OmahaRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] mb-1">
  Фолд и чек
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  Фолд — сбросить карты и прекратить участие в раздаче. Чек —
  пропустить ход без ставки; он доступен, когда нет ставки,
  которую нужно уравнять. Например, на префлопе большой блайнд
@@ -144,7 +144,7 @@ export default function OmahaRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] mb-1">
  Колл, бет и рейз
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  Колл — уравнять текущую ставку. Бет — открыть торги ставкой,
  когда до вас никто не ставил. Рейз — повысить уже сделанную
  ставку; минимальное повышение обычно должно быть не меньше
@@ -164,7 +164,7 @@ export default function OmahaRules() {
  баттон переходит к другому игроку.
  </p>
  </div>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  В пот-лимитной Омахе размер рейза ограничен размером банка:
  сначала учитывается сумма, которую нужно добавить для колла, а
  затем определяется максимально допустимое повышение. Один короткий
@@ -197,7 +197,7 @@ export default function OmahaRules() {
  </th>
  </tr>
  </thead>
- <tbody className="divide-y divide-slate-200 navy:divide-slate-800">
+ <tbody className="divide-y divide-[var(--ru-color-border)] ">
  <tr>
  <td className="p-4 font-bold text-[var(--ru-color-accent)] ">
  Формула Пота
@@ -240,7 +240,7 @@ export default function OmahaRules() {
  <h4 className="font-bold text-[var(--ru-color-accent)] mb-1">
  Двумастные руки (Double-Suited)
  </h4>
- <p className="text-xs text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-xs text-[var(--ru-color-text-muted)] ">
  Лучшие стартеры имеют формат{" "}
  <span className="font-mono">A♠ K♠ Q♥ J♥</span>. Это дает вам
  сразу две возможности собрать старший Флеш.
@@ -251,7 +251,7 @@ export default function OmahaRules() {
  <h4 className="font-bold text-[var(--ru-color-text-muted)] mb-1">
  Опасность трех/четырех карт одной масти
  </h4>
- <p className="text-xs text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-xs text-[var(--ru-color-text-muted)] ">
  Наличие трёх или четырёх карт одной масти само по себе не
  гарантирует сильный флеш-дро. Для итоговой комбинации всё
  равно можно использовать только две карты с руки. Оценивайте,
