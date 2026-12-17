@@ -48,10 +48,13 @@ for (const theme of themes) {
           const container = element.parentElement;
           if (!container) throw new Error("Missing article surface");
 
-          const resolveToken = (token: string, property: "color" | "backgroundColor") => {
+          const resolveToken = (
+            token: string,
+            property: "color" | "backgroundColor",
+          ) => {
             const probe = document.createElement("span");
             probe.style[property] = `var(${token})`;
-            document.body.append(probe);
+            container.append(probe);
             const value = getComputedStyle(probe)[property];
             probe.remove();
             return value;
@@ -61,7 +64,10 @@ for (const theme of themes) {
             articleText: getComputedStyle(element).color,
             expectedText: resolveToken("--ru-color-text-muted", "color"),
             surface: getComputedStyle(container).backgroundColor,
-            expectedSurface: resolveToken("--ru-color-surface", "backgroundColor"),
+            expectedSurface: resolveToken(
+              "--ru-color-surface",
+              "backgroundColor",
+            ),
           };
         });
 
