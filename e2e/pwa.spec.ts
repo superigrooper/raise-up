@@ -266,9 +266,14 @@ test.describe("PWA installation controls", () => {
 
     await expect(installButton).toBeVisible();
     await installButton.click();
-    await expect(
-      page.getByRole("dialog", { name: "Как установить TWOSEVENCALL" }),
-    ).toBeVisible();
+    const helpDialog = page.getByRole("dialog", {
+      name: "Как установить TWOSEVENCALL",
+    });
+    await expect(helpDialog).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(helpDialog).toHaveCount(0);
+    await expect(installButton).toBeFocused();
   });
 
   test("centers mobile help and anchors desktop help below the install button", async ({
