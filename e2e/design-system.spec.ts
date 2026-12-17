@@ -350,7 +350,7 @@ test.describe("Базовая дизайн-система", () => {
           accent: resolveColor("--ru-color-accent"),
           surface: resolveColor("--ru-color-surface"),
           text: resolveColor("--ru-color-text"),
-          textSubtle: resolveColor("--ru-color-text-subtle"),
+          textMuted: resolveColor("--ru-color-text-muted"),
         };
       });
 
@@ -364,7 +364,7 @@ test.describe("Базовая дизайн-система", () => {
       await expect(skipLink).toHaveCSS("color", shellTokens.text);
 
       const footer = page.getByTestId("app-footer");
-      await expect(footer).toHaveCSS("color", shellTokens.textSubtle);
+      await expect(footer).toHaveCSS("color", shellTokens.textMuted);
       await expect(footer).toContainText(/v \d+\.\d+\.\d+/);
 
       await page.goto("/timer");
