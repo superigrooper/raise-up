@@ -21,14 +21,14 @@ test.describe("Главная страница — компоновка", () => 
 
     await expect(primary.locator("a[href]")).toHaveCount(3);
     await expect(secondary.locator("a[href]")).toHaveCount(4);
-    await expect(
-      primary.locator('a[href="/tournaments"]'),
-    ).toContainText("Основной сценарий");
+    await expect(primary.locator('a[href="/tournaments"]')).toContainText(
+      "Основной сценарий",
+    );
     await expect(primary.locator('a[href="/timer"]')).toBeVisible();
     await expect(primary.locator('a[href="/horse"]')).toBeVisible();
 
     for (const route of ["/tools", "/info", "/backup", "/contacts"]) {
-      await expect(secondary.locator('a[href="' + route + '"]')).toBeVisible();
+      await expect(secondary.locator(\`a[href="\${route}"]\`)).toBeVisible();
     }
   });
 
