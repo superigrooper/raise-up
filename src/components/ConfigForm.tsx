@@ -149,7 +149,7 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
         onClick={onClose}
         className="cursor-pointer rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] "
       >
-        К таймеру
+        ← К таймеру
       </button>
     </div>
   );
