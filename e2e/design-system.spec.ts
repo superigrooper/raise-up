@@ -426,7 +426,6 @@ test.describe("Базовая дизайн-система", () => {
     });
   }
 
-
   for (const theme of themeCases) {
     test(`подробные страницы правил используют единую поверхность в ${theme.label} теме`, async ({
       page,
@@ -459,15 +458,23 @@ test.describe("Базовая дизайн-система", () => {
           };
 
           return {
-            background: resolveColor(root.getPropertyValue("--ru-color-app-bg")),
+            background: resolveColor(
+              root.getPropertyValue("--ru-color-app-bg"),
+            ),
             surface: resolveColor(root.getPropertyValue("--ru-color-surface")),
             accent: resolveColor(root.getPropertyValue("--ru-color-accent")),
             text: resolveColor(root.getPropertyValue("--ru-color-text")),
           };
         });
 
-        await expect(rulesPage).toHaveCSS("background-color", themeTokens.background);
-        await expect(rulesShell).toHaveCSS("background-color", themeTokens.surface);
+        await expect(rulesPage).toHaveCSS(
+          "background-color",
+          themeTokens.background,
+        );
+        await expect(rulesShell).toHaveCSS(
+          "background-color",
+          themeTokens.surface,
+        );
         await expect(page.locator(".rules-article h2").first()).toHaveCSS(
           "color",
           themeTokens.text,
@@ -476,9 +483,15 @@ test.describe("Базовая дизайн-система", () => {
         const backLink = page.getByRole("link", { name: "К списку" });
         await expect(backLink).toBeVisible();
         await backLink.hover();
-        await expect(backLink).toHaveCSS("border-top-color", themeTokens.accent);
+        await expect(backLink).toHaveCSS(
+          "border-top-color",
+          themeTokens.accent,
+        );
         await expect(backLink).toHaveCSS("color", themeTokens.accent);
-        await expect(backLink).toHaveCSS("background-color", themeTokens.surface);
+        await expect(backLink).toHaveCSS(
+          "background-color",
+          themeTokens.surface,
+        );
       }
     });
 
