@@ -638,7 +638,9 @@ test.describe("Базовая дизайн-система", () => {
         theme.tokens.surface,
       );
 
-      const quickPlayLink = page.getByRole("link", { name: "Быстрая игра" });
+      const quickPlayLink = page.getByTestId("page-intro").getByRole("link", {
+        name: "Быстрая игра",
+      });
       await quickPlayLink.hover();
       await expect(quickPlayLink).toHaveCSS(
         "border-top-color",
@@ -720,7 +722,7 @@ test.describe("Базовая дизайн-система", () => {
       });
       await search.focus();
       await expect(search).toHaveCSS("border-top-color", colors.focus);
-      await search.fill("эквити");
+      await search.fill("Пот-оддсы");
 
       const termCard = page.getByTestId("handbook-term-card").first();
       await expect(termCard).toBeVisible();
@@ -728,14 +730,14 @@ test.describe("Базовая дизайн-система", () => {
         "background-color",
         theme.tokens.surface,
       );
-      await expect(termCard).toContainText("Эквити");
+      await expect(termCard).toContainText("Пот-оддсы");
 
       const mathematicsCategory = page.getByRole("button", {
         name: "Математика",
       });
       await mathematicsCategory.click();
       await expect(termCard).toBeVisible();
-      await expect(termCard).toContainText("Эквити");
+      await expect(termCard).toContainText("Пот-оддсы");
 
       const legacyClasses = await page
         .locator("[class]")
