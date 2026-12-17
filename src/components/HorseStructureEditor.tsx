@@ -266,14 +266,16 @@ export default function HorseStructureEditor({
             onClick={restoreSavedLevels}
             disabled={
               draftValues.length === levels.length &&
-              draftValues.every((value, index) => value === String(levels[index]))
+              draftValues.every(
+                (value, index) => value === String(levels[index]),
+              )
             }
             className="horse-button horse-button-secondary horse-button-compact"
           >
             Отменить правки
           </button>
         </div>
-  
+
         <div className="horse-structure-table mt-3 overflow-hidden rounded-xl border">
           <div className="horse-structure-table-header grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider sm:gap-3 sm:px-4">
             <span>Ур.</span>
@@ -281,7 +283,7 @@ export default function HorseStructureEditor({
             <span>Big Bet</span>
             <span className="sr-only">Действия</span>
           </div>
-  
+
           {draftValues.length > 0 ? (
             <div className="horse-structure-rows max-h-[420px] space-y-1 overflow-y-auto bg-white p-2 navy:bg-[#121224] sm:p-3">
               {draftValues.map((value, index) => {
@@ -292,7 +294,7 @@ export default function HorseStructureEditor({
                   Number.isSafeInteger(parsedValue * 2)
                     ? formatNumber(parsedValue * 2)
                     : "—";
-  
+
                 return (
                   <div
                     key={value}
@@ -329,11 +331,12 @@ export default function HorseStructureEditor({
             </div>
           ) : (
             <div className="horse-empty-state px-4 py-8 text-center text-sm">
-              В черновике нет уровней. Сформируй сетку или добавь уровень вручную.
+              В черновике нет уровней. Сформируй сетку или добавь уровень
+              вручную.
             </div>
           )}
         </div>
-  
+
         <div className="horse-structure-actions mt-3 flex flex-col gap-3 sm:flex-row">
           <button
             type="button"
@@ -358,7 +361,7 @@ export default function HorseStructureEditor({
             Применить структуру и начать заново
           </button>
         </div>
-  
+
         <p className="horse-muted mt-3 text-xs">
           {validationMessage ??
             (isUnchanged
