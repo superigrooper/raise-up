@@ -159,10 +159,10 @@ body {
   color: #c4b5fd;
 }
 
-
 /* Единая обратная связь для интерактивных элементов приложения. */
 :where(a[href], button) {
-  transition-property: color, background-color, border-color, box-shadow, filter,
+  transition-property:
+    color, background-color, border-color, box-shadow, filter,
     text-decoration-color;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
