@@ -297,7 +297,7 @@ export function TimerDisplay({
             <button
               type="button"
               onClick={onExitTvMode}
-              className="rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]   sm:px-4 sm:text-sm"
+              className="rounded-lg border border-[var(--ru-color-border)] px-3 py-2 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] sm:px-4 sm:text-sm"
             >
               Выйти из ТВ-режима
             </button>
@@ -374,14 +374,14 @@ export function TimerDisplay({
               aria-label="Предыдущий уровень"
               disabled={currentIndex === 0}
               onClick={previousLevel}
-              className="min-w-0 rounded-xl bg-[var(--ru-color-surface-muted)] px-2 py-3 text-sm font-bold text-[var(--ru-color-text)] transition-colors hover:bg-[var(--ru-color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-40    sm:py-4 sm:text-base lg:text-lg"
+              className="min-w-0 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 py-3 text-sm font-bold text-[var(--ru-color-text)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface)] hover:text-[var(--ru-color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] disabled:cursor-not-allowed disabled:opacity-40 sm:py-4 sm:text-base lg:text-lg"
             >
               Пред. уровень
             </button>
             <button
               type="button"
               onClick={() => setIsPaused(!isPaused)}
-              className={`min-w-0 rounded-lg border px-2 py-3 text-base font-semibold transition-colors sm:py-4 sm:text-lg lg:text-xl ${
+              className={`min-w-0 rounded-lg border px-2 py-3 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] sm:py-4 sm:text-lg lg:text-xl ${
                 isPaused
                   ? "border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)] hover:bg-[var(--ru-color-accent-hover)]"
                   : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)]"
@@ -393,7 +393,7 @@ export function TimerDisplay({
               type="button"
               aria-label="Следующий уровень"
               onClick={() => nextLevel(false)}
-              className="min-w-0 rounded-xl bg-[var(--ru-color-surface-muted)] px-2 py-3 text-sm font-bold text-[var(--ru-color-text)] transition-colors hover:bg-[var(--ru-color-surface-muted)]    sm:py-4 sm:text-base lg:text-lg"
+              className="min-w-0 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 py-3 text-sm font-bold text-[var(--ru-color-text)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface)] hover:text-[var(--ru-color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] sm:py-4 sm:text-base lg:text-lg"
             >
               След. уровень
             </button>
@@ -419,7 +419,7 @@ export function TimerDisplay({
           target="_blank"
           rel="noopener noreferrer"
           title="Открыть справочник игрока в новой вкладке"
-          className="inline-flex items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-indigo-500 hover:text-indigo-600    "
+          className="inline-flex items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface)] hover:text-[var(--ru-color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]"
         >
           Открыть справочник в новой вкладке ↗
         </a>
@@ -432,7 +432,7 @@ export function TimerDisplay({
               type="button"
               aria-label="Режим для телевизора"
               title="Открыть отдельный режим для телевизора"
-              className="inline-flex items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]    "
+              className="inline-flex items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface)] hover:text-[var(--ru-color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]"
               onClick={onToggleTv}
             >
               ТВ-режим
@@ -441,7 +441,7 @@ export function TimerDisplay({
               type="button"
               aria-label="Перейти в полноэкранный режим"
               title="Открыть обычный полноэкранный режим"
-              className="inline-flex items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)]    "
+              className="inline-flex items-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface)] hover:text-[var(--ru-color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]"
               onClick={onToggleTheater}
             >
               ⛶ Полный экран
@@ -524,7 +524,7 @@ export function TimerDisplay({
           aria-description="Возвращает к предыдущей строке структуры, включая перерыв"
           disabled={currentIndex === 0}
           className={`
-            min-w-0 flex-1 whitespace-nowrap rounded-lg border px-2 ${theater ? "py-3" : "py-4"} font-semibold transition-colors
+            min-w-0 flex-1 whitespace-nowrap rounded-lg border px-2 ${theater ? "py-3" : "py-4"} font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]
             text-xs md:text-sm disabled:cursor-not-allowed disabled:opacity-40
             ${
               currentIndex === 0
@@ -539,7 +539,7 @@ export function TimerDisplay({
         <button
           type="button"
           className={`
-            min-w-0 flex-1 rounded-lg border px-3 ${theater ? "py-3" : "py-4"} font-semibold transition-colors
+            min-w-0 flex-1 rounded-lg border px-3 ${theater ? "py-3" : "py-4"} font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]
             text-sm md:text-base
             ${
               isPaused
@@ -555,7 +555,7 @@ export function TimerDisplay({
           type="button"
           aria-description="Переходит к следующему уровню ставок"
           className={`
-            min-w-0 flex-1 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 ${theater ? "py-3" : "py-4"} font-semibold transition-colors
+            min-w-0 flex-1 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 ${theater ? "py-3" : "py-4"} font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)]
             text-xs md:text-sm text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)]`}
           onClick={() => nextLevel(false)}
         >
