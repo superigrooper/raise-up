@@ -322,7 +322,7 @@ test.describe("Адаптивность интерфейса", () => {
       await resetButton.click();
 
       const dialog = page.getByRole("alertdialog");
-      const panel = dialog.getByTestId("app-dialog-panel");
+      const panel = page.getByTestId("app-dialog-panel");
       const cancelButton = dialog.getByRole("button", { name: "Отмена" });
       const confirmButton = dialog.getByRole("button", {
         name: "Сбросить турнир",
