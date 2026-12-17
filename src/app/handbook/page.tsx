@@ -323,7 +323,7 @@ export default function HandbookPage() {
                               )}
                               {term.formula && (
                                 <div className="mt-3 rounded-lg bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)] p-3">
-                                  <p className="text-[11px] uppercase tracking-wide font-bold text-[var(--ru-color-text-subtle)] mb-1">
+                                  <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--ru-color-text-muted)]">
                                     Формула
                                   </p>
                                   <p className="text-sm font-mono leading-relaxed text-[var(--ru-color-text)]">
@@ -353,7 +353,7 @@ export default function HandbookPage() {
               )}
 
               <footer className="p-4 rounded-xl bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)]">
-                <p className="text-xs leading-relaxed text-[var(--ru-color-text-subtle)]">
+                <p className="text-xs leading-relaxed text-[var(--ru-color-text-muted)]">
                   Термины помогают понять общую логику игры, но не заменяют
                   правила конкретного стола или регламент турнира. Уточняйте
                   условия бай-ина, комиссий, повторного входа, выплат и
