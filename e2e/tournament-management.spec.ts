@@ -921,8 +921,8 @@ test.describe("Экран запущенного турнира", () => {
       .click();
 
     const dialog = page.getByRole("dialog");
-    const panel = dialog.getByTestId("app-dialog-panel");
-    const actions = dialog.getByTestId("app-dialog-actions");
+    const panel = page.getByTestId("app-dialog-panel");
+    const actions = panel.getByTestId("app-dialog-actions");
     const buttons = actions.getByRole("button");
     await expect(buttons).toHaveCount(3);
     await expect(actions).toHaveCSS("display", "grid");
