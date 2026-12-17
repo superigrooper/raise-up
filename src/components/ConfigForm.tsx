@@ -162,7 +162,10 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
     const previewIsActive = previewPreset?.id === activePresetId;
 
     return (
-      <section data-testid="timer-config-panel" className="w-full rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 shadow-sm sm:p-5">
+      <section
+      data-testid="timer-config-panel"
+      className="w-full rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 shadow-sm sm:p-5"
+    >
         {panelHeader}
         <div className="mb-5 flex gap-2 border-b border-[var(--ru-color-border)] ">
           <button
@@ -737,7 +740,10 @@ export default function ConfigForm({ mode, onClose }: ConfigFormProps) {
   }
 
   return (
-    <section data-testid="timer-config-panel" className="w-full rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 shadow-sm sm:p-5">
+    <section
+      data-testid="timer-config-panel"
+      className="w-full rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 shadow-sm sm:p-5"
+    >
       {panelHeader}
 
       <div className="mb-4 border-t border-[var(--ru-color-border)] pt-4 ">
