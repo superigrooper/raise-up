@@ -594,5 +594,5 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
         document.documentElement.clientWidth,
     );
     expect(darkOverflow).toBe(false);
-    });
-});
+  });
+  });
