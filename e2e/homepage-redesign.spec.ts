@@ -28,7 +28,7 @@ test.describe("Главная страница — компоновка", () => 
     await expect(primary.locator('a[href="/horse"]')).toBeVisible();
 
     for (const route of ["/tools", "/info", "/backup", "/contacts"]) {
-      await expect(secondary.locator(\`a[href="\${route}"]\`)).toBeVisible();
+      await expect(secondary.locator(`a[href="${route}"]`)).toBeVisible();
     }
   });
 
