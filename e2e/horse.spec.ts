@@ -652,9 +652,7 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto("/horse");
 
-    const firstRow = page
-      .locator(".horse-structure-row")
-      .first();
+    const firstRow = page.locator(".horse-structure-row").first();
     const smallBetInput = getHorseNumberInput(page, "Small Bet, уровень 1");
     const smallBetControl = smallBetInput.locator("xpath=..");
 
