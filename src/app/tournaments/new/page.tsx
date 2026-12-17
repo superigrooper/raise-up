@@ -1681,7 +1681,7 @@ export default function NewTournamentPage() {
               {settings.payouts.rows.map((row, index) => (
                 <div
                   key={row.place}
-                  className="grid grid-cols-[minmax(0,1fr)_auto_36px] items-center gap-2 rounded-xl bg-[var(--ru-color-surface-muted)] p-2  sm:grid-cols-[minmax(0,1fr)_100px_minmax(0,1fr)_40px]"
+                  className="grid grid-cols-[minmax(0,1fr)_auto_36px] items-center gap-2 rounded-xl bg-[var(--ru-color-surface-muted)] p-2  sm:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)_40px]"
                 >
                   <span className="min-w-0 text-sm font-bold text-[var(--ru-color-text)]">
                     {row.place} место

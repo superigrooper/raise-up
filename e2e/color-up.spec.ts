@@ -86,6 +86,12 @@ test.describe("Color-up", () => {
       const decreaseButton = page.getByRole("button", {
         name: "Уменьшить значение поля Количество фишек 5 у игрока 1",
       });
+      const chipCountControl = firstChipCount.locator("xpath=..");
+      const chipCountControlBounds = await chipCountControl.boundingBox();
+      if (!chipCountControlBounds) {
+        throw new Error("Поле количества фишек должно иметь видимую область");
+      }
+      expect(chipCountControlBounds.width).toBeGreaterThanOrEqual(112);
 
       await page.getByRole("button", { name: "Темно: темная тема" }).click();
       await expect(title).toHaveCSS("color", "rgb(243, 244, 246)");

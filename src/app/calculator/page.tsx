@@ -502,8 +502,8 @@ export default function CalculatorPage() {
               </button>
             </div>
 
-            <div className="grid gap-3">
-              <div className="hidden grid-cols-[minmax(0,1fr)_10rem_2.5rem] gap-2 px-1 text-xs font-semibold text-[var(--ru-color-text-subtle)] sm:grid">
+            <div className="grid max-w-[40rem] gap-3">
+              <div className="hidden max-w-[40rem] grid-cols-[minmax(0,1fr)_14rem_2.5rem] gap-2 px-1 text-xs font-semibold text-[var(--ru-color-text-subtle)] sm:grid">
                 <span>Имя игрока</span>
                 <span>Текущий стек</span>
                 <span />
@@ -511,11 +511,11 @@ export default function CalculatorPage() {
               {players.map((player, index) => (
                 <div
                   key={player.id}
-                  className="grid grid-cols-[minmax(0,1fr)_8.5rem_2.5rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_2.5rem]"
+                  className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_14rem_2.5rem]"
                 >
                   <input
                     aria-label={`Имя игрока ${String(index + 1)}`}
-                    className={inputClass}
+                    className={`${inputClass} col-start-1 row-start-1 min-w-0 sm:col-auto sm:row-auto`}
                     value={player.name}
                     onChange={(event) =>
                       updatePlayer(player.id, { name: event.target.value })
@@ -532,10 +532,11 @@ export default function CalculatorPage() {
                     onChange={(value) =>
                       updatePlayer(player.id, { stack: readNumber(value) })
                     }
+                    wrapperClassName="col-start-1 row-start-2 w-full sm:col-start-2 sm:row-start-1 sm:w-56"
                   />
                   <button
                     type="button"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] text-lg font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-subtle)] disabled:border-[var(--ru-color-border)] disabled:opacity-100"
+                    className="col-start-2 row-start-1 row-span-2 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] text-lg font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-subtle)] disabled:border-[var(--ru-color-border)] disabled:opacity-100 sm:col-start-3 sm:row-start-1 sm:row-span-1"
                     aria-label={`Удалить игрока ${String(index + 1)}`}
                     disabled={players.length <= 2}
                     onClick={() => removePlayer(player.id)}
@@ -567,15 +568,15 @@ export default function CalculatorPage() {
               </button>
             </div>
 
-            <div className="grid gap-3">
+            <div className="grid max-w-[40rem] gap-3">
               {payouts.map((payout, index) => (
                 <div
                   key={`payout-${String(index)}`}
-                  className="grid grid-cols-[minmax(0,1fr)_7rem_2.5rem] items-center gap-2"
+                  className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_14rem_2.5rem]"
                 >
                   <label
                     htmlFor={`payout-${String(index)}`}
-                    className="text-sm font-medium text-[var(--ru-color-text-muted)]"
+                    className="col-start-1 row-start-1 min-w-0 text-sm font-medium text-[var(--ru-color-text-muted)]"
                   >
                     {index + 1}-е место
                   </label>
@@ -590,10 +591,11 @@ export default function CalculatorPage() {
                     allowDecimal
                     displayEmptyWhenZero
                     onChange={(value) => updatePayout(index, value)}
+                    wrapperClassName="col-start-1 row-start-2 w-full sm:col-start-2 sm:row-start-1 sm:w-56"
                   />
                   <button
                     type="button"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] text-lg font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-subtle)] disabled:border-[var(--ru-color-border)] disabled:opacity-100"
+                    className="col-start-2 row-start-1 row-span-2 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] text-lg font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-subtle)] disabled:border-[var(--ru-color-border)] disabled:opacity-100 sm:col-start-3 sm:row-start-1 sm:row-span-1"
                     aria-label={`Удалить призовое место ${String(index + 1)}`}
                     disabled={payouts.length <= 1}
                     onClick={() => removePayout(index)}

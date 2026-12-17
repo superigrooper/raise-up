@@ -99,6 +99,53 @@ test.describe("ICM-калькулятор", () => {
     }
   });
 
+  test("сохраняет комфортную ширину полей стеков и выплат на разных экранах", async ({
+    page,
+  }) => {
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/calculator");
+
+      const stackInput = page.getByRole("spinbutton", {
+        name: "Стек игрока 1",
+        exact: true,
+      });
+      const payoutInput = page.getByTestId("payout-input-1");
+      const playerNameInput = page.getByRole("textbox", {
+        name: "Имя игрока 1",
+        exact: true,
+      });
+      const [stackControl, payoutControl, playerName] = await Promise.all([
+        stackInput.locator("xpath=..").boundingBox(),
+        payoutInput.locator("xpath=..").boundingBox(),
+        playerNameInput.boundingBox(),
+      ]);
+
+      if (!stackControl || !payoutControl || !playerName) {
+        throw new Error("Поля ICM должны иметь видимую область");
+      }
+
+      const minimumControlWidth = width < 640 ? 200 : 223;
+      expect(stackControl.width).toBeGreaterThanOrEqual(minimumControlWidth);
+      expect(payoutControl.width).toBeGreaterThanOrEqual(minimumControlWidth);
+      expect(stackControl.width - 64).toBeGreaterThanOrEqual(130);
+      expect(payoutControl.width - 64).toBeGreaterThanOrEqual(130);
+
+      if (width >= 640) {
+        expect(playerName.width).toBeLessThanOrEqual(400);
+      }
+
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: Math.max(
+          document.documentElement.scrollWidth,
+          document.body.scrollWidth,
+        ),
+      }));
+      expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+    }
+  });
+
   test("не показывает расчёт для пустых или нулевых данных", async ({
     page,
   }) => {

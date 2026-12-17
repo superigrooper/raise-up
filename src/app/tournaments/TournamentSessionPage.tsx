@@ -1161,7 +1161,7 @@ export default function TournamentSessionPage({
                                   id={`stack-${player.id}`}
                                   label={`Стек игрока ${player.name}`}
                                   className={`${fieldClass} w-full rounded-none border-x-0`}
-                                  wrapperClassName="w-44"
+                                  wrapperClassName="w-52"
                                   value={stackDraft}
                                   min={0}
                                   required

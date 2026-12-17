@@ -577,6 +577,19 @@ test.describe("Самостоятельный режим H.O.R.S.E.", () => {
           document.documentElement.clientWidth,
       );
       expect(overflow).toBe(false);
+
+      if (width === 1280) {
+        const controlWidths = await horsePage
+          .locator(".horse-number-value")
+          .evaluateAll((inputs) =>
+            inputs.map(
+              (input) =>
+                input.parentElement?.getBoundingClientRect().width ?? 0,
+            ),
+          );
+        expect(controlWidths.length).toBeGreaterThan(0);
+        expect(Math.max(...controlWidths)).toBeLessThanOrEqual(191);
+      }
     }
 
     await page.getByRole("button", { name: "Темно: темная тема" }).click();

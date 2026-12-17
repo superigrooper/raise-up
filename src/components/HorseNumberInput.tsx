@@ -75,7 +75,7 @@ export default function HorseNumberInput({
   };
 
   return (
-    <div className="flex w-full min-w-0 items-stretch">
+    <div className="flex w-full max-w-[190px] min-w-0 items-stretch">
       <button
         type="button"
         disabled={disabled || !hasValidValue || numericValue <= min}

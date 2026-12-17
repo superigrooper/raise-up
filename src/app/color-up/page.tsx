@@ -396,7 +396,7 @@ export default function ColorUpPage() {
                         : "—"}
                     </td>
                     {sortedDenominations.map((denomination) => (
-                      <td key={denomination} className="min-w-20 px-2 py-2">
+                      <td key={denomination} className="min-w-32 px-2 py-2">
                         <DraftNumberInput
                           ariaLabel={[
                             "Количество фишек ",

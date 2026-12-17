@@ -224,6 +224,13 @@ test.describe("Адаптивность турнирного менеджера"
       });
       await expect(payoutInput).toBeVisible();
       await expectInsideViewport(payoutInput, width);
+      const payoutControlBounds = await payoutInput
+        .locator("xpath=..")
+        .boundingBox();
+      if (!payoutControlBounds) {
+        throw new Error("Поле процента выплаты должно иметь видимую область");
+      }
+      expect(payoutControlBounds.width).toBeGreaterThanOrEqual(160);
       const payoutRow = payoutInput.locator(
         "xpath=ancestor::div[contains(@class,'rounded-xl')][1]",
       );
@@ -359,6 +366,13 @@ test.describe("Статистика турнира и учёт стеков", ()
       name: "Стек игрока Анна",
       exact: true,
     });
+    const stackControlBounds = await stackInput
+      .locator("xpath=..")
+      .boundingBox();
+    if (!stackControlBounds) {
+      throw new Error("Поле стека игрока должно иметь видимую область");
+    }
+    expect(stackControlBounds.width).toBeGreaterThanOrEqual(207);
     await stackInput.fill("");
     await expect(stackInput).toHaveValue("");
     await stackInput.pressSequentially("12500");
