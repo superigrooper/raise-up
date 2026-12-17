@@ -48,7 +48,8 @@ const persistenceStatusClass: Record<PersistenceStatus, string> = {
     "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-success)]",
   available:
     "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]",
-  denied: "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)]",
+  denied:
+    "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)]",
   unsupported:
     "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-warning)]",
   error:
