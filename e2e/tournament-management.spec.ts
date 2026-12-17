@@ -274,6 +274,25 @@ test.describe("Адаптивность турнирного менеджера"
       expect(sidebarBox.y).toBeGreaterThan(timerBox.y + timerBox.height - 1);
 
       const timerControls = page.getByTestId("timer-control-buttons");
+      const timerControlButtons = timerControls.getByRole("button");
+      for (const button of await timerControlButtons.all()) {
+        const bounds = await button.boundingBox();
+        if (!bounds) throw new Error("Кнопка таймера должна иметь размеры");
+        expect(bounds.width).toBeLessThanOrEqual(width < 640 ? 120 : 160);
+      }
+      const backLink = page.getByTestId("back-to-list-link");
+      const initialBorderColor = await backLink.evaluate(
+        (element) => getComputedStyle(element).borderTopColor,
+      );
+      await backLink.hover();
+      await expect
+        .poll(() =>
+          backLink.evaluate(
+            (element) => getComputedStyle(element).borderTopColor,
+          ),
+        )
+        .not.toBe(initialBorderColor);
+
       const pauseButton = timerControls.getByRole("button", {
         name: "Пауза",
         exact: true,

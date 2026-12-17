@@ -787,14 +787,14 @@ export default function TournamentSessionPage({
 
             <div
               data-testid="timer-control-buttons"
-              className="flex w-full max-w-xl gap-2 sm:gap-4 2xl:max-w-3xl"
+              className="flex w-full max-w-xl justify-center gap-2 sm:gap-3 2xl:max-w-3xl"
             >
               <button
                 type="button"
                 aria-label="Предыдущий уровень"
                 disabled={session.status !== "running" || !previousRow}
                 onClick={() => previousTournamentRow(session.id)}
-                className="min-h-12 min-w-0 flex-1 whitespace-nowrap rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-1 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] disabled:cursor-not-allowed disabled:opacity-40 md:text-sm"
+                className="min-h-11 min-w-0 flex-1 whitespace-nowrap rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-1 py-2.5 text-xs font-semibold uppercase tracking-wide text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[8rem] sm:flex-none sm:px-4 md:text-sm"
               >
                 Пред. Ур.
               </button>
@@ -806,7 +806,7 @@ export default function TournamentSessionPage({
                     : pauseTournament(session.id)
                 }
                 disabled={session.status !== "running"}
-                className={`min-h-12 min-w-0 flex-1 rounded-lg px-1 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] ${
+                className={`min-h-11 min-w-0 flex-1 rounded-lg px-1 py-2.5 text-sm font-semibold uppercase tracking-wide text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[8rem] sm:flex-none sm:px-4 md:text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] ${
                   session.timer.isPaused
                     ? "bg-[var(--ru-color-success)] hover:brightness-95 navy:text-[#111827]"
                     : "bg-[var(--ru-color-warning)] hover:brightness-95 navy:text-[#111827]"
