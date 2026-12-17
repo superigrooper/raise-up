@@ -67,18 +67,31 @@ export default function HandbookPage() {
 
   return (
     <div
-      className={`min-h-screen transition-colors duration-200 p-4 md:p-8 flex flex-col items-center font-sans ${getThemeClass(theme)}`}
+      data-testid="handbook-page"
+      className={`min-h-[calc(100dvh-4rem)] w-full bg-[var(--ru-color-app-bg)] px-3 py-6 font-sans transition-colors duration-200 md:px-6 md:py-7 ${getThemeClass(theme)}`}
     >
-      <div className="w-full max-w-screen-2xl bg-white navy:bg-[#121224] p-5 md:p-6 rounded-2xl shadow-lg border border-gray-200 navy:border-slate-800">
-        <header className="mb-6 border-b border-gray-100 navy:border-slate-900/60 pb-5">
-          <h1 className="text-2xl font-black">Справочник игрока</h1>
-          <p className="text-sm text-gray-500 navy:text-slate-400 mt-1">
+      <div
+        data-testid="app-content-container"
+        className="mx-auto flex w-full max-w-[1920px] flex-col"
+      >
+        <header
+          data-testid="page-intro"
+          className="mb-6 border-b border-[var(--ru-color-border)] pb-5 sm:mb-7 sm:pb-6"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ru-color-text-subtle)]">
+            Покерная база знаний
+          </p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--ru-color-text)] sm:text-[28px]">
+            Справочник игрока
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--ru-color-text-muted)]
             От базовых понятий до тонкостей кэш-игры и турнирной стратегии.
           </p>
         </header>
 
         <nav
-          className="grid grid-cols-3 gap-2 bg-gray-100 navy:bg-[#0b0b14] p-1.5 rounded-xl mb-6 border border-gray-200/50 navy:border-slate-900/30"
+          data-testid="handbook-section-tabs"
+          className="mb-6 flex flex-wrap gap-2 border-b border-[var(--ru-color-border)] pb-4"
           aria-label="Разделы справочника"
         >
           {handbookSections.map((section) => (
@@ -92,10 +105,10 @@ export default function HandbookPage() {
               }}
               aria-pressed={activeSection === section.id}
               className={[
-                "py-3 px-2 text-center text-sm font-bold rounded-lg transition-all cursor-pointer",
+                "min-h-10 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors",
                 activeSection === section.id
-                  ? "bg-[#e94560] text-white shadow-sm"
-                  : "text-gray-500 hover:text-gray-900 navy:hover:text-slate-200",
+                  ? "border-transparent bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)]"
+                  : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text-muted)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]",
               ].join(" ")}
             >
               {section.label}
@@ -103,18 +116,19 @@ export default function HandbookPage() {
           ))}
         </nav>
 
-        <main className="min-h-[350px] space-y-6">
-          <header className="border-b border-slate-200 navy:border-slate-700 pb-5">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 navy:text-white tracking-tight mb-2">
+        <main data-testid="handbook-content" className="min-h-[350px] flex-1 space-y-6">
+          <header className="border-b border-[var(--ru-color-border)] pb-5">
+            <h2 className="mb-2 text-xl font-semibold tracking-tight text-[var(--ru-color-text)] sm:text-2xl">
               {activeSectionInfo.label}
             </h2>
-            <p className="text-sm leading-relaxed text-slate-600 navy:text-slate-400">
+            <p className="text-sm leading-6 text-[var(--ru-color-text-muted)]">
               {activeSectionInfo.description}
             </p>
           </header>
 
           {activeSection === "basics" && (
             <nav
+              data-testid="handbook-view-tabs"
               className="flex flex-wrap gap-2"
               aria-label="Материалы раздела Основы покера"
             >
@@ -129,10 +143,10 @@ export default function HandbookPage() {
                   onClick={() => setActiveBasicsView(view.id as BasicsView)}
                   aria-pressed={activeBasicsView === view.id}
                   className={[
-                    "rounded-lg border px-3 py-2 text-xs font-bold transition-colors cursor-pointer",
+                    "rounded-lg border px-3 py-2 text-xs font-semibold transition-colors",
                     activeBasicsView === view.id
-                      ? "border-[#e94560] bg-[#e94560] text-white"
-                      : "border-slate-200 navy:border-slate-700 text-slate-600 navy:text-slate-300 hover:border-[#e94560]",
+                      ? "border-transparent bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)]"
+                      : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text-muted)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]",
                   ].join(" ")}
                 >
                   {view.label}
@@ -150,17 +164,17 @@ export default function HandbookPage() {
                       <Link
                         title="Подробнее..."
                         href={combination.path}
-                        className="p-3 rounded-xl border border-gray-100 navy:border-slate-900/30 bg-gray-50/50 navy:bg-[#0b0b14]/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                        className="flex flex-col gap-2 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 transition-colors hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div>
-                          <h3 className="text-lg font-black text-gray-900 navy:text-slate-100">
+                          <h3 className="text-lg font-black text-[var(--ru-color-text)]">
                             {combination.name}
                           </h3>
-                          <p className="text-xs text-gray-500 navy:text-slate-400 mt-0.5">
+                          <p className="text-xs text-[var(--ru-color-text-subtle)] mt-0.5">
                             {combination.desc}
                           </p>
                         </div>
-                        <div className="font-mono text-2xl font-bold bg-white navy:bg-[slategray] px-2.5 py-1 rounded-md border border-gray-200 navy:border-slate-800 self-start sm:self-center">
+                        <div className="self-start rounded-md border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2.5 py-1 font-mono text-2xl font-semibold text-[var(--ru-color-text)] sm:self-center">
                           {combination.example}
                         </div>
                       </Link>
@@ -175,7 +189,7 @@ export default function HandbookPage() {
               className="space-y-4 animate-fadeIn"
               aria-label="Чарты стартовых рук"
             >
-              <p className="text-sm text-slate-600 navy:text-slate-400">
+              <p className="text-sm text-[var(--ru-color-text-muted)]">
                 Это учебные ориентиры для знакомства с позиционной игрой, а не
                 универсальные чарты для любого стола. Диапазон зависит от
                 формата, числа игроков, размеров стеков и действий соперников.
@@ -183,13 +197,13 @@ export default function HandbookPage() {
               {positionCharts.map((item) => (
                 <article
                   key={item.pos}
-                  className="p-4 rounded-xl border border-gray-100 navy:border-slate-900/40 bg-gray-50/50 navy:bg-[#0b0b14]/30"
+                  className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4"
                 >
                   <h3 className="text-sm font-black mb-1.5">{item.pos}</h3>
-                  <div className="text-xs font-mono text-[#e94560] bg-white navy:bg-[#0b0b14] p-2.5 rounded-lg border border-gray-100 navy:border-slate-800 mb-2 font-bold break-all">
+                  <div className="mb-2 break-all rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-2.5 font-mono text-xs font-semibold text-[var(--ru-color-accent)]">
                     Пример диапазона: {item.hands}
                   </div>
-                  <p className="text-xs text-gray-600 navy:text-slate-400 leading-relaxed font-medium">
+                  <p className="text-xs text-[var(--ru-color-text-muted)] leading-relaxed font-medium">
                     {item.strategy}
                   </p>
                 </article>
@@ -202,19 +216,21 @@ export default function HandbookPage() {
               <div className="space-y-3">
                 <label
                   htmlFor="poker-glossary-search"
-                  className="block text-xs font-bold text-slate-600 navy:text-slate-300"
+                  className="block text-xs font-semibold text-[var(--ru-color-text-muted)]"
                 >
                   Поиск по термину или определению
                 </label>
                 <input
                   id="poker-glossary-search"
+                  data-testid="handbook-search"
                   type="search"
                   value={dictionaryQuery}
                   onChange={(event) => setDictionaryQuery(event.target.value)}
                   placeholder="Например: эквити, рейк, аддон, ICM..."
-                  className="w-full rounded-xl border border-slate-200 navy:border-slate-700 bg-white navy:bg-[#0b0b14] px-4 py-3 text-sm text-slate-900 navy:text-white outline-none focus:border-[#e94560] focus:ring-2 focus:ring-[#e94560]/20"
+                  className="min-h-11 w-full rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-4 py-3 text-sm text-[var(--ru-color-text)] outline-none transition focus:border-[var(--ru-color-focus)] focus:ring-2 focus:ring-[var(--ru-color-focus)]/15"
                 />
                 <nav
+                  data-testid="handbook-category-tabs"
                   className="flex flex-wrap gap-2"
                   aria-label={`Категории: ${activeSectionInfo.label}`}
                 >
@@ -225,10 +241,10 @@ export default function HandbookPage() {
                       onClick={() => setDictionaryCategory(category.id)}
                       aria-pressed={dictionaryCategory === category.id}
                       className={[
-                        "rounded-lg border px-3 py-2 text-xs font-bold transition-colors cursor-pointer",
+                        "rounded-lg border px-3 py-2 text-xs font-semibold transition-colors",
                         dictionaryCategory === category.id
-                          ? "border-[#e94560] bg-[#e94560] text-white"
-                          : "border-slate-200 navy:border-slate-700 text-slate-600 navy:text-slate-300 hover:border-[#e94560]",
+                          ? "border-transparent bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)]"
+                          : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text-muted)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]",
                       ].join(" ")}
                     >
                       {category.label}
@@ -236,7 +252,7 @@ export default function HandbookPage() {
                   ))}
                 </nav>
                 <p
-                  className="text-xs text-slate-400 navy:text-slate-500"
+                  className="text-xs text-[var(--ru-color-text-subtle)]"
                   aria-live="polite"
                 >
                   Найдено тем: {filteredTerms.length} из{" "}
@@ -245,11 +261,11 @@ export default function HandbookPage() {
               </div>
 
               {filteredTerms.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 navy:border-slate-700 p-8 text-center">
-                  <p className="font-bold text-slate-700 navy:text-slate-200">
+                <div className="rounded-lg border border-dashed border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-8 text-center">
+                  <p className="font-bold text-[var(--ru-color-text)]">
                     Ничего не найдено
                   </p>
-                  <p className="text-sm text-slate-500 navy:text-slate-400 mt-1">
+                  <p className="text-sm text-[var(--ru-color-text-subtle)] mt-1">
                     Попробуйте изменить запрос или выбрать другую категорию.
                   </p>
                   <button
@@ -258,16 +274,16 @@ export default function HandbookPage() {
                       setDictionaryQuery("");
                       setDictionaryCategory("all");
                     }}
-                    className="mt-4 text-sm font-bold text-[#e94560] hover:underline cursor-pointer"
+                    className="mt-4 text-sm font-semibold text-[var(--ru-color-accent)] underline-offset-4 hover:underline"
                   >
                     Сбросить поиск
                   </button>
                 </div>
               ) : (
-                <div className="space-y-7">
+                <div data-testid="handbook-terms" className="space-y-7">
                   {visibleCategories.map((category) => (
                     <section key={category.id}>
-                      <h3 className="text-lg font-bold text-slate-900 navy:text-white mb-3 border-l-4 border-emerald-500 pl-3">
+                      <h3 className="mb-3 border-l-2 border-[var(--ru-color-accent)] pl-3 text-lg font-semibold text-[var(--ru-color-text)]">
                         {category.label}
                       </h3>
                       <div className="grid gap-3 sm:grid-cols-2">
@@ -276,17 +292,18 @@ export default function HandbookPage() {
                           .map((term) => (
                             <article
                               key={term.english}
-                              className="p-4 rounded-xl border border-slate-200 navy:border-slate-800 bg-white navy:bg-[#1C2541]"
+                              data-testid="handbook-term-card"
+                              className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4"
                             >
                               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-2">
-                                <h4 className="font-bold text-slate-900 navy:text-white">
+                                <h4 className="font-bold text-[var(--ru-color-text)]">
                                   {term.title}
                                 </h4>
-                                <span className="text-xs font-mono text-slate-400">
+                                <span className="text-xs font-mono text-[var(--ru-color-text-subtle)]">
                                   {term.english}
                                 </span>
                               </div>
-                              <p className="text-sm leading-relaxed text-slate-600 navy:text-slate-300">
+                              <p className="text-sm leading-relaxed text-[var(--ru-color-text-muted)]">
                                 {term.descr}
                               </p>
                               {term.details && (
@@ -294,7 +311,7 @@ export default function HandbookPage() {
                                   {term.details.map((detail) => (
                                     <p
                                       key={detail}
-                                      className="text-sm leading-relaxed text-slate-600 navy:text-slate-300"
+                                      className="text-sm leading-relaxed text-[var(--ru-color-text-muted)]"
                                     >
                                       {detail}
                                     </p>
@@ -302,25 +319,25 @@ export default function HandbookPage() {
                                 </div>
                               )}
                               {term.formula && (
-                                <div className="mt-3 rounded-lg bg-slate-50 navy:bg-[#0b0b14] border border-slate-200 navy:border-slate-700 p-3">
-                                  <p className="text-[11px] uppercase tracking-wide font-bold text-slate-500 navy:text-slate-400 mb-1">
+                                <div className="mt-3 rounded-lg bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)] p-3">
+                                  <p className="text-[11px] uppercase tracking-wide font-bold text-[var(--ru-color-text-subtle)] mb-1">
                                     Формула
                                   </p>
-                                  <p className="text-sm font-mono leading-relaxed text-slate-800 navy:text-slate-100">
+                                  <p className="text-sm font-mono leading-relaxed text-[var(--ru-color-text)]">
                                     {term.formula}
                                   </p>
                                 </div>
                               )}
                               {term.example && (
-                                <p className="mt-3 text-sm leading-relaxed text-slate-600 navy:text-slate-300">
-                                  <strong className="text-slate-800 navy:text-slate-100">
+                                <p className="mt-3 text-sm leading-relaxed text-[var(--ru-color-text-muted)]">
+                                  <strong className="text-[var(--ru-color-text)]">
                                     Пример.{" "}
                                   </strong>
                                   {term.example}
                                 </p>
                               )}
                               {term.note && (
-                                <p className="mt-3 text-xs leading-relaxed text-slate-500 navy:text-slate-400 border-l-2 border-amber-400 pl-3">
+                                <p className="mt-3 text-xs leading-relaxed text-[var(--ru-color-text-subtle)] border-l-2 border-[var(--ru-color-warning)] pl-3">
                                   {term.note}
                                 </p>
                               )}
@@ -332,8 +349,8 @@ export default function HandbookPage() {
                 </div>
               )}
 
-              <footer className="p-4 rounded-xl bg-slate-50 navy:bg-[#0b0b14] border border-slate-200 navy:border-slate-800">
-                <p className="text-xs leading-relaxed text-slate-500 navy:text-slate-400">
+              <footer className="p-4 rounded-xl bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)]">
+                <p className="text-xs leading-relaxed text-[var(--ru-color-text-subtle)]">
                   Термины помогают понять общую логику игры, но не заменяют
                   правила конкретного стола или регламент турнира. Уточняйте
                   условия бай-ина, комиссий, повторного входа, выплат и
@@ -343,8 +360,8 @@ export default function HandbookPage() {
             </section>
           )}
         </main>
+        <Footer />
       </div>
-      <Footer />
     </div>
   );
 }
