@@ -71,19 +71,19 @@ export default function StudRules() {
               </span>
               <div className="flex gap-2 text-xl sm:text-2xl font-mono font-bold tracking-wider">
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  5♥️
+                  5♥
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  6♥️
+                  6♥
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  7♥️
+                  7♥
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  8♥️
+                  8♥
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  9♥️
+                  9♥
                 </span>
               </div>
             </div>
@@ -117,8 +117,8 @@ export default function StudRules() {
                 «Стальным колесом» (Steel Wheel) и идет от Туза до пятерки.
               </p>
               <div className="font-mono font-bold text-sm bg-[var(--ru-color-surface-muted)] p-3 rounded text-center text-[var(--ru-color-text)] flex justify-center gap-2">
-                <span>5♠️</span> <span>4♠️</span> <span>3♠️</span> <span>2♠️</span>{" "}
-                <span>A♠️</span>
+                <span>5♠</span> <span>4♠</span> <span>3♠</span> <span>2♠</span>{" "}
+                <span>A♠</span>
               </div>
             </div>
           </section>
@@ -219,7 +219,7 @@ export default function StudRules() {
                   <tr>
                     <td className="p-4 font-medium">
                       Имея Стрит-Флеш Дро на флопе (например,{" "}
-                      <span className="font-mono">6♥️ 7♥️ 8♥️ 9♥️</span>), достроить
+                      <span className="font-mono">6♥ 7♥ 8♥ 9♥</span>), достроить
                       его к риверу
                     </td>
                     <td className="p-4 text-[var(--ru-color-accent)] font-bold">
@@ -234,7 +234,7 @@ export default function StudRules() {
           {/* Стратегический совет */}
           <footer className="p-6 rounded-2xl bg-[var(--ru-color-surface-muted)] border border-[var(--ru-color-border)]">
             <h3 className="text-lg font-bold text-[var(--ru-color-text)] mb-2">
-              💡 Совет: Как разыгрывать монстр-руку
+              Совет: Как разыгрывать монстр-руку
             </h3>
             <p className="text-sm text-[var(--ru-color-text)]">
               Собрать Стрит-Флеш — это огромная удача, но ваша главная задача за
