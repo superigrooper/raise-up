@@ -6,10 +6,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import AppButton, { type AppButtonVariant } from "./AppButton";
 import AppDialog from "./AppDialog";
 
-const variants: [AppButtonVariant, string][] = [
-  ["primary", "bg-[var(--ru-color-accent)]"],
-  ["secondary", "bg-[var(--ru-color-surface)]"],
-  ["danger", "bg-[var(--ru-color-danger)]"],
+const variants: [AppButtonVariant, string, string][] = [
+  [
+    "primary",
+    "bg-[var(--ru-color-accent)]",
+    "text-[var(--ru-color-on-accent)]",
+  ],
+  [
+    "secondary",
+    "bg-[var(--ru-color-surface)]",
+    "text-[var(--ru-color-text)]",
+  ],
+  [
+    "danger",
+    "bg-[var(--ru-color-danger)]",
+    "text-[var(--ru-color-on-danger)]",
+  ],
 ];
 
 afterEach(() => {
@@ -19,11 +31,12 @@ afterEach(() => {
 describe("AppButton", () => {
   it.each(
     variants,
-  )("applies the %s visual variant", (variant, expectedClass) => {
+  )("applies the %s visual variant", (variant, expectedClass, expectedTextClass) => {
     render(createElement(AppButton, { variant }, "Продолжить"));
 
     const button = screen.getByRole("button", { name: "Продолжить" });
     expect(button.className).toContain(expectedClass);
+    expect(button.className).toContain(expectedTextClass);
     expect(button.getAttribute("type")).toBe("button");
   });
 

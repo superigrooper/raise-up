@@ -48,7 +48,9 @@ test.describe("Сохранённые списки игроков", () => {
     ).toBeVisible();
   });
 
-  test("сохраняет контраст текста на кнопках и ссылках в тёмной теме", async ({ page }) => {
+  test(
+    "сохраняет контраст текста на кнопках и ссылках в тёмной теме",
+    async ({ page }) => {
     await page.goto("/tournaments/new");
     await page
       .getByRole("button", { name: "Темно: темная тема" })
@@ -68,7 +70,9 @@ test.describe("Сохранённые списки игроков", () => {
     await page
       .getByRole("button", { name: "Сохранить список игроков" })
       .click();
-    await page.getByLabel("Название списка игроков").fill("Контроль контраста");
+    await page
+      .getByLabel("Название списка игроков")
+      .fill("Контроль контраста");
 
     const saveListButton = page.getByRole("button", {
       name: "Сохранить список",
@@ -94,7 +98,8 @@ test.describe("Сохранённые списки игроков", () => {
     const backLink = page.getByRole("link", { name: /К списку турниров/ });
     await backLink.hover();
     await expect(backLink).toHaveCSS("color", "rgb(134, 170, 168)");
-  });
+    },
+  );
 
   test("позволяет переименовать, отредактировать и удалить сохранённый состав", async ({
     page,

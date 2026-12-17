@@ -946,7 +946,7 @@ export default function NewTournamentPage() {
                           type="button"
                           aria-label={`Удалить «${list.name}»`}
                           onClick={() => setSavedPlayerListToDelete(list)}
-                          className="min-h-9 rounded-lg border border-red-200 px-3 py-2 text-[11px] font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300 navy:hover:bg-red-950/30"
+                          className="min-h-9 rounded-lg border border-red-200 px-3 py-2 text-[11px] font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-[var(--ru-color-danger)] navy:hover:bg-red-950/30"
                         >
                           Удалить
                         </button>
