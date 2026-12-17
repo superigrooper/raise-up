@@ -649,6 +649,7 @@ test.describe("Базовая дизайн-система", () => {
       await expect(quickPlayLink).toHaveCSS("color", theme.tokens.accent);
 
       const legacyClasses = await page
+        .getByTestId("app-content-container")
         .locator("[class]")
         .evaluateAll((elements) =>
           elements
@@ -732,14 +733,15 @@ test.describe("Базовая дизайн-система", () => {
       );
       await expect(termCard).toContainText("Пот-оддсы");
 
-      const mathematicsCategory = page.getByRole("button", {
-        name: "Математика",
-      });
+      const mathematicsCategory = page
+        .getByTestId("handbook-category-tabs")
+        .getByRole("button", { name: "Математика" });
       await mathematicsCategory.click();
       await expect(termCard).toBeVisible();
       await expect(termCard).toContainText("Пот-оддсы");
 
       const legacyClasses = await page
+        .getByTestId("app-content-container")
         .locator("[class]")
         .evaluateAll((elements) =>
           elements
