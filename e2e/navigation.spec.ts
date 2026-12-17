@@ -225,7 +225,7 @@ test.describe("Навигация приложения", () => {
             (button) => getComputedStyle(button).backgroundColor,
           ),
         )
-        .toBe("rgb(220, 110, 132)");
+        .toBe("rgb(134, 170, 168)");
       expect(
         await page.evaluate(
           () =>
