@@ -767,7 +767,7 @@ export default function NewTournamentPage() {
                 <button
                   type="submit"
                   disabled={!newPlayerName.trim()}
-                  className="min-h-11 rounded-xl bg-[var(--ru-color-text)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--ru-color-text-muted)] disabled:opacity-40  "
+                  className="min-h-11 rounded-xl bg-[var(--ru-color-accent)] px-4 py-2.5 text-sm font-bold text-[var(--ru-color-on-accent)] hover:bg-[var(--ru-color-accent-hover)] disabled:opacity-40  "
                 >
                   + Добавить игрока
                 </button>
@@ -882,7 +882,7 @@ export default function NewTournamentPage() {
                       !newPlayerListName.trim() ||
                       players.every((player) => !player.name.trim())
                     }
-                    className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-4 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-4 py-2 text-xs font-bold text-[var(--ru-color-on-accent)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Сохранить список
                   </button>
@@ -930,7 +930,7 @@ export default function NewTournamentPage() {
                           type="button"
                           aria-label={`Загрузить «${list.name}»`}
                           onClick={() => loadSavedPlayerList(list)}
-                          className="min-h-9 rounded-lg bg-[var(--ru-color-text)] px-3 py-2 text-[11px] font-bold text-white hover:bg-[var(--ru-color-text-muted)]  "
+                          className="min-h-9 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-[11px] font-bold text-[var(--ru-color-on-accent)] hover:bg-[var(--ru-color-accent-hover)]  "
                         >
                           Загрузить
                         </button>
@@ -946,7 +946,7 @@ export default function NewTournamentPage() {
                           type="button"
                           aria-label={`Удалить «${list.name}»`}
                           onClick={() => setSavedPlayerListToDelete(list)}
-                          className="min-h-9 rounded-lg border border-red-200 px-3 py-2 text-[11px] font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300"
+                          className="min-h-9 rounded-lg border border-red-200 px-3 py-2 text-[11px] font-bold text-red-600 hover:bg-red-50 navy:border-red-900 navy:text-red-300 navy:hover:bg-red-950/30"
                         >
                           Удалить
                         </button>
@@ -1057,7 +1057,7 @@ export default function NewTournamentPage() {
                           )
                         }
                         onClick={saveEditedPlayerList}
-                        className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                        className="min-h-10 rounded-lg bg-[var(--ru-color-accent)] px-3 py-2 text-xs font-bold text-[var(--ru-color-on-accent)] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Сохранить изменения
                       </button>
@@ -1293,7 +1293,7 @@ export default function NewTournamentPage() {
                 aria-expanded={isStructureEditorOpen}
                 aria-controls="tournament-blind-structure-editor"
                 onClick={() => setIsStructureEditorOpen((open) => !open)}
-                className="rounded-xl border border-[var(--ru-color-accent)] px-4 py-2.5 text-xs font-bold text-[var(--ru-color-accent)] transition-colors hover:bg-[var(--ru-color-accent)] hover:text-white"
+                className="rounded-xl border border-[var(--ru-color-accent)] px-4 py-2.5 text-xs font-bold text-[var(--ru-color-accent)] transition-colors hover:bg-[var(--ru-color-accent)] hover:text-[var(--ru-color-on-accent)]"
               >
                 {isStructureEditorOpen
                   ? "Скрыть редактор сетки"
@@ -1976,7 +1976,7 @@ export default function NewTournamentPage() {
             <button
               type="button"
               onClick={goNext}
-              className="min-h-11 rounded-lg bg-[var(--ru-color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--ru-color-accent-hover)] navy:text-[#111827]"
+              className="min-h-11 rounded-lg bg-[var(--ru-color-accent)] px-5 py-2.5 text-sm font-semibold text-[var(--ru-color-on-accent)] transition-colors hover:bg-[var(--ru-color-accent-hover)]"
             >
               Далее: {steps[activeStep + 1]?.title} →
             </button>
@@ -1985,7 +1985,7 @@ export default function NewTournamentPage() {
               type="button"
               onClick={handleStart}
               disabled={validationErrors.length > 0}
-              className="min-h-11 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="min-h-11 rounded-xl bg-emerald-700 px-6 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40 navy:bg-emerald-300 navy:text-[#111827] navy:hover:bg-emerald-200"
             >
               Начать турнир
             </button>

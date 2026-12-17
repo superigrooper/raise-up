@@ -27,7 +27,7 @@ export function ThemeSelector() {
           aria-pressed={theme === t.id}
           data-theme-choice={t.id}
           onClick={() => setTheme(t.id)}
-          className={`theme-choice flex min-h-8 items-center justify-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors ${theme === t.id ? "border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-white" : "border-transparent bg-transparent text-[var(--ru-color-text-muted)] hover:text-[var(--ru-color-text)]"}`}
+          className={`theme-choice flex min-h-8 items-center justify-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors ${theme === t.id ? "border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)]" : "border-transparent bg-transparent text-[var(--ru-color-text-muted)] hover:text-[var(--ru-color-text)]"}`}
         >
           <AppIcon name={t.id === "navy" ? "moon" : "sun"} size={14} />
           <span className="hidden lg:inline">{t.name}</span>

@@ -8,11 +8,11 @@ interface AppButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<AppButtonVariant, string> = {
   primary:
-    "border-transparent bg-[var(--ru-color-accent)] text-white hover:bg-[var(--ru-color-accent-hover)] active:brightness-95 navy:text-[#111827]",
+    "border-transparent bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)] hover:bg-[var(--ru-color-accent-hover)] active:brightness-95",
   secondary:
     "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] active:brightness-95",
   danger:
-    "border-transparent bg-[var(--ru-color-danger)] text-white hover:brightness-95 active:brightness-90 navy:text-[#111827]",
+    "border-transparent bg-[var(--ru-color-danger)] text-[var(--ru-color-on-danger)] hover:brightness-95 active:brightness-90",
 };
 
 const baseClass =

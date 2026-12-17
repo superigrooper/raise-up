@@ -23,6 +23,8 @@
   --ru-color-success: #047857;
   --ru-color-warning: #8a4b08;
   --ru-color-danger: #b4233b;
+  --ru-color-on-accent: #ffffff;
+  --ru-color-on-danger: #ffffff;
   --ru-color-info: #1d4ed8;
   --ru-color-focus: #315d63;
   --ru-radius-control: 0.5rem;
@@ -43,6 +45,8 @@
   --ru-color-success: #34d399;
   --ru-color-warning: #fbbf24;
   --ru-color-danger: #fda4af;
+  --ru-color-on-accent: #111827;
+  --ru-color-on-danger: #111827;
   --ru-color-info: #93c5fd;
   --ru-color-focus: #9bbdb8;
   --ru-radius-control: 0.5rem;
@@ -276,7 +280,7 @@ a[href]:not([class*="hover:"])[class*="bg-"]:hover {
 html.navy .theme-choice[data-theme-choice="navy"],
 html:not(.navy) .theme-choice[data-theme-choice="light"] {
   background-color: var(--ru-color-accent);
-  color: #ffffff;
+  color: var(--ru-color-on-accent);
   border-color: var(--ru-color-accent);
   box-shadow: none;
 }
@@ -298,7 +302,7 @@ html.navy .theme-choice[data-theme-choice="light"]:hover {
 }
 
 html.navy .theme-choice[data-theme-choice="navy"] {
-  color: #111827;
+  color: var(--ru-color-on-accent);
 }
 
 /* The page surface follows the root theme even before React finishes hydration. */
