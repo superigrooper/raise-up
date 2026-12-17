@@ -101,6 +101,85 @@ test.describe("Базовая дизайн-система", () => {
     );
   });
 
+  for (const theme of themeCases) {
+    test(`всплывающее меню структуры использует токены в ${theme.label} теме`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await page.goto("/tournaments/new");
+      await page.getByRole("button", { name: theme.button }).click();
+
+      await page
+        .getByRole("textbox", { name: "Имя нового игрока" })
+        .fill("Проверка стилей");
+      await page.getByRole("button", { name: /Добавить игрока/ }).click();
+      await page.getByRole("button", { name: /Далее: Блайнды/ }).click();
+      await page
+        .getByRole("button", { name: "Настроить сетку вручную" })
+        .click();
+
+      const menuTrigger = page
+        .locator('button[aria-label^="Открыть меню добавления строк"]')
+        .first();
+      await menuTrigger.click();
+
+      const menu = page.getByTestId("tournament-structure-insertion-menu");
+      await expect(menu).toBeVisible();
+
+      const menuColors = await menu.evaluate((element) => {
+        const styles = getComputedStyle(element);
+        const root = getComputedStyle(document.documentElement);
+        const resolveColor = (value: string) => {
+          const probe = document.createElement("span");
+          probe.style.color = value.trim();
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+
+        return {
+          background: styles.backgroundColor,
+          surface: resolveColor(root.getPropertyValue("--ru-color-surface")),
+          border: styles.borderTopColor,
+          borderToken: resolveColor(root.getPropertyValue("--ru-color-border")),
+        };
+      });
+
+      expect(menuColors.background).toBe(menuColors.surface);
+      expect(menuColors.border).toBe(menuColors.borderToken);
+
+      const levelAction = menu.getByRole("button", {
+        name: /Добавить уровень перед первым блоком/,
+      });
+      await levelAction.hover();
+      const hoverColors = await levelAction.evaluate((element) => {
+        const styles = getComputedStyle(element);
+        const root = getComputedStyle(document.documentElement);
+        const resolveColor = (value: string) => {
+          const probe = document.createElement("span");
+          probe.style.color = value.trim();
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+
+        return {
+          background: styles.backgroundColor,
+          surfaceMuted: resolveColor(
+            root.getPropertyValue("--ru-color-surface-muted"),
+          ),
+          color: styles.color,
+          accent: resolveColor(root.getPropertyValue("--ru-color-accent")),
+        };
+      });
+
+      expect(hoverColors.background).toBe(hoverColors.surfaceMuted);
+      expect(hoverColors.color).toBe(hoverColors.accent);
+    });
+  }
+
   test("главная и внутренние хабы используют единые карточки разделов", async ({
     page,
   }) => {
