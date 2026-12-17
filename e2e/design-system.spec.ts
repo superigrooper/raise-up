@@ -315,6 +315,77 @@ test.describe("Базовая дизайн-система", () => {
     ).toHaveCount(0);
   });
 
+
+  for (const theme of themeCases) {
+    test(`ссылка на справочник таймера использует акцент темы при наведении в ${theme.label} теме`, async ({
+      page,
+    }) => {
+      await page.goto("/timer");
+      await page.getByRole("button", { name: theme.button }).click();
+
+      const handbookLink = page.getByRole("link", {
+        name: /Открыть справочник в новой вкладке/,
+      });
+      await expect(handbookLink).toBeVisible();
+
+      const accent = await page.evaluate(() => {
+        const value = getComputedStyle(document.documentElement)
+          .getPropertyValue("--ru-color-accent")
+          .trim();
+        const probe = document.createElement("span");
+        probe.style.color = value;
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      });
+
+      await handbookLink.hover();
+      await expect(handbookLink).toHaveCSS("border-top-color", accent);
+      await expect(handbookLink).toHaveCSS("color", accent);
+    });
+
+    test(`кнопки перехода уровня в ТВ-режиме имеют заметный hover в ${theme.label} теме`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto("/timer");
+      await page.getByRole("button", { name: theme.button }).click();
+      await page.getByRole("button", { name: "Режим для телевизора" }).click();
+
+      await expect(page.getByTestId("timer-tv-card")).toBeVisible();
+
+      const accent = await page.evaluate(() => {
+        const value = getComputedStyle(document.documentElement)
+          .getPropertyValue("--ru-color-accent")
+          .trim();
+        const probe = document.createElement("span");
+        probe.style.color = value;
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      });
+
+      const nextLevel = page.getByRole("button", {
+        name: "Следующий уровень",
+      });
+      await expect(nextLevel).toBeEnabled();
+      await nextLevel.hover();
+      await expect(nextLevel).toHaveCSS("border-top-color", accent);
+      await expect(nextLevel).toHaveCSS("color", accent);
+
+      await nextLevel.click();
+      const previousLevel = page.getByRole("button", {
+        name: "Предыдущий уровень",
+      });
+      await expect(previousLevel).toBeEnabled();
+      await previousLevel.hover();
+      await expect(previousLevel).toHaveCSS("border-top-color", accent);
+      await expect(previousLevel).toHaveCSS("color", accent);
+    });
+  }
+
   test("числовые поля классического таймера не показывают стрелки браузера и имеют кнопки − / +", async ({
     page,
   }) => {
