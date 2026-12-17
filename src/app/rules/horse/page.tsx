@@ -63,7 +63,7 @@ export default function HorseRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] text-xs mt-1">
  {game.name}
  </h3>
- <p className="text-[11px] text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)] mt-1">
+ <p className="text-[11px] text-[var(--ru-color-text-muted)] mt-1">
  {game.detail}
  </p>
  </div>
@@ -122,14 +122,14 @@ export default function HorseRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] ">
  {title}
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  {description}
  </p>
  </div>
  </li>
  ))}
  </ol>
- <p className="text-xs text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)] mt-3">
+ <p className="text-xs text-[var(--ru-color-text-muted)] mt-3">
  После завершения раунда Stud Hi-Lo ротация возвращается к Hold’em.
  Момент смены дисциплины — например, после полного круга раздач или
  заданного количества рук — устанавливается регламентом турнира или
@@ -144,14 +144,14 @@ export default function HorseRules() {
  </h2>
  <div className="overflow-x-auto rounded-xl border border-[var(--ru-color-border)] ">
  <table className="w-full text-left text-sm">
- <thead className="bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text)] navy:text-slate-200">
+ <thead className="bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text)] ">
  <tr>
  <th className="p-3">Дисциплины</th>
  <th className="p-3">Младший шаг</th>
  <th className="p-3">Старший шаг</th>
  </tr>
  </thead>
- <tbody className="divide-y divide-slate-200 navy:divide-slate-800">
+ <tbody className="divide-y divide-[var(--ru-color-border)] ">
  <tr>
  <td className="p-3 font-semibold text-[var(--ru-color-text)] ">
  Hold’em и Omaha Hi-Lo
@@ -169,7 +169,7 @@ export default function HorseRules() {
  </tbody>
  </table>
  </div>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)] mt-3">
+ <p className="text-sm text-[var(--ru-color-text-muted)] mt-3">
  В лимите $2/$4 младшая ставка составляет $2, старшая — $4. В
  Hold’em и Omaha младшая ставка используется на префлопе и флопе;
  старшая — на тёрне и ривере. В стад-играх младшая ставка действует
@@ -223,7 +223,7 @@ export default function HorseRules() {
  другое ограничение.
  </li>
  </ul>
- <p className="text-xs text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)] mt-3">
+ <p className="text-xs text-[var(--ru-color-text-muted)] mt-3">
  Эта версия отличается от безлимитного Холдема, описанного на
  отдельной странице приложения.
  </p>
@@ -283,7 +283,7 @@ export default function HorseRules() {
  на флопе, тёрне и ривере первым действует большой блайнд.
  </li>
  </ul>
- <p className="text-xs text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)] mt-3">
+ <p className="text-xs text-[var(--ru-color-text-muted)] mt-3">
  Это не та же игра, что Pot-Limit Omaha High: здесь есть младшая
  комбинация и разделение банка.
  </p>
@@ -346,7 +346,7 @@ export default function HorseRules() {
  <p className="font-mono text-lg font-bold text-[var(--ru-color-accent)]">
  A – 2 – 3 – 4 – 5
  </p>
- <p className="text-xs text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)] mt-1">
+ <p className="text-xs text-[var(--ru-color-text-muted)] mt-1">
  При сравнении сначала смотрят на старшую карту руки, затем на
  следующую. Масти не дают преимущества на шоудауне.
  </p>
