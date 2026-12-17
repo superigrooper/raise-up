@@ -20,9 +20,11 @@ import type { TournamentSession } from "@/types/tournament";
 import getThemeClass from "@/utils/getThemeClass";
 
 const inputClass =
-  "min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-[#e94560] focus:ring-2 focus:ring-[#e94560]/15 navy:border-slate-700 navy:bg-[#18182d] navy:text-slate-100";
+  "min-h-11 w-full rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-sm text-[var(--ru-color-text)] outline-none transition focus:border-[var(--ru-color-focus)] focus:ring-2 focus:ring-[var(--ru-color-focus)]/15 disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)]";
 const secondaryButtonClass =
-  "inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-[#e94560] hover:text-[#e94560] disabled:cursor-not-allowed disabled:opacity-50 navy:border-slate-700 navy:bg-[#18182d] navy:text-slate-200";
+  "inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-2 text-sm font-semibold text-[var(--ru-color-text)] transition-colors hover:border-[var(--ru-color-accent)] hover:text-[var(--ru-color-accent)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-muted)] disabled:border-[var(--ru-color-border)] disabled:opacity-100";
+const panelClass =
+  "rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4 md:p-5";
 const initialPlayers: IcmPlayer[] = [
   { id: "player-1", name: "Игрок 1", stack: 0 },
   { id: "player-2", name: "Игрок 2", stack: 0 },
@@ -383,15 +385,15 @@ export default function CalculatorPage() {
         data-testid="app-content-container"
         className="mx-auto flex w-full max-w-[1920px] flex-col gap-6"
       >
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <header className="flex flex-col gap-3 border-b border-[var(--ru-color-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e94560]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ru-color-text-subtle)]">
               Инструменты турнира
             </p>
-            <h1 className="mt-2 text-3xl font-black text-gray-900 navy:text-slate-100">
+            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--ru-color-text)] sm:text-[28px]">
               ICM-калькулятор
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500 navy:text-slate-400">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ru-color-text-muted)]">
               {importedSession
                 ? `Данные турнира «${importedSession.name}» загружены автоматически. Таймер приостановлен. После расчёта можно сохранить ICM-сделку или вернуться к турниру.`
                 : "Рассчитайте денежную долю каждого участника по текущим стекам и распределению призовых мест. Данные можно ввести вручную или загрузить из активного турнира."}
@@ -407,13 +409,13 @@ export default function CalculatorPage() {
           ) : null}
         </header>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
+        <section className="{panelClass}">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-bold text-gray-900 navy:text-slate-100">
+              <h2 className="text-base font-bold text-[var(--ru-color-text)]">
                 Загрузить данные из турнира
               </h2>
-              <p className="mt-1 text-sm text-gray-500 navy:text-slate-400">
+              <p className="mt-1 text-sm text-[var(--ru-color-text-muted)]">
                 Будут импортированы оставшиеся игроки, их текущие стеки и
                 рассчитанные выплаты.
               </p>
@@ -458,11 +460,11 @@ export default function CalculatorPage() {
               {entryImportError}
             </p>
           ) : !hasHydrated ? (
-            <p className="mt-3 text-xs text-gray-500 navy:text-slate-400">
+            <p className="mt-3 text-xs text-[var(--ru-color-text-muted)]">
               Загружаем сохранённые турниры…
             </p>
           ) : availableSessions.length === 0 ? (
-            <p className="mt-3 text-xs text-gray-500 navy:text-slate-400">
+            <p className="mt-3 text-xs text-[var(--ru-color-text-muted)]">
               Активных турниров пока нет. Можно заполнить данные вручную.
             </p>
           ) : importPreview.error ? (
@@ -470,7 +472,7 @@ export default function CalculatorPage() {
               {importPreview.error}
             </p>
           ) : (
-            <p className="mt-3 text-xs text-emerald-700 navy:text-emerald-300">
+            <p className="mt-3 text-xs text-[var(--ru-color-success)]">
               {importedSession
                 ? `Загружено: ${importPreview.players.length} игроков. Данные можно проверить и при необходимости изменить.`
                 : `${importPreview.players.length} игроков готовы к импорту.`}
@@ -479,13 +481,13 @@ export default function CalculatorPage() {
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
-          <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
+          <section className="{panelClass}">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-gray-900 navy:text-slate-100">
+                <h2 className="text-base font-bold text-[var(--ru-color-text)]">
                   Игроки и стеки
                 </h2>
-                <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                <p className="mt-1 text-xs text-[var(--ru-color-text-muted)]">
                   {players.length} из {MAX_ICM_PLAYERS} игроков · всего фишек:{" "}
                   {formatNumber(totalStack)}
                 </p>
@@ -501,7 +503,7 @@ export default function CalculatorPage() {
             </div>
 
             <div className="grid gap-3">
-              <div className="hidden grid-cols-[minmax(0,1fr)_10rem_2.5rem] gap-2 px-1 text-xs font-semibold text-gray-500 sm:grid navy:text-slate-400">
+              <div className="hidden grid-cols-[minmax(0,1fr)_10rem_2.5rem] gap-2 px-1 text-xs font-semibold text-[var(--ru-color-text-subtle)] sm:grid">
                 <span>Имя игрока</span>
                 <span>Текущий стек</span>
                 <span />
@@ -533,7 +535,7 @@ export default function CalculatorPage() {
                   />
                   <button
                     type="button"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-lg font-bold text-gray-500 transition hover:border-red-300 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-700 navy:text-slate-300"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] text-lg font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-subtle)] disabled:border-[var(--ru-color-border)] disabled:opacity-100"
                     aria-label={`Удалить игрока ${String(index + 1)}`}
                     disabled={players.length <= 2}
                     onClick={() => removePlayer(player.id)}
@@ -545,13 +547,13 @@ export default function CalculatorPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
+          <section className="{panelClass}">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-gray-900 navy:text-slate-100">
+                <h2 className="text-base font-bold text-[var(--ru-color-text)]">
                   Призовые выплаты
                 </h2>
-                <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+                <p className="mt-1 text-xs text-[var(--ru-color-text-muted)]">
                   Введите сумму за каждое оплачиваемое место.
                 </p>
               </div>
@@ -573,7 +575,7 @@ export default function CalculatorPage() {
                 >
                   <label
                     htmlFor={`payout-${String(index)}`}
-                    className="text-sm font-medium text-gray-700 navy:text-slate-300"
+                    className="text-sm font-medium text-[var(--ru-color-text-muted)]"
                   >
                     {index + 1}-е место
                   </label>
@@ -591,7 +593,7 @@ export default function CalculatorPage() {
                   />
                   <button
                     type="button"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-lg font-bold text-gray-500 transition hover:border-red-300 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 navy:border-slate-700 navy:text-slate-300"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--ru-color-border)] text-lg font-bold text-[var(--ru-color-text-muted)] transition-colors hover:border-[var(--ru-color-danger)] hover:text-[var(--ru-color-danger)] disabled:cursor-not-allowed disabled:bg-[var(--ru-color-surface-muted)] disabled:text-[var(--ru-color-text-subtle)] disabled:border-[var(--ru-color-border)] disabled:opacity-100"
                     aria-label={`Удалить призовое место ${String(index + 1)}`}
                     disabled={payouts.length <= 1}
                     onClick={() => removePayout(index)}
@@ -602,12 +604,12 @@ export default function CalculatorPage() {
               ))}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4 text-sm navy:border-slate-800">
-              <span className="font-semibold text-gray-600 navy:text-slate-300">
+            <div className="mt-4 flex items-center justify-between border-t border-[var(--ru-color-border)] pt-4 text-sm">
+              <span className="font-semibold text-[var(--ru-color-text-muted)]">
                 Общий призовой фонд
               </span>
               <strong
-                className="text-lg tabular-nums text-gray-900 navy:text-slate-100"
+                className="text-lg tabular-nums text-[var(--ru-color-text)]"
                 data-testid="icm-total-prize-pool"
               >
                 {formatMoney(totalPrizePool)}
@@ -616,13 +618,13 @@ export default function CalculatorPage() {
           </section>
         </div>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
+        <section className="{panelClass}">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <h2 className="text-base font-bold text-gray-900 navy:text-slate-100">
+              <h2 className="text-base font-bold text-[var(--ru-color-text)]">
                 Условия сделки
               </h2>
-              <p className="mt-1 max-w-2xl text-sm text-gray-500 navy:text-slate-400">
+              <p className="mt-1 max-w-2xl text-sm text-[var(--ru-color-text-muted)]">
                 Можно оставить часть фонда за первое место. Остаток будет
                 распределён между игроками пропорционально их ICM-эквити.
               </p>
@@ -631,7 +633,7 @@ export default function CalculatorPage() {
               htmlFor="reserve-for-winner"
               className="block w-full md:max-w-xs"
             >
-              <span className="mb-1.5 block text-xs font-semibold text-gray-600 navy:text-slate-300">
+              <span className="mb-1.5 block text-xs font-semibold text-[var(--ru-color-text-muted)]">
                 Резерв победителю
               </span>
               <NumberStepper
@@ -649,7 +651,7 @@ export default function CalculatorPage() {
             </label>
           </div>
           {reserveForWinner > 0 && reserveIsValid ? (
-            <p className="mt-3 rounded-xl bg-blue-50 px-3 py-2 text-xs leading-5 text-blue-800 navy:bg-blue-950/30 navy:text-blue-200">
+            <p className="mt-3 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs leading-5 text-[var(--ru-color-text-muted)]">
               Эта сумма не распределяется сейчас и дополнительно достанется
               победителю. Выплаты по сделке в таблице рассчитаны из оставшейся
               части фонда.
@@ -657,18 +659,18 @@ export default function CalculatorPage() {
           ) : null}
         </section>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]">
+        <section className="{panelClass}">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-gray-900 navy:text-slate-100">
+              <h2 className="text-base font-bold text-[var(--ru-color-text)]">
                 Результаты расчёта
               </h2>
-              <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
+              <p className="mt-1 text-xs text-[var(--ru-color-text-muted)]">
                 ICM учитывает вероятности занять каждое оплачиваемое место, а не
                 только долю фишек.
               </p>
             </div>
-            <span className="rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-600 navy:bg-slate-800 navy:text-slate-300">
+            <span className="rounded-md bg-[var(--ru-color-surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--ru-color-text-muted)]">
               Точный расчёт · до {MAX_ICM_PLAYERS} игроков
             </span>
           </div>
@@ -686,7 +688,7 @@ export default function CalculatorPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 text-xs text-gray-500 navy:border-slate-700 navy:text-slate-400">
+                    <tr className="border-b border-[var(--ru-color-border)] text-xs text-[var(--ru-color-text-subtle)]">
                       <th className="px-3 py-3 font-semibold">Игрок</th>
                       <th className="px-3 py-3 text-right font-semibold">
                         Стек
@@ -715,32 +717,32 @@ export default function CalculatorPage() {
                           return (
                             <tr
                               key={result.id}
-                              className="border-b border-gray-100 last:border-0 navy:border-slate-800"
+                              className="border-b border-[var(--ru-color-border)] last:border-0 transition-colors hover:bg-[var(--ru-color-surface-muted)]/40"
                             >
-                              <th className="px-3 py-3 font-semibold text-gray-900 navy:text-slate-100">
+                              <th className="px-3 py-3 font-semibold text-[var(--ru-color-text)]">
                                 {result.name.trim() || "Без имени"}
                               </th>
-                              <td className="px-3 py-3 text-right tabular-nums text-gray-700 navy:text-slate-300">
+                              <td className="px-3 py-3 text-right tabular-nums text-[var(--ru-color-text-muted)]">
                                 {formatNumber(result.stack)}
                               </td>
-                              <td className="px-3 py-3 text-right tabular-nums text-gray-700 navy:text-slate-300">
+                              <td className="px-3 py-3 text-right tabular-nums text-[var(--ru-color-text-muted)]">
                                 {(result.firstPlaceProbability * 100)
                                   .toFixed(1)
                                   .replace(".", ",")}
                                 %
                               </td>
                               <td
-                                className="px-3 py-3 text-right font-semibold tabular-nums text-gray-900 navy:text-slate-100"
+                                className="px-3 py-3 text-right font-semibold tabular-nums text-[var(--ru-color-text)]"
                                 data-testid={`icm-result-${result.id}`}
                               >
                                 {formatMoney(result.icmEquity)}
                               </td>
-                              <td className="px-3 py-3 text-right tabular-nums text-gray-700 navy:text-slate-300">
+                              <td className="px-3 py-3 text-right tabular-nums text-[var(--ru-color-text-muted)]">
                                 {formatMoney(
                                   totalPrizePool * result.stackShare,
                                 )}
                               </td>
-                              <td className="px-3 py-3 text-right font-semibold tabular-nums text-emerald-700 navy:text-emerald-300">
+                              <td className="px-3 py-3 text-right font-semibold tabular-nums text-[var(--ru-color-success)]">
                                 {formatMoney(dealAmount)}
                               </td>
                             </tr>
@@ -750,19 +752,19 @@ export default function CalculatorPage() {
                   </tbody>
                   {canCalculate ? (
                     <tfoot>
-                      <tr className="border-t border-gray-200 navy:border-slate-700">
-                        <th className="px-3 py-3 font-bold text-gray-900 navy:text-slate-100">
+                      <tr className="border-t border-[var(--ru-color-border)]">
+                        <th className="px-3 py-3 font-bold text-[var(--ru-color-text)]">
                           Всего
                         </th>
                         <td className="px-3 py-3" />
                         <td className="px-3 py-3" />
-                        <td className="px-3 py-3 text-right font-bold tabular-nums text-gray-900 navy:text-slate-100">
+                        <td className="px-3 py-3 text-right font-bold tabular-nums text-[var(--ru-color-text)]">
                           {formatMoney(totalPrizePool)}
                         </td>
-                        <td className="px-3 py-3 text-right font-bold tabular-nums text-gray-900 navy:text-slate-100">
+                        <td className="px-3 py-3 text-right font-bold tabular-nums text-[var(--ru-color-text)]">
                           {formatMoney(totalPrizePool)}
                         </td>
-                        <td className="px-3 py-3 text-right font-bold tabular-nums text-emerald-700 navy:text-emerald-300">
+                        <td className="px-3 py-3 text-right font-bold tabular-nums text-[var(--ru-color-success)]">
                           {formatMoney(totalPrizePool - reserveForWinner)}
                         </td>
                       </tr>
@@ -770,7 +772,7 @@ export default function CalculatorPage() {
                   ) : null}
                 </table>
               </div>
-              <p className="mt-4 text-xs leading-5 text-gray-500 navy:text-slate-400">
+              <p className="mt-4 text-xs leading-5 text-[var(--ru-color-text-muted)]">
                 ICM — математическая оценка доли призового фонда при равной
                 стоимости фишек. Chip chop делит фонд строго пропорционально
                 стекам и не учитывает структуру выплат.
@@ -780,20 +782,20 @@ export default function CalculatorPage() {
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-gray-400 navy:text-slate-500">
+          <span className="text-xs text-[var(--ru-color-text-subtle)]">
             Расчёт справочный; условия сделки согласуют сами участники.
           </span>
           <BackToListLink href="/tournaments" label="К списку турниров" />
         </div>
         {importedTournamentId && importedSession && (
           <section
-            className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-5 navy:border-slate-800 navy:bg-[#121224]"
+            className="{panelClass}"
             data-testid="icm-tournament-settlement"
           >
-            <h2 className="text-base font-bold text-gray-900 navy:text-slate-100">
+            <h2 className="text-base font-bold text-[var(--ru-color-text)]">
               Завершение турнира по ICM
             </h2>
-            <p className="mt-1 text-sm leading-6 text-gray-500 navy:text-slate-400">
+            <p className="mt-1 text-sm leading-6 text-[var(--ru-color-text-muted)]">
               После подтверждения турнир будет завершён, а рассчитанные выплаты
               появятся в его итогах. Сохранить сделку можно только с исходными
               стеками и выплатами турнира, без резерва победителю.
@@ -803,7 +805,7 @@ export default function CalculatorPage() {
                 type="button"
                 data-testid="icm-settle-tournament"
                 onClick={confirmImportedTournamentSettlement}
-                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e94560] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#d63853]"
+                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-transparent bg-[var(--ru-color-danger)] px-4 py-2.5 text-sm font-semibold text-[var(--ru-color-on-danger)] transition-colors hover:brightness-95"
               >
                 Завершить турнир и сохранить ICM-выплаты
               </button>
