@@ -10,8 +10,14 @@ const routes = [
   { path: "/", ready: 'main a[href="/timer"]' },
   { path: "/tournaments", ready: "h1" },
   { path: "/tournaments/new", ready: "h1" },
-  { path: "/tournaments/session", ready: "text=Турнир не найден или был удалён." },
-  { path: "/tournaments/responsive-audit-missing", ready: "text=Турнир не найден или был удалён." },
+  {
+    path: "/tournaments/session",
+    ready: "text=Турнир не найден или был удалён.",
+  },
+  {
+    path: "/tournaments/responsive-audit-missing",
+    ready: "text=Турнир не найден или был удалён.",
+  },
   { path: "/timer", ready: '[data-testid="timer-level"]' },
   { path: "/timer/constructor", ready: '[data-testid="timer-level"]' },
   { path: "/horse", ready: "h1" },
@@ -303,7 +309,9 @@ test.describe("Адаптивность интерфейса", () => {
         height: viewport.height,
       });
       await page.goto("/horse");
-      await page.getByRole("spinbutton", { name: "Игроков за столом" }).fill("2");
+      await page
+        .getByRole("spinbutton", { name: "Игроков за столом" })
+        .fill("2");
       await page.getByRole("button", { name: "Начать турнир" }).click();
       await page.getByRole("button", { name: /Раздача завершена/ }).click();
 
