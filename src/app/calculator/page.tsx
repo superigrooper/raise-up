@@ -455,7 +455,7 @@ export default function CalculatorPage() {
           {entryImportError ? (
             <p
               role="alert"
-              className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 navy:bg-amber-950/30 navy:text-amber-200"
+              className="mt-3 rounded-xl bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs text-[var(--ru-color-warning)]"
             >
               {entryImportError}
             </p>
@@ -468,7 +468,7 @@ export default function CalculatorPage() {
               Активных турниров пока нет. Можно заполнить данные вручную.
             </p>
           ) : importPreview.error ? (
-            <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 navy:bg-amber-950/30 navy:text-amber-200">
+            <p className="mt-3 rounded-xl bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs text-[var(--ru-color-warning)]">
               {importPreview.error}
             </p>
           ) : (
@@ -679,7 +679,7 @@ export default function CalculatorPage() {
 
           {finalError ? (
             <p
-              className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 navy:border-amber-900/60 navy:bg-amber-950/30 navy:text-amber-200"
+              className="rounded-xl border border-[var(--ru-color-warning)]/40 bg-[var(--ru-color-surface-muted)] px-4 py-3 text-sm text-[var(--ru-color-warning)]"
               role="alert"
               data-testid="icm-error"
             >
@@ -812,7 +812,7 @@ export default function CalculatorPage() {
                 Завершить турнир и сохранить ICM-выплаты
               </button>
             ) : (
-              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 navy:bg-amber-950/30 navy:text-amber-200">
+              <p className="mt-3 rounded-xl bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs leading-5 text-[var(--ru-color-warning)]">
                 Чтобы сохранить сделку, восстановите исходные стеки и призовые
                 выплаты турнира и установите резерв победителю равным нулю.
               </p>
