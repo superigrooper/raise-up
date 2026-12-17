@@ -231,7 +231,8 @@ export default function HorseStructureEditor({
               ) : (
                 <div className="flex items-end">
                   <p className="horse-muted pb-2 text-xs">
-                    Следующие значения берутся из стандартной лестницы приложения.
+                    Следующие значения берутся из стандартной лестницы
+                    приложения.
                   </p>
                 </div>
               )}
@@ -320,7 +321,9 @@ export default function HorseStructureEditor({
                             value={value}
                             min={1}
                             max={maximumSmallBet}
-                            onChange={(nextValue) => updateLevel(index, nextValue)}
+                            onChange={(nextValue) =>
+                              updateLevel(index, nextValue)
+                            }
                             className="text-center tabular-nums"
                           />
                         </div>
