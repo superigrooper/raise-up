@@ -155,52 +155,49 @@ export default function HorseStructureEditor({
           Структура ставок
         </h3>
         <p className="mt-1 text-xs text-gray-500 navy:text-slate-400">
-          Задай параметры построения и проверь получившуюся лестницу Small Bet
-          / Big Bet. Big Bet автоматически равен двум Small Bet.
+          Задай параметры построения и проверь получившуюся лестницу Small Bet /
+          Big Bet. Big Bet автоматически равен двум Small Bet.
         </p>
       </div>
 
       <div className="horse-builder-panel rounded-xl border p-4">
         <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(250px,0.85fr)_minmax(0,1.75fr)]">
-          <div
-            data-testid="horse-bet-size-settings"
-            className="min-w-0"
-          >
+          <div data-testid="horse-bet-size-settings" className="min-w-0">
             <div className="horse-field-label mb-3">
               Параметры размера ставок
             </div>
             <div className="horse-field-label">Способ построения</div>
 
-        <div className="mb-4 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => setGenerationMode("standard")}
-            aria-pressed={generationMode === "standard"}
-            className="horse-segmented-option rounded-lg border px-3 py-2.5 text-xs font-bold transition-colors"
-          >
-            Стандартная лестница
-          </button>
-          <button
-            type="button"
-            onClick={() => setGenerationMode("step")}
-            aria-pressed={generationMode === "step"}
-            className="horse-segmented-option rounded-lg border px-3 py-2.5 text-xs font-bold transition-colors"
-          >
-            Фиксированный шаг
-          </button>
-        </div>
+            <div className="mb-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setGenerationMode("standard")}
+                aria-pressed={generationMode === "standard"}
+                className="horse-segmented-option rounded-lg border px-3 py-2.5 text-xs font-bold transition-colors"
+              >
+                Стандартная лестница
+              </button>
+              <button
+                type="button"
+                onClick={() => setGenerationMode("step")}
+                aria-pressed={generationMode === "step"}
+                className="horse-segmented-option rounded-lg border px-3 py-2.5 text-xs font-bold transition-colors"
+              >
+                Фиксированный шаг
+              </button>
+            </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="block">
-            <span className="horse-field-label">Стартовый Small Bet</span>
-            <HorseNumberInput
-              label="Стартовый Small Bet"
-              value={startSmallBet}
-              min={1}
-              max={maximumSmallBet}
-              onChange={setStartSmallBet}
-              className={inputClassName}
-            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="block">
+                <span className="horse-field-label">Стартовый Small Bet</span>
+                <HorseNumberInput
+                  label="Стартовый Small Bet"
+                  value={startSmallBet}
+                  min={1}
+                  max={maximumSmallBet}
+                  onChange={setStartSmallBet}
+                  className={inputClassName}
+                />
           </div>
 
           <div className="block">
@@ -269,12 +266,12 @@ export default function HorseStructureEditor({
             className="min-w-0 xl:border-l xl:border-[var(--horse-border)] xl:pl-5"
           >
             <div className="horse-preview-heading flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h4 className="horse-field-label">Сетка Small Bet / Big Bet</h4>
-            <p className="horse-muted mt-1 text-xs">
-              Всего уровней: {draftValues.length}
-            </p>
-          </div>
+              <div>
+                <h4 className="horse-field-label">Сетка Small Bet / Big Bet</h4>
+                <p className="horse-muted mt-1 text-xs">
+                  Всего уровней: {draftValues.length}
+                </p>
+              </div>
           <button
             type="button"
             onClick={restoreSavedLevels}
@@ -290,13 +287,13 @@ export default function HorseStructureEditor({
           </button>
         </div>
 
-        <div className="horse-structure-table mt-3 overflow-hidden rounded-xl border">
-          <div className="horse-structure-table-header grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider sm:gap-3 sm:px-4">
-            <span>Ур.</span>
-            <span>Small Bet</span>
-            <span>Big Bet</span>
-            <span className="sr-only">Действия</span>
-          </div>
+            <div className="horse-structure-table mt-3 overflow-hidden rounded-xl border">
+              <div className="horse-structure-table-header grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-2 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider sm:gap-3 sm:px-4">
+                <span>Ур.</span>
+                <span>Small Bet</span>
+                <span>Big Bet</span>
+                <span className="sr-only">Действия</span>
+              </div>
 
           {draftValues.length > 0 ? (
             <div className="horse-structure-rows max-h-[420px] space-y-1 overflow-y-auto bg-white p-2 navy:bg-[#121224] sm:p-3">
@@ -351,30 +348,30 @@ export default function HorseStructureEditor({
           )}
         </div>
 
-        <div className="horse-structure-actions mt-3 flex flex-col gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={addLevel}
-            disabled={
-              draftValues.length === 0
-                ? !Number.isSafeInteger(Number(startSmallBet)) ||
-                  Number(startSmallBet) < 1 ||
-                  !Number.isSafeInteger(Number(startSmallBet) * 2)
-                : !isDraftValid
-            }
-            className="horse-button horse-button-secondary flex-1"
-          >
-            + Добавить уровень
-          </button>
-          <button
-            type="button"
-            onClick={() => parsedDraftLevels && onApply(parsedDraftLevels)}
-            disabled={!isDraftValid || isUnchanged}
-            className="horse-button horse-button-primary flex-1"
-          >
-            Применить структуру и начать заново
-          </button>
-        </div>
+            <div className="horse-structure-actions mt-3 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={addLevel}
+                disabled={
+                  draftValues.length === 0
+                    ? !Number.isSafeInteger(Number(startSmallBet)) ||
+                      Number(startSmallBet) < 1 ||
+                      !Number.isSafeInteger(Number(startSmallBet) * 2)
+                    : !isDraftValid
+                }
+                className="horse-button horse-button-secondary flex-1"
+              >
+                + Добавить уровень
+              </button>
+              <button
+                type="button"
+                onClick={() => parsedDraftLevels && onApply(parsedDraftLevels)}
+                disabled={!isDraftValid || isUnchanged}
+                className="horse-button horse-button-primary flex-1"
+              >
+                Применить структуру и начать заново
+              </button>
+            </div>
 
             <p className="horse-muted mt-3 text-xs">
               {validationMessage ??
