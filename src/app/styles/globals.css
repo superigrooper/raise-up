@@ -1176,7 +1176,8 @@ html.light #main-content > div {
 
 [class*="hover:border-[#e94560]"]:hover,
 [class*="hover:border-red-"]:hover,
-[class*="hover:border-rose-"]:hover {
+[class*="hover:border-rose-"]:hover,
+[class*="hover:border-pink-"]:hover {
   border-color: var(--ru-color-accent);
 }
 
@@ -1302,6 +1303,12 @@ html.light #main-content > div {
 
 .rules-page .rules-article [class*="text-red-"] {
   color: var(--ru-color-text-muted);
+}
+
+.rules-page .rules-article h2[class*="text-"],
+.rules-page .rules-article h3[class*="text-"],
+.rules-page .rules-article h4[class*="text-"] {
+  color: var(--ru-color-text);
 }
 
 .rules-page .rules-article [class~="bg-[#e94560]"] {
