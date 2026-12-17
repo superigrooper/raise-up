@@ -409,7 +409,7 @@ export default function CalculatorPage() {
           ) : null}
         </header>
 
-        <section className="{panelClass}">
+        <section className={panelClass}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-bold text-[var(--ru-color-text)]">
@@ -481,7 +481,7 @@ export default function CalculatorPage() {
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
-          <section className="{panelClass}">
+          <section className={panelClass}>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-[var(--ru-color-text)]">
@@ -547,7 +547,7 @@ export default function CalculatorPage() {
             </div>
           </section>
 
-          <section className="{panelClass}">
+          <section className={panelClass}>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-[var(--ru-color-text)]">
@@ -618,7 +618,7 @@ export default function CalculatorPage() {
           </section>
         </div>
 
-        <section className="{panelClass}">
+        <section className={panelClass}>
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <h2 className="text-base font-bold text-[var(--ru-color-text)]">
@@ -659,7 +659,7 @@ export default function CalculatorPage() {
           ) : null}
         </section>
 
-        <section className="{panelClass}">
+        <section className={panelClass}>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-[var(--ru-color-text)]">
@@ -789,7 +789,7 @@ export default function CalculatorPage() {
         </div>
         {importedTournamentId && importedSession && (
           <section
-            className="{panelClass}"
+            className={panelClass}
             data-testid="icm-tournament-settlement"
           >
             <h2 className="text-base font-bold text-[var(--ru-color-text)]">
