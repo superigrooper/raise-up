@@ -81,7 +81,7 @@ export default function HoldemRules() {
  <h3 className="font-bold text-[var(--ru-color-text-muted)] mb-2">
  Малый Блайнд (Small Blind / SB)
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  Позиция сразу слева от Баттона. До раздачи карт игрок на SB
  обязан внести в банк слепую ставку (обычно это половина
  минимальной ставки).
@@ -92,7 +92,7 @@ export default function HoldemRules() {
  <h3 className="font-bold text-[var(--ru-color-accent)] mb-2">
  Большой Блайнд (Big Blind / BB)
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  Позиция слева от Малого Блайнда. Обязан внести полную слепую
  ставку (в два раза больше, чем SB). Задает минимальный шаг для
  торгов в раздаче.
@@ -137,7 +137,7 @@ export default function HoldemRules() {
  <th className="p-4">Что означает на практике</th>
  </tr>
  </thead>
- <tbody className="divide-y divide-slate-200 navy:divide-slate-800">
+ <tbody className="divide-y divide-[var(--ru-color-border)] ">
  <tr>
  <td className="p-4 font-bold text-[var(--ru-color-text-muted)] ">
  Пас (Fold)
@@ -197,7 +197,7 @@ export default function HoldemRules() {
  </div>
 
  <div className="space-y-3">
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  Торги продолжаются по часовой стрелке, пока каждый оставшийся в
  раздаче игрок не уравняет текущую ставку, не повысит её или не
  сбросит карты. Если на префлопе никто не повысил, большой блайнд
@@ -242,7 +242,7 @@ export default function HoldemRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] mb-1">
  1. Флоп (Flop)
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  Дилер выкладывает на стол первые **три общие карты** лицом
  вверх. У игроков появляется первая ясная картина их будущей
  комбинации. Проводится второй раунд торгов. На этой стадии (и
@@ -256,7 +256,7 @@ export default function HoldemRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] mb-1">
  2. Терн (Turn)
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  На доску выкладывается **четвертая общая карта**. Ситуация на
  столе может резко измениться (например, закроется Стрит или
  Флеш). Проводится третий раунд торгов по тем же правилам.
@@ -267,7 +267,7 @@ export default function HoldemRules() {
  <h3 className="font-bold text-[var(--ru-color-text)] mb-1">
  3. Ривер (River)
  </h3>
- <p className="text-sm text-[var(--ru-color-text-muted)] navy:text-[var(--ru-color-text-muted)]">
+ <p className="text-sm text-[var(--ru-color-text-muted)] ">
  На стол ложится **пятая, финальная общая карта**. Больше карт
  не будет. Формируются окончательные комбинации игроков.
  Проводится четвертый, завершающий раунд торговли.
