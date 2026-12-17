@@ -238,6 +238,47 @@ test.describe("Базовая дизайн-система", () => {
     await expect(externalCards.first()).toHaveAttribute("rel", "noreferrer");
   });
 
+  test("хаб правил использует общие карточки разделов и адаптивную сетку", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/rules");
+
+    const intro = page.getByTestId("page-intro");
+    await expect(intro).toBeVisible();
+    await expect(
+      intro.getByRole("heading", { name: "Правила покера" }),
+    ).toBeVisible();
+
+    const cards = page.getByTestId("section-navigation-card");
+    await expect(cards).toHaveCount(4);
+    await expect(cards.nth(0)).toContainText("Безлимитный Холдем");
+    await expect(cards.nth(1)).toContainText("Омаха (PLO)");
+    await expect(cards.nth(2)).toContainText("7-карт Стад");
+    await expect(cards.nth(3)).toContainText("H.O.R.S.E.");
+
+    const cardStyle = await cards.first().evaluate((element) => {
+      const styles = getComputedStyle(element);
+      return {
+        borderRadius: styles.borderRadius,
+        boxShadow: styles.boxShadow,
+        borderColor: styles.borderTopColor,
+      };
+    });
+    expect(cardStyle.borderRadius).toBe("8px");
+    expect(cardStyle.boxShadow).toBe("none");
+
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+    }
+  });
+
   test("основные разделы не содержат эмодзи в тексте или атрибутах интерфейса", async ({
     page,
   }) => {
