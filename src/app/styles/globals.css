@@ -1254,12 +1254,6 @@ html.light #main-content > div {
   margin-bottom: 28px;
 }
 
-.rules-page .rules-article h2,
-.rules-page .rules-article h3,
-.rules-page .rules-article h4 {
-  color: var(--ru-color-text);
-}
-
 .rules-page .rules-article p,
 .rules-page .rules-article li {
   line-height: 1.7;
@@ -1268,55 +1262,6 @@ html.light #main-content > div {
 .rules-page .rules-article strong {
   color: var(--ru-color-text);
   font-weight: 650;
-}
-
-.rules-page .rules-article .bg-white {
-  background-color: var(--ru-color-surface);
-}
-
-.rules-page .rules-article [class*="bg-slate-"] {
-  background-color: var(--ru-color-surface-muted);
-}
-
-.rules-page .rules-article [class*="border-slate-"],
-.rules-page .rules-article [class*="border-gray-"] {
-  border-color: var(--ru-color-border);
-}
-
-.rules-page .rules-article [class*="text-slate-"],
-.rules-page .rules-article [class*="text-gray-"] {
-  color: var(--ru-color-text-muted);
-}
-
-.rules-page .rules-article [class*="bg-emerald-"] {
-  background-color: var(--ru-color-surface-muted);
-}
-
-.rules-page .rules-article [class*="text-emerald-"] {
-  color: var(--ru-color-accent);
-}
-
-.rules-page .rules-article [class*="border-emerald-"] {
-  border-color: var(--ru-color-accent);
-}
-
-.rules-page .rules-article [class*="text-red-"] {
-  color: var(--ru-color-text-muted);
-}
-
-.rules-page .rules-article h2[class*="text-"],
-.rules-page .rules-article h3[class*="text-"],
-.rules-page .rules-article h4[class*="text-"] {
-  color: var(--ru-color-text);
-}
-
-.rules-page .rules-article [class~="bg-[#e94560]"] {
-  background-color: var(--ru-color-accent);
-  color: var(--ru-color-on-accent);
-}
-
-.rules-page .rules-article [class*="shadow-"] {
-  box-shadow: none;
 }
 
 .rules-page .rules-article .overflow-x-auto {

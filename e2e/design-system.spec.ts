@@ -549,6 +549,9 @@ test.describe("Базовая дизайн-система", () => {
               root.getPropertyValue("--ru-color-app-bg"),
             ),
             surface: resolveColor(root.getPropertyValue("--ru-color-surface")),
+            surfaceMuted: resolveColor(
+              root.getPropertyValue("--ru-color-surface-muted"),
+            ),
             accent: resolveColor(root.getPropertyValue("--ru-color-accent")),
             text: resolveColor(root.getPropertyValue("--ru-color-text")),
           };
@@ -566,6 +569,40 @@ test.describe("Базовая дизайн-система", () => {
           "color",
           themeTokens.text,
         );
+
+        const legacyClasses = await rulesPage
+          .locator("[class]")
+          .evaluateAll((elements) =>
+            elements
+              .flatMap((element) =>
+                (element.getAttribute("class") ?? "").split(/\s+/),
+              )
+              .filter((className) =>
+                /(?:^|:)(?:bg|text|border|divide)-(?:white|gray|slate|red|rose|pink|purple|violet|indigo|blue|sky|cyan|teal|emerald|green|lime|yellow|amber|orange)(?:-|$)|(?:^|:)navy:|#e94560/i.test(
+                  className,
+                ),
+              ),
+          );
+        expect(legacyClasses).toEqual([]);
+
+        const warningPanel = rulesPage
+          .locator('.rules-article [class*="--ru-color-warning"]')
+          .first();
+        await expect(warningPanel).toBeVisible();
+        await expect(warningPanel).toHaveCSS(
+          "background-color",
+          themeTokens.surfaceMuted,
+        );
+
+        for (const width of [320, 768, 1280]) {
+          await page.setViewportSize({ width, height: 1000 });
+          const overflow = await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth >
+              document.documentElement.clientWidth,
+          );
+          expect(overflow).toBe(false);
+        }
 
         const backLink = page.getByRole("link", { name: "К списку" });
         await expect(backLink).toBeVisible();

@@ -14,12 +14,12 @@ export default function HorseRules() {
       className={`rules-page min-h-screen w-full bg-[var(--ru-color-app-bg)] text-[var(--ru-color-text)] transition-colors duration-200 p-3 sm:p-4 md:p-6 flex flex-col items-stretch font-sans ${getThemeClass(theme)}`}
     >
       <div className="rules-shell w-full max-w-screen-2xl p-4 sm:p-5 md:p-7">
-        <header className="rules-page-header mb-6 flex flex-col gap-3 border-b pb-4 border-gray-100 navy:border-slate-900/60 sm:flex-row sm:items-center sm:justify-between">
+        <header className="rules-page-header mb-6 flex flex-col gap-3 border-b pb-4 border-[var(--ru-color-border)]  sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl sm:text-2xl font-black">
               H.O.R.S.E. — смешанная игра
             </h1>
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-xs text-[var(--ru-color-text-muted)] mt-1">
               Пять дисциплин в одной последовательной ротации
             </p>
           </div>
@@ -31,12 +31,12 @@ export default function HorseRules() {
           </Link>
         </header>
 
-        <article className="rules-article space-y-6 text-sm text-gray-600 navy:text-slate-300 leading-relaxed">
-          <header className="rules-article-intro border-b border-slate-200 navy:border-slate-700 pb-5">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 navy:text-white tracking-tight mb-3">
+        <article className="rules-article space-y-6 text-sm text-[var(--ru-color-text-muted)]  leading-relaxed">
+          <header className="rules-article-intro border-b border-[var(--ru-color-border)]  pb-5">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[var(--ru-color-text)]  tracking-tight mb-3">
               Что такое H.O.R.S.E.
             </h2>
-            <p className="text-base sm:text-lg text-slate-600 navy:text-[#9BA1A6]">
+            <p className="text-base sm:text-lg text-[var(--ru-color-text-muted)] ">
               H.O.R.S.E. — это не отдельный способ раздачи карт, а смешанный
               формат, в котором пять разновидностей покера сменяют друг друга в
               заданном порядке. Игроку приходится переключаться между обычной
@@ -55,26 +55,26 @@ export default function HorseRules() {
             ].map((game) => (
               <div
                 key={game.letter}
-                className="rounded-xl border border-slate-200 navy:border-slate-800 bg-slate-50 navy:bg-[#0b0b14] p-3 text-center"
+                className="rounded-xl border border-[var(--ru-color-border)]  bg-[var(--ru-color-surface-muted)]  p-3 text-center"
               >
-                <div className="text-3xl font-black text-[#e94560]">
+                <div className="text-3xl font-black text-[var(--ru-color-accent)]">
                   {game.letter}
                 </div>
-                <h3 className="font-bold text-slate-900 navy:text-white text-xs mt-1">
+                <h3 className="font-bold text-[var(--ru-color-text)]  text-xs mt-1">
                   {game.name}
                 </h3>
-                <p className="text-[11px] text-slate-500 navy:text-slate-400 mt-1">
+                <p className="text-[11px] text-[var(--ru-color-text-muted)]  mt-1">
                   {game.detail}
                 </p>
               </div>
             ))}
           </section>
 
-          <section className="rounded-2xl border border-amber-200 navy:border-amber-900/50 bg-amber-50 navy:bg-amber-950/20 p-5">
-            <h3 className="font-bold text-amber-900 navy:text-amber-200 mb-2">
+          <section className="rounded-2xl border border-[var(--ru-color-warning)]/30  bg-[var(--ru-color-surface-muted)]  p-5">
+            <h3 className="font-bold text-[var(--ru-color-warning)]  mb-2">
               Главное отличие H.O.R.S.E.
             </h3>
-            <p className="text-sm text-amber-950 navy:text-slate-300">
+            <p className="text-sm text-[var(--ru-color-warning)] ">
               Все пять дисциплин в классическом H.O.R.S.E. играются с
               фиксированным лимитом (Fixed Limit). Здесь нет безлимитного
               Холдема или пот-лимитной Омахи: размер ставок заранее определён
@@ -85,7 +85,7 @@ export default function HorseRules() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-slate-900 navy:text-white mb-4">
+            <h2 className="text-2xl font-bold text-[var(--ru-color-text)]  mb-4">
               Порядок ротации
             </h2>
             <ol className="space-y-3">
@@ -113,23 +113,23 @@ export default function HorseRules() {
               ].map(([title, description], index) => (
                 <li
                   key={title}
-                  className="flex gap-3 rounded-xl border border-slate-200 navy:border-slate-800 p-4 bg-white navy:bg-[#1C2541]"
+                  className="flex gap-3 rounded-xl border border-[var(--ru-color-border)]  p-4 bg-[var(--ru-color-surface)] "
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e94560] text-white text-xs font-black">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)] text-xs font-black">
                     {index + 1}
                   </span>
                   <div>
-                    <h3 className="font-bold text-slate-900 navy:text-white">
+                    <h3 className="font-bold text-[var(--ru-color-text)] ">
                       {title}
                     </h3>
-                    <p className="text-sm text-slate-600 navy:text-slate-400">
+                    <p className="text-sm text-[var(--ru-color-text-muted)] ">
                       {description}
                     </p>
                   </div>
                 </li>
               ))}
             </ol>
-            <p className="text-xs text-slate-500 navy:text-slate-400 mt-3">
+            <p className="text-xs text-[var(--ru-color-text-muted)]  mt-3">
               После завершения раунда Stud Hi-Lo ротация возвращается к Hold’em.
               Момент смены дисциплины — например, после полного круга раздач или
               заданного количества рук — устанавливается регламентом турнира или
@@ -139,28 +139,28 @@ export default function HorseRules() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-slate-900 navy:text-white mb-4">
+            <h2 className="text-2xl font-bold text-[var(--ru-color-text)]  mb-4">
               Общая структура торгов
             </h2>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 navy:border-slate-800">
+            <div className="overflow-x-auto rounded-xl border border-[var(--ru-color-border)] ">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-100 navy:bg-[#0B132B] text-slate-700 navy:text-slate-200">
+                <thead className="bg-[var(--ru-color-surface-muted)]  text-[var(--ru-color-text)] ">
                   <tr>
                     <th className="p-3">Дисциплины</th>
                     <th className="p-3">Младший шаг</th>
                     <th className="p-3">Старший шаг</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 navy:divide-slate-800">
+                <tbody className="divide-y divide-[var(--ru-color-border)] ">
                   <tr>
-                    <td className="p-3 font-semibold text-slate-900 navy:text-white">
+                    <td className="p-3 font-semibold text-[var(--ru-color-text)] ">
                       Hold’em и Omaha Hi-Lo
                     </td>
                     <td className="p-3">Префлоп и флоп</td>
                     <td className="p-3">Тёрн и ривер</td>
                   </tr>
                   <tr>
-                    <td className="p-3 font-semibold text-slate-900 navy:text-white">
+                    <td className="p-3 font-semibold text-[var(--ru-color-text)] ">
                       Razz, Stud, Stud Hi-Lo
                     </td>
                     <td className="p-3">3-я и 4-я улицы</td>
@@ -169,7 +169,7 @@ export default function HorseRules() {
                 </tbody>
               </table>
             </div>
-            <p className="text-sm text-slate-600 navy:text-slate-400 mt-3">
+            <p className="text-sm text-[var(--ru-color-text-muted)]  mt-3">
               В лимите $2/$4 младшая ставка составляет $2, старшая — $4. В
               Hold’em и Omaha младшая ставка используется на префлопе и флопе;
               старшая — на тёрне и ривере. В стад-играх младшая ставка действует
@@ -180,14 +180,16 @@ export default function HorseRules() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-slate-900 navy:text-white">
+            <h2 className="text-2xl font-bold text-[var(--ru-color-text)] ">
               Правила каждой дисциплины
             </h2>
 
-            <div className="rounded-2xl border border-slate-200 navy:border-slate-800 p-5 bg-white navy:bg-[#1C2541]">
+            <div className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface)] ">
               <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                <span className="text-2xl font-black text-[#e94560]">H</span>
-                <h3 className="text-xl font-bold text-slate-900 navy:text-white">
+                <span className="text-2xl font-black text-[var(--ru-color-accent)]">
+                  H
+                </span>
+                <h3 className="text-xl font-bold text-[var(--ru-color-text)] ">
                   Fixed Limit Texas Hold’em
                 </h3>
               </div>
@@ -223,22 +225,24 @@ export default function HorseRules() {
                   другое ограничение.
                 </li>
               </ul>
-              <p className="text-xs text-slate-500 navy:text-slate-400 mt-3">
+              <p className="text-xs text-[var(--ru-color-text-muted)]  mt-3">
                 Эта версия отличается от безлимитного Холдема, описанного на
                 отдельной странице приложения.
               </p>
               <Link
                 href="/rules/holdem"
-                className="inline-block mt-2 text-sm font-bold text-[#e94560] hover:underline"
+                className="inline-block mt-2 text-sm font-bold text-[var(--ru-color-accent)] hover:underline"
               >
                 Открыть правила безлимитного Холдема →
               </Link>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 navy:border-slate-800 p-5 bg-white navy:bg-[#1C2541]">
+            <div className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface)] ">
               <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                <span className="text-2xl font-black text-[#e94560]">O</span>
-                <h3 className="text-xl font-bold text-slate-900 navy:text-white">
+                <span className="text-2xl font-black text-[var(--ru-color-accent)]">
+                  O
+                </span>
+                <h3 className="text-xl font-bold text-[var(--ru-color-text)] ">
                   Fixed Limit Omaha Hi-Lo 8 or Better
                 </h3>
               </div>
@@ -249,8 +253,8 @@ export default function HorseRules() {
                 карты со стола. Для high можно использовать одну пару карт с
                 руки, а для low — другую.
               </p>
-              <div className="rounded-xl bg-slate-50 navy:bg-[#0b0b14] border-l-4 border-emerald-500 p-4 mb-3">
-                <h4 className="font-bold text-slate-900 navy:text-white mb-1">
+              <div className="rounded-xl bg-[var(--ru-color-surface-muted)]  border-l-4 border-[var(--ru-color-accent)] p-4 mb-3">
+                <h4 className="font-bold text-[var(--ru-color-text)]  mb-1">
                   Как делится банк
                 </h4>
                 <p className="text-sm">
@@ -283,22 +287,24 @@ export default function HorseRules() {
                   на флопе, тёрне и ривере первым действует большой блайнд.
                 </li>
               </ul>
-              <p className="text-xs text-slate-500 navy:text-slate-400 mt-3">
+              <p className="text-xs text-[var(--ru-color-text-muted)]  mt-3">
                 Это не та же игра, что Pot-Limit Omaha High: здесь есть младшая
                 комбинация и разделение банка.
               </p>
               <Link
                 href="/rules/omaha"
-                className="inline-block mt-2 text-sm font-bold text-[#e94560] hover:underline"
+                className="inline-block mt-2 text-sm font-bold text-[var(--ru-color-accent)] hover:underline"
               >
                 Открыть правила Pot-Limit Omaha High →
               </Link>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 navy:border-slate-800 p-5 bg-white navy:bg-[#1C2541]">
+            <div className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface)] ">
               <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                <span className="text-2xl font-black text-[#e94560]">R</span>
-                <h3 className="text-xl font-bold text-slate-900 navy:text-white">
+                <span className="text-2xl font-black text-[var(--ru-color-accent)]">
+                  R
+                </span>
+                <h3 className="text-xl font-bold text-[var(--ru-color-text)] ">
                   Razz (Seven Card Stud Low)
                 </h3>
               </div>
@@ -339,24 +345,26 @@ export default function HorseRules() {
                   учитываются при оценке low.
                 </li>
               </ul>
-              <div className="rounded-xl bg-slate-50 navy:bg-[#0b0b14] p-4 mt-3">
-                <h4 className="font-bold text-slate-900 navy:text-white mb-1">
+              <div className="rounded-xl bg-[var(--ru-color-surface-muted)]  p-4 mt-3">
+                <h4 className="font-bold text-[var(--ru-color-text)]  mb-1">
                   Лучшая возможная рука — wheel
                 </h4>
-                <p className="font-mono text-lg font-bold text-[#e94560]">
+                <p className="font-mono text-lg font-bold text-[var(--ru-color-accent)]">
                   A – 2 – 3 – 4 – 5
                 </p>
-                <p className="text-xs text-slate-500 navy:text-slate-400 mt-1">
+                <p className="text-xs text-[var(--ru-color-text-muted)]  mt-1">
                   При сравнении сначала смотрят на старшую карту руки, затем на
                   следующую. Масти не дают преимущества на шоудауне.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 navy:border-slate-800 p-5 bg-white navy:bg-[#1C2541]">
+            <div className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface)] ">
               <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                <span className="text-2xl font-black text-[#e94560]">S</span>
-                <h3 className="text-xl font-bold text-slate-900 navy:text-white">
+                <span className="text-2xl font-black text-[var(--ru-color-accent)]">
+                  S
+                </span>
+                <h3 className="text-xl font-bold text-[var(--ru-color-text)] ">
                   Seven Card Stud — High
                 </h3>
               </div>
@@ -401,16 +409,18 @@ export default function HorseRules() {
               </ul>
               <Link
                 href="/rules/stud"
-                className="inline-block mt-2 text-sm font-bold text-[#e94560] hover:underline"
+                className="inline-block mt-2 text-sm font-bold text-[var(--ru-color-accent)] hover:underline"
               >
                 Открыть отдельные правила 7-карточного Стада →
               </Link>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 navy:border-slate-800 p-5 bg-white navy:bg-[#1C2541]">
+            <div className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface)] ">
               <div className="flex flex-wrap items-baseline gap-2 mb-3">
-                <span className="text-2xl font-black text-[#e94560]">E</span>
-                <h3 className="text-xl font-bold text-slate-900 navy:text-white">
+                <span className="text-2xl font-black text-[var(--ru-color-accent)]">
+                  E
+                </span>
+                <h3 className="text-xl font-bold text-[var(--ru-color-text)] ">
                   Seven Card Stud Hi-Lo Eight-or-Better
                 </h3>
               </div>
@@ -461,8 +471,8 @@ export default function HorseRules() {
                   даже при открытой паре; старший шаг начинается с пятой улицы.
                 </li>
               </ul>
-              <div className="rounded-xl bg-slate-50 navy:bg-[#0b0b14] p-4 mt-3">
-                <h4 className="font-bold text-slate-900 navy:text-white mb-1">
+              <div className="rounded-xl bg-[var(--ru-color-surface-muted)]  p-4 mt-3">
+                <h4 className="font-bold text-[var(--ru-color-text)]  mb-1">
                   Цель — scoop
                 </h4>
                 <p className="text-sm">
@@ -475,8 +485,8 @@ export default function HorseRules() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 navy:border-slate-800 p-5 bg-slate-50 navy:bg-[#0b0b14]">
-            <h2 className="text-lg font-bold text-slate-900 navy:text-white mb-2">
+          <section className="rounded-2xl border border-[var(--ru-color-border)]  p-5 bg-[var(--ru-color-surface-muted)] ">
+            <h2 className="text-lg font-bold text-[var(--ru-color-text)]  mb-2">
               На что обращать внимание при смене игры
             </h2>
             <ul className="list-disc pl-5 space-y-2 text-sm">
