@@ -127,7 +127,7 @@ export default function BackupPage() {
       const date = new Date().toISOString().slice(0, 10);
       downloadBlob(
         new Blob([content], { type: "application/json;charset=utf-8" }),
-        \`raise-up-backup-\${date}.json\`,
+        `raise-up-backup-${date}.json`,
       );
       showMessage(
         "Резервная копия подготовлена и загружается на устройство.",
@@ -305,7 +305,7 @@ export default function BackupPage() {
               приложение проверит его формат и совместимость.
             </p>
 
-            <label htmlFor="backup-file" className={\`mt-4 \${fieldLabelClass}\`}>
+            <label htmlFor="backup-file" className={`mt-4 ${fieldLabelClass}`}>
               Файл резервной копии
             </label>
             <div className="rounded-lg border border-dashed border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-3">
@@ -368,7 +368,7 @@ export default function BackupPage() {
           <section
             data-testid="backup-persistence-panel"
             aria-labelledby="backup-persistence-title"
-            className={\`\${panelClass} xl:col-span-2\`}
+            className={`${panelClass} xl:col-span-2`}
           >
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0 max-w-4xl">
@@ -389,7 +389,7 @@ export default function BackupPage() {
                 </p>
                 <p
                   data-testid="storage-persistence-status"
-                  className={\`mt-3 rounded-md border px-3 py-2 text-xs font-semibold leading-5 \${persistenceStatusClass[persistenceStatus]}\`}
+                  className={`mt-3 rounded-md border px-3 py-2 text-xs font-semibold leading-5 ${persistenceStatusClass[persistenceStatus]}`}
                 >
                   {persistenceText[persistenceStatus]}
                 </p>
@@ -416,7 +416,7 @@ export default function BackupPage() {
             role="status"
             aria-live="polite"
             data-testid="backup-message"
-            className={\`mt-4 rounded-lg border px-4 py-3 text-sm leading-5 \${messageClass[messageTone]}\`}
+            className={`mt-4 rounded-lg border px-4 py-3 text-sm leading-5 ${messageClass[messageTone]}`}
           >
             {message}
           </output>
@@ -434,7 +434,7 @@ export default function BackupPage() {
       {isRestoreDialogOpen && backupPreview && (
         <AppDialog
           title="Восстановить резервную копию?"
-          description={\`Восстановить данные из файла «\${backupFileName}»? Текущие турниры, настройки, прогресс H.O.R.S.E. и списки игроков будут заменены содержимым резервной копии.\`}
+          description={`Восстановить данные из файла «${backupFileName}»? Текущие турниры, настройки, прогресс H.O.R.S.E. и списки игроков будут заменены содержимым резервной копии.`}
           confirmLabel="Восстановить"
           cancelLabel="Отмена"
           danger
