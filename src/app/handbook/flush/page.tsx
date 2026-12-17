@@ -60,8 +60,8 @@ export default function StudRules() {
               <strong>Флеш (Flush)</strong> — это комбинация, которая состоит из{" "}
               <strong>пяти карт одной масти</strong>. При этом номиналы карт не
               должны идти по порядку (иначе рука превратится в Стрит-Флеш).
-              Масть может быть абсолютно любой: пики ♠️, черви ♥️, бубны ♦️ или
-              трефы ♣️.
+              Масть может быть абсолютно любой: пики ♠, черви ♥, бубны ♦ или
+              трефы ♣.
             </p>
 
             {/* Визуализация карт (Бубновый Флеш с Тузом) */}
@@ -71,19 +71,19 @@ export default function StudRules() {
               </span>
               <div className="flex gap-2 text-xl sm:text-2xl font-mono font-bold tracking-wider">
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  A♦️
+                  A♦
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  J♦️
+                  J♦
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  9♦️
+                  9♦
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  6♦️
+                  6♦
                 </span>
                 <span className="bg-[var(--ru-color-surface)] px-3 py-1.5 rounded-lg shadow-sm text-[var(--ru-color-danger)]">
-                  3♦️
+                  3♦
                 </span>
               </div>
             </div>
@@ -240,7 +240,7 @@ export default function StudRules() {
             <p className="text-sm text-[var(--ru-color-text)]">
               Для новичков одномастные карты вроде{" "}
               <span className="font-mono font-bold text-[var(--ru-color-danger)]">
-                3♥️ 4♥️
+                3♥ 4♥
               </span>{" "}
               выглядят привлекательно, но они таят в себе скрытую угрозу. Если
               вы соберете Флеш со столь низкими картами, вы рискуете попасть под
