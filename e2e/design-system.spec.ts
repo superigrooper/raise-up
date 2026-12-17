@@ -526,7 +526,9 @@ test.describe("Базовая дизайн-система", () => {
         };
 
         return {
-          accent: resolveColor(horseTheme.getPropertyValue("--ru-color-accent")),
+          accent: resolveColor(
+            horseTheme.getPropertyValue("--ru-color-accent"),
+          ),
           onAccent: resolveColor(
             horseTheme.getPropertyValue("--ru-color-on-accent"),
           ),
