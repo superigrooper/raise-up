@@ -432,6 +432,9 @@ export default function TournamentStructureEditor({
     }
   };
 
+  const insertionActionClassName =
+    "flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-[var(--ru-color-text)] transition-colors hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]";
+
   const InsertionBar = ({ index }: { index: number }) => {
     const isOpen = activeMobileMenuIndex === index;
     const positionLabel =
@@ -444,35 +447,38 @@ export default function TournamentStructureEditor({
 
     return (
       <div className="relative z-20 -my-3 flex h-6 items-center justify-center">
-        <div className="pointer-events-none absolute inset-x-4 h-[2px] bg-gradient-to-r from-transparent via-[#e94560]/30 to-transparent opacity-0 transition-opacity md:group-hover:opacity-100" />
+        <div className="pointer-events-none absolute inset-x-4 h-[2px] bg-gradient-to-r from-transparent via-[var(--ru-color-accent)]/30 to-transparent opacity-0 transition-opacity md:group-hover:opacity-100" />
         <button
           type="button"
           onClick={(event) => {
             event.stopPropagation();
             setActiveMobileMenuIndex(isOpen ? null : index);
           }}
-          className={`inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-xs font-bold shadow transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560] md:hidden ${isOpen ? "rotate-45 bg-[#e94560] text-white" : "border border-gray-200 bg-white text-gray-400 navy:border-slate-800 navy:bg-[#121224]"}`}
-          aria-label={`Открыть меню добавления строк ${positionLabel}`}
+          className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border text-xs font-semibold shadow-sm transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ru-color-focus)] md:hidden ${isOpen ? "rotate-45 border-[var(--ru-color-accent)] bg-[var(--ru-color-accent)] text-[var(--ru-color-on-accent)]" : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] text-[var(--ru-color-text-muted)] hover:border-[var(--ru-color-accent)] hover:bg-[var(--ru-color-surface-muted)] hover:text-[var(--ru-color-accent)]"}`}
+          aria-label={`${isOpen ? "Закрыть" : "Открыть"} меню добавления строк ${positionLabel}`}
           aria-expanded={isOpen}
           aria-controls={isOpen ? menuId : undefined}
         >
-          ＋
+          +
         </button>
-        <div className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 shadow-md transition-all md:flex md:scale-95 md:opacity-0 md:group-hover:scale-100 md:group-hover:opacity-100 md:focus-within:scale-100 md:focus-within:opacity-100 navy:border-slate-800 navy:bg-[#121224]">
+        <div className="hidden items-center gap-1 rounded-full border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-2 py-1 shadow-sm transition-all md:flex md:scale-95 md:opacity-0 md:group-hover:scale-100 md:group-hover:opacity-100 md:focus-within:scale-100 md:focus-within:opacity-100">
           <button
             type="button"
             onClick={() => insertDraftRow(index, false)}
             aria-label={`Добавить уровень ${positionLabel}`}
-            className="cursor-pointer text-[10px] font-black uppercase text-emerald-500 hover:text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
+            className={insertionActionClassName}
           >
             Уровень
           </button>
-          <span className="select-none text-[10px] text-gray-300">|</span>
+          <span
+            aria-hidden="true"
+            className="h-4 border-l border-[var(--ru-color-border)]"
+          />
           <button
             type="button"
             onClick={() => insertDraftRow(index, true)}
             aria-label={`Добавить перерыв ${positionLabel}`}
-            className="cursor-pointer text-[10px] font-black uppercase text-amber-500 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
+            className={insertionActionClassName}
           >
             Перерыв
           </button>
@@ -480,8 +486,9 @@ export default function TournamentStructureEditor({
         {isOpen && (
           <fieldset
             id={menuId}
+            data-testid="tournament-structure-insertion-menu"
             aria-label={`Добавить блок ${positionLabel}`}
-            className="absolute top-6 z-30 flex gap-4 rounded-xl border border-gray-200 bg-white px-2 py-1.5 shadow-xl navy:border-slate-800 navy:bg-[#121224]"
+            className="absolute top-7 z-30 flex gap-1 rounded-xl border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-1.5 text-[var(--ru-color-text)] shadow-lg"
           >
             <legend className="sr-only">Добавить блок {positionLabel}</legend>
             <button
@@ -492,11 +499,14 @@ export default function TournamentStructureEditor({
                 setActiveMobileMenuIndex(null);
               }}
               aria-label={`Добавить уровень ${positionLabel}`}
-              className="flex cursor-pointer items-center gap-1 text-xs font-bold text-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
+              className={insertionActionClassName}
             >
               + Уровень
             </button>
-            <span className="text-gray-200">|</span>
+            <span
+              aria-hidden="true"
+              className="my-1 border-l border-[var(--ru-color-border)]"
+            />
             <button
               type="button"
               onClick={() => {
@@ -504,7 +514,7 @@ export default function TournamentStructureEditor({
                 setActiveMobileMenuIndex(null);
               }}
               aria-label={`Добавить перерыв ${positionLabel}`}
-              className="flex cursor-pointer items-center gap-1 text-xs font-bold text-amber-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e94560]"
+              className={insertionActionClassName}
             >
               + Перерыв
             </button>
