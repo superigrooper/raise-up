@@ -1167,3 +1167,204 @@ html.light #main-content > div {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Legacy brand-red borders now follow the current petrol accent in both themes. */
+[class~="border-[#e94560]"] {
+  border-color: var(--ru-color-accent);
+}
+
+[class*="hover:border-[#e94560]"]:hover,
+[class*="hover:border-red-"]:hover,
+[class*="hover:border-rose-"]:hover {
+  border-color: var(--ru-color-accent);
+}
+
+/* Poker rules pages — a consistent reading surface for every discipline. */
+.rules-page {
+  align-items: stretch;
+  justify-content: flex-start;
+  background: var(--ru-color-app-bg);
+  color: var(--ru-color-text);
+}
+
+.rules-page .rules-shell {
+  width: 100%;
+  max-width: 1920px;
+  margin: 0 auto;
+  border: 1px solid var(--ru-color-border);
+  border-radius: 12px;
+  background: var(--ru-color-surface);
+  color: var(--ru-color-text);
+  box-shadow: none;
+}
+
+.rules-page .rules-page-header {
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-color: var(--ru-color-border);
+  padding-bottom: 16px;
+}
+
+.rules-page .rules-page-header h1 {
+  color: var(--ru-color-text);
+  font-size: clamp(18px, 1.5vw, 23px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.rules-page .rules-back-link {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ru-color-border);
+  border-radius: 8px;
+  background: var(--ru-color-surface-muted);
+  padding: 7px 12px;
+  color: var(--ru-color-text-muted);
+  text-decoration: none;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.rules-page .rules-back-link:hover {
+  border-color: var(--ru-color-accent);
+  background: var(--ru-color-surface);
+  color: var(--ru-color-accent);
+}
+
+.rules-page .rules-back-link:focus-visible {
+  outline: 3px solid var(--ru-color-focus);
+  outline-offset: 3px;
+}
+
+.rules-page .rules-article {
+  color: var(--ru-color-text-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.rules-page .rules-article-intro {
+  border-color: var(--ru-color-border);
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+}
+
+.rules-page .rules-article h2,
+.rules-page .rules-article h3,
+.rules-page .rules-article h4 {
+  color: var(--ru-color-text);
+}
+
+.rules-page .rules-article p,
+.rules-page .rules-article li {
+  line-height: 1.7;
+}
+
+.rules-page .rules-article strong {
+  color: var(--ru-color-text);
+  font-weight: 650;
+}
+
+.rules-page .rules-article .bg-white {
+  background-color: var(--ru-color-surface);
+}
+
+.rules-page .rules-article [class*="bg-slate-"] {
+  background-color: var(--ru-color-surface-muted);
+}
+
+.rules-page .rules-article [class*="border-slate-"],
+.rules-page .rules-article [class*="border-gray-"] {
+  border-color: var(--ru-color-border);
+}
+
+.rules-page .rules-article [class*="text-slate-"],
+.rules-page .rules-article [class*="text-gray-"] {
+  color: var(--ru-color-text-muted);
+}
+
+.rules-page .rules-article [class*="bg-emerald-"] {
+  background-color: var(--ru-color-surface-muted);
+}
+
+.rules-page .rules-article [class*="text-emerald-"] {
+  color: var(--ru-color-accent);
+}
+
+.rules-page .rules-article [class*="border-emerald-"] {
+  border-color: var(--ru-color-accent);
+}
+
+.rules-page .rules-article [class*="text-red-"] {
+  color: var(--ru-color-text-muted);
+}
+
+.rules-page .rules-article [class~="bg-[#e94560]"] {
+  background-color: var(--ru-color-accent);
+  color: var(--ru-color-on-accent);
+}
+
+.rules-page .rules-article [class*="shadow-"] {
+  box-shadow: none;
+}
+
+.rules-page .rules-article .overflow-x-auto {
+  max-width: 100%;
+  border-color: var(--ru-color-border);
+  border-radius: 10px;
+  background: var(--ru-color-surface);
+}
+
+.rules-page .rules-article table {
+  width: 100%;
+  color: var(--ru-color-text-muted);
+}
+
+.rules-page .rules-article th {
+  color: var(--ru-color-text);
+  font-weight: 650;
+}
+
+.rules-page .rules-article th,
+.rules-page .rules-article td {
+  border-color: var(--ru-color-border);
+  padding: 12px 16px;
+  vertical-align: top;
+}
+
+@media (max-width: 640px) {
+  .rules-page {
+    padding: 12px;
+  }
+
+  .rules-page .rules-shell {
+    padding: 16px;
+  }
+
+  .rules-page .rules-page-header {
+    align-items: flex-start;
+  }
+
+  .rules-page .rules-back-link {
+    align-self: flex-start;
+    margin-left: 0;
+  }
+
+  .rules-page .rules-article {
+    font-size: 14px;
+  }
+
+  .rules-page .rules-article-intro h2 {
+    font-size: 27px;
+  }
+
+  .rules-page .rules-article th,
+  .rules-page .rules-article td {
+    padding: 10px 12px;
+  }
+}
