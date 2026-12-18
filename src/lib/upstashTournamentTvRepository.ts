@@ -17,7 +17,7 @@ import {
   type TournamentTvHeartbeatResult,
 } from "@/lib/tournamentTvRepository";
 import { tournamentTvSnapshotPayloadSchema } from "@/lib/tournamentTvSnapshot";
-import type { UpstashRedisRestClient } from "@/lib/upstashRedisRestClient";
+import { UpstashRedisRestClient } from "@/lib/upstashRedisRestClient";
 
 const STREAM_ID_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 const TOKEN_HASH_PATTERN = /^[a-f0-9]{64}$/;
@@ -93,11 +93,11 @@ export const TOURNAMENT_TV_REDIS_SCRIPTS = {
     end
 
     local stream = cjson.decode(raw)
-    if stream.status ~= "active" then
-      return "revoked"
-    end
     if redis.call("GET", KEYS[2]) ~= ARGV[1] then
       return "lease-lost"
+    end
+    if stream.status ~= "active" then
+      return "revoked"
     end
 
     local now = tonumber(ARGV[2])
@@ -467,4 +467,10 @@ export class UpstashTournamentTvRepository
 
     return result === 1 || result === "1";
   }
+}
+
+
+/** Creates the production adapter without opening a network connection. */
+export function createUpstashTournamentTvRepositoryFromEnv(): UpstashTournamentTvRepository {
+  return new UpstashTournamentTvRepository(UpstashRedisRestClient.fromEnv());
 }
