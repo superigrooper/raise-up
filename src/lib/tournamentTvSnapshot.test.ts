@@ -127,8 +127,10 @@ function createSession(): TournamentSession {
 
 function getSnapshot(session = createSession()) {
   const snapshot = projectTournamentTvSnapshot(session, capturedAt);
-  expect(snapshot).not.toBeNull();
-  return snapshot!;
+  if (!snapshot) {
+    throw new Error("Expected a snapshot for a running tournament.");
+  }
+  return snapshot;
 }
 
 describe("projectTournamentTvSnapshot", () => {
