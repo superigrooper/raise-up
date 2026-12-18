@@ -389,7 +389,7 @@ export default function TournamentTvViewer({ streamId }: { streamId: string }) {
                 </p>
                 <p className="mt-2 text-lg font-semibold text-slate-200 sm:text-2xl">
                   {currentLevel?.ante === null ||
-                    currentLevel?.ante === undefined
+                  currentLevel?.ante === undefined
                     ? "—"
                     : formatNumber(currentLevel.ante)}
                 </p>

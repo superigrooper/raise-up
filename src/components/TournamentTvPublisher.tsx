@@ -630,7 +630,7 @@ export default function TournamentTvPublisher({
                   connection.status === "connected"
                     ? "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-success)]/10 text-[var(--ru-color-success)]"
                     : connection.status === "busy" ||
-                      connection.status === "expired"
+                        connection.status === "expired"
                       ? "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-warning)]/10 text-[var(--ru-color-warning)]"
                       : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]"
                 }`}
