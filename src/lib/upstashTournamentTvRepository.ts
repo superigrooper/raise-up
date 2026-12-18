@@ -469,7 +469,6 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
   }
 }
 
-
 /** Creates the production adapter without opening a network connection. */
 export function createUpstashTournamentTvRepositoryFromEnv(): UpstashTournamentTvRepository {
   return new UpstashTournamentTvRepository(UpstashRedisRestClient.fromEnv());
