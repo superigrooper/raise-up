@@ -249,6 +249,67 @@ describe("UpstashTournamentTvRepository", () => {
     expect(calls[0]).toEqual(["GET", `twosevencall:tv:v1:stream:${streamId}`]);
   });
 
+
+  it("normalizes an empty participants object after a Lua CJSON stored-stream round-trip", async () => {
+    const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
+      snapshot: { participants: unknown };
+    };
+    stored.snapshot.participants = {};
+
+    const { client } = createRedisStub(() => JSON.stringify(stored));
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(repository.getViewerSnapshot(streamId, viewerHash)).resolves
+      .toMatchObject({
+        status: "active",
+        snapshot: { participants: [] },
+      });
+  });
+
+  it("normalizes an empty participants object in the Lua CJSON publish response", async () => {
+    const newerSnapshot = {
+      ...snapshot,
+      capturedAt: now + 1_000,
+    };
+    const expectedSnapshot = createTournamentTvServerSnapshot(
+      newerSnapshot,
+      3,
+      now + 5_000,
+    );
+    const luaEncodedSnapshot = {
+      ...expectedSnapshot,
+      participants: {},
+    };
+    const { client } = createRedisStub(() => JSON.stringify(luaEncodedSnapshot));
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.publishSnapshot(
+        streamId,
+        leaseHash,
+        newerSnapshot,
+        now + 5_000,
+      ),
+    ).resolves.toEqual({
+      status: "published",
+      snapshot: expectedSnapshot,
+    });
+  });
+
+  it("does not normalize non-empty participant objects and reports only the failing field path", async () => {
+    const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
+      snapshot: { participants: unknown };
+    };
+    stored.snapshot.participants = { invalid: true };
+
+    const { client } = createRedisStub(() => JSON.stringify(stored));
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.getViewerSnapshot(streamId, viewerHash),
+    ).rejects.toThrow("snapshot.participants:invalid_type");
+  });
+
   it("does not disclose stream status to a caller with the wrong viewer capability", async () => {
     const stored = createStoredStream("revoked");
     const { client } = createRedisStub(() => JSON.stringify(stored));
