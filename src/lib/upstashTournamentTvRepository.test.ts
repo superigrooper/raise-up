@@ -280,7 +280,9 @@ describe("UpstashTournamentTvRepository", () => {
       ...expectedSnapshot,
       participants: {},
     };
-    const { client } = createRedisStub(() => JSON.stringify(luaEncodedSnapshot));
+    const { client } = createRedisStub(() =>
+      JSON.stringify(luaEncodedSnapshot),
+    );
     const repository = new UpstashTournamentTvRepository(client);
 
     await expect(
