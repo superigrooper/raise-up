@@ -1,8 +1,5 @@
-import { NextRequest } from "next/server";
-import {
-  createTournamentTvCapabilityToken,
-  hashTournamentTvCapabilityToken,
-} from "@/lib/tournamentTvSecurity";
+import type { NextRequest } from "next/server";
+import { hashTournamentTvCapabilityToken } from "@/lib/tournamentTvSecurity";
 import {
   getTournamentTvRepository,
   invalidOriginResponse,
@@ -75,7 +72,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
       response,
       "viewer",
       id,
-      createViewerCookieToken(viewerToken),
+      viewerToken,
     );
     return response;
   } catch {
@@ -88,6 +85,3 @@ export async function POST(request: NextRequest, context: RouteContext) {
   }
 }
 
-function createViewerCookieToken(viewerToken: string): string {
-  return viewerToken;
-}

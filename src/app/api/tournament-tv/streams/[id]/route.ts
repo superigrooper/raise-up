@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import {
   clearTournamentTvCookies,
   getTournamentTvRepository,
@@ -14,7 +14,6 @@ import {
   unauthorizedResponse,
   requestHasSameOrigin,
 } from "@/lib/tournamentTvHttp";
-import { getTournamentTvOwnerTokenHash } from "@/lib/tournamentTvHttp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
