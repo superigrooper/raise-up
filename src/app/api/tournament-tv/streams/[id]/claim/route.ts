@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import {
   getTournamentTvRepository,
+  logTournamentTvRouteError,
   invalidOriginResponse,
   invalidStreamIdResponse,
   isTournamentTvRateLimitAllowed,
@@ -70,7 +71,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const response = tournamentTvJson({ status: "claimed" });
     setTournamentTvCookie(response, "viewer", id, viewerToken);
     return response;
-  } catch {
+  } catch (error) {
+    logTournamentTvRouteError("viewer_claim", error);
     return tournamentTvError(
       "service_unavailable",
       "Не удалось подключить ТВ-экран. Повторите попытку позже.",
