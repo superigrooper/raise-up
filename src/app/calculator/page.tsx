@@ -687,11 +687,16 @@ export default function CalculatorPage() {
             </p>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div
+                data-testid="icm-results-scroll"
+                className="overflow-x-auto"
+              >
                 <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-[var(--ru-color-border)] text-xs text-[var(--ru-color-text-subtle)]">
-                      <th className="px-3 py-3 font-semibold">Игрок</th>
+                      <th className="sticky left-0 z-20 min-w-36 border-r border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-3 font-semibold">
+                        Игрок
+                      </th>
                       <th className="px-3 py-3 text-right font-semibold">
                         Стек
                       </th>
@@ -719,9 +724,9 @@ export default function CalculatorPage() {
                           return (
                             <tr
                               key={result.id}
-                              className="border-b border-[var(--ru-color-border)] last:border-0 transition-colors hover:bg-[var(--ru-color-surface-muted)]/40"
+                              className="group border-b border-[var(--ru-color-border)] last:border-0 transition-colors hover:bg-[var(--ru-color-surface-muted)]/40"
                             >
-                              <th className="px-3 py-3 font-semibold text-[var(--ru-color-text)]">
+                              <th className="sticky left-0 z-10 min-w-36 border-r border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-3 font-semibold text-[var(--ru-color-text)] group-hover:bg-[var(--ru-color-surface-muted)]/40">
                                 {result.name.trim() || "Без имени"}
                               </th>
                               <td className="px-3 py-3 text-right tabular-nums text-[var(--ru-color-text-muted)]">
@@ -755,7 +760,7 @@ export default function CalculatorPage() {
                   {canCalculate ? (
                     <tfoot>
                       <tr className="border-t border-[var(--ru-color-border)]">
-                        <th className="px-3 py-3 font-bold text-[var(--ru-color-text)]">
+                        <th className="sticky left-0 z-10 min-w-36 border-r border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-3 py-3 font-bold text-[var(--ru-color-text)]">
                           Всего
                         </th>
                         <td className="px-3 py-3" />
