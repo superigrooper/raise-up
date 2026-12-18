@@ -1,5 +1,5 @@
-import packageJson from "../package.json" with { type: "json" };
 import { expect, test } from "@playwright/test";
+import packageJson from "../package.json" with { type: "json" };
 
 test.describe("PWA resources", () => {
   test("serves a valid app manifest and install icons", async ({ request }) => {
