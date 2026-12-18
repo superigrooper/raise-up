@@ -6,13 +6,13 @@ import {
   invalidOriginResponse,
   invalidStreamIdResponse,
   isValidTournamentTvStreamId,
+  requestHasSameOrigin,
   setTournamentTvCookie,
   TOURNAMENT_TV_HEARTBEAT_TIMEOUT_MS,
   tournamentTvEmpty,
   tournamentTvJson,
-  unavailableStreamResponse,
   unauthorizedResponse,
-  requestHasSameOrigin,
+  unavailableStreamResponse,
 } from "@/lib/tournamentTvHttp";
 
 export const runtime = "nodejs";
@@ -42,8 +42,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
     const serverNow = Date.now();
     const connectionStatus =
-      serverNow - result.lastHeartbeatAt <=
-      TOURNAMENT_TV_HEARTBEAT_TIMEOUT_MS
+      serverNow - result.lastHeartbeatAt <= TOURNAMENT_TV_HEARTBEAT_TIMEOUT_MS
         ? "online"
         : "offline";
     const response = tournamentTvJson({
@@ -78,7 +77,11 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
   try {
     const repository = getTournamentTvRepository();
-    const result = await repository.revokeStream(id, ownerTokenHash, Date.now());
+    const result = await repository.revokeStream(
+      id,
+      ownerTokenHash,
+      Date.now(),
+    );
 
     if (result === "unauthorized") return unauthorizedResponse();
     if (result === "expired") return unavailableStreamResponse();

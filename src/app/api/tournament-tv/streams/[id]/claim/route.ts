@@ -1,22 +1,22 @@
 import type { NextRequest } from "next/server";
-import { hashTournamentTvCapabilityToken } from "@/lib/tournamentTvSecurity";
 import {
   getTournamentTvRepository,
   invalidOriginResponse,
   invalidStreamIdResponse,
   isTournamentTvRateLimitAllowed,
+  isValidTournamentTvCapabilityToken,
+  isValidTournamentTvStreamId,
   rateLimitExceededResponse,
   readTournamentTvJsonBody,
+  requestHasSameOrigin,
   setTournamentTvCookie,
   TOURNAMENT_TV_CLAIM_RATE_LIMIT,
   tournamentTvError,
   tournamentTvJson,
-  unavailableStreamResponse,
   unauthorizedResponse,
-  requestHasSameOrigin,
-  isValidTournamentTvCapabilityToken,
-  isValidTournamentTvStreamId,
+  unavailableStreamResponse,
 } from "@/lib/tournamentTvHttp";
+import { hashTournamentTvCapabilityToken } from "@/lib/tournamentTvSecurity";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -68,12 +68,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     }
 
     const response = tournamentTvJson({ status: "claimed" });
-    setTournamentTvCookie(
-      response,
-      "viewer",
-      id,
-      viewerToken,
-    );
+    setTournamentTvCookie(response, "viewer", id, viewerToken);
     return response;
   } catch {
     return tournamentTvError(
@@ -84,4 +79,3 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   }
 }
-

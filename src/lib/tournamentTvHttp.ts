@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  TOURNAMENT_TV_STREAM_TTL_SECONDS,
+  type TournamentTvRepository,
+} from "@/lib/tournamentTvRepository";
+import {
   createTournamentTvRateLimitBucketHash,
   hashTournamentTvCapabilityToken,
   type TournamentTvRateLimitScope,
 } from "@/lib/tournamentTvSecurity";
-import {
-  TOURNAMENT_TV_STREAM_TTL_SECONDS,
-  type TournamentTvRepository,
-} from "@/lib/tournamentTvRepository";
 import { createUpstashTournamentTvRepositoryFromEnv } from "@/lib/upstashTournamentTvRepository";
 
 const STREAM_ID_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
@@ -29,9 +29,7 @@ export function isValidTournamentTvStreamId(value: string): boolean {
 export function isValidTournamentTvCapabilityToken(
   value: unknown,
 ): value is string {
-  return (
-    typeof value === "string" && CAPABILITY_TOKEN_PATTERN.test(value)
-  );
+  return typeof value === "string" && CAPABILITY_TOKEN_PATTERN.test(value);
 }
 
 export function hashTournamentTvToken(value: unknown): string | null {
@@ -101,7 +99,9 @@ export function readTournamentTvCookie(
   kind: TournamentTvCapabilityKind,
   streamId: string,
 ): string | null {
-  return request.cookies.get(tournamentTvCookieName(kind, streamId))?.value ?? null;
+  return (
+    request.cookies.get(tournamentTvCookieName(kind, streamId))?.value ?? null
+  );
 }
 
 export function readPublisherLeaseHash(request: NextRequest): string | null {
@@ -137,8 +137,16 @@ export function clearTournamentTvCookies(
     expires: new Date(0),
   };
 
-  response.cookies.set(tournamentTvCookieName("owner", streamId), "", cookieOptions);
-  response.cookies.set(tournamentTvCookieName("viewer", streamId), "", cookieOptions);
+  response.cookies.set(
+    tournamentTvCookieName("owner", streamId),
+    "",
+    cookieOptions,
+  );
+  response.cookies.set(
+    tournamentTvCookieName("viewer", streamId),
+    "",
+    cookieOptions,
+  );
 }
 
 export type ReadJsonBodyResult =
@@ -320,11 +328,7 @@ export function rateLimitExceededResponse(): NextResponse {
 }
 
 export function invalidStreamIdResponse(): NextResponse {
-  return tournamentTvError(
-    "stream_not_found",
-    "Трансляция не найдена.",
-    404,
-  );
+  return tournamentTvError("stream_not_found", "Трансляция не найдена.", 404);
 }
 
 export function invalidOriginResponse(): NextResponse {
