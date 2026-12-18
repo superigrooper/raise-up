@@ -17,7 +17,7 @@ type PersistedEnvelope = {
 type BackupStorageValue = PersistedEnvelope | Record<string, unknown>[] | null;
 
 export interface AppBackup {
-  app: "raise-up";
+  app: "twosevencall" | "raise-up";
   schemaVersion: typeof APP_BACKUP_SCHEMA_VERSION;
   createdAt: string;
   data: Record<AppBackupStorageKey, BackupStorageValue>;
@@ -82,14 +82,14 @@ function isStorageValue(
 function validateBackup(value: unknown): AppBackup {
   if (
     !isRecord(value) ||
-    value.app !== "raise-up" ||
+    (value.app !== "twosevencall" && value.app !== "raise-up") ||
     value.schemaVersion !== APP_BACKUP_SCHEMA_VERSION ||
     typeof value.createdAt !== "string" ||
     !Number.isFinite(Date.parse(value.createdAt)) ||
     !isRecord(value.data)
   ) {
     throw new Error(
-      "Файл не является резервной копией RAISE-UP поддерживаемого формата.",
+      "Файл не является резервной копией TWOSEVENCALL поддерживаемого формата.",
     );
   }
 
@@ -145,7 +145,7 @@ export function createAppBackup(
   ) as Record<AppBackupStorageKey, BackupStorageValue>;
 
   return {
-    app: "raise-up",
+    app: "twosevencall",
     schemaVersion: APP_BACKUP_SCHEMA_VERSION,
     createdAt: createdAt.toISOString(),
     data,
