@@ -12,7 +12,7 @@ const tokenHashSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const timestampSchema = z.number().int().positive();
 
 export const tournamentTvServerSnapshotSchema =
-  tournamentTvSnapshotPayloadSchema.extend({
+  tournamentTvSnapshotPayloadSchema.safeExtend({
     revision: z.number().int().positive(),
     publishedAt: timestampSchema,
     serverDeadlineAt: timestampSchema.nullable(),
