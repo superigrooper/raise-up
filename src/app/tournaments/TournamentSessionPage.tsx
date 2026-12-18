@@ -6,6 +6,7 @@ import AppDialog from "@/components/AppDialog";
 import BackToListLink from "@/components/BackToListLink";
 import Footer from "@/components/Footer";
 import NumberStepper from "@/components/NumberStepper";
+import TournamentTvPublisher from "@/components/TournamentTvPublisher";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import type { TournamentMZone } from "@/lib/tournamentModel";
 import {
@@ -537,6 +538,8 @@ export default function TournamentSessionPage({
             </div>
           </header>
         )}
+
+        {!isTvMode && <TournamentTvPublisher session={session} />}
 
         <div
           className={
