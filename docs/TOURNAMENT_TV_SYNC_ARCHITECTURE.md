@@ -246,43 +246,57 @@ remainingSeconds =
 ```json
 {
   "schemaVersion": 1,
-  "revision": 18,
-  "publishedAt": 1797595200000,
+  "capturedAt": 1797595200000,
   "tournament": {
     "name": "Friday Tournament",
     "status": "running"
   },
   "timer": {
     "isPaused": false,
-    "remainingSecondsAtPublish": 627
+    "remainingSecondsAtCapture": 627
   },
   "currentLevel": {
     "label": "Уровень 5",
+    "levelNumber": 5,
     "smallBlind": 500,
     "bigBlind": 1000,
     "ante": 1000,
-    "isBreak": false
+    "isBreak": false,
+    "durationMinutes": 15
   },
   "nextLevel": {
     "label": "Уровень 6",
+    "levelNumber": 6,
     "smallBlind": 600,
     "bigBlind": 1200,
     "ante": 1200,
-    "isBreak": false
+    "isBreak": false,
+    "durationMinutes": 15
   },
   "participants": [
     {
+      "id": "opaque-player-id",
       "displayName": "Player 1",
       "status": "active",
-      "stack": 125000
+      "stack": 125000,
+      "finishPlace": null
     }
   ],
   "stats": {
     "activePlayers": 7,
-    "averageStack": 84000
+    "registeredPlayers": 9,
+    "averageStack": 84000,
+    "averageStackInBigBlinds": 84
   }
 }
 ```
+
+Этот пример — **payload от менеджера**, а не окончательная запись Redis.
+Клиентский тип `TournamentTvSnapshotPayload` содержит `capturedAt` и
+`remainingSecondsAtCapture`, но не может назначать серверную ревизию.
+После проверки сервер добавляет `revision`, `publishedAt` и рассчитанный
+по своим часам `serverDeadlineAt`. ТВ endpoint возвращает этот серверный
+конверт вместе с `serverNow` и состоянием heartbeat.
 
 Правила DTO:
 
@@ -298,9 +312,9 @@ remainingSeconds =
   по которому зритель понимает, пришли ли новые данные.
 - DTO версионируется независимо от внутренней схемы `TournamentSession`.
 
-Идентификаторы участников не нужны для отображения. Если при реализации
-понадобятся стабильные React keys, можно включить непрозрачный ID участника,
-но не дополнительные персональные данные.
+В payload включается только непрозрачный ID участника для
+стабильного React key при сортировке списка. Он не раскрывает дополнительные
+персональные данные и не заменяет внутренние записи участника.
 
 ## 7. API-контракт
 
