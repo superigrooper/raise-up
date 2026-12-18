@@ -197,10 +197,7 @@ function normalizeSnapshotParticipants(value: unknown): unknown {
   const snapshot = value as Record<string, unknown>;
   const participants = snapshot.participants;
 
-  if (
-    typeof participants !== "object" ||
-    participants === null
-  ) {
+  if (typeof participants !== "object" || participants === null) {
     return value;
   }
 
