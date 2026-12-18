@@ -14,6 +14,8 @@ import {
   type TournamentTvRepository,
 } from "@/lib/tournamentTvRepository";
 import { hashTournamentTvCapabilityToken } from "@/lib/tournamentTvSecurity";
+import { UpstashRedisError } from "@/lib/upstashRedisRestClient";
+import { logTournamentTvRouteError } from "@/lib/tournamentTvHttp";
 import type { TournamentTvSnapshotPayload } from "@/lib/tournamentTvSnapshot";
 import { createUpstashTournamentTvRepositoryFromEnv } from "@/lib/upstashTournamentTvRepository";
 
@@ -163,6 +165,59 @@ describe("Tournament TV HTTP routes", () => {
     );
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  });
+
+
+  it("logs sanitized storage diagnostics when viewer claim fails", async () => {
+    const logger = vi.spyOn(console, "error").mockImplementation(() => {});
+    repository.getViewerSnapshot.mockRejectedValueOnce(
+      new UpstashRedisError(
+        "Upstash Redis returned an unsuccessful response.",
+        401,
+      ),
+    );
+
+    const response = await claimViewer(
+      makeRequest(
+        "POST",
+        `${STREAM_PATH}/${STREAM_ID}/claim`,
+        { viewerToken: VIEWER_TOKEN },
+      ),
+      context,
+    );
+
+    expect(response.status).toBe(503);
+    expect(logger).toHaveBeenCalledWith(
+      "[tournament-tv] API operation failed",
+      {
+        operation: "viewer_claim",
+        errorType: "upstash_redis",
+        message: "Upstash Redis returned an unsuccessful response.",
+        statusCode: 401,
+      },
+    );
+    expect(JSON.stringify(logger.mock.calls)).not.toContain(VIEWER_TOKEN);
+    logger.mockRestore();
+  });
+
+  it("does not log arbitrary unexpected error messages", () => {
+    const logger = vi.spyOn(console, "error").mockImplementation(() => {});
+    logTournamentTvRouteError(
+      "viewer_claim",
+      new Error("sensitive-token-must-not-be-logged"),
+    );
+
+    expect(logger).toHaveBeenCalledWith(
+      "[tournament-tv] API operation failed",
+      {
+        operation: "viewer_claim",
+        errorType: "Error",
+      },
+    );
+    expect(JSON.stringify(logger.mock.calls)).not.toContain(
+      "sensitive-token-must-not-be-logged",
+    );
+    logger.mockRestore();
   });
 
   it("rejects cross-origin stream creation before touching the repository", async () => {
