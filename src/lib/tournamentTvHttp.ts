@@ -8,8 +8,8 @@ import {
   hashTournamentTvCapabilityToken,
   type TournamentTvRateLimitScope,
 } from "@/lib/tournamentTvSecurity";
-import { createUpstashTournamentTvRepositoryFromEnv } from "@/lib/upstashTournamentTvRepository";
 import { UpstashRedisError } from "@/lib/upstashRedisRestClient";
+import { createUpstashTournamentTvRepositoryFromEnv } from "@/lib/upstashTournamentTvRepository";
 
 const STREAM_ID_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 const CAPABILITY_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
