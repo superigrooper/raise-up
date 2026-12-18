@@ -77,10 +77,15 @@ function createPublisherLeaseToken(): string {
     binary += String.fromCharCode(byte);
   }
 
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
 }
 
-async function getResponseBody(response: Response): Promise<Record<string, unknown>> {
+async function getResponseBody(
+  response: Response,
+): Promise<Record<string, unknown>> {
   try {
     const body: unknown = await response.json();
     if (typeof body === "object" && body !== null) {
@@ -124,7 +129,9 @@ export default function TournamentTvPublisher({
 }) {
   const storageKey = `${STORAGE_PREFIX}${session.id}`;
   const identityStorageKey = `twosevencall:tv-stream:v1:${session.id}`;
-  const [connection, setConnection] = useState<PublisherConnection | null>(null);
+  const [connection, setConnection] = useState<PublisherConnection | null>(
+    null,
+  );
   const [origin, setOrigin] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
@@ -156,7 +163,10 @@ export default function TournamentTvPublisher({
         publisherLeaseToken: next.publisherLeaseToken,
         viewerToken: next.viewerToken,
       };
-      window.sessionStorage.setItem(storageKeyRef.current, JSON.stringify(stored));
+      window.sessionStorage.setItem(
+        storageKeyRef.current,
+        JSON.stringify(stored),
+      );
       const identity: StoredStreamIdentity = {
         streamId: next.streamId,
         viewerToken: next.viewerToken,
@@ -223,7 +233,9 @@ export default function TournamentTvPublisher({
     }
 
     if (response.status === 410) {
-      clearConnection("Срок действия трансляции истёк. Создайте новую трансляцию.");
+      clearConnection(
+        "Срок действия трансляции истёк. Создайте новую трансляцию.",
+      );
       return null;
     }
 
@@ -277,12 +289,16 @@ export default function TournamentTvPublisher({
       if (connectionRef.current?.streamId === current.streamId) {
         persistConnection({ ...current, status: "offline" });
       }
-      setNotice(getResponseMessage(body, "Нет соединения с сервером трансляции."));
+      setNotice(
+        getResponseMessage(body, "Нет соединения с сервером трансляции."),
+      );
     } catch {
       if (connectionRef.current?.streamId === current.streamId) {
         persistConnection({ ...current, status: "offline" });
       }
-      setNotice("Не удалось связаться с сервером. Локальный турнир продолжает работать.");
+      setNotice(
+        "Не удалось связаться с сервером. Локальный турнир продолжает работать.",
+      );
     } finally {
       heartbeatInFlightRef.current = false;
     }
@@ -326,7 +342,10 @@ export default function TournamentTvPublisher({
           persistConnection({ ...current, status: "offline" });
         }
         setNotice(
-          getResponseMessage(body, "Не удалось обновить снимок турнира на ТВ-экране."),
+          getResponseMessage(
+            body,
+            "Не удалось обновить снимок турнира на ТВ-экране.",
+          ),
         );
         return;
       }
@@ -446,7 +465,7 @@ export default function TournamentTvPublisher({
     }
     publishTimerRef.current = window.setTimeout(() => {
       publishTimerRef.current = null;
-      void flushPendingSnapshot();
+      void flushPendingSnapshotRef.current();
     }, 200);
 
     return () => {

@@ -3,11 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { TournamentTvServerSnapshot } from "@/lib/tournamentTvRepository";
 
-type ViewerStatus =
-  | "loading"
-  | "active"
-  | "invalid"
-  | "unavailable";
+type ViewerStatus = "loading" | "active" | "invalid" | "unavailable";
 
 interface ViewerResponse {
   snapshot: TournamentTvServerSnapshot;
@@ -43,7 +39,9 @@ function formatLastHeartbeat(timestamp: number): string {
   }).format(timestamp);
 }
 
-async function parseResponse(response: Response): Promise<Record<string, unknown>> {
+async function parseResponse(
+  response: Response,
+): Promise<Record<string, unknown>> {
   try {
     const body: unknown = await response.json();
     if (typeof body === "object" && body !== null) {
@@ -55,11 +53,7 @@ async function parseResponse(response: Response): Promise<Record<string, unknown
   return {};
 }
 
-export default function TournamentTvViewer({
-  streamId,
-}: {
-  streamId: string;
-}) {
+export default function TournamentTvViewer({ streamId }: { streamId: string }) {
   const [status, setStatus] = useState<ViewerStatus>("loading");
   const [snapshot, setSnapshot] = useState<TournamentTvServerSnapshot | null>(
     null,
@@ -149,14 +143,11 @@ export default function TournamentTvViewer({
           pendingViewerToken = null;
         }
 
-        const response = await fetch(
-          `/api/tournament-tv/streams/${streamId}`,
-          {
-            method: "GET",
-            cache: "no-store",
-            credentials: "same-origin",
-          },
-        );
+        const response = await fetch(`/api/tournament-tv/streams/${streamId}`, {
+          method: "GET",
+          cache: "no-store",
+          credentials: "same-origin",
+        });
         const body = await parseResponse(response);
 
         if (disposed) return;
@@ -389,7 +380,7 @@ export default function TournamentTvViewer({
                 >
                   {currentLevel?.isBreak
                     ? "Перерыв"
-                    : currentLevel?.label ?? "Уровень не задан"}
+                    : (currentLevel?.label ?? "Уровень не задан")}
                 </h2>
               </div>
               <div className="text-right">
@@ -397,7 +388,8 @@ export default function TournamentTvViewer({
                   Анте
                 </p>
                 <p className="mt-2 text-lg font-semibold text-slate-200 sm:text-2xl">
-                  {currentLevel?.ante === null || currentLevel?.ante === undefined
+                  {currentLevel?.ante === null ||
+                    currentLevel?.ante === undefined
                     ? "—"
                     : formatNumber(currentLevel.ante)}
                 </p>
@@ -530,7 +522,8 @@ export default function TournamentTvViewer({
                   Выбыли
                 </p>
                 <p className="mt-1 text-lg font-semibold text-slate-200">
-                  {snapshot.stats.registeredPlayers - snapshot.stats.activePlayers}
+                  {snapshot.stats.registeredPlayers -
+                    snapshot.stats.activePlayers}
                 </p>
               </div>
               <div className="text-right">
