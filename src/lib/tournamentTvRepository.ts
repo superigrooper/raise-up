@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
-  tournamentTvSnapshotPayloadSchema,
   type TournamentTvSnapshotPayload,
+  tournamentTvSnapshotPayloadSchema,
 } from "@/lib/tournamentTvSnapshot";
 
 export const TOURNAMENT_TV_STREAM_TTL_SECONDS = 15 * 60;
@@ -144,10 +144,7 @@ export interface TournamentTvRepository {
     now: number,
   ): Promise<RevokeTournamentTvStreamResult>;
 
-  consumeRateLimit(
-    bucketHash: string,
-    limit: number,
-  ): Promise<boolean>;
+  consumeRateLimit(bucketHash: string, limit: number): Promise<boolean>;
 }
 
 export function createTournamentTvServerSnapshot(
