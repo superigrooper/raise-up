@@ -515,11 +515,11 @@ test.describe("Навигация приложения", () => {
 
     await expect(page.getByRole("heading", { name: "Контакты" })).toBeVisible();
     await expect(
-      page.locator('a[href="https://github.com/superigrooper/raise-up"]'),
+      page.locator('a[href="https://github.com/superigrooper/twosevencall"]'),
     ).toBeVisible();
     await expect(
       page.locator(
-        'a[href="https://github.com/superigrooper/raise-up/issues"]',
+        'a[href="https://github.com/superigrooper/twosevencall/issues"]',
       ),
     ).toBeVisible();
   });
