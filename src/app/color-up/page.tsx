@@ -463,11 +463,16 @@ export default function ColorUpPage() {
             </p>
           ) : calculation.result ? (
             <>
-              <div className="overflow-x-auto">
+              <div
+                data-testid="color-up-results-scroll"
+                className="overflow-x-auto"
+              >
                 <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                   <thead>
                     <tr className={tableHeaderClass}>
-                      <th className="px-2 py-3 font-semibold">Игрок</th>
+                      <th className="sticky left-0 z-20 min-w-36 border-r border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 py-3 font-semibold">
+                        Игрок
+                      </th>
                       <th className="px-2 py-3 text-right font-semibold">
                         Стек до
                       </th>
@@ -487,8 +492,8 @@ export default function ColorUpPage() {
                   </thead>
                   <tbody>
                     {calculation.result.players.map((player) => (
-                      <tr key={player.id} className={tableRowClass}>
-                        <th className="px-2 py-3 font-semibold text-[var(--ru-color-text)]">
+                      <tr key={player.id} className={`group ${tableRowClass}`}>
+                        <th className="sticky left-0 z-10 min-w-36 border-r border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-2 py-3 font-semibold text-[var(--ru-color-text)] group-hover:bg-[var(--ru-color-surface-muted)]/40">
                           {player.name}
                         </th>
                         <td className="px-2 py-3 text-right tabular-nums text-[var(--ru-color-text-muted)]">
@@ -514,7 +519,7 @@ export default function ColorUpPage() {
                   </tbody>
                   <tfoot>
                     <tr className="border-t border-[var(--ru-color-border)]">
-                      <th className="px-2 py-3 font-bold text-[var(--ru-color-text)]">
+                      <th className="sticky left-0 z-10 min-w-36 border-r border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-2 py-3 font-bold text-[var(--ru-color-text)]">
                         Всего
                       </th>
                       <td className="px-2 py-3 text-right font-bold tabular-nums">
