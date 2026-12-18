@@ -384,7 +384,10 @@ describe("UpstashTournamentTvRepository", () => {
 
   it("does not coerce a present but invalid finishPlace value", async () => {
     const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
-      snapshot: { participants: Array<Record<string, unknown>> };
+      snapshot: {
+        participants: Array<Record<string, unknown>>;
+        stats: Record<string, unknown>;
+      };
     };
     stored.snapshot.participants = [
       {
@@ -395,10 +398,7 @@ describe("UpstashTournamentTvRepository", () => {
         finishPlace: "unknown",
       },
     ];
-    const storedSnapshot = stored.snapshot as unknown as {
-      stats: Record<string, unknown>;
-    } & Record<string, unknown>;
-    storedSnapshot.stats = {
+    stored.snapshot.stats = {
       activePlayers: 1,
       registeredPlayers: 1,
       averageStack: 1200,
