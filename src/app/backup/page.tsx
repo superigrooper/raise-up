@@ -124,7 +124,7 @@ export default function BackupPage() {
       const date = new Date().toISOString().slice(0, 10);
       downloadBlob(
         new Blob([content], { type: "application/json;charset=utf-8" }),
-        `raise-up-backup-${date}.json`,
+        `twosevencall-backup-${date}.json`,
       );
       showMessage(
         "Резервная копия подготовлена и загружается на устройство.",
