@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   UpstashRedisError,
-  UpstashRedisRestClient,
   type UpstashRedisFetch,
+  UpstashRedisRestClient,
 } from "@/lib/upstashRedisRestClient";
 
 afterEach(() => {
@@ -11,11 +11,12 @@ afterEach(() => {
 
 describe("UpstashRedisRestClient", () => {
   it("sends Redis commands as an authenticated JSON POST", async () => {
-    const fetcher: UpstashRedisFetch = vi.fn(async () =>
-      new Response(JSON.stringify({ result: "OK" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
+    const fetcher: UpstashRedisFetch = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ result: "OK" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
     );
     const client = new UpstashRedisRestClient({
       url: "https://example.upstash.io/",
