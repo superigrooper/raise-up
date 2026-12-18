@@ -62,9 +62,7 @@ async function readTournamentSessionSnapshot(
         }>;
       };
     };
-    const session = persisted.state?.sessions?.find(
-      (item) => item.id === id,
-    );
+    const session = persisted.state?.sessions?.find((item) => item.id === id);
     if (!session) {
       throw new Error("Сессия турнира не найдена в хранилище.");
     }
@@ -543,21 +541,13 @@ test.describe("Восстановление после закрытия брау
       await firstPage.getByLabel("Имя нового игрока").fill("Борис");
       await addPlayer.click();
 
-      await firstPage
-        .getByRole("button", { name: /Далее: Блайнды/ })
-        .click();
+      await firstPage.getByRole("button", { name: /Далее: Блайнды/ }).click();
       await firstPage
         .getByRole("button", { name: /Далее: Ребаи и аддоны/ })
         .click();
-      await firstPage
-        .getByRole("button", { name: /Далее: Выплаты/ })
-        .click();
-      await firstPage
-        .getByRole("button", { name: /Далее: Проверка/ })
-        .click();
-      await firstPage
-        .getByRole("button", { name: "Начать турнир" })
-        .click();
+      await firstPage.getByRole("button", { name: /Далее: Выплаты/ }).click();
+      await firstPage.getByRole("button", { name: /Далее: Проверка/ }).click();
+      await firstPage.getByRole("button", { name: "Начать турнир" }).click();
 
       await expect(firstPage).toHaveURL(/\/tournaments\/session\?id=/);
       await expect(firstPage.getByTestId("timer-card")).toBeVisible();
@@ -598,9 +588,7 @@ test.describe("Восстановление после закрытия брау
       const pageErrors: string[] = [];
       reopenedPage.on("pageerror", (error) => pageErrors.push(error.message));
       await reopenedPage.clock.install({
-        time: new Date(
-          startedAt.getTime() + elapsedWhileClosedSeconds * 1000,
-        ),
+        time: new Date(startedAt.getTime() + elapsedWhileClosedSeconds * 1000),
       });
       await reopenedPage.goto(sessionUrl);
 
@@ -622,16 +610,13 @@ test.describe("Восстановление после закрытия брау
         timer: {
           currentRowIndex: sessionBeforeClose.timer.currentRowIndex,
           secondsRemaining:
-            sessionBeforeClose.timer.secondsRemaining -
-            elapsedWhileClosedSeconds,
+            sessionBeforeClose.timer.secondsRemaining - elapsedWhileClosedSeconds,
           isPaused: false,
         },
       });
       await expect
         .poll(async () =>
-          parseClock(
-            await reopenedPage.getByTestId("timer-clock").innerText(),
-          ),
+          parseClock(await reopenedPage.getByTestId("timer-clock").innerText()),
         )
         .toBe(
           sessionBeforeClose.timer.secondsRemaining -
