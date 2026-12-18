@@ -559,7 +559,7 @@ test.describe("Восстановление после закрытия брау
         .getByRole("button", { name: "Начать турнир" })
         .click();
 
-      await expect(firstPage).toHaveURL(/\\/tournaments\\/session\\?id=/);
+      await expect(firstPage).toHaveURL(/\/tournaments\/session\?id=/);
       await expect(firstPage.getByTestId("timer-card")).toBeVisible();
       const sessionUrl = firstPage.url();
       const sessionId = new URL(sessionUrl).searchParams.get("id");
