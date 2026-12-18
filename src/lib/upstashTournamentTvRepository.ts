@@ -189,6 +189,48 @@ function compareTokenHashes(left: string, right: string): boolean {
   return timingSafeEqual(Buffer.from(left, "hex"), Buffer.from(right, "hex"));
 }
 
+function normalizeEmptyParticipantsArray(value: unknown): unknown {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return value;
+  }
+
+  const snapshot = value as Record<string, unknown>;
+  const participants = snapshot.participants;
+
+  if (
+    typeof participants !== "object" ||
+    participants === null ||
+    Array.isArray(participants) ||
+    Object.keys(participants).length > 0
+  ) {
+    return value;
+  }
+
+  // Redis Lua CJSON cannot distinguish [] from {} after decoding an empty
+  // array, so a heartbeat/publish round-trip can encode participants as {}.
+  return { ...snapshot, participants: [] };
+}
+
+function normalizeStoredStreamEmptyParticipants(value: unknown): unknown {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return value;
+  }
+
+  const stream = value as Record<string, unknown>;
+  if (
+    typeof stream.snapshot !== "object" ||
+    stream.snapshot === null ||
+    Array.isArray(stream.snapshot)
+  ) {
+    return value;
+  }
+
+  return {
+    ...stream,
+    snapshot: normalizeEmptyParticipantsArray(stream.snapshot),
+  };
+}
+
 function parseStoredStream(value: string): TournamentTvStoredStream {
   let parsed: unknown;
   try {
@@ -199,10 +241,17 @@ function parseStoredStream(value: string): TournamentTvStoredStream {
     );
   }
 
-  const result = tournamentTvStoredStreamSchema.safeParse(parsed);
+  const normalized = normalizeStoredStreamEmptyParticipants(parsed);
+  const result = tournamentTvStoredStreamSchema.safeParse(normalized);
   if (!result.success) {
+    const issueSummary = result.error.issues
+      .slice(0, 8)
+      .map(
+        (issue) => `${issue.path.map(String).join(".") || "$"}:${issue.code}`,
+      )
+      .join(",");
     throw new TournamentTvRepositoryError(
-      "Tournament TV stream data failed validation.",
+      `Tournament TV stream data failed validation (${issueSummary}).`,
     );
   }
 
@@ -225,9 +274,18 @@ function parseServerSnapshot(value: unknown) {
     );
   }
 
-  const storedStream = tournamentTvServerSnapshotSchema.safeParse(parsed);
+  const normalized = normalizeEmptyParticipantsArray(parsed);
+  const storedStream = tournamentTvServerSnapshotSchema.safeParse(normalized);
   if (!storedStream.success) {
-    throw new TournamentTvRepositoryError("Redis snapshot failed validation.");
+    const issueSummary = storedStream.error.issues
+      .slice(0, 8)
+      .map(
+        (issue) => `${issue.path.map(String).join(".") || "$"}:${issue.code}`,
+      )
+      .join(",");
+    throw new TournamentTvRepositoryError(
+      `Redis snapshot failed validation (${issueSummary}).`,
+    );
   }
 
   return storedStream.data;
