@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { timingSafeEqual } from "node:crypto";
+import { z } from "zod";
 import {
   type ClaimTournamentTvLeaseResult,
   type CreateTournamentTvStreamInput,
@@ -259,7 +259,9 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
     assertTokenHash(input.publisherLeaseTokenHash);
 
     if (!Number.isSafeInteger(input.now) || input.now <= 0) {
-      throw new TournamentTvRepositoryError("Stream creation timestamp is invalid.");
+      throw new TournamentTvRepositoryError(
+        "Stream creation timestamp is invalid.",
+      );
     }
 
     const snapshot = createTournamentTvServerSnapshot(
