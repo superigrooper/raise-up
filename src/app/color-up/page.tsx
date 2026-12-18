@@ -346,11 +346,16 @@ export default function ColorUpPage() {
             </p>
           )}
 
-          <div className="overflow-x-auto">
+          <div
+            data-testid="color-up-player-matrix-scroll"
+            className="overflow-x-auto"
+          >
             <table className="w-full min-w-[820px] border-collapse text-sm">
               <thead>
                 <tr className={tableHeaderClass}>
-                  <th className="px-2 py-3 font-semibold">Игрок</th>
+                  <th className="sticky left-0 z-20 min-w-40 border-r border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-2 py-3 font-semibold">
+                    Игрок
+                  </th>
                   <th className="px-2 py-3 text-right font-semibold">
                     Стек в турнире
                   </th>
@@ -379,7 +384,7 @@ export default function ColorUpPage() {
               <tbody>
                 {players.map((player, index) => (
                   <tr key={player.id} className={tableRowClass}>
-                    <th className="min-w-40 px-2 py-2 text-left font-medium">
+                    <th className="sticky left-0 z-10 min-w-40 border-r border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] px-2 py-2 text-left font-medium">
                       <input
                         aria-label={["Имя игрока ", String(index + 1)].join("")}
                         className={inputClass}
