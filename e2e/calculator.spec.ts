@@ -167,10 +167,10 @@ test.describe("ICM-калькулятор", () => {
     const table = scrollRegion.locator("table");
     const playerHeader = table.locator("thead th").first();
     const firstPlayerCell = table
-        .locator("tbody tr")
-        .first()
-        .locator("th")
-        .first();
+      .locator("tbody tr")
+      .first()
+      .locator("th")
+      .first();
 
     await expect(playerHeader).toHaveCSS("position", "sticky");
     await expect(firstPlayerCell).toHaveCSS("position", "sticky");
