@@ -619,7 +619,9 @@ test.describe("Восстановление после закрытия брау
         .poll(async () =>
           parseClock(await reopenedPage.getByTestId("timer-clock").innerText()),
         )
-        .toBe(sessionBeforeClose.timer.secondsRemaining - elapsedWhileClosedSeconds);
+        .toBe(
+          sessionBeforeClose.timer.secondsRemaining - elapsedWhileClosedSeconds,
+        );
       expect(pageErrors).toEqual([]);
     } finally {
       await reopenedContext.close();
