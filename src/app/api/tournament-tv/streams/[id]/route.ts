@@ -7,6 +7,7 @@ import {
   invalidOriginResponse,
   invalidStreamIdResponse,
   isValidTournamentTvStreamId,
+  logTournamentTvRouteError,
   requestHasSameOrigin,
   setTournamentTvCookie,
   TOURNAMENT_TV_HEARTBEAT_TIMEOUT_MS,
@@ -55,7 +56,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const viewerToken = request.cookies.get(`tv_viewer_${id}`)?.value;
     if (viewerToken) setTournamentTvCookie(response, "viewer", id, viewerToken);
     return response;
-  } catch {
+  } catch (error) {
+    logTournamentTvRouteError("viewer_snapshot_read", error);
     return tournamentTvJson(
       {
         error: "service_unavailable",
@@ -90,7 +92,8 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     const response = tournamentTvEmpty();
     clearTournamentTvCookies(response, id);
     return response;
-  } catch {
+  } catch (error) {
+    logTournamentTvRouteError("stream_revoke", error);
     return tournamentTvJson(
       {
         error: "service_unavailable",

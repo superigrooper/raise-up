@@ -9,12 +9,14 @@ import {
 } from "@/app/api/tournament-tv/streams/[id]/route";
 import { PUT as publishSnapshot } from "@/app/api/tournament-tv/streams/[id]/snapshot/route";
 import { POST as createStream } from "@/app/api/tournament-tv/streams/route";
+import { logTournamentTvRouteError } from "@/lib/tournamentTvHttp";
 import {
   createTournamentTvServerSnapshot,
   type TournamentTvRepository,
 } from "@/lib/tournamentTvRepository";
 import { hashTournamentTvCapabilityToken } from "@/lib/tournamentTvSecurity";
 import type { TournamentTvSnapshotPayload } from "@/lib/tournamentTvSnapshot";
+import { UpstashRedisError } from "@/lib/upstashRedisRestClient";
 import { createUpstashTournamentTvRepositoryFromEnv } from "@/lib/upstashTournamentTvRepository";
 
 vi.mock("@/lib/upstashTournamentTvRepository", () => ({
@@ -163,6 +165,56 @@ describe("Tournament TV HTTP routes", () => {
     );
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  });
+
+  it("logs sanitized storage diagnostics when viewer claim fails", async () => {
+    const logger = vi.spyOn(console, "error").mockImplementation(() => {});
+    repository.getViewerSnapshot.mockRejectedValueOnce(
+      new UpstashRedisError(
+        "Upstash Redis returned an unsuccessful response.",
+        401,
+      ),
+    );
+
+    const response = await claimViewer(
+      makeRequest("POST", `${STREAM_PATH}/${STREAM_ID}/claim`, {
+        viewerToken: VIEWER_TOKEN,
+      }),
+      context,
+    );
+
+    expect(response.status).toBe(503);
+    expect(logger).toHaveBeenCalledWith(
+      "[tournament-tv] API operation failed",
+      {
+        operation: "viewer_claim",
+        errorType: "upstash_redis",
+        message: "Upstash Redis returned an unsuccessful response.",
+        statusCode: 401,
+      },
+    );
+    expect(JSON.stringify(logger.mock.calls)).not.toContain(VIEWER_TOKEN);
+    logger.mockRestore();
+  });
+
+  it("does not log arbitrary unexpected error messages", () => {
+    const logger = vi.spyOn(console, "error").mockImplementation(() => {});
+    logTournamentTvRouteError(
+      "viewer_claim",
+      new Error("sensitive-token-must-not-be-logged"),
+    );
+
+    expect(logger).toHaveBeenCalledWith(
+      "[tournament-tv] API operation failed",
+      {
+        operation: "viewer_claim",
+        errorType: "Error",
+      },
+    );
+    expect(JSON.stringify(logger.mock.calls)).not.toContain(
+      "sensitive-token-must-not-be-logged",
+    );
+    logger.mockRestore();
   });
 
   it("rejects cross-origin stream creation before touching the repository", async () => {

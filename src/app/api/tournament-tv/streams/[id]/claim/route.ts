@@ -6,6 +6,7 @@ import {
   isTournamentTvRateLimitAllowed,
   isValidTournamentTvCapabilityToken,
   isValidTournamentTvStreamId,
+  logTournamentTvRouteError,
   rateLimitExceededResponse,
   readTournamentTvJsonBody,
   requestHasSameOrigin,
@@ -70,7 +71,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const response = tournamentTvJson({ status: "claimed" });
     setTournamentTvCookie(response, "viewer", id, viewerToken);
     return response;
-  } catch {
+  } catch (error) {
+    logTournamentTvRouteError("viewer_claim", error);
     return tournamentTvError(
       "service_unavailable",
       "Не удалось подключить ТВ-экран. Повторите попытку позже.",

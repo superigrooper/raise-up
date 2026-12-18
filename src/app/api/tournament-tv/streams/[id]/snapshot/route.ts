@@ -6,6 +6,7 @@ import {
   invalidPublisherLeaseResponse,
   invalidStreamIdResponse,
   isValidTournamentTvStreamId,
+  logTournamentTvRouteError,
   readPublisherLeaseHash,
   readTournamentTvCookie,
   readTournamentTvJsonBody,
@@ -82,7 +83,8 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     const ownerToken = readTournamentTvCookie(request, "owner", id);
     if (ownerToken) setTournamentTvCookie(response, "owner", id, ownerToken);
     return response;
-  } catch {
+  } catch (error) {
+    logTournamentTvRouteError("snapshot_publish", error);
     return tournamentTvError(
       "service_unavailable",
       "Не удалось опубликовать снимок турнира.",

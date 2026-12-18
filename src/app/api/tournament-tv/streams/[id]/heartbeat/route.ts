@@ -6,6 +6,7 @@ import {
   invalidPublisherLeaseResponse,
   invalidStreamIdResponse,
   isValidTournamentTvStreamId,
+  logTournamentTvRouteError,
   readPublisherLeaseHash,
   readTournamentTvCookie,
   requestHasSameOrigin,
@@ -55,7 +56,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const ownerToken = readTournamentTvCookie(request, "owner", id);
     if (ownerToken) setTournamentTvCookie(response, "owner", id, ownerToken);
     return response;
-  } catch {
+  } catch (error) {
+    logTournamentTvRouteError("publisher_heartbeat", error);
     return tournamentTvError(
       "service_unavailable",
       "Не удалось обновить связь с устройством организатора.",

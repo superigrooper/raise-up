@@ -6,6 +6,7 @@ import {
   invalidStreamIdResponse,
   isValidTournamentTvCapabilityToken,
   isValidTournamentTvStreamId,
+  logTournamentTvRouteError,
   publisherLeaseBusyResponse,
   readTournamentTvJsonBody,
   requestHasSameOrigin,
@@ -69,7 +70,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const ownerToken = request.cookies.get(`tv_owner_${id}`)?.value;
     if (ownerToken) setTournamentTvCookie(response, "owner", id, ownerToken);
     return response;
-  } catch {
+  } catch (error) {
+    logTournamentTvRouteError("publisher_lease_claim", error);
     return tournamentTvError(
       "service_unavailable",
       "Не удалось получить управление трансляцией.",

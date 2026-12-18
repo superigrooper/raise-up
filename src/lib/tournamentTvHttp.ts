@@ -8,6 +8,7 @@ import {
   hashTournamentTvCapabilityToken,
   type TournamentTvRateLimitScope,
 } from "@/lib/tournamentTvSecurity";
+import { UpstashRedisError } from "@/lib/upstashRedisRestClient";
 import { createUpstashTournamentTvRepositoryFromEnv } from "@/lib/upstashTournamentTvRepository";
 
 const STREAM_ID_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
@@ -303,6 +304,34 @@ export function publisherLeaseBusyResponse(): NextResponse {
     423,
     { "Retry-After": "45" },
   );
+}
+
+export function logTournamentTvRouteError(
+  operation: string,
+  error: unknown,
+): void {
+  const details: {
+    operation: string;
+    errorType: string;
+    message?: string;
+    statusCode?: number | null;
+  } = {
+    operation,
+    errorType: "unknown",
+  };
+
+  if (error instanceof UpstashRedisError) {
+    details.errorType = "upstash_redis";
+    details.message = error.message;
+    details.statusCode = error.statusCode;
+  } else if (error instanceof Error) {
+    details.errorType = error.name || "Error";
+    if (error.name === "TournamentTvRepositoryError") {
+      details.message = error.message;
+    }
+  }
+
+  console.error("[tournament-tv] API operation failed", details);
 }
 
 export function getTournamentTvRepository(): TournamentTvRepository {
