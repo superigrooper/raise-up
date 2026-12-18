@@ -1,20 +1,20 @@
-import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { timingSafeEqual } from "node:crypto";
 import {
-  createTournamentTvServerSnapshot,
-  TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS,
-  TOURNAMENT_TV_RATE_LIMIT_WINDOW_SECONDS,
-  TOURNAMENT_TV_STREAM_TTL_SECONDS,
-  tournamentTvServerSnapshotSchema,
-  tournamentTvStoredStreamSchema,
   type ClaimTournamentTvLeaseResult,
   type CreateTournamentTvStreamInput,
+  createTournamentTvServerSnapshot,
   type PublishTournamentTvSnapshotResult,
   type ReadTournamentTvStreamResult,
   type RevokeTournamentTvStreamResult,
+  TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS,
+  TOURNAMENT_TV_RATE_LIMIT_WINDOW_SECONDS,
+  TOURNAMENT_TV_STREAM_TTL_SECONDS,
+  type TournamentTvHeartbeatResult,
   type TournamentTvRepository,
   type TournamentTvStoredStream,
-  type TournamentTvHeartbeatResult,
+  tournamentTvServerSnapshotSchema,
+  tournamentTvStoredStreamSchema,
 } from "@/lib/tournamentTvRepository";
 import { tournamentTvSnapshotPayloadSchema } from "@/lib/tournamentTvSnapshot";
 import { UpstashRedisRestClient } from "@/lib/upstashRedisRestClient";
@@ -155,7 +155,9 @@ export class TournamentTvRepositoryError extends Error {
 
 function streamKey(streamId: string): string {
   if (!STREAM_ID_PATTERN.test(streamId)) {
-    throw new TournamentTvRepositoryError("Tournament TV stream ID is invalid.");
+    throw new TournamentTvRepositoryError(
+      "Tournament TV stream ID is invalid.",
+    );
   }
 
   return `twosevencall:tv:v1:stream:${streamId}`;
@@ -225,9 +227,7 @@ function parseServerSnapshot(value: unknown) {
 
   const storedStream = tournamentTvServerSnapshotSchema.safeParse(parsed);
   if (!storedStream.success) {
-    throw new TournamentTvRepositoryError(
-      "Redis snapshot failed validation.",
-    );
+    throw new TournamentTvRepositoryError("Redis snapshot failed validation.");
   }
 
   return storedStream.data;
@@ -248,9 +248,7 @@ function parseScriptResult<Result extends string>(
 
 type RedisCommandClient = Pick<UpstashRedisRestClient, "command">;
 
-export class UpstashTournamentTvRepository
-  implements TournamentTvRepository
-{
+export class UpstashTournamentTvRepository implements TournamentTvRepository {
   constructor(private readonly redis: RedisCommandClient) {}
 
   async createStream(input: CreateTournamentTvStreamInput): Promise<boolean> {
@@ -453,10 +451,7 @@ export class UpstashTournamentTvRepository
     ]);
   }
 
-  async consumeRateLimit(
-    bucketHash: string,
-    limit: number,
-  ): Promise<boolean> {
+  async consumeRateLimit(bucketHash: string, limit: number): Promise<boolean> {
     if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
       throw new TournamentTvRepositoryError("Rate-limit threshold is invalid.");
     }
