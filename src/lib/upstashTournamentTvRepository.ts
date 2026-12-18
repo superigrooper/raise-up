@@ -1,0 +1,471 @@
+import { timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+import {
+  createTournamentTvServerSnapshot,
+  TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS,
+  TOURNAMENT_TV_RATE_LIMIT_WINDOW_SECONDS,
+  TOURNAMENT_TV_STREAM_TTL_SECONDS,
+  tournamentTvStoredStreamSchema,
+  type ClaimTournamentTvLeaseResult,
+  type CreateTournamentTvStreamInput,
+  type PublishTournamentTvSnapshotResult,
+  type ReadTournamentTvStreamResult,
+  type RevokeTournamentTvStreamResult,
+  type TournamentTvRepository,
+  type TournamentTvStoredStream,
+  type TournamentTvHeartbeatResult,
+} from "@/lib/tournamentTvRepository";
+import { tournamentTvSnapshotPayloadSchema } from "@/lib/tournamentTvSnapshot";
+import type { UpstashRedisRestClient } from "@/lib/upstashRedisRestClient";
+
+const STREAM_ID_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
+const TOKEN_HASH_PATTERN = /^[a-f0-9]{64}$/;
+const rateLimitBucketHashSchema = z.string().regex(TOKEN_HASH_PATTERN);
+
+export const TOURNAMENT_TV_REDIS_SCRIPTS = {
+  createStream: `
+    local existing = redis.call("EXISTS", KEYS[1])
+    if existing == 1 then
+      return 0
+    end
+
+    redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[3])
+    redis.call("SET", KEYS[2], ARGV[2], "EX", ARGV[4])
+    return 1
+  `,
+  claimPublisherLease: `
+    local raw = redis.call("GET", KEYS[1])
+    if not raw then
+      return "expired"
+    end
+
+    local stream = cjson.decode(raw)
+    if stream.status ~= "active" then
+      return "revoked"
+    end
+    if stream.ownerTokenHash ~= ARGV[1] then
+      return "unauthorized"
+    end
+    if redis.call("EXISTS", KEYS[2]) == 1 then
+      return "busy"
+    end
+
+    redis.call("SET", KEYS[2], ARGV[2], "EX", ARGV[3], "NX")
+    return "acquired"
+  `,
+  publishSnapshot: `
+    local raw = redis.call("GET", KEYS[1])
+    if not raw then
+      return "expired"
+    end
+
+    local stream = cjson.decode(raw)
+    if stream.status ~= "active" then
+      return "revoked"
+    end
+    if redis.call("GET", KEYS[2]) ~= ARGV[1] then
+      return "lease-lost"
+    end
+
+    local payload = cjson.decode(ARGV[2])
+    local now = tonumber(ARGV[3])
+    local revision = tonumber(stream.revision) + 1
+    local deadline = cjson.null
+    if payload.timer.isPaused ~= true then
+      deadline = now + (tonumber(payload.timer.remainingSecondsAtCapture) * 1000)
+    end
+
+    payload.revision = revision
+    payload.publishedAt = now
+    payload.serverDeadlineAt = deadline
+    stream.snapshot = payload
+    stream.revision = revision
+    stream.updatedAt = now
+
+    redis.call("SET", KEYS[1], cjson.encode(stream), "EX", ARGV[4])
+    return cjson.encode(payload)
+  `,
+  heartbeat: `
+    local raw = redis.call("GET", KEYS[1])
+    if not raw then
+      return "expired"
+    end
+
+    local stream = cjson.decode(raw)
+    if stream.status ~= "active" then
+      return "revoked"
+    end
+    if redis.call("GET", KEYS[2]) ~= ARGV[1] then
+      return "lease-lost"
+    end
+
+    local now = tonumber(ARGV[2])
+    stream.lastHeartbeatAt = now
+    stream.updatedAt = now
+
+    redis.call("SET", KEYS[1], cjson.encode(stream), "EX", ARGV[3])
+    redis.call("EXPIRE", KEYS[2], ARGV[4])
+    return "refreshed"
+  `,
+  revokeStream: `
+    local raw = redis.call("GET", KEYS[1])
+    if not raw then
+      return "expired"
+    end
+
+    local stream = cjson.decode(raw)
+    if stream.status == "revoked" then
+      return "already-revoked"
+    end
+    if stream.ownerTokenHash ~= ARGV[1] then
+      return "unauthorized"
+    end
+
+    stream.status = "revoked"
+    stream.snapshot = cjson.null
+    stream.updatedAt = tonumber(ARGV[2])
+
+    redis.call("SET", KEYS[1], cjson.encode(stream), "EX", ARGV[3])
+    redis.call("DEL", KEYS[2])
+    return "revoked"
+  `,
+  consumeRateLimit: `
+    local count = redis.call("INCR", KEYS[1])
+    if count == 1 then
+      redis.call("EXPIRE", KEYS[1], ARGV[2])
+    end
+    if count > tonumber(ARGV[1]) then
+      return 0
+    end
+    return 1
+  `,
+} as const;
+
+export class TournamentTvRepositoryError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "TournamentTvRepositoryError";
+  }
+}
+
+function streamKey(streamId: string): string {
+  if (!STREAM_ID_PATTERN.test(streamId)) {
+    throw new TournamentTvRepositoryError("Tournament TV stream ID is invalid.");
+  }
+
+  return `twosevencall:tv:v1:stream:${streamId}`;
+}
+
+function publisherLeaseKey(streamId: string): string {
+  return `${streamKey(streamId)}:publisher-lease`;
+}
+
+function rateLimitKey(bucketHash: string): string {
+  if (!rateLimitBucketHashSchema.safeParse(bucketHash).success) {
+    throw new TournamentTvRepositoryError("Rate-limit bucket hash is invalid.");
+  }
+
+  return `twosevencall:tv:v1:rate:${bucketHash}`;
+}
+
+function assertTokenHash(value: string): void {
+  if (!TOKEN_HASH_PATTERN.test(value)) {
+    throw new TournamentTvRepositoryError("Capability token hash is invalid.");
+  }
+}
+
+function compareTokenHashes(left: string, right: string): boolean {
+  if (!TOKEN_HASH_PATTERN.test(left) || !TOKEN_HASH_PATTERN.test(right)) {
+    return false;
+  }
+
+  return timingSafeEqual(Buffer.from(left, "hex"), Buffer.from(right, "hex"));
+}
+
+function parseStoredStream(value: string): TournamentTvStoredStream {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw new TournamentTvRepositoryError(
+      "Tournament TV stream data is corrupted.",
+    );
+  }
+
+  const result = tournamentTvStoredStreamSchema.safeParse(parsed);
+  if (!result.success) {
+    throw new TournamentTvRepositoryError(
+      "Tournament TV stream data failed validation.",
+    );
+  }
+
+  return result.data;
+}
+
+function parseServerSnapshot(value: unknown) {
+  if (typeof value !== "string") {
+    throw new TournamentTvRepositoryError(
+      "Redis did not return a valid tournament TV snapshot.",
+    );
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw new TournamentTvRepositoryError(
+      "Redis returned a malformed tournament TV snapshot.",
+    );
+  }
+
+  const storedStream = tournamentTvStoredStreamSchema.shape.snapshot.safeParse(
+    parsed,
+  );
+  if (!storedStream.success || storedStream.data === null) {
+    throw new TournamentTvRepositoryError(
+      "Redis snapshot failed validation.",
+    );
+  }
+
+  return storedStream.data;
+}
+
+function parseScriptResult<Result extends string>(
+  value: unknown,
+  allowed: readonly Result[],
+): Result {
+  if (typeof value !== "string" || !allowed.includes(value as Result)) {
+    throw new TournamentTvRepositoryError(
+      "Redis returned an unexpected tournament TV operation result.",
+    );
+  }
+
+  return value as Result;
+}
+
+type RedisCommandClient = Pick<UpstashRedisRestClient, "command">;
+
+export class UpstashTournamentTvRepository
+  implements TournamentTvRepository
+{
+  constructor(private readonly redis: RedisCommandClient) {}
+
+  async createStream(input: CreateTournamentTvStreamInput): Promise<boolean> {
+    const key = streamKey(input.streamId);
+    const leaseKey = publisherLeaseKey(input.streamId);
+    assertTokenHash(input.ownerTokenHash);
+    assertTokenHash(input.viewerTokenHash);
+    assertTokenHash(input.publisherLeaseTokenHash);
+
+    if (!Number.isSafeInteger(input.now) || input.now <= 0) {
+      throw new TournamentTvRepositoryError("Stream creation timestamp is invalid.");
+    }
+
+    const snapshot = createTournamentTvServerSnapshot(
+      tournamentTvSnapshotPayloadSchema.parse(input.snapshot),
+      1,
+      input.now,
+    );
+    const record = tournamentTvStoredStreamSchema.parse({
+      schemaVersion: 1,
+      streamId: input.streamId,
+      status: "active",
+      ownerTokenHash: input.ownerTokenHash,
+      viewerTokenHash: input.viewerTokenHash,
+      createdAt: input.now,
+      updatedAt: input.now,
+      lastHeartbeatAt: input.now,
+      revision: 1,
+      snapshot,
+    });
+
+    const result = await this.redis.command<number | string>([
+      "EVAL",
+      TOURNAMENT_TV_REDIS_SCRIPTS.createStream,
+      2,
+      key,
+      leaseKey,
+      JSON.stringify(record),
+      input.publisherLeaseTokenHash,
+      TOURNAMENT_TV_STREAM_TTL_SECONDS,
+      TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS,
+    ]);
+
+    return result === 1 || result === "1";
+  }
+
+  async claimPublisherLease(
+    streamId: string,
+    ownerTokenHash: string,
+    publisherLeaseTokenHash: string,
+  ): Promise<ClaimTournamentTvLeaseResult> {
+    assertTokenHash(ownerTokenHash);
+    assertTokenHash(publisherLeaseTokenHash);
+
+    const result = await this.redis.command<string>([
+      "EVAL",
+      TOURNAMENT_TV_REDIS_SCRIPTS.claimPublisherLease,
+      2,
+      streamKey(streamId),
+      publisherLeaseKey(streamId),
+      ownerTokenHash,
+      publisherLeaseTokenHash,
+      TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS,
+    ]);
+
+    return parseScriptResult(result, [
+      "acquired",
+      "busy",
+      "unauthorized",
+      "expired",
+      "revoked",
+    ]);
+  }
+
+  async publishSnapshot(
+    streamId: string,
+    publisherLeaseTokenHash: string,
+    snapshot: Parameters<TournamentTvRepository["publishSnapshot"]>[2],
+    now: number,
+  ): Promise<PublishTournamentTvSnapshotResult> {
+    assertTokenHash(publisherLeaseTokenHash);
+    const parsedSnapshot = tournamentTvSnapshotPayloadSchema.parse(snapshot);
+
+    if (!Number.isSafeInteger(now) || now <= 0) {
+      throw new TournamentTvRepositoryError("Snapshot timestamp is invalid.");
+    }
+
+    const result = await this.redis.command<string>([
+      "EVAL",
+      TOURNAMENT_TV_REDIS_SCRIPTS.publishSnapshot,
+      2,
+      streamKey(streamId),
+      publisherLeaseKey(streamId),
+      publisherLeaseTokenHash,
+      JSON.stringify(parsedSnapshot),
+      now,
+      TOURNAMENT_TV_STREAM_TTL_SECONDS,
+    ]);
+
+    if (result === "lease-lost") return { status: "lease-lost" };
+    if (result === "expired") return { status: "expired" };
+    if (result === "revoked") return { status: "revoked" };
+
+    return {
+      status: "published",
+      snapshot: parseServerSnapshot(result),
+    };
+  }
+
+  async heartbeat(
+    streamId: string,
+    publisherLeaseTokenHash: string,
+    now: number,
+  ): Promise<TournamentTvHeartbeatResult> {
+    assertTokenHash(publisherLeaseTokenHash);
+
+    if (!Number.isSafeInteger(now) || now <= 0) {
+      throw new TournamentTvRepositoryError("Heartbeat timestamp is invalid.");
+    }
+
+    const result = await this.redis.command<string>([
+      "EVAL",
+      TOURNAMENT_TV_REDIS_SCRIPTS.heartbeat,
+      2,
+      streamKey(streamId),
+      publisherLeaseKey(streamId),
+      publisherLeaseTokenHash,
+      now,
+      TOURNAMENT_TV_STREAM_TTL_SECONDS,
+      TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS,
+    ]);
+
+    return parseScriptResult(result, [
+      "refreshed",
+      "lease-lost",
+      "expired",
+      "revoked",
+    ]);
+  }
+
+  async getViewerSnapshot(
+    streamId: string,
+    viewerTokenHash: string,
+  ): Promise<ReadTournamentTvStreamResult> {
+    assertTokenHash(viewerTokenHash);
+    const raw = await this.redis.command<string | null>([
+      "GET",
+      streamKey(streamId),
+    ]);
+
+    if (raw === null) return { status: "expired" };
+
+    const stream = parseStoredStream(raw);
+    if (!compareTokenHashes(stream.viewerTokenHash, viewerTokenHash)) {
+      return { status: "unauthorized" };
+    }
+    if (stream.status === "revoked") return { status: "revoked" };
+
+    if (!stream.snapshot) {
+      throw new TournamentTvRepositoryError(
+        "Active tournament TV stream has no snapshot.",
+      );
+    }
+
+    return {
+      status: "active",
+      snapshot: stream.snapshot,
+      lastHeartbeatAt: stream.lastHeartbeatAt,
+    };
+  }
+
+  async revokeStream(
+    streamId: string,
+    ownerTokenHash: string,
+    now: number,
+  ): Promise<RevokeTournamentTvStreamResult> {
+    assertTokenHash(ownerTokenHash);
+
+    if (!Number.isSafeInteger(now) || now <= 0) {
+      throw new TournamentTvRepositoryError("Revocation timestamp is invalid.");
+    }
+
+    const result = await this.redis.command<string>([
+      "EVAL",
+      TOURNAMENT_TV_REDIS_SCRIPTS.revokeStream,
+      2,
+      streamKey(streamId),
+      publisherLeaseKey(streamId),
+      ownerTokenHash,
+      now,
+      TOURNAMENT_TV_STREAM_TTL_SECONDS,
+    ]);
+
+    return parseScriptResult(result, [
+      "revoked",
+      "already-revoked",
+      "unauthorized",
+      "expired",
+    ]);
+  }
+
+  async consumeRateLimit(
+    bucketHash: string,
+    limit: number,
+  ): Promise<boolean> {
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+      throw new TournamentTvRepositoryError("Rate-limit threshold is invalid.");
+    }
+
+    const result = await this.redis.command<number | string>([
+      "EVAL",
+      TOURNAMENT_TV_REDIS_SCRIPTS.consumeRateLimit,
+      1,
+      rateLimitKey(bucketHash),
+      limit,
+      TOURNAMENT_TV_RATE_LIMIT_WINDOW_SECONDS,
+    ]);
+
+    return result === 1 || result === "1";
+  }
+}
