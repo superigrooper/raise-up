@@ -22,7 +22,7 @@ function createMemoryStorage(initial: Record<string, string> = {}) {
 
 function createValidBackup() {
   return {
-    app: "raise-up",
+    app: "twosevencall",
     schemaVersion: 1,
     createdAt: "2026-12-15T12:00:00.000Z",
     data: {
@@ -59,7 +59,7 @@ describe("резервная копия приложения", () => {
       new Date("2026-12-15T12:00:00.000Z"),
     );
 
-    expect(backup.app).toBe("raise-up");
+    expect(backup.app).toBe("twosevencall");
     expect(backup.schemaVersion).toBe(1);
     expect(backup.createdAt).toBe("2026-12-15T12:00:00.000Z");
     expect(Object.keys(backup.data)).toEqual([...APP_BACKUP_STORAGE_KEYS]);
@@ -102,6 +102,15 @@ describe("резервная копия приложения", () => {
     expect(parsed.data["raise-up-saved-player-lists-v1"]).toEqual(
       backup.data["raise-up-saved-player-lists-v1"],
     );
+  });
+
+  it("сохраняет совместимость со старыми резервными копиями Raise Up", () => {
+    const legacyBackup = {
+      ...createValidBackup(),
+      app: "raise-up",
+    };
+
+    expect(parseAppBackup(JSON.stringify(legacyBackup)).app).toBe("raise-up");
   });
 
   it.each([
