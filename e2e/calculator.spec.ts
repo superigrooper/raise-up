@@ -146,6 +146,60 @@ test.describe("ICM-калькулятор", () => {
     }
   });
 
+  test("закрепляет колонку игроков при горизонтальной прокрутке результатов", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto("/calculator");
+
+    await page
+      .getByRole("spinbutton", { name: "Стек игрока 1", exact: true })
+      .fill("3000");
+    await page
+      .getByRole("spinbutton", { name: "Стек игрока 2", exact: true })
+      .fill("1000");
+    await page.getByTestId("payout-input-1").fill("80");
+    const secondPayout = page.getByTestId("payout-input-2");
+    await secondPayout.fill("20");
+    await secondPayout.blur();
+
+    const scrollRegion = page.getByTestId("icm-results-scroll");
+    const table = scrollRegion.locator("table");
+    const playerHeader = table.locator("thead th").first();
+    const firstPlayerCell = table
+      .locator("tbody tr")
+      .first()
+      .locator("th")
+      .first();
+
+    await expect(playerHeader).toHaveCSS("position", "sticky");
+    await expect(firstPlayerCell).toHaveCSS("position", "sticky");
+
+    await scrollRegion.evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+    });
+
+    const [regionBounds, headerBounds, playerBounds, scrollState] =
+      await Promise.all([
+        scrollRegion.boundingBox(),
+        playerHeader.boundingBox(),
+        firstPlayerCell.boundingBox(),
+        scrollRegion.evaluate((element) => ({
+          left: element.scrollLeft,
+          max: element.scrollWidth - element.clientWidth,
+        })),
+      ]);
+
+    if (!regionBounds || !headerBounds || !playerBounds) {
+      throw new Error("Закреплённая колонка ICM должна иметь размеры");
+    }
+
+    expect(scrollState.max).toBeGreaterThan(0);
+    expect(scrollState.left).toBeGreaterThan(0);
+    expect(Math.abs(headerBounds.x - regionBounds.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(playerBounds.x - regionBounds.x)).toBeLessThanOrEqual(1);
+  });
+
   test("не показывает расчёт для пустых или нулевых данных", async ({
     page,
   }) => {
