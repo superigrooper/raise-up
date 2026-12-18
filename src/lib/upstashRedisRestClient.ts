@@ -91,10 +91,13 @@ export class UpstashRedisRestClient {
   async command<Result = unknown>(
     parts: readonly UpstashRedisCommandPart[],
   ): Promise<Result> {
-    if (parts.length === 0 || !parts.every((part) => {
-      if (typeof part === "number") return Number.isFinite(part);
-      return typeof part === "string";
-    })) {
+    if (
+      parts.length === 0 ||
+      !parts.every((part) => {
+        if (typeof part === "number") return Number.isFinite(part);
+        return typeof part === "string";
+      })
+    ) {
       throw new UpstashRedisError("Redis command arguments are invalid.");
     }
 
