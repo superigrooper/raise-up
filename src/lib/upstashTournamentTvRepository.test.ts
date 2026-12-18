@@ -170,8 +170,12 @@ describe("UpstashTournamentTvRepository", () => {
   });
 
   it("publishes only with the active lease and derives the deadline from server time", async () => {
+    const newerSnapshot = {
+      ...snapshot,
+      capturedAt: now + 1_000,
+    };
     const expectedSnapshot = createTournamentTvServerSnapshot(
-      snapshot,
+      newerSnapshot,
       3,
       now + 5_000,
     );
@@ -183,7 +187,7 @@ describe("UpstashTournamentTvRepository", () => {
     const result = await repository.publishSnapshot(
       streamId,
       leaseHash,
-      snapshot,
+      newerSnapshot,
       now + 5_000,
     );
 
@@ -204,10 +208,12 @@ describe("UpstashTournamentTvRepository", () => {
     expect(script.indexOf('redis.call("GET", KEYS[2])')).toBeLessThan(
       script.indexOf('stream.status ~= "active"'),
     );
+    expect(script).toContain("payload.capturedAt");
+    expect(script).toContain('return "stale"');
   });
 
   it("maps lease loss, expiry and revocation without returning a partial snapshot", async () => {
-    for (const status of ["lease-lost", "expired", "revoked"] as const) {
+    for (const status of ["lease-lost", "stale", "expired", "revoked"] as const) {
       const { client } = createRedisStub(() => status);
       const repository = new UpstashTournamentTvRepository(client);
 
