@@ -316,7 +316,7 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
       TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS,
     ]);
 
-    return parseScriptResult(result, [
+    return parseScriptResult<ClaimTournamentTvLeaseResult>(result, [
       "acquired",
       "busy",
       "unauthorized",
@@ -384,7 +384,7 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
       TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS,
     ]);
 
-    return parseScriptResult(result, [
+    return parseScriptResult<TournamentTvHeartbeatResult>(result, [
       "refreshed",
       "lease-lost",
       "expired",
@@ -445,7 +445,7 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
       TOURNAMENT_TV_STREAM_TTL_SECONDS,
     ]);
 
-    return parseScriptResult(result, [
+    return parseScriptResult<RevokeTournamentTvStreamResult>(result, [
       "revoked",
       "already-revoked",
       "unauthorized",
