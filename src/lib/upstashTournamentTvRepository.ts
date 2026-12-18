@@ -5,6 +5,7 @@ import {
   TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS,
   TOURNAMENT_TV_RATE_LIMIT_WINDOW_SECONDS,
   TOURNAMENT_TV_STREAM_TTL_SECONDS,
+  tournamentTvServerSnapshotSchema,
   tournamentTvStoredStreamSchema,
   type ClaimTournamentTvLeaseResult,
   type CreateTournamentTvStreamInput,
@@ -114,11 +115,11 @@ export const TOURNAMENT_TV_REDIS_SCRIPTS = {
     end
 
     local stream = cjson.decode(raw)
-    if stream.status == "revoked" then
-      return "already-revoked"
-    end
     if stream.ownerTokenHash ~= ARGV[1] then
       return "unauthorized"
+    end
+    if stream.status == "revoked" then
+      return "already-revoked"
     end
 
     stream.status = "revoked"
@@ -218,10 +219,8 @@ function parseServerSnapshot(value: unknown) {
     );
   }
 
-  const storedStream = tournamentTvStoredStreamSchema.shape.snapshot.safeParse(
-    parsed,
-  );
-  if (!storedStream.success || storedStream.data === null) {
+  const storedStream = tournamentTvServerSnapshotSchema.safeParse(parsed);
+  if (!storedStream.success) {
     throw new TournamentTvRepositoryError(
       "Redis snapshot failed validation.",
     );
