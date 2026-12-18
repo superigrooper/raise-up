@@ -7,15 +7,15 @@ import {
   tournamentTvStoredStreamSchema,
 } from "@/lib/tournamentTvRepository";
 import { tournamentTvSnapshotPayloadSchema } from "@/lib/tournamentTvSnapshot";
+import type {
+  UpstashRedisCommandPart,
+  UpstashRedisRestClient,
+} from "@/lib/upstashRedisRestClient";
 import {
   TOURNAMENT_TV_REDIS_SCRIPTS,
   TournamentTvRepositoryError,
   UpstashTournamentTvRepository,
 } from "@/lib/upstashTournamentTvRepository";
-import type {
-  UpstashRedisCommandPart,
-  UpstashRedisRestClient,
-} from "@/lib/upstashRedisRestClient";
 
 const streamId = "S".repeat(32);
 const ownerHash = "a".repeat(64);
@@ -46,14 +46,8 @@ const snapshot = tournamentTvSnapshotPayloadSchema.parse({
   },
 });
 
-function createStoredStream(
-  status: "active" | "revoked" = "active",
-) {
-  const serverSnapshot = createTournamentTvServerSnapshot(
-    snapshot,
-    2,
-    now,
-  );
+function createStoredStream(status: "active" | "revoked" = "active") {
+  const serverSnapshot = createTournamentTvServerSnapshot(snapshot, 2, now);
 
   return tournamentTvStoredStreamSchema.parse({
     schemaVersion: 1,
@@ -154,9 +148,7 @@ describe("UpstashTournamentTvRepository", () => {
       repository.claimPublisherLease(streamId, ownerHash, leaseHash),
     ).resolves.toBe("busy");
 
-    expect(calls[0][1]).toBe(
-      TOURNAMENT_TV_REDIS_SCRIPTS.claimPublisherLease,
-    );
+    expect(calls[0][1]).toBe(TOURNAMENT_TV_REDIS_SCRIPTS.claimPublisherLease);
     expect(calls[0]).toContain(ownerHash);
     expect(calls[0]).toContain(leaseHash);
     expect(calls[0]).toContain(TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS);
@@ -213,7 +205,12 @@ describe("UpstashTournamentTvRepository", () => {
   });
 
   it("maps lease loss, expiry and revocation without returning a partial snapshot", async () => {
-    for (const status of ["lease-lost", "stale", "expired", "revoked"] as const) {
+    for (const status of [
+      "lease-lost",
+      "stale",
+      "expired",
+      "revoked",
+    ] as const) {
       const { client } = createRedisStub(() => status);
       const repository = new UpstashTournamentTvRepository(client);
 
@@ -249,10 +246,7 @@ describe("UpstashTournamentTvRepository", () => {
       snapshot: stored.snapshot,
       lastHeartbeatAt: stored.lastHeartbeatAt,
     });
-    expect(calls[0]).toEqual([
-      "GET",
-      `twosevencall:tv:v1:stream:${streamId}`,
-    ]);
+    expect(calls[0]).toEqual(["GET", `twosevencall:tv:v1:stream:${streamId}`]);
   });
 
   it("does not disclose stream status to a caller with the wrong viewer capability", async () => {
@@ -294,7 +288,7 @@ describe("UpstashTournamentTvRepository", () => {
 
     expect(calls[0][1]).toBe(TOURNAMENT_TV_REDIS_SCRIPTS.revokeStream);
     expect(calls[0]).toContain(ownerHash);
-    expect(String(calls[0][1])).toContain('stream.snapshot = cjson.null');
+    expect(String(calls[0][1])).toContain("stream.snapshot = cjson.null");
     expect(String(calls[0][1])).toContain('redis.call("DEL", KEYS[2])');
   });
 
@@ -302,15 +296,13 @@ describe("UpstashTournamentTvRepository", () => {
     const { client, calls } = createRedisStub(() => 0);
     const repository = new UpstashTournamentTvRepository(client);
 
-    await expect(
-      repository.consumeRateLimit(rateBucketHash, 5),
-    ).resolves.toBe(false);
+    await expect(repository.consumeRateLimit(rateBucketHash, 5)).resolves.toBe(
+      false,
+    );
 
     expect(calls[0][1]).toBe(TOURNAMENT_TV_REDIS_SCRIPTS.consumeRateLimit);
     expect(calls[0][2]).toBe(1);
-    expect(calls[0][3]).toBe(
-      `twosevencall:tv:v1:rate:${rateBucketHash}`,
-    );
+    expect(calls[0][3]).toBe(`twosevencall:tv:v1:rate:${rateBucketHash}`);
     expect(calls[0]).toContain(5);
     expect(calls[0]).toContain(TOURNAMENT_TV_RATE_LIMIT_WINDOW_SECONDS);
   });
