@@ -69,6 +69,10 @@ export const TOURNAMENT_TV_REDIS_SCRIPTS = {
     end
 
     local payload = cjson.decode(ARGV[2])
+    if tonumber(payload.capturedAt) <= tonumber(stream.snapshot.capturedAt) then
+      return "stale"
+    end
+
     local now = tonumber(ARGV[3])
     local revision = tonumber(stream.revision) + 1
     local deadline = cjson.null
@@ -347,6 +351,7 @@ export class UpstashTournamentTvRepository
     ]);
 
     if (result === "lease-lost") return { status: "lease-lost" };
+    if (result === "stale") return { status: "stale" };
     if (result === "expired") return { status: "expired" };
     if (result === "revoked") return { status: "revoked" };
 
