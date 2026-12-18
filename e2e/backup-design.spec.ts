@@ -91,7 +91,7 @@ test.describe("Данные и резервные копии — оформле�
     const download = await downloadPromise;
 
     expect(download.suggestedFilename()).toMatch(
-      /^raise-up-backup-\d{4}-\d{2}-\d{2}\.json$/,
+      /^twosevencall-backup-\d{4}-\d{2}-\d{2}\.json$/,
     );
     await expect(page.getByTestId("backup-message")).toContainText(
       "Резервная копия подготовлена",

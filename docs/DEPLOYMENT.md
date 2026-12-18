@@ -2,7 +2,7 @@
 
 В этом документе описано, как получить исходный код TWOSEVENCALL, запустить приложение на своём компьютере и опубликовать собственную копию в интернете.
 
-Исходный репозиторий: [github.com/superigrooper/raise-up](https://github.com/superigrooper/raise-up).
+Исходный репозиторий: [github.com/superigrooper/twosevencall](https://github.com/superigrooper/twosevencall).
 
 ## 1. Что потребуется
 
@@ -35,11 +35,11 @@ pnpm --version
 Откройте терминал и выполните:
 
 ```bash
-git clone https://github.com/superigrooper/raise-up.git
-cd raise-up
+git clone https://github.com/superigrooper/twosevencall.git
+cd twosevencall
 ```
 
-Команда клонирует репозиторий и создаёт папку `raise-up`. По умолчанию будет получена основная ветка `main`.
+Команда клонирует репозиторий и создаёт папку `twosevencall`. По умолчанию будет получена основная ветка `main`.
 
 Чтобы переключиться на другую опубликованную ветку, сначала получите список обновлений, затем создайте локальную ветку на основе удалённой:
 
@@ -52,7 +52,7 @@ git switch --track origin/<branch>
 
 ### Скачать ZIP без Git
 
-1. Откройте [репозиторий TWOSEVENCALL на GitHub](https://github.com/superigrooper/raise-up).
+1. Откройте [репозиторий TWOSEVENCALL на GitHub](https://github.com/superigrooper/twosevencall).
 2. Нажмите **Code → Download ZIP**.
 3. Распакуйте архив в удобную папку.
 4. Откройте терминал в распакованной папке проекта.
@@ -119,7 +119,7 @@ pnpm start
 1. Зарегистрируйтесь или войдите на [vercel.com](https://vercel.com/).
 2. Откройте [создание нового проекта](https://vercel.com/new).
 3. Подключите GitHub-аккаунт, если он ещё не подключён.
-4. Найдите свой fork или доступный репозиторий `raise-up` и нажмите **Import**.
+4. Найдите свой fork или доступный репозиторий `twosevencall` и нажмите **Import**.
 5. Проверьте настройки проекта:
    - **Framework Preset:** Next.js (Vercel обычно определяет его автоматически).
    - **Root Directory:** `./` — корень репозитория.
@@ -188,4 +188,4 @@ pnpm install --frozen-lockfile
 - В Vercel проверьте, что корневая папка проекта — `./`, а Framework Preset определён как Next.js.
 - При ошибке удалённой сборки откройте конкретный deployment в Vercel и изучите Build Logs.
 
-Полезные ссылки: [репозиторий TWOSEVENCALL](https://github.com/superigrooper/raise-up), [документация Vercel по Git-деплоям](https://vercel.com/docs/git), [документация Vercel по настройке сборки](https://vercel.com/docs/builds/configure-a-build).
+Полезные ссылки: [репозиторий TWOSEVENCALL](https://github.com/superigrooper/twosevencall), [документация Vercel по Git-деплоям](https://vercel.com/docs/git), [документация Vercel по настройке сборки](https://vercel.com/docs/builds/configure-a-build).
