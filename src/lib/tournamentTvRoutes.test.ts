@@ -88,7 +88,7 @@ function makeRequest(
     origin: ORIGIN,
     ...extraHeaders,
   });
-  const init: RequestInit = { method, headers };
+  const init: NonNullable<ConstructorParameters<typeof NextRequest>[1]> = { method, headers };
 
   if (body !== undefined) {
     headers.set("content-type", "application/json");
@@ -123,7 +123,7 @@ describe("Tournament TV HTTP routes", () => {
     vi.clearAllMocks();
     repository = makeRepository();
     vi.mocked(createUpstashTournamentTvRepositoryFromEnv).mockReturnValue(
-      repository as ReturnType<
+      repository as unknown as ReturnType<
         typeof createUpstashTournamentTvRepositoryFromEnv
       >,
     );
