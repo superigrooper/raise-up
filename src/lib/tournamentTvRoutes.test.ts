@@ -1,14 +1,14 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { POST as createStream } from "@/app/api/tournament-tv/streams/route";
 import { POST as claimViewer } from "@/app/api/tournament-tv/streams/[id]/claim/route";
-import { POST as claimLease } from "@/app/api/tournament-tv/streams/[id]/lease/route";
 import { POST as heartbeat } from "@/app/api/tournament-tv/streams/[id]/heartbeat/route";
+import { POST as claimLease } from "@/app/api/tournament-tv/streams/[id]/lease/route";
 import {
-  DELETE as revokeStream,
   GET as getViewerSnapshot,
+  DELETE as revokeStream,
 } from "@/app/api/tournament-tv/streams/[id]/route";
 import { PUT as publishSnapshot } from "@/app/api/tournament-tv/streams/[id]/snapshot/route";
+import { POST as createStream } from "@/app/api/tournament-tv/streams/route";
 import {
   createTournamentTvServerSnapshot,
   type TournamentTvRepository,
@@ -131,7 +131,9 @@ describe("Tournament TV HTTP routes", () => {
 
   it("creates a stream with a private owner cookie and one-time viewer and publisher capabilities", async () => {
     const response = await createStream(
-      makeRequest("POST", STREAM_PATH, snapshot, { "x-real-ip": "203.0.113.8" }),
+      makeRequest("POST", STREAM_PATH, snapshot, {
+        "x-real-ip": "203.0.113.8",
+      }),
     );
     const body = await response.json();
 
@@ -335,9 +337,7 @@ describe("Tournament TV HTTP routes", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(response.cookies.get(`tv_owner_${STREAM_ID}`)?.httpOnly).toBe(
-      true,
-    );
+    expect(response.cookies.get(`tv_owner_${STREAM_ID}`)?.httpOnly).toBe(true);
 
     repository.heartbeat.mockResolvedValueOnce("expired");
     const expired = await heartbeat(
@@ -360,7 +360,12 @@ describe("Tournament TV HTTP routes", () => {
     });
 
     const response = await getViewerSnapshot(
-      makeRequest("GET", `${STREAM_PATH}/${STREAM_ID}`, undefined, viewerHeaders()),
+      makeRequest(
+        "GET",
+        `${STREAM_PATH}/${STREAM_ID}`,
+        undefined,
+        viewerHeaders(),
+      ),
       context,
     );
     const body = await response.json();
@@ -369,9 +374,7 @@ describe("Tournament TV HTTP routes", () => {
     expect(body.serverNow).toEqual(expect.any(Number));
     expect(body.connectionStatus).toBe("offline");
     expect(body.snapshot.revision).toBe(3);
-    expect(response.cookies.get(`tv_viewer_${STREAM_ID}`)?.httpOnly).toBe(
-      true,
-    );
+    expect(response.cookies.get(`tv_viewer_${STREAM_ID}`)?.httpOnly).toBe(true);
     expect(response.headers.get("cache-control")).toContain("no-store");
   });
 
