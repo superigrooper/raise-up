@@ -227,8 +227,8 @@ function normalizeSnapshotParticipants(value: unknown): unknown {
 
     changed = true;
 
-    // Lua CJSON can omit null-valued object fields in stored participant
-    // records. The TV contract defines a missing finish place as not placed.
+    // The TV contract defines an unset finish place as null. Restore that
+    // semantic value when a Redis script round-trip omits the nullable key.
     return { ...participant, finishPlace: null };
   });
 
