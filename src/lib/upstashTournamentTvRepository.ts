@@ -246,7 +246,9 @@ function parseStoredStream(value: string): TournamentTvStoredStream {
   if (!result.success) {
     const issueSummary = result.error.issues
       .slice(0, 8)
-      .map((issue) => `${issue.path.map(String).join(".") || "$"}:${issue.code}`)
+      .map(
+        (issue) => `${issue.path.map(String).join(".") || "$"}:${issue.code}`,
+      )
       .join(",");
     throw new TournamentTvRepositoryError(
       `Tournament TV stream data failed validation (${issueSummary}).`,
@@ -277,7 +279,9 @@ function parseServerSnapshot(value: unknown) {
   if (!storedStream.success) {
     const issueSummary = storedStream.error.issues
       .slice(0, 8)
-      .map((issue) => `${issue.path.map(String).join(".") || "$"}:${issue.code}`)
+      .map(
+        (issue) => `${issue.path.map(String).join(".") || "$"}:${issue.code}`,
+      )
       .join(",");
     throw new TournamentTvRepositoryError(
       `Redis snapshot failed validation (${issueSummary}).`,
