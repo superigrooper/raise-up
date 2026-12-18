@@ -242,8 +242,8 @@ export default function TournamentTvPublisher({
     const next = { ...current, status: "offline" as const };
     persistConnection(next);
     setNotice(
-        getResponseMessage(body, "Не удалось получить управление трансляцией."),
-      );
+      getResponseMessage(body, "Не удалось получить управление трансляцией."),
+    );
     return null;
   };
 
