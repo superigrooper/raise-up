@@ -1,4 +1,4 @@
-import { expect, type BrowserContext, type Page, test } from "@playwright/test";
+import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 
 const STREAM_ID = "S".repeat(32);
 const VIEWER_TOKEN = "V".repeat(43);
@@ -119,7 +119,10 @@ async function mockTournamentTvApi(
       return;
     }
 
-    if (pathname === `${STREAM_PATH}/${STREAM_ID}/heartbeat` && method === "POST") {
+    if (
+      pathname === `${STREAM_PATH}/${STREAM_ID}/heartbeat` &&
+      method === "POST"
+    ) {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -131,7 +134,10 @@ async function mockTournamentTvApi(
       return;
     }
 
-    if (pathname === `${STREAM_PATH}/${STREAM_ID}/snapshot` && method === "PUT") {
+    if (
+      pathname === `${STREAM_PATH}/${STREAM_ID}/snapshot` &&
+      method === "PUT"
+    ) {
       state.latestPayload = request.postDataJSON() as SnapshotPayload;
       state.revision += 1;
       await route.fulfill({
@@ -231,7 +237,9 @@ test.describe("Удалённая ТВ-трансляция турнира", () 
       await expect(viewerPage.getByTestId("tournament-tv-clock")).toHaveText(
         /^\d{2}:\d{2}$/,
       );
-      await expect(viewerPage.getByTestId("tournament-tv-participant")).toHaveCount(2);
+      await expect(
+        viewerPage.getByTestId("tournament-tv-participant"),
+      ).toHaveCount(2);
       await expect(viewerPage).toHaveURL(/\/tournaments\/tv\?id=/);
       expect(new URL(viewerPage.url()).hash).toBe("");
       await expect(viewerPage.getByTestId("app-top-bar")).toHaveCount(0);
@@ -239,7 +247,9 @@ test.describe("Удалённая ТВ-трансляция турнира", () 
         viewerPage.getByRole("button", { name: "Пауза", exact: true }),
       ).toHaveCount(0);
 
-      const participants = managerPage.getByTestId("tournament-participants-panel");
+      const participants = managerPage.getByTestId(
+        "tournament-participants-panel",
+      );
       const annaRow = participants
         .getByTestId("tournament-participant-row")
         .filter({ hasText: "Анна" });
