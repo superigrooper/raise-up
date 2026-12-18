@@ -41,11 +41,11 @@ export const TOURNAMENT_TV_REDIS_SCRIPTS = {
     end
 
     local stream = cjson.decode(raw)
-    if stream.status ~= "active" then
-      return "revoked"
-    end
     if stream.ownerTokenHash ~= ARGV[1] then
       return "unauthorized"
+    end
+    if stream.status ~= "active" then
+      return "revoked"
     end
     if redis.call("EXISTS", KEYS[2]) == 1 then
       return "busy"
@@ -61,11 +61,11 @@ export const TOURNAMENT_TV_REDIS_SCRIPTS = {
     end
 
     local stream = cjson.decode(raw)
-    if stream.status ~= "active" then
-      return "revoked"
-    end
     if redis.call("GET", KEYS[2]) ~= ARGV[1] then
       return "lease-lost"
+    end
+    if stream.status ~= "active" then
+      return "revoked"
     end
 
     local payload = cjson.decode(ARGV[2])
