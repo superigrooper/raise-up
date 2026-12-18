@@ -197,13 +197,15 @@ test.describe("Адаптивность интерфейса", () => {
       const basicsTabs = [
         page.getByRole("button", { name: "Понятия и математика", exact: true }),
         page.getByRole("button", { name: "Комбинации", exact: true }),
-        page.getByRole("button", { name: "Чарты стартовых рук", exact: true }),
       ];
 
       for (const tab of basicsTabs) {
         await expect(tab).toBeVisible();
         await expectInsideViewport(tab, viewport.width);
       }
+      await expect(
+        page.getByRole("button", { name: "Чарты стартовых рук", exact: true }),
+      ).toHaveCount(0);
 
       const dictionarySearch = page.getByRole("searchbox", {
         name: "Поиск по термину или определению",

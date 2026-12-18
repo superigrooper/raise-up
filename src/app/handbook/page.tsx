@@ -4,14 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
 import { combinations } from "@/db/combinations";
-import { positionCharts } from "@/db/positionCharts";
 import type { HandbookSectionId } from "@/db/terms";
 import { handbookSections, termCategories, terms } from "@/db/terms";
 import { usePokerStore } from "@/store/usePokerStore";
 import type { Theme } from "@/types/poker";
 import getThemeClass from "@/utils/getThemeClass";
 
-type BasicsView = "concepts" | "combinations" | "charts";
+type BasicsView = "concepts" | "combinations";
 
 export default function HandbookPage() {
   const theme: Theme = usePokerStore((state) => state.theme);
@@ -138,7 +137,6 @@ export default function HandbookPage() {
               {[
                 { id: "concepts", label: "Понятия и математика" },
                 { id: "combinations", label: "Комбинации" },
-                { id: "charts", label: "Чарты стартовых рук" },
               ].map((view) => (
                 <button
                   key={view.id}
@@ -186,33 +184,6 @@ export default function HandbookPage() {
                 </ul>
               </section>
             )}
-
-          {activeSection === "basics" && activeBasicsView === "charts" && (
-            <section
-              className="space-y-4 animate-fadeIn"
-              aria-label="Чарты стартовых рук"
-            >
-              <p className="text-sm text-[var(--ru-color-text-muted)]">
-                Это учебные ориентиры для знакомства с позиционной игрой, а не
-                универсальные чарты для любого стола. Диапазон зависит от
-                формата, числа игроков, размеров стеков и действий соперников.
-              </p>
-              {positionCharts.map((item) => (
-                <article
-                  key={item.pos}
-                  className="rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface)] p-4"
-                >
-                  <h3 className="text-sm font-semibold mb-1.5">{item.pos}</h3>
-                  <div className="mb-2 break-all rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] p-2.5 font-mono text-xs font-semibold text-[var(--ru-color-accent)]">
-                    Пример диапазона: {item.hands}
-                  </div>
-                  <p className="text-xs text-[var(--ru-color-text-muted)] leading-relaxed font-medium">
-                    {item.strategy}
-                  </p>
-                </article>
-              ))}
-            </section>
-          )}
 
           {showConcepts && (
             <section className="space-y-5 animate-fadeIn">

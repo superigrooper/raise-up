@@ -8,7 +8,7 @@ test.describe("Справочник игрока", () => {
     ).toBeVisible();
   });
 
-  test("раздел Основы сохраняет комбинации и чарты стартовых рук", async ({
+  test("раздел Основы содержит понятия и комбинации без чартов стартовых рук", async ({
     page,
   }) => {
     await expect(
@@ -17,17 +17,20 @@ test.describe("Справочник игрока", () => {
     await expect(
       page.getByRole("heading", { name: "Пот-оддсы", exact: true }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Понятия и математика" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("button", { name: "Чарты стартовых рук" }),
+    ).toHaveCount(0);
 
     await page.getByRole("button", { name: "Комбинации" }).click();
     await expect(
       page.getByRole("heading", { name: /Роял-Флэш/ }),
     ).toBeVisible();
-
-    await page.getByRole("button", { name: "Чарты стартовых рук" }).click();
     await expect(
-      page.getByRole("heading", { name: /Ранняя позиция/ }),
-    ).toBeVisible();
-    await expect(page.getByText(/Пример диапазона: AA, KK, QQ/)).toBeVisible();
+      page.getByRole("button", { name: "Чарты стартовых рук" }),
+    ).toHaveCount(0);
   });
 
   test("ищет в основных понятиях по русскому названию, английскому термину и описанию", async ({
