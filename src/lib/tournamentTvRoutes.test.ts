@@ -9,14 +9,14 @@ import {
 } from "@/app/api/tournament-tv/streams/[id]/route";
 import { PUT as publishSnapshot } from "@/app/api/tournament-tv/streams/[id]/snapshot/route";
 import { POST as createStream } from "@/app/api/tournament-tv/streams/route";
+import { logTournamentTvRouteError } from "@/lib/tournamentTvHttp";
 import {
   createTournamentTvServerSnapshot,
   type TournamentTvRepository,
 } from "@/lib/tournamentTvRepository";
 import { hashTournamentTvCapabilityToken } from "@/lib/tournamentTvSecurity";
-import { UpstashRedisError } from "@/lib/upstashRedisRestClient";
-import { logTournamentTvRouteError } from "@/lib/tournamentTvHttp";
 import type { TournamentTvSnapshotPayload } from "@/lib/tournamentTvSnapshot";
+import { UpstashRedisError } from "@/lib/upstashRedisRestClient";
 import { createUpstashTournamentTvRepositoryFromEnv } from "@/lib/upstashTournamentTvRepository";
 
 vi.mock("@/lib/upstashTournamentTvRepository", () => ({
@@ -166,7 +166,6 @@ describe("Tournament TV HTTP routes", () => {
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
   });
-
 
   it("logs sanitized storage diagnostics when viewer claim fails", async () => {
     const logger = vi.spyOn(console, "error").mockImplementation(() => {});
