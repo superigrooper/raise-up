@@ -602,7 +602,8 @@ test.describe("Восстановление после закрытия брау
       const reopenedPage = await reopenedContext.newPage();
       const pageErrors: string[] = [];
       reopenedPage.on("pageerror", (error) => pageErrors.push(error.message));
-      await reopenedPage.clock.install({ time: reopenedAt });
+      // Keep Date.now fixed at the intended reopen time while the page hydrates.
+      await reopenedPage.clock.setFixedTime(reopenedAt);
       await reopenedPage.goto(sessionUrl);
 
       await expect(reopenedPage.getByTestId("timer-card")).toBeVisible();
