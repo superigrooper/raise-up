@@ -249,7 +249,6 @@ describe("UpstashTournamentTvRepository", () => {
     expect(calls[0]).toEqual(["GET", `twosevencall:tv:v1:stream:${streamId}`]);
   });
 
-
   it("normalizes an empty participants object after a Lua CJSON stored-stream round-trip", async () => {
     const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
       snapshot: { participants: unknown };
@@ -259,11 +258,12 @@ describe("UpstashTournamentTvRepository", () => {
     const { client } = createRedisStub(() => JSON.stringify(stored));
     const repository = new UpstashTournamentTvRepository(client);
 
-    await expect(repository.getViewerSnapshot(streamId, viewerHash)).resolves
-      .toMatchObject({
-        status: "active",
-        snapshot: { participants: [] },
-      });
+    await expect(
+      repository.getViewerSnapshot(streamId, viewerHash),
+    ).resolves.toMatchObject({
+      status: "active",
+      snapshot: { participants: [] },
+    });
   });
 
   it("normalizes an empty participants object in the Lua CJSON publish response", async () => {
