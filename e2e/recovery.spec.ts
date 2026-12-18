@@ -24,6 +24,61 @@ function parseClock(value: string): number {
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
+type TournamentSessionSnapshot = {
+  id: string;
+  name: string;
+  status: string;
+  participants: Array<{ id: string; name: string; status: string }>;
+  eventTypes: string[];
+  timer: {
+    currentRowIndex: number;
+    secondsRemaining: number;
+    isPaused: boolean;
+    updatedAt: number;
+  };
+};
+
+async function readTournamentSessionSnapshot(
+  page: import("@playwright/test").Page,
+  sessionId: string,
+): Promise<TournamentSessionSnapshot> {
+  return page.evaluate((id) => {
+    const serialized = localStorage.getItem("raise-up-tournaments");
+    if (!serialized) {
+      throw new Error("Хранилище турниров не найдено.");
+    }
+    const persisted = JSON.parse(serialized) as {
+      state?: {
+        sessions?: Array<{
+          id: string;
+          name: string;
+          status: string;
+          participants: Array<{ id: string; name: string; status: string }>;
+          events: Array<{ type: string }>;
+          timer: {
+            currentRowIndex: number;
+            secondsRemaining: number;
+            isPaused: boolean;
+            updatedAt: number;
+          };
+        }>;
+      };
+    };
+    const session = persisted.state?.sessions?.find((item) => item.id === id);
+    if (!session) {
+      throw new Error("Сессия турнира не найдена в хранилище.");
+    }
+    return {
+      id: session.id,
+      name: session.name,
+      status: session.status,
+      participants: session.participants,
+      eventTypes: session.events.map((event) => event.type),
+      timer: session.timer,
+    };
+  }, sessionId);
+}
+
 async function startHorseBreak(page: import("@playwright/test").Page) {
   await page.goto("/horse");
   await expect(
@@ -458,6 +513,129 @@ test.describe("Восстановление после закрытия брау
       expect(pokerStateAfterReopen.secondsLeft).toBeLessThanOrEqual(
         pokerStateBeforeClose.secondsLeft,
       );
+    } finally {
+      await reopenedContext.close();
+    }
+  });
+
+  test("восстанавливает активный турнир после закрытия браузерного сеанса", async ({
+    browser,
+  }) => {
+    const startedAt = new Date("2026-12-18T10:00:00.000Z");
+    const elapsedWhileClosedSeconds = 120;
+    const firstContext = await browser.newContext();
+    let recoveryData: {
+      sessionUrl: string;
+      storageState: Awaited<ReturnType<typeof firstContext.storageState>>;
+      sessionBeforeClose: TournamentSessionSnapshot;
+    } | null = null;
+
+    try {
+      const firstPage = await firstContext.newPage();
+      await firstPage.clock.install({ time: startedAt });
+      await firstPage.goto("/tournaments/new");
+
+      const addPlayer = firstPage.getByRole("button", {
+        name: /Добавить игрока/,
+      });
+      await firstPage.getByLabel("Имя нового игрока").fill("Анна");
+      await addPlayer.click();
+      await firstPage.getByLabel("Имя нового игрока").fill("Борис");
+      await addPlayer.click();
+
+      await firstPage.getByRole("button", { name: /Далее: Блайнды/ }).click();
+      await firstPage
+        .getByRole("button", { name: /Далее: Ребаи и аддоны/ })
+        .click();
+      await firstPage.getByRole("button", { name: /Далее: Выплаты/ }).click();
+      await firstPage.getByRole("button", { name: /Далее: Проверка/ }).click();
+      await firstPage.getByRole("button", { name: "Начать турнир" }).click();
+
+      await expect(firstPage).toHaveURL(/\/tournaments\/session\?id=/);
+      await expect(firstPage.getByTestId("timer-card")).toBeVisible();
+      const sessionUrl = firstPage.url();
+      const sessionId = new URL(sessionUrl).searchParams.get("id");
+      if (!sessionId) {
+        throw new Error("В URL активного турнира отсутствует id.");
+      }
+
+      const sessionBeforeClose = await readTournamentSessionSnapshot(
+        firstPage,
+        sessionId,
+      );
+      expect(sessionBeforeClose.status).toBe("running");
+      expect(sessionBeforeClose.timer.isPaused).toBe(false);
+      expect(
+        sessionBeforeClose.participants.map((player) => player.name),
+      ).toEqual(["Анна", "Борис"]);
+      expect(sessionBeforeClose.eventTypes).toContain("tournament-started");
+
+      recoveryData = {
+        sessionUrl,
+        storageState: await firstContext.storageState(),
+        sessionBeforeClose,
+      };
+    } finally {
+      await firstContext.close();
+    }
+
+    if (!recoveryData) {
+      throw new Error("Не удалось сохранить состояние активного турнира.");
+    }
+
+    const { sessionUrl, storageState, sessionBeforeClose } = recoveryData;
+    const reopenedAt = new Date(
+      startedAt.getTime() + elapsedWhileClosedSeconds * 1000,
+    );
+    const elapsedSinceLastSaveSeconds = Math.max(
+      0,
+      Math.floor(
+        (reopenedAt.getTime() - sessionBeforeClose.timer.updatedAt) / 1000,
+      ),
+    );
+    const expectedSecondsRemaining = Math.max(
+      0,
+      sessionBeforeClose.timer.secondsRemaining - elapsedSinceLastSaveSeconds,
+    );
+    const reopenedContext = await browser.newContext({ storageState });
+    try {
+      const reopenedPage = await reopenedContext.newPage();
+      const pageErrors: string[] = [];
+      reopenedPage.on("pageerror", (error) => pageErrors.push(error.message));
+      await reopenedPage.clock.install({ time: reopenedAt });
+      await reopenedPage.goto(sessionUrl);
+
+      await expect(reopenedPage.getByTestId("timer-card")).toBeVisible();
+      await expect(
+        reopenedPage.getByTestId("tournament-participants-panel"),
+      ).toContainText("2 зарегистрировано");
+
+      const reopenedSession = await readTournamentSessionSnapshot(
+        reopenedPage,
+        sessionBeforeClose.id,
+      );
+      expect(reopenedSession).toMatchObject({
+        id: sessionBeforeClose.id,
+        name: sessionBeforeClose.name,
+        status: "running",
+        participants: sessionBeforeClose.participants,
+        eventTypes: sessionBeforeClose.eventTypes,
+        timer: {
+          currentRowIndex: sessionBeforeClose.timer.currentRowIndex,
+          secondsRemaining: expectedSecondsRemaining,
+          isPaused: false,
+        },
+      });
+      await expect
+        .poll(async () =>
+          Math.abs(
+            parseClock(
+              await reopenedPage.getByTestId("timer-clock").innerText(),
+            ) - reopenedSession.timer.secondsRemaining,
+          ),
+        )
+        .toBeLessThanOrEqual(1);
+      expect(pageErrors).toEqual([]);
     } finally {
       await reopenedContext.close();
     }
