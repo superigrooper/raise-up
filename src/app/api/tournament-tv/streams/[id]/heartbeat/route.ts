@@ -8,11 +8,12 @@ import {
   isValidTournamentTvStreamId,
   readPublisherLeaseHash,
   readTournamentTvCookie,
-  setTournamentTvCookie,
-  tournamentTvJson,
-  unavailableStreamResponse,
-  unauthorizedResponse,
   requestHasSameOrigin,
+  setTournamentTvCookie,
+  tournamentTvError,
+  tournamentTvJson,
+  unauthorizedResponse,
+  unavailableStreamResponse,
 } from "@/lib/tournamentTvHttp";
 
 export const runtime = "nodejs";
