@@ -2,7 +2,7 @@
 
 В этом документе описано, как получить исходный код TWOSEVENCALL, запустить приложение на своём компьютере и опубликовать собственную копию в интернете.
 
-Исходный репозиторий: [github.com/superigrooper/raise-up](https://github.com/superigrooper/twosevencall).
+Исходный репозиторий: [github.com/superigrooper/twosevencall](https://github.com/superigrooper/twosevencall).
 
 ## 1. Что потребуется
 
