@@ -24,8 +24,9 @@ describe("UpstashRedisRestClient", () => {
       fetcher,
     });
 
-    await expect(client.command(["SET", "tv:key", "value", "EX", 900])).resolves
-      .toBe("OK");
+    await expect(
+      client.command(["SET", "tv:key", "value", "EX", 900]),
+    ).resolves.toBe("OK");
 
     expect(fetcher).toHaveBeenCalledOnce();
     const [url, init] = vi.mocked(fetcher).mock.calls[0];
@@ -118,9 +119,9 @@ describe("UpstashRedisRestClient", () => {
     });
 
     await expect(client.command([])).rejects.toThrow(UpstashRedisError);
-    await expect(
-      client.command(["SET", "key", Number.NaN]),
-    ).rejects.toThrow(UpstashRedisError);
+    await expect(client.command(["SET", "key", Number.NaN])).rejects.toThrow(
+      UpstashRedisError,
+    );
     expect(fetcher).not.toHaveBeenCalled();
   });
 
