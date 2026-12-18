@@ -70,6 +70,8 @@ async function mockTournamentTvApi(
     revision: number;
     stopped: boolean;
     viewerClaimed: boolean;
+    claimUnavailableOnce: boolean;
+    viewerUnavailable: boolean;
   },
 ) {
   await context.route(`**${STREAM_PATH}**`, async (route) => {
@@ -97,6 +99,15 @@ async function mockTournamentTvApi(
 
     if (pathname === `${STREAM_PATH}/${STREAM_ID}/claim` && method === "POST") {
       const body = request.postDataJSON() as { viewerToken?: string };
+      if (state.claimUnavailableOnce) {
+        state.claimUnavailableOnce = false;
+        await route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "service_unavailable" }),
+        });
+        return;
+      }
       state.viewerClaimed = body.viewerToken === VIEWER_TOKEN;
       await route.fulfill({
         status: state.viewerClaimed ? 200 : 401,
@@ -170,6 +181,15 @@ async function mockTournamentTvApi(
         return;
       }
 
+      if (state.viewerUnavailable) {
+        await route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "service_unavailable" }),
+        });
+        return;
+      }
+
       if (!state.viewerClaimed || !state.latestPayload) {
         await route.fulfill({
           status: 401,
@@ -207,6 +227,8 @@ test.describe("Удалённая ТВ-трансляция турнира", () 
       revision: 0,
       stopped: false,
       viewerClaimed: false,
+      claimUnavailableOnce: true,
+      viewerUnavailable: false,
     };
 
     await mockTournamentTvApi(managerContext, apiState);
@@ -273,6 +295,23 @@ test.describe("Удалённая ТВ-трансляция турнира", () 
         .getByTestId("tournament-tv-participant")
         .filter({ hasText: "Анна" });
       await expect(annaOnTv).toContainText(/15\s?500/, { timeout: 10_000 });
+
+      apiState.viewerUnavailable = true;
+      await expect(
+        viewerPage.getByTestId("tournament-tv-connection-warning"),
+      ).toBeVisible({ timeout: 10_000 });
+      await expect(viewerPage.getByTestId("tournament-tv-name")).toHaveText(
+        "ТВ-турнир",
+      );
+      await expect(annaOnTv).toContainText(/15\\s?500/);
+
+      apiState.viewerUnavailable = false;
+      await expect(
+        viewerPage.getByTestId("tournament-tv-connection-warning"),
+      ).toHaveCount(0, { timeout: 10_000 });
+      await expect(
+        viewerPage.getByTestId("tournament-tv-live-status"),
+      ).toHaveText("В эфире");
 
       await managerPage
         .getByRole("button", { name: "Остановить трансляцию" })
