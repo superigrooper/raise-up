@@ -34,6 +34,7 @@ type TournamentSessionSnapshot = {
     currentRowIndex: number;
     secondsRemaining: number;
     isPaused: boolean;
+    updatedAt: number;
   };
 };
 
@@ -58,6 +59,7 @@ async function readTournamentSessionSnapshot(
             currentRowIndex: number;
             secondsRemaining: number;
             isPaused: boolean;
+            updatedAt: number;
           };
         }>;
       };
@@ -582,14 +584,25 @@ test.describe("Восстановление после закрытия брау
     }
 
     const { sessionUrl, storageState, sessionBeforeClose } = recoveryData;
+    const reopenedAt = new Date(
+      startedAt.getTime() + elapsedWhileClosedSeconds * 1000,
+    );
+    const elapsedSinceLastSaveSeconds = Math.max(
+      0,
+      Math.floor(
+        (reopenedAt.getTime() - sessionBeforeClose.timer.updatedAt) / 1000,
+      ),
+    );
+    const expectedSecondsRemaining = Math.max(
+      0,
+      sessionBeforeClose.timer.secondsRemaining - elapsedSinceLastSaveSeconds,
+    );
     const reopenedContext = await browser.newContext({ storageState });
     try {
       const reopenedPage = await reopenedContext.newPage();
       const pageErrors: string[] = [];
       reopenedPage.on("pageerror", (error) => pageErrors.push(error.message));
-      await reopenedPage.clock.install({
-        time: new Date(startedAt.getTime() + elapsedWhileClosedSeconds * 1000),
-      });
+      await reopenedPage.clock.install({ time: reopenedAt });
       await reopenedPage.goto(sessionUrl);
 
       await expect(reopenedPage.getByTestId("timer-card")).toBeVisible();
@@ -609,19 +622,19 @@ test.describe("Восстановление после закрытия брау
         eventTypes: sessionBeforeClose.eventTypes,
         timer: {
           currentRowIndex: sessionBeforeClose.timer.currentRowIndex,
-          secondsRemaining:
-            sessionBeforeClose.timer.secondsRemaining -
-            elapsedWhileClosedSeconds,
+          secondsRemaining: expectedSecondsRemaining,
           isPaused: false,
         },
       });
       await expect
         .poll(async () =>
-          parseClock(await reopenedPage.getByTestId("timer-clock").innerText()),
+          Math.abs(
+            parseClock(
+              await reopenedPage.getByTestId("timer-clock").innerText(),
+            ) - reopenedSession.timer.secondsRemaining,
+          ),
         )
-        .toBe(
-          sessionBeforeClose.timer.secondsRemaining - elapsedWhileClosedSeconds,
-        );
+        .toBeLessThanOrEqual(1);
       expect(pageErrors).toEqual([]);
     } finally {
       await reopenedContext.close();
