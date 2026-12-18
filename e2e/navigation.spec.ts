@@ -85,7 +85,7 @@ test.describe("Резервная копия данных", () => {
     await page.goto("/backup");
 
     const incomingBackup = {
-      app: "raise-up",
+      app: "twosevencall",
       schemaVersion: 1,
       createdAt: "2026-12-15T12:00:00.000Z",
       data: {
@@ -96,13 +96,13 @@ test.describe("Резервная копия данных", () => {
       },
     };
     await page.getByTestId("backup-file-input").setInputFiles({
-      name: "raise-up-backup-test.json",
+      name: "twosevencall-backup-test.json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(incomingBackup)),
     });
 
     await expect(page.getByTestId("backup-preview")).toContainText(
-      "raise-up-backup-test.json",
+      "twosevencall-backup-test.json",
     );
     await expect(
       page.getByRole("button", { name: "Восстановить из файла" }),
