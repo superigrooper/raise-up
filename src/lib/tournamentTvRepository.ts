@@ -79,6 +79,7 @@ export type ClaimTournamentTvLeaseResult =
 export type PublishTournamentTvSnapshotResult =
   | { status: "published"; snapshot: TournamentTvServerSnapshot }
   | { status: "lease-lost" }
+  | { status: "stale" }
   | { status: "expired" }
   | { status: "revoked" };
 
