@@ -359,7 +359,9 @@ export default function TournamentTvPublisher({
       if (connectionRef.current?.streamId === current.streamId) {
         persistConnection({ ...current, status: "offline" });
       }
-      setNotice("Не удалось отправить обновление. Повторная отправка произойдёт автоматически.");
+      setNotice(
+        "Не удалось отправить обновление. Повторная отправка произойдёт автоматически.",
+      );
     }
   };
 
@@ -449,7 +451,9 @@ export default function TournamentTvPublisher({
       connection.status === "offline" ||
       connection.status === "busy" ||
       connection.status === "expired"
-    ) return;
+    ) {
+      return;
+    }
     if (lastPublishedSessionUpdatedAtRef.current === session.updatedAt) return;
 
     const payload = projectTournamentTvSnapshot(session, Date.now());
@@ -493,7 +497,9 @@ export default function TournamentTvPublisher({
     try {
       const snapshot = projectTournamentTvSnapshot(session, Date.now());
       if (!snapshot) {
-        throw new Error("ТВ-трансляцию можно включить только для запущенного турнира.");
+        throw new Error(
+          "ТВ-трансляцию можно включить только для запущенного турнира.",
+        );
       }
 
       const response = await fetch("/api/tournament-tv/streams", {
@@ -611,7 +617,9 @@ export default function TournamentTvPublisher({
               Удалённая ТВ-трансляция
             </h2>
             <p className="mt-1 max-w-3xl text-xs leading-5 text-[var(--ru-color-text-muted)]">
-              Показывает текущие уровни, таймер, участников и известные стеки на другом устройстве. Локальный турнир продолжает работать независимо от сети.
+              Показывает текущие уровни, таймер, участников и известные стеки на
+              другом устройстве. Локальный турнир продолжает работать независимо
+              от сети.
             </p>
           </div>
           {connection ? (
@@ -621,7 +629,8 @@ export default function TournamentTvPublisher({
                 className={`inline-flex min-h-8 items-center rounded-md border px-2.5 text-xs font-semibold ${
                   connection.status === "connected"
                     ? "border-[var(--ru-color-success)]/30 bg-[var(--ru-color-success)]/10 text-[var(--ru-color-success)]"
-                    : connection.status === "busy" || connection.status === "expired"
+                    : connection.status === "busy" ||
+                      connection.status === "expired"
                       ? "border-[var(--ru-color-warning)]/30 bg-[var(--ru-color-warning)]/10 text-[var(--ru-color-warning)]"
                       : "border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] text-[var(--ru-color-text-muted)]"
                 }`}
@@ -716,7 +725,9 @@ export default function TournamentTvPublisher({
               </div>
 
               <p className="text-xs leading-5 text-[var(--ru-color-text-muted)]">
-                Любой, у кого есть эта ссылка или QR-код, сможет видеть имя турнира, имена участников и показываемые стеки. Не публикуйте код доступа в открытом доступе.
+                Любой, у кого есть эта ссылка или QR-код, сможет видеть имя
+                турнира, имена участников и показываемые стеки. Не публикуйте
+                код доступа в открытом доступе.
               </p>
             </div>
           </div>
