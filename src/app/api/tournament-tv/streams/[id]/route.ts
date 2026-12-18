@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import {
   clearTournamentTvCookies,
+  getTournamentTvOwnerTokenHash,
   getTournamentTvRepository,
   getTournamentTvViewerTokenHash,
   invalidOriginResponse,
