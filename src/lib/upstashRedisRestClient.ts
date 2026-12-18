@@ -76,16 +76,25 @@ export class UpstashRedisRestClient {
   static fromEnv(
     options: Omit<UpstashRedisRestClientOptions, "url" | "token"> = {},
   ): UpstashRedisRestClient {
-    const url = process.env.UPSTASH_REDIS_REST_URL;
-    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+    const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+    const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+    const marketplaceUrl = process.env.KV_REST_API_URL?.trim();
+    const marketplaceToken = process.env.KV_REST_API_TOKEN?.trim();
 
-    if (!url || !token) {
+    const credentials =
+      upstashUrl && upstashToken
+        ? { url: upstashUrl, token: upstashToken }
+        : marketplaceUrl && marketplaceToken
+          ? { url: marketplaceUrl, token: marketplaceToken }
+          : null;
+
+    if (!credentials) {
       throw new UpstashRedisError(
         "Upstash Redis is not configured on the server.",
       );
     }
 
-    return new UpstashRedisRestClient({ ...options, url, token });
+    return new UpstashRedisRestClient({ ...options, ...credentials });
   }
 
   async command<Result = unknown>(
