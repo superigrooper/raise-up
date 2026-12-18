@@ -156,37 +156,42 @@ test.describe("Color-up", () => {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto("/color-up");
 
-    const scrollRegion = page.getByTestId("color-up-player-matrix-scroll");
-    const table = scrollRegion.locator("table");
-    const playerHeader = table.locator("thead th").first();
-    const firstPlayerCell = table.locator("tbody tr").first().locator("th").first();
+    for (const testId of [
+      "color-up-player-matrix-scroll",
+      "color-up-results-scroll",
+    ]) {
+      const scrollRegion = page.getByTestId(testId);
+      const table = scrollRegion.locator("table");
+      const playerHeader = table.locator("thead th").first();
+      const firstPlayerCell = table.locator("tbody tr").first().locator("th").first();
 
-    await expect(playerHeader).toHaveCSS("position", "sticky");
-    await expect(firstPlayerCell).toHaveCSS("position", "sticky");
+      await expect(playerHeader).toHaveCSS("position", "sticky");
+      await expect(firstPlayerCell).toHaveCSS("position", "sticky");
 
-    await scrollRegion.evaluate((element) => {
-      element.scrollLeft = element.scrollWidth;
-    });
+      await scrollRegion.evaluate((element) => {
+        element.scrollLeft = element.scrollWidth;
+      });
 
-    const [regionBounds, headerBounds, playerBounds, scrollState] =
-      await Promise.all([
-        scrollRegion.boundingBox(),
-        playerHeader.boundingBox(),
-        firstPlayerCell.boundingBox(),
-        scrollRegion.evaluate((element) => ({
-          left: element.scrollLeft,
-          max: element.scrollWidth - element.clientWidth,
-        })),
-      ]);
+      const [regionBounds, headerBounds, playerBounds, scrollState] =
+        await Promise.all([
+          scrollRegion.boundingBox(),
+          playerHeader.boundingBox(),
+          firstPlayerCell.boundingBox(),
+          scrollRegion.evaluate((element) => ({
+            left: element.scrollLeft,
+            max: element.scrollWidth - element.clientWidth,
+          })),
+        ]);
 
-    if (!regionBounds || !headerBounds || !playerBounds) {
-      throw new Error("Закреплённая колонка Color-up должна иметь размеры");
+      if (!regionBounds || !headerBounds || !playerBounds) {
+        throw new Error("Закреплённая колонка Color-up должна иметь размеры");
+      }
+
+      expect(scrollState.max).toBeGreaterThan(0);
+      expect(scrollState.left).toBeGreaterThan(0);
+      expect(Math.abs(headerBounds.x - regionBounds.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(playerBounds.x - regionBounds.x)).toBeLessThanOrEqual(1);
     }
-
-    expect(scrollState.max).toBeGreaterThan(0);
-    expect(scrollState.left).toBeGreaterThan(0);
-    expect(Math.abs(headerBounds.x - regionBounds.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(playerBounds.x - regionBounds.x)).toBeLessThanOrEqual(1);
   });
 
   test("supports changing the denomination to remove", async ({ page }) => {
