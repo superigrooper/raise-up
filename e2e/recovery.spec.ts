@@ -24,6 +24,61 @@ function parseClock(value: string): number {
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
+type TournamentSessionSnapshot = {
+  id: string;
+  name: string;
+  status: string;
+  participants: Array<{ id: string; name: string; status: string }>;
+  eventTypes: string[];
+  timer: {
+    currentRowIndex: number;
+    secondsRemaining: number;
+    isPaused: boolean;
+  };
+};
+
+async function readTournamentSessionSnapshot(
+  page: import("@playwright/test").Page,
+  sessionId: string,
+): Promise<TournamentSessionSnapshot> {
+  return page.evaluate((id) => {
+    const serialized = localStorage.getItem("raise-up-tournaments");
+    if (!serialized) {
+      throw new Error("Хранилище турниров не найдено.");
+    }
+    const persisted = JSON.parse(serialized) as {
+      state?: {
+        sessions?: Array<{
+          id: string;
+          name: string;
+          status: string;
+          participants: Array<{ id: string; name: string; status: string }>;
+          events: Array<{ type: string }>;
+          timer: {
+            currentRowIndex: number;
+            secondsRemaining: number;
+            isPaused: boolean;
+          };
+        }>;
+      };
+    };
+    const session = persisted.state?.sessions?.find(
+      (item) => item.id === id,
+    );
+    if (!session) {
+      throw new Error("Сессия турнира не найдена в хранилище.");
+    }
+    return {
+      id: session.id,
+      name: session.name,
+      status: session.status,
+      participants: session.participants,
+      eventTypes: session.events.map((event) => event.type),
+      timer: session.timer,
+    };
+  }, sessionId);
+}
+
 async function startHorseBreak(page: import("@playwright/test").Page) {
   await page.goto("/horse");
   await expect(
@@ -468,97 +523,75 @@ test.describe("Восстановление после закрытия брау
   }) => {
     const startedAt = new Date("2026-12-18T10:00:00.000Z");
     const elapsedWhileClosedSeconds = 120;
+    const firstContext = await browser.newContext();
+    let recoveryData: {
+      sessionUrl: string;
+      storageState: Awaited<ReturnType<typeof firstContext.storageState>>;
+      sessionBeforeClose: TournamentSessionSnapshot;
+    } | null = null;
 
-    const {
-      sessionUrl,
-      storageState,
-      sessionBeforeClose,
-    } = await (async () => {
-      const firstContext = await browser.newContext();
-      try {
-        const firstPage = await firstContext.newPage();
-        await firstPage.clock.install({ time: startedAt });
-        await firstPage.goto("/tournaments/new");
+    try {
+      const firstPage = await firstContext.newPage();
+      await firstPage.clock.install({ time: startedAt });
+      await firstPage.goto("/tournaments/new");
 
-        const addPlayer = firstPage.getByRole("button", {
-          name: /Добавить игрока/,
-        });
-        await firstPage.getByLabel("Имя нового игрока").fill("Анна");
-        await addPlayer.click();
-        await firstPage.getByLabel("Имя нового игрока").fill("Борис");
-        await addPlayer.click();
+      const addPlayer = firstPage.getByRole("button", {
+        name: /Добавить игрока/,
+      });
+      await firstPage.getByLabel("Имя нового игрока").fill("Анна");
+      await addPlayer.click();
+      await firstPage.getByLabel("Имя нового игрока").fill("Борис");
+      await addPlayer.click();
 
-        await firstPage.getByRole("button", { name: /Далее: Блайнды/ }).click();
-        await firstPage
-          .getByRole("button", { name: /Далее: Ребаи и аддоны/ })
-          .click();
-        await firstPage.getByRole("button", { name: /Далее: Выплаты/ }).click();
-        await firstPage.getByRole("button", { name: /Далее: Проверка/ }).click();
-        await firstPage
-          .getByRole("button", { name: "Начать турнир" })
-          .click();
+      await firstPage
+        .getByRole("button", { name: /Далее: Блайнды/ })
+        .click();
+      await firstPage
+        .getByRole("button", { name: /Далее: Ребаи и аддоны/ })
+        .click();
+      await firstPage
+        .getByRole("button", { name: /Далее: Выплаты/ })
+        .click();
+      await firstPage
+        .getByRole("button", { name: /Далее: Проверка/ })
+        .click();
+      await firstPage
+        .getByRole("button", { name: "Начать турнир" })
+        .click();
 
-        await expect(firstPage).toHaveURL(/\/tournaments\/session\?id=/);
-        await expect(firstPage.getByTestId("timer-card")).toBeVisible();
-        const url = firstPage.url();
-        const id = new URL(url).searchParams.get("id");
-        if (!id) throw new Error("В URL активного турнира отсутствует id.");
-
-        const session = await firstPage.evaluate((sessionId) => {
-          const serialized = localStorage.getItem("raise-up-tournaments");
-          if (!serialized) {
-            throw new Error("Хранилище турниров не найдено.");
-          }
-          const persisted = JSON.parse(serialized) as {
-            state?: {
-              sessions?: Array<{
-                id: string;
-                name: string;
-                status: string;
-                participants: Array<{ id: string; name: string; status: string }>;
-                events: Array<{ type: string }>;
-                timer: {
-                  currentRowIndex: number;
-                  secondsRemaining: number;
-                  isPaused: boolean;
-                };
-              }>;
-            };
-          };
-          const storedSession = persisted.state?.sessions?.find(
-            (item) => item.id === sessionId,
-          );
-          if (!storedSession) {
-            throw new Error("Активная сессия не найдена в хранилище.");
-          }
-          return {
-            id: storedSession.id,
-            name: storedSession.name,
-            status: storedSession.status,
-            participants: storedSession.participants,
-            eventTypes: storedSession.events.map((event) => event.type),
-            timer: storedSession.timer,
-          };
-        }, id);
-
-        expect(session.status).toBe("running");
-        expect(session.timer.isPaused).toBe(false);
-        expect(session.participants.map((player) => player.name)).toEqual([
-          "Анна",
-          "Борис",
-        ]);
-        expect(session.eventTypes).toContain("tournament-started");
-
-        return {
-          sessionUrl: url,
-          storageState: await firstContext.storageState(),
-          sessionBeforeClose: session,
-        };
-      } finally {
-        await firstContext.close();
+      await expect(firstPage).toHaveURL(/\\/tournaments\\/session\\?id=/);
+      await expect(firstPage.getByTestId("timer-card")).toBeVisible();
+      const sessionUrl = firstPage.url();
+      const sessionId = new URL(sessionUrl).searchParams.get("id");
+      if (!sessionId) {
+        throw new Error("В URL активного турнира отсутствует id.");
       }
-    })();
 
+      const sessionBeforeClose = await readTournamentSessionSnapshot(
+        firstPage,
+        sessionId,
+      );
+      expect(sessionBeforeClose.status).toBe("running");
+      expect(sessionBeforeClose.timer.isPaused).toBe(false);
+      expect(
+        sessionBeforeClose.participants.map((player) => player.name),
+      ).toEqual(["Анна", "Борис"]);
+      expect(sessionBeforeClose.eventTypes).toContain("tournament-started");
+
+      recoveryData = {
+        sessionUrl,
+        storageState: await firstContext.storageState(),
+        sessionBeforeClose,
+      };
+    } finally {
+      await firstContext.close();
+    }
+
+    if (!recoveryData) {
+      throw new Error("Не удалось сохранить состояние активного турнира.");
+    }
+
+    const { sessionUrl, storageState, sessionBeforeClose } = recoveryData;
     const reopenedContext = await browser.newContext({ storageState });
     try {
       const reopenedPage = await reopenedContext.newPage();
@@ -576,43 +609,10 @@ test.describe("Восстановление после закрытия брау
         reopenedPage.getByTestId("tournament-participants-panel"),
       ).toContainText("2 зарегистрировано");
 
-      const reopenedSession = await reopenedPage.evaluate((sessionId) => {
-        const serialized = localStorage.getItem("raise-up-tournaments");
-        if (!serialized) {
-          throw new Error("Хранилище турниров не восстановлено.");
-        }
-        const persisted = JSON.parse(serialized) as {
-          state?: {
-            sessions?: Array<{
-              id: string;
-              name: string;
-              status: string;
-              participants: Array<{ id: string; name: string; status: string }>;
-              events: Array<{ type: string }>;
-              timer: {
-                currentRowIndex: number;
-                secondsRemaining: number;
-                isPaused: boolean;
-              };
-            }>;
-          };
-        };
-        const storedSession = persisted.state?.sessions?.find(
-          (item) => item.id === sessionId,
-        );
-        if (!storedSession) {
-          throw new Error("Сессия турнира не восстановлена.");
-        }
-        return {
-          id: storedSession.id,
-          name: storedSession.name,
-          status: storedSession.status,
-          participants: storedSession.participants,
-          eventTypes: storedSession.events.map((event) => event.type),
-          timer: storedSession.timer,
-        };
-      }, sessionBeforeClose.id);
-
+      const reopenedSession = await readTournamentSessionSnapshot(
+        reopenedPage,
+        sessionBeforeClose.id,
+      );
       expect(reopenedSession).toMatchObject({
         id: sessionBeforeClose.id,
         name: sessionBeforeClose.name,
