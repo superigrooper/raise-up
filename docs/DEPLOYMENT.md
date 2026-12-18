@@ -88,16 +88,21 @@ pnpm dev
    [Vercel Marketplace](https://vercel.com/marketplace/upstash) или создайте
    Redis database в своём аккаунте Upstash.
 2. В настройках интеграции получите REST URL и REST token.
-3. Добавьте на сервере приложения две переменные окружения:
+3. Настройте на сервере один из двух полных наборов переменных окружения:
 
-   `UPSTASH_REDIS_REST_URL` — HTTPS REST URL базы;
+   - `UPSTASH_REDIS_REST_URL` и `UPSTASH_REDIS_REST_TOKEN` — стандартные
+     имена Upstash Redis REST API;
+   - `KV_REST_API_URL` и `KV_REST_API_TOKEN` — имена, которые устанавливает
+     интеграция Upstash из Vercel Marketplace.
 
-   `UPSTASH_REDIS_REST_TOKEN` — секретный REST token.
+Адаптер TWOSEVENCALL поддерживает оба набора. Если заданы оба полных набора,
+приоритет имеют `UPSTASH_REDIS_REST_*`. Значения URL и token всегда берутся
+из одного набора, чтобы случайно не подключиться к разным базам.
 
-Для локальной разработки храните их в `.env.local` в корне проекта.
-Для Vercel добавьте их в **Project Settings → Environment Variables** как
-минимум для Production; для Preview-окружений настройте их отдельно.
-После изменения переменных выполните новый deployment.
+Для локальной разработки сохраните выбранную пару в `.env.local` в корне
+проекта. Для Vercel проверьте, что переменные доступны как минимум в
+**Production**; Preview-окружения настраиваются отдельно. После изменения
+переменных выполните новый deployment.
 
 Не добавляйте реальные значения в Git, клиентский код, скриншоты или
 документацию. Эти переменные используются только серверными API-маршрутами.
