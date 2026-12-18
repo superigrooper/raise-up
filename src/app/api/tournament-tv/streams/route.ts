@@ -1,0 +1,90 @@
+import { NextRequest } from "next/server";
+import { tournamentTvSnapshotPayloadSchema } from "@/lib/tournamentTvSnapshot";
+import {
+  createTournamentTvCapabilityToken,
+  createTournamentTvStreamId,
+  hashTournamentTvCapabilityToken,
+} from "@/lib/tournamentTvSecurity";
+import {
+  getTournamentTvRepository,
+  invalidOriginResponse,
+  isTournamentTvRateLimitAllowed,
+  rateLimitExceededResponse,
+  readTournamentTvJsonBody,
+  repositoryUnavailableResponse,
+  setTournamentTvCookie,
+  TOURNAMENT_TV_CREATE_RATE_LIMIT,
+  TOURNAMENT_TV_MAX_BODY_BYTES,
+  tournamentTvError,
+  tournamentTvJson,
+  requestHasSameOrigin,
+} from "@/lib/tournamentTvHttp";
+import { TOURNAMENT_TV_STREAM_TTL_SECONDS } from "@/lib/tournamentTvRepository";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: NextRequest) {
+  if (!requestHasSameOrigin(request)) return invalidOriginResponse();
+
+  try {
+    const repository = getTournamentTvRepository();
+    const allowed = await isTournamentTvRateLimitAllowed(
+      request,
+      repository,
+      "create",
+      TOURNAMENT_TV_CREATE_RATE_LIMIT,
+    );
+    if (!allowed) return rateLimitExceededResponse();
+
+    const body = await readTournamentTvJsonBody(
+      request,
+      TOURNAMENT_TV_MAX_BODY_BYTES,
+    );
+    if (!body.ok) return body.response;
+
+    const parsedSnapshot = tournamentTvSnapshotPayloadSchema.safeParse(
+      body.value,
+    );
+    if (!parsedSnapshot.success) {
+      return tournamentTvError(
+        "invalid_snapshot",
+        "Начальный снимок турнира не прошёл проверку.",
+        400,
+      );
+    }
+
+    const streamId = createTournamentTvStreamId();
+    const ownerToken = createTournamentTvCapabilityToken();
+    const viewerToken = createTournamentTvCapabilityToken();
+    const publisherLeaseToken = createTournamentTvCapabilityToken();
+    const now = Date.now();
+
+    const created = await repository.createStream({
+      streamId,
+      ownerTokenHash: hashTournamentTvCapabilityToken(ownerToken),
+      viewerTokenHash: hashTournamentTvCapabilityToken(viewerToken),
+      publisherLeaseTokenHash: hashTournamentTvCapabilityToken(
+        publisherLeaseToken,
+      ),
+      snapshot: parsedSnapshot.data,
+      now,
+    });
+
+    if (!created) return repositoryUnavailableResponse();
+
+    const response = tournamentTvJson(
+      {
+        streamId,
+        viewerToken,
+        publisherLeaseToken,
+        expiresInSeconds: TOURNAMENT_TV_STREAM_TTL_SECONDS,
+      },
+      201,
+    );
+    setTournamentTvCookie(response, "owner", streamId, ownerToken);
+    return response;
+  } catch {
+    return repositoryUnavailableResponse();
+  }
+}

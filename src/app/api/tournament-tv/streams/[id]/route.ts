@@ -1,0 +1,100 @@
+import { NextRequest } from "next/server";
+import {
+  clearTournamentTvCookies,
+  getTournamentTvRepository,
+  getTournamentTvViewerTokenHash,
+  invalidOriginResponse,
+  invalidStreamIdResponse,
+  isValidTournamentTvStreamId,
+  setTournamentTvCookie,
+  TOURNAMENT_TV_HEARTBEAT_TIMEOUT_MS,
+  tournamentTvEmpty,
+  tournamentTvJson,
+  unavailableStreamResponse,
+  unauthorizedResponse,
+  requestHasSameOrigin,
+} from "@/lib/tournamentTvHttp";
+import { getTournamentTvOwnerTokenHash } from "@/lib/tournamentTvHttp";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
+
+export async function GET(request: NextRequest, context: RouteContext) {
+  const { id } = await context.params;
+  if (!isValidTournamentTvStreamId(id)) return invalidStreamIdResponse();
+
+  const viewerTokenHash = getTournamentTvViewerTokenHash(request, id);
+  if (!viewerTokenHash) return unauthorizedResponse();
+
+  try {
+    const repository = getTournamentTvRepository();
+    const result = await repository.getViewerSnapshot(id, viewerTokenHash);
+
+    if (result.status === "unauthorized") return unauthorizedResponse();
+    if (result.status === "expired" || result.status === "revoked") {
+      const response = unavailableStreamResponse();
+      clearTournamentTvCookies(response, id);
+      return response;
+    }
+
+    const serverNow = Date.now();
+    const connectionStatus =
+      serverNow - result.lastHeartbeatAt <=
+      TOURNAMENT_TV_HEARTBEAT_TIMEOUT_MS
+        ? "online"
+        : "offline";
+    const response = tournamentTvJson({
+      snapshot: result.snapshot,
+      serverNow,
+      lastHeartbeatAt: result.lastHeartbeatAt,
+      connectionStatus,
+    });
+    const viewerToken = request.cookies.get(`tv_viewer_${id}`)?.value;
+    if (viewerToken) setTournamentTvCookie(response, "viewer", id, viewerToken);
+    return response;
+  } catch {
+    return tournamentTvJson(
+      {
+        error: "service_unavailable",
+        message: "Не удалось получить снимок турнира.",
+      },
+      503,
+      { "Retry-After": "5" },
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest, context: RouteContext) {
+  if (!requestHasSameOrigin(request)) return invalidOriginResponse();
+
+  const { id } = await context.params;
+  if (!isValidTournamentTvStreamId(id)) return invalidStreamIdResponse();
+
+  const ownerTokenHash = getTournamentTvOwnerTokenHash(request, id);
+  if (!ownerTokenHash) return unauthorizedResponse();
+
+  try {
+    const repository = getTournamentTvRepository();
+    const result = await repository.revokeStream(id, ownerTokenHash, Date.now());
+
+    if (result === "unauthorized") return unauthorizedResponse();
+    if (result === "expired") return unavailableStreamResponse();
+
+    const response = tournamentTvEmpty();
+    clearTournamentTvCookies(response, id);
+    return response;
+  } catch {
+    return tournamentTvJson(
+      {
+        error: "service_unavailable",
+        message: "Не удалось остановить ТВ-трансляцию.",
+      },
+      503,
+      { "Retry-After": "5" },
+    );
+  }
+}

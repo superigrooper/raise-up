@@ -1,0 +1,360 @@
+import { NextResponse, type NextRequest } from "next/server";
+import {
+  createTournamentTvRateLimitBucketHash,
+  hashTournamentTvCapabilityToken,
+  type TournamentTvRateLimitScope,
+} from "@/lib/tournamentTvSecurity";
+import {
+  TOURNAMENT_TV_STREAM_TTL_SECONDS,
+  type TournamentTvRepository,
+} from "@/lib/tournamentTvRepository";
+import { createUpstashTournamentTvRepositoryFromEnv } from "@/lib/upstashTournamentTvRepository";
+
+const STREAM_ID_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
+const CAPABILITY_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
+export const TOURNAMENT_TV_MAX_BODY_BYTES = 256 * 1024;
+export const TOURNAMENT_TV_CREATE_RATE_LIMIT = 5;
+export const TOURNAMENT_TV_CLAIM_RATE_LIMIT = 20;
+export const TOURNAMENT_TV_HEARTBEAT_TIMEOUT_MS = 60_000;
+export const TOURNAMENT_TV_PUBLISHER_LEASE_HEADER =
+  "x-tournament-tv-publisher-lease";
+
+export type TournamentTvCapabilityKind = "owner" | "viewer";
+
+export function isValidTournamentTvStreamId(value: string): boolean {
+  return STREAM_ID_PATTERN.test(value);
+}
+
+export function isValidTournamentTvCapabilityToken(
+  value: unknown,
+): value is string {
+  return (
+    typeof value === "string" && CAPABILITY_TOKEN_PATTERN.test(value)
+  );
+}
+
+export function hashTournamentTvToken(value: unknown): string | null {
+  if (!isValidTournamentTvCapabilityToken(value)) return null;
+
+  try {
+    return hashTournamentTvCapabilityToken(value);
+  } catch {
+    return null;
+  }
+}
+
+export function tournamentTvCookieName(
+  kind: TournamentTvCapabilityKind,
+  streamId: string,
+): string {
+  return `tv_${kind}_${streamId}`;
+}
+
+export function tournamentTvCookiePath(streamId: string): string {
+  return `/api/tournament-tv/streams/${streamId}`;
+}
+
+function addNoStoreHeaders<T extends NextResponse>(response: T): T {
+  response.headers.set("Cache-Control", "private, no-store, max-age=0");
+  response.headers.set("Pragma", "no-cache");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "no-referrer");
+  return response;
+}
+
+export function tournamentTvJson(
+  value: unknown,
+  status = 200,
+  headers?: HeadersInit,
+): NextResponse {
+  const response = NextResponse.json(value, { status, headers });
+  return addNoStoreHeaders(response);
+}
+
+export function tournamentTvEmpty(status = 204): NextResponse {
+  return addNoStoreHeaders(new NextResponse(null, { status }));
+}
+
+export function tournamentTvError(
+  code: string,
+  message: string,
+  status: number,
+  headers?: HeadersInit,
+): NextResponse {
+  return tournamentTvJson({ error: code, message }, status, headers);
+}
+
+export function requestHasSameOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+
+  try {
+    return origin === new URL(request.url).origin;
+  } catch {
+    return false;
+  }
+}
+
+export function readTournamentTvCookie(
+  request: NextRequest,
+  kind: TournamentTvCapabilityKind,
+  streamId: string,
+): string | null {
+  return request.cookies.get(tournamentTvCookieName(kind, streamId))?.value ?? null;
+}
+
+export function readPublisherLeaseHash(request: NextRequest): string | null {
+  const token = request.headers.get(TOURNAMENT_TV_PUBLISHER_LEASE_HEADER);
+  return hashTournamentTvToken(token);
+}
+
+export function setTournamentTvCookie(
+  response: NextResponse,
+  kind: TournamentTvCapabilityKind,
+  streamId: string,
+  token: string,
+): void {
+  response.cookies.set(tournamentTvCookieName(kind, streamId), token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: tournamentTvCookiePath(streamId),
+    maxAge: TOURNAMENT_TV_STREAM_TTL_SECONDS,
+  });
+}
+
+export function clearTournamentTvCookies(
+  response: NextResponse,
+  streamId: string,
+): void {
+  const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict" as const,
+    path: tournamentTvCookiePath(streamId),
+    maxAge: 0,
+    expires: new Date(0),
+  };
+
+  response.cookies.set(tournamentTvCookieName("owner", streamId), "", cookieOptions);
+  response.cookies.set(tournamentTvCookieName("viewer", streamId), "", cookieOptions);
+}
+
+export type ReadJsonBodyResult =
+  | { ok: true; value: unknown }
+  | { ok: false; response: NextResponse };
+
+export async function readTournamentTvJsonBody(
+  request: NextRequest,
+  maxBytes = TOURNAMENT_TV_MAX_BODY_BYTES,
+): Promise<ReadJsonBodyResult> {
+  const contentType = request.headers
+    .get("content-type")
+    ?.split(";")[0]
+    .trim()
+    .toLowerCase();
+
+  if (contentType !== "application/json") {
+    return {
+      ok: false,
+      response: tournamentTvError(
+        "unsupported_media_type",
+        "Ожидается запрос с Content-Type: application/json.",
+        415,
+      ),
+    };
+  }
+
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    const declaredLength = Number(contentLength);
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+      return {
+        ok: false,
+        response: tournamentTvError(
+          "payload_too_large",
+          "Размер тела запроса превышает допустимый предел.",
+          413,
+        ),
+      };
+    }
+  }
+
+  if (!request.body) {
+    return {
+      ok: false,
+      response: tournamentTvError(
+        "invalid_json",
+        "Тело запроса должно содержать JSON.",
+        400,
+      ),
+    };
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return {
+          ok: false,
+          response: tournamentTvError(
+            "payload_too_large",
+            "Размер тела запроса превышает допустимый предел.",
+            413,
+          ),
+        };
+      }
+
+      chunks.push(value);
+    }
+  } catch {
+    return {
+      ok: false,
+      response: tournamentTvError(
+        "invalid_json",
+        "Не удалось прочитать тело запроса.",
+        400,
+      ),
+    };
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return { ok: true, value: JSON.parse(source) as unknown };
+  } catch {
+    return {
+      ok: false,
+      response: tournamentTvError(
+        "invalid_json",
+        "Тело запроса содержит некорректный JSON.",
+        400,
+      ),
+    };
+  }
+}
+
+export async function isTournamentTvRateLimitAllowed(
+  request: NextRequest,
+  repository: TournamentTvRepository,
+  scope: TournamentTvRateLimitScope,
+  limit: number,
+): Promise<boolean> {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  const forwardedIp = request.headers
+    .get("x-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
+  const identityCandidate = realIp || forwardedIp || "unknown";
+  const identity =
+    identityCandidate.length > 0 && identityCandidate.length <= 256
+      ? identityCandidate
+      : "unknown";
+  const bucketHash = createTournamentTvRateLimitBucketHash(scope, identity);
+
+  return repository.consumeRateLimit(bucketHash, limit);
+}
+
+export function getTournamentTvOwnerTokenHash(
+  request: NextRequest,
+  streamId: string,
+): string | null {
+  return hashTournamentTvToken(
+    readTournamentTvCookie(request, "owner", streamId),
+  );
+}
+
+export function getTournamentTvViewerTokenHash(
+  request: NextRequest,
+  streamId: string,
+): string | null {
+  return hashTournamentTvToken(
+    readTournamentTvCookie(request, "viewer", streamId),
+  );
+}
+
+export function publisherLeaseBusyResponse(): NextResponse {
+  return tournamentTvError(
+    "publisher_lease_busy",
+    "Трансляцией управляет другая вкладка. Повторите запрос после освобождения аренды.",
+    423,
+    { "Retry-After": "45" },
+  );
+}
+
+export function getTournamentTvRepository(): TournamentTvRepository {
+  return createUpstashTournamentTvRepositoryFromEnv();
+}
+
+export function repositoryUnavailableResponse(): NextResponse {
+  return tournamentTvError(
+    "service_unavailable",
+    "Сервис ТВ-трансляции временно недоступен.",
+    503,
+    { "Retry-After": "5" },
+  );
+}
+
+export function rateLimitExceededResponse(): NextResponse {
+  return tournamentTvError(
+    "rate_limited",
+    "Слишком много запросов. Повторите попытку позже.",
+    429,
+    { "Retry-After": "60" },
+  );
+}
+
+export function invalidStreamIdResponse(): NextResponse {
+  return tournamentTvError(
+    "stream_not_found",
+    "Трансляция не найдена.",
+    404,
+  );
+}
+
+export function invalidOriginResponse(): NextResponse {
+  return tournamentTvError(
+    "invalid_origin",
+    "Запрос отклонён: Origin не совпадает с адресом приложения.",
+    403,
+  );
+}
+
+export function unauthorizedResponse(): NextResponse {
+  return tournamentTvError(
+    "unauthorized",
+    "Недостаточно прав для выполнения операции.",
+    401,
+  );
+}
+
+export function unavailableStreamResponse(): NextResponse {
+  return tournamentTvError(
+    "stream_unavailable",
+    "Трансляция остановлена или срок её действия истёк.",
+    410,
+  );
+}
+
+export function invalidPublisherLeaseResponse(): NextResponse {
+  return tournamentTvError(
+    "publisher_lease_lost",
+    "Аренда управления трансляцией потеряна. Запросите управление повторно.",
+    423,
+  );
+}
