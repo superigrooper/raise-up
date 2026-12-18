@@ -135,6 +135,11 @@ export default function TournamentTvPublisher({
   const pendingSnapshotRef = useRef<PendingSnapshot | null>(null);
   const publishingRef = useRef(false);
   const heartbeatInFlightRef = useRef(false);
+  const sendHeartbeatRef = useRef<() => Promise<void>>(async () => {});
+  const flushPendingSnapshotRef = useRef<() => Promise<void>>(async () => {});
+  const revokeStreamRef = useRef<(showNotice?: boolean) => Promise<void>>(
+    async () => {},
+  );
   const publishTimerRef = useRef<number | null>(null);
   const lastPublishedSessionUpdatedAtRef = useRef<number | null>(null);
   const storageKeyRef = useRef(storageKey);
@@ -351,10 +356,12 @@ export default function TournamentTvPublisher({
     } finally {
       publishingRef.current = false;
       if (pendingSnapshotRef.current) {
-        void flushPendingSnapshot();
+        void flushPendingSnapshotRef.current();
       }
     }
   };
+
+  flushPendingSnapshotRef.current = flushPendingSnapshot;
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -385,28 +392,37 @@ export default function TournamentTvPublisher({
       const restored: PublisherConnection = {
         ...shared,
         publisherLeaseToken: createPublisherLeaseToken(),
-        status: "busy",
+        status: "connecting",
       };
-      persistConnection(restored);
-      void acquirePublisherLease(restored);
+      connectionRef.current = restored;
+      setConnection(restored);
+      window.sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          streamId: restored.streamId,
+          publisherLeaseToken: restored.publisherLeaseToken,
+          viewerToken: restored.viewerToken,
+        }),
+      );
     } catch {
       window.sessionStorage.removeItem(storageKey);
       window.localStorage.removeItem(identityStorageKey);
     }
-  }, [storageKey]);
+  }, [storageKey, identityStorageKey]);
+
+  sendHeartbeatRef.current = sendHeartbeat;
 
   useEffect(() => {
     if (!connection?.streamId) return;
 
-    void sendHeartbeat();
+    void sendHeartbeatRef.current();
     const interval = window.setInterval(() => {
-      void sendHeartbeat();
+      void sendHeartbeatRef.current();
     }, 20_000);
 
     return () => window.clearInterval(interval);
   }, [connection?.streamId]);
 
-  useEffect(() => {
   useEffect(() => {
     if (
       session.status !== "running" ||
@@ -540,9 +556,11 @@ export default function TournamentTvPublisher({
 
   useEffect(() => {
     if (session.status === "completed" && connection?.streamId) {
-      void revokeStream(false);
+      void revokeStreamRef.current(false);
     }
   }, [session.status, connection?.streamId]);
+
+  revokeStreamRef.current = revokeStream;
 
   const shareUrl =
     connection && origin
@@ -613,13 +631,12 @@ export default function TournamentTvPublisher({
         </div>
 
         {notice && (
-          <p
-            role="status"
+          <output
             data-testid="tournament-tv-publisher-notice"
             className="mt-3 rounded-lg border border-[var(--ru-color-border)] bg-[var(--ru-color-surface-muted)] px-3 py-2 text-xs leading-5 text-[var(--ru-color-text-muted)]"
           >
             {notice}
-          </p>
+          </output>
         )}
 
         {connection && (

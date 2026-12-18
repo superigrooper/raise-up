@@ -88,6 +88,8 @@ export default function TournamentTvViewer({
     setLastSnapshotReceivedAt(Date.now());
     setStatus("active");
   };
+  const updateSnapshotRef = useRef(updateSnapshot);
+  updateSnapshotRef.current = updateSnapshot;
 
   useEffect(() => {
     setFullscreenAvailable(document.fullscreenEnabled);
@@ -189,7 +191,7 @@ export default function TournamentTvViewer({
           return;
         }
 
-        updateSnapshot(result);
+        updateSnapshotRef.current(result);
       } catch {
         if (!disposed) {
           setServerReachable(false);
@@ -361,10 +363,9 @@ export default function TournamentTvViewer({
         </header>
 
         {connectionWarning && (
-          <div
-            role="status"
+          <output
             data-testid="tournament-tv-connection-warning"
-            className="rounded-lg border border-amber-400/25 bg-amber-400/[0.08] px-4 py-3 text-sm text-amber-100"
+            className="block rounded-lg border border-amber-400/25 bg-amber-400/[0.08] px-4 py-3 text-sm text-amber-100"
           >
             {connectionWarning}
             {lastHeartbeatAt && (
@@ -372,7 +373,7 @@ export default function TournamentTvViewer({
                 Последний сигнал: {formatLastHeartbeat(lastHeartbeatAt)}
               </span>
             )}
-          </div>
+          </output>
         )}
 
         <div className="grid min-h-0 flex-1 gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(360px,0.85fr)]">
