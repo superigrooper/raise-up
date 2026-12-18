@@ -266,6 +266,41 @@ describe("UpstashTournamentTvRepository", () => {
     });
   });
 
+  it("restores a missing nullable finishPlace field after a stored-stream Lua round-trip", async () => {
+    const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
+      snapshot: {
+        participants: unknown;
+        stats: Record<string, unknown>;
+      };
+    };
+    stored.snapshot.participants = [
+      {
+        id: "player-1",
+        displayName: "Player 1",
+        status: "active",
+        stack: 1200,
+      },
+    ];
+    stored.snapshot.stats = {
+      activePlayers: 1,
+      registeredPlayers: 1,
+      averageStack: 1200,
+      averageStackInBigBlinds: 24,
+    };
+
+    const { client } = createRedisStub(() => JSON.stringify(stored));
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.getViewerSnapshot(streamId, viewerHash),
+    ).resolves.toMatchObject({
+      status: "active",
+      snapshot: {
+        participants: [{ id: "player-1", finishPlace: null }],
+      },
+    });
+  });
+
   it("normalizes an empty participants object in the Lua CJSON publish response", async () => {
     const newerSnapshot = {
       ...snapshot,
@@ -296,6 +331,84 @@ describe("UpstashTournamentTvRepository", () => {
       status: "published",
       snapshot: expectedSnapshot,
     });
+  });
+
+  it("restores missing nullable finishPlace fields in the Lua CJSON publish response", async () => {
+    const newerSnapshot = tournamentTvSnapshotPayloadSchema.parse({
+      ...snapshot,
+      capturedAt: now + 1_000,
+      participants: [
+        {
+          id: "player-1",
+          displayName: "Player 1",
+          status: "active",
+          stack: 1200,
+          finishPlace: null,
+        },
+      ],
+      stats: {
+        activePlayers: 1,
+        registeredPlayers: 1,
+        averageStack: 1200,
+        averageStackInBigBlinds: 24,
+      },
+    });
+    const expectedSnapshot = createTournamentTvServerSnapshot(
+      newerSnapshot,
+      3,
+      now + 5_000,
+    );
+    const luaEncodedSnapshot = JSON.parse(JSON.stringify(expectedSnapshot)) as {
+      participants: Array<Record<string, unknown>>;
+    };
+    delete luaEncodedSnapshot.participants[0].finishPlace;
+    const { client } = createRedisStub(() =>
+      JSON.stringify(luaEncodedSnapshot),
+    );
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.publishSnapshot(
+        streamId,
+        leaseHash,
+        newerSnapshot,
+        now + 5_000,
+      ),
+    ).resolves.toEqual({
+      status: "published",
+      snapshot: expectedSnapshot,
+    });
+  });
+
+  it("does not coerce a present but invalid finishPlace value", async () => {
+    const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
+      snapshot: {
+        participants: Array<Record<string, unknown>>;
+        stats: Record<string, unknown>;
+      };
+    };
+    stored.snapshot.participants = [
+      {
+        id: "player-1",
+        displayName: "Player 1",
+        status: "active",
+        stack: 1200,
+        finishPlace: "unknown",
+      },
+    ];
+    stored.snapshot.stats = {
+      activePlayers: 1,
+      registeredPlayers: 1,
+      averageStack: 1200,
+      averageStackInBigBlinds: 24,
+    };
+
+    const { client } = createRedisStub(() => JSON.stringify(stored));
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.getViewerSnapshot(streamId, viewerHash),
+    ).rejects.toThrow("snapshot.participants.0.finishPlace:invalid_type");
   });
 
   it("does not normalize non-empty participant objects and reports only the failing field path", async () => {
