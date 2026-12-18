@@ -129,20 +129,15 @@ export class UpstashRedisRestClient {
       throw new UpstashRedisError("Upstash Redis response was not valid JSON.");
     }
 
-    if (
-      typeof payload !== "object" ||
-      payload === null ||
-      !("result" in payload)
-    ) {
-      const hasRedisError =
-        typeof payload === "object" &&
-        payload !== null &&
-        "error" in payload;
+    if (typeof payload !== "object" || payload === null) {
+      throw new UpstashRedisError("Upstash Redis response shape is invalid.");
+    }
 
-      if (hasRedisError) {
-        throw new UpstashRedisError("Upstash Redis rejected the command.");
-      }
+    if ("error" in payload) {
+      throw new UpstashRedisError("Upstash Redis rejected the command.");
+    }
 
+    if (!("result" in payload)) {
       throw new UpstashRedisError("Upstash Redis response shape is invalid.");
     }
 
