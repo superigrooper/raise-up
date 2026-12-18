@@ -189,7 +189,7 @@ function compareTokenHashes(left: string, right: string): boolean {
   return timingSafeEqual(Buffer.from(left, "hex"), Buffer.from(right, "hex"));
 }
 
-function normalizeEmptyParticipantsArray(value: unknown): unknown {
+function normalizeSnapshotParticipants(value: unknown): unknown {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return value;
   }
@@ -199,16 +199,42 @@ function normalizeEmptyParticipantsArray(value: unknown): unknown {
 
   if (
     typeof participants !== "object" ||
-    participants === null ||
-    Array.isArray(participants) ||
-    Object.keys(participants).length > 0
+    participants === null
   ) {
     return value;
   }
 
-  // Redis Lua CJSON cannot distinguish [] from {} after decoding an empty
-  // array, so a heartbeat/publish round-trip can encode participants as {}.
-  return { ...snapshot, participants: [] };
+  if (!Array.isArray(participants)) {
+    if (Object.keys(participants).length > 0) {
+      return value;
+    }
+
+    // Redis Lua CJSON cannot distinguish [] from {} after decoding an empty
+    // array, so a heartbeat/publish round-trip can encode participants as {}.
+    return { ...snapshot, participants: [] };
+  }
+
+  let changed = false;
+  const normalizedParticipants = participants.map((participant) => {
+    if (
+      typeof participant !== "object" ||
+      participant === null ||
+      Array.isArray(participant) ||
+      Object.hasOwn(participant, "finishPlace")
+    ) {
+      return participant;
+    }
+
+    changed = true;
+
+    // Lua CJSON can omit null-valued object fields in stored participant
+    // records. The TV contract defines a missing finish place as not placed.
+    return { ...participant, finishPlace: null };
+  });
+
+  return changed
+    ? { ...snapshot, participants: normalizedParticipants }
+    : value;
 }
 
 function normalizeStoredStreamEmptyParticipants(value: unknown): unknown {
@@ -227,7 +253,7 @@ function normalizeStoredStreamEmptyParticipants(value: unknown): unknown {
 
   return {
     ...stream,
-    snapshot: normalizeEmptyParticipantsArray(stream.snapshot),
+    snapshot: normalizeSnapshotParticipants(stream.snapshot),
   };
 }
 
@@ -274,7 +300,7 @@ function parseServerSnapshot(value: unknown) {
     );
   }
 
-  const normalized = normalizeEmptyParticipantsArray(parsed);
+  const normalized = normalizeSnapshotParticipants(parsed);
   const storedStream = tournamentTvServerSnapshotSchema.safeParse(normalized);
   if (!storedStream.success) {
     const issueSummary = storedStream.error.issues
