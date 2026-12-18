@@ -7,7 +7,23 @@ import {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
+
+async function expectFromEnvToUse(expectedUrl: string, expectedToken: string) {
+  const fetcher: UpstashRedisFetch = vi.fn(async () =>
+    Response.json({ result: "PONG" }),
+  );
+  const client = UpstashRedisRestClient.fromEnv({ fetcher });
+
+  await expect(client.command(["PING"])).resolves.toBe("PONG");
+
+  const [url, init] = vi.mocked(fetcher).mock.calls[0];
+  expect(url).toBe(expectedUrl);
+  expect(init?.headers).toMatchObject({
+    Authorization: `Bearer ${expectedToken}`,
+  });
+}
 
 describe("UpstashRedisRestClient", () => {
   it("sends Redis commands as an authenticated JSON POST", async () => {
@@ -125,27 +141,50 @@ describe("UpstashRedisRestClient", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("does not reveal a configured token when environment variables are missing", () => {
-    const previousUrl = process.env.UPSTASH_REDIS_REST_URL;
-    const previousToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-    delete process.env.UPSTASH_REDIS_REST_URL;
-    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  it("prefers the explicit UPSTASH credentials when both pairs are configured", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://primary.upstash.io");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "primary-token");
+    vi.stubEnv("KV_REST_API_URL", "https://marketplace.upstash.io");
+    vi.stubEnv("KV_REST_API_TOKEN", "marketplace-token");
 
-    try {
-      expect(() => UpstashRedisRestClient.fromEnv()).toThrow(
-        "Upstash Redis is not configured on the server.",
-      );
-    } finally {
-      if (previousUrl === undefined) {
-        delete process.env.UPSTASH_REDIS_REST_URL;
-      } else {
-        process.env.UPSTASH_REDIS_REST_URL = previousUrl;
-      }
-      if (previousToken === undefined) {
-        delete process.env.UPSTASH_REDIS_REST_TOKEN;
-      } else {
-        process.env.UPSTASH_REDIS_REST_TOKEN = previousToken;
-      }
-    }
+    await expectFromEnvToUse(
+      "https://primary.upstash.io",
+      "primary-token",
+    );
+  });
+
+  it("uses the Vercel Marketplace KV credentials when UPSTASH credentials are absent", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("KV_REST_API_URL", "https://marketplace.upstash.io");
+    vi.stubEnv("KV_REST_API_TOKEN", "marketplace-token");
+
+    await expectFromEnvToUse(
+      "https://marketplace.upstash.io",
+      "marketplace-token",
+    );
+  });
+
+  it("does not mix a partial UPSTASH pair with Marketplace credentials", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://partial.upstash.io");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("KV_REST_API_URL", "https://marketplace.upstash.io");
+    vi.stubEnv("KV_REST_API_TOKEN", "marketplace-token");
+
+    await expectFromEnvToUse(
+      "https://marketplace.upstash.io",
+      "marketplace-token",
+    );
+  });
+
+  it("does not reveal a configured token when both credential pairs are missing", () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("KV_REST_API_URL", "");
+    vi.stubEnv("KV_REST_API_TOKEN", "");
+
+    expect(() => UpstashRedisRestClient.fromEnv()).toThrow(
+      "Upstash Redis is not configured on the server.",
+    );
   });
 });
