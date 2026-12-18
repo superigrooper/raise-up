@@ -166,7 +166,11 @@ test.describe("ICM-калькулятор", () => {
     const scrollRegion = page.getByTestId("icm-results-scroll");
     const table = scrollRegion.locator("table");
     const playerHeader = table.locator("thead th").first();
-    const firstPlayerCell = table.locator("tbody tr").first().locator("th").first();
+    const firstPlayerCell = table
+        .locator("tbody tr")
+        .first()
+        .locator("th")
+        .first();
 
     await expect(playerHeader).toHaveCSS("position", "sticky");
     await expect(firstPlayerCell).toHaveCSS("position", "sticky");
