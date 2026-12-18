@@ -627,9 +627,16 @@ test.describe("Восстановление после закрытия брау
           isPaused: false,
         },
       });
-      await expect(reopenedPage.getByTestId("timer-clock")).toHaveText(
-        "13:00",
-      );
+      await expect
+        .poll(async () =>
+          parseClock(
+            await reopenedPage.getByTestId("timer-clock").innerText(),
+          ),
+        )
+        .toBe(
+          sessionBeforeClose.timer.secondsRemaining -
+            elapsedWhileClosedSeconds,
+        );
       expect(pageErrors).toEqual([]);
     } finally {
       await reopenedContext.close();
