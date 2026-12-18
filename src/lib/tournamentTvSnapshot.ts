@@ -25,14 +25,14 @@ export const tournamentTvLevelSchema = z
     smallBlind: nonNegativeIntegerSchema.nullable(),
     bigBlind: nonNegativeIntegerSchema.nullable(),
     ante: nonNegativeIntegerSchema.nullable(),
-    durationMinutes: z.number().int().positive().max(24 * 60),
+    durationMinutes: z
+      .number()
+      .int()
+      .positive()
+      .max(24 * 60),
   })
   .superRefine((level, context) => {
-    const blindValues = [
-      level.smallBlind,
-      level.bigBlind,
-      level.ante,
-    ];
+    const blindValues = [level.smallBlind, level.bigBlind, level.ante];
 
     if (level.isBreak) {
       if (
@@ -56,7 +56,8 @@ export const tournamentTvLevelSchema = z
     ) {
       context.addIssue({
         code: "custom",
-        message: "Для игрового уровня нужны номер и числовые значения блайндов.",
+        message:
+          "Для игрового уровня нужны номер и числовые значения блайндов.",
       });
     }
   });
@@ -79,9 +80,8 @@ export const tournamentTvSnapshotPayloadSchema = z
     }),
     timer: z.object({
       isPaused: z.boolean(),
-      remainingSecondsAtCapture: nonNegativeIntegerSchema.max(
-        MAX_TV_TIMER_SECONDS,
-      ),
+      remainingSecondsAtCapture:
+        nonNegativeIntegerSchema.max(MAX_TV_TIMER_SECONDS),
     }),
     currentLevel: tournamentTvLevelSchema.nullable(),
     nextLevel: tournamentTvLevelSchema.nullable(),
@@ -104,7 +104,8 @@ export const tournamentTvSnapshotPayloadSchema = z
       context.addIssue({
         code: "custom",
         path: ["stats", "registeredPlayers"],
-        message: "Количество зарегистрированных игроков не совпадает со списком.",
+        message:
+          "Количество зарегистрированных игроков не совпадает со списком.",
       });
     }
 
@@ -126,14 +127,14 @@ export type TournamentTvSnapshotPayload = z.infer<
 >;
 
 function toNonNegativeInteger(value: number | "—"): number | null {
-  return typeof value === "number" &&
-    Number.isSafeInteger(value) &&
-    value >= 0
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0
     ? value
     : null;
 }
 
-function projectLevel(row: TournamentRow | undefined): TournamentTvLevel | null {
+function projectLevel(
+  row: TournamentRow | undefined,
+): TournamentTvLevel | null {
   if (!row) return null;
 
   if (row.isBreak) {
@@ -171,16 +172,22 @@ function getParticipantStack(
 ): number | null {
   const stack = participant.currentStack;
 
-  return typeof stack === "number" &&
-    Number.isSafeInteger(stack) &&
-    stack >= 0
+  return typeof stack === "number" && Number.isSafeInteger(stack) && stack >= 0
     ? stack
     : null;
 }
 
 function compareParticipants(
-  left: { participant: TournamentParticipant; stack: number | null; index: number },
-  right: { participant: TournamentParticipant; stack: number | null; index: number },
+  left: {
+    participant: TournamentParticipant;
+    stack: number | null;
+    index: number;
+  },
+  right: {
+    participant: TournamentParticipant;
+    stack: number | null;
+    index: number;
+  },
 ): number {
   const leftIsActive = left.participant.status === "active";
   const rightIsActive = right.participant.status === "active";
@@ -191,7 +198,11 @@ function compareParticipants(
   if (left.stack === null && right.stack !== null) return 1;
   if (left.stack !== null && right.stack === null) return -1;
 
-  if (left.stack !== null && right.stack !== null && left.stack !== right.stack) {
+  if (
+    left.stack !== null &&
+    right.stack !== null &&
+    left.stack !== right.stack
+  ) {
     return right.stack - left.stack;
   }
 
@@ -230,19 +241,16 @@ export function projectTournamentTvSnapshot(
   const activePlayers = session.participants.filter(
     (participant) => participant.status === "active",
   );
-  const averageStack = calculateTournamentAverageStack(
-    session.participants,
-  );
+  const averageStack = calculateTournamentAverageStack(session.participants);
   const statsBlindRow = getTournamentStatsBlindRow(rows, currentRowIndex);
   const statsBigBlind =
     statsBlindRow && typeof statsBlindRow.bb === "number"
       ? statsBlindRow.bb
       : 0;
-  const averageStackInBigBlinds =
-    calculateTournamentAverageStackInBigBlinds(
-      averageStack,
-      statsBigBlind,
-    );
+  const averageStackInBigBlinds = calculateTournamentAverageStackInBigBlinds(
+    averageStack,
+    statsBigBlind,
+  );
 
   const participants = session.participants
     .map((participant, index) => ({
