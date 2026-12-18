@@ -88,7 +88,10 @@ function makeRequest(
     origin: ORIGIN,
     ...extraHeaders,
   });
-  const init: NonNullable<ConstructorParameters<typeof NextRequest>[1]> = { method, headers };
+  const init: NonNullable<ConstructorParameters<typeof NextRequest>[1]> = {
+    method,
+    headers,
+  };
 
   if (body !== undefined) {
     headers.set("content-type", "application/json");
