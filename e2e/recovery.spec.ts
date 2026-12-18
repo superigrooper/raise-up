@@ -610,7 +610,8 @@ test.describe("Восстановление после закрытия брау
         timer: {
           currentRowIndex: sessionBeforeClose.timer.currentRowIndex,
           secondsRemaining:
-            sessionBeforeClose.timer.secondsRemaining - elapsedWhileClosedSeconds,
+            sessionBeforeClose.timer.secondsRemaining -
+            elapsedWhileClosedSeconds,
           isPaused: false,
         },
       });
