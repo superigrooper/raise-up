@@ -303,7 +303,7 @@ test.describe("Удалённая ТВ-трансляция турнира", () 
       await expect(viewerPage.getByTestId("tournament-tv-name")).toHaveText(
         "ТВ-турнир",
       );
-      await expect(annaOnTv).toContainText(/15\\s?500/);
+      await expect(annaOnTv).toContainText(/15\s?500/);
 
       apiState.viewerUnavailable = false;
       await expect(
