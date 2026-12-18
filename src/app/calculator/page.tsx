@@ -687,10 +687,7 @@ export default function CalculatorPage() {
             </p>
           ) : (
             <>
-              <div
-                data-testid="icm-results-scroll"
-                className="overflow-x-auto"
-              >
+              <div data-testid="icm-results-scroll" className="overflow-x-auto">
                 <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-[var(--ru-color-border)] text-xs text-[var(--ru-color-text-subtle)]">
