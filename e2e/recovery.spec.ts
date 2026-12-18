@@ -463,6 +463,179 @@ test.describe("Восстановление после закрытия брау
     }
   });
 
+  test("восстанавливает активный турнир после закрытия браузерного сеанса", async ({
+    browser,
+  }) => {
+    const startedAt = new Date("2026-12-18T10:00:00.000Z");
+    const elapsedWhileClosedSeconds = 120;
+
+    const {
+      sessionUrl,
+      storageState,
+      sessionBeforeClose,
+    } = await (async () => {
+      const firstContext = await browser.newContext();
+      try {
+        const firstPage = await firstContext.newPage();
+        await firstPage.clock.install({ time: startedAt });
+        await firstPage.goto("/tournaments/new");
+
+        const addPlayer = firstPage.getByRole("button", {
+          name: /Добавить игрока/,
+        });
+        await firstPage.getByLabel("Имя нового игрока").fill("Анна");
+        await addPlayer.click();
+        await firstPage.getByLabel("Имя нового игрока").fill("Борис");
+        await addPlayer.click();
+
+        await firstPage.getByRole("button", { name: /Далее: Блайнды/ }).click();
+        await firstPage
+          .getByRole("button", { name: /Далее: Ребаи и аддоны/ })
+          .click();
+        await firstPage.getByRole("button", { name: /Далее: Выплаты/ }).click();
+        await firstPage.getByRole("button", { name: /Далее: Проверка/ }).click();
+        await firstPage
+          .getByRole("button", { name: "Начать турнир" })
+          .click();
+
+        await expect(firstPage).toHaveURL(/\/tournaments\/session\?id=/);
+        await expect(firstPage.getByTestId("timer-card")).toBeVisible();
+        const url = firstPage.url();
+        const id = new URL(url).searchParams.get("id");
+        if (!id) throw new Error("В URL активного турнира отсутствует id.");
+
+        const session = await firstPage.evaluate((sessionId) => {
+          const serialized = localStorage.getItem("raise-up-tournaments");
+          if (!serialized) {
+            throw new Error("Хранилище турниров не найдено.");
+          }
+          const persisted = JSON.parse(serialized) as {
+            state?: {
+              sessions?: Array<{
+                id: string;
+                name: string;
+                status: string;
+                participants: Array<{ id: string; name: string; status: string }>;
+                events: Array<{ type: string }>;
+                timer: {
+                  currentRowIndex: number;
+                  secondsRemaining: number;
+                  isPaused: boolean;
+                };
+              }>;
+            };
+          };
+          const storedSession = persisted.state?.sessions?.find(
+            (item) => item.id === sessionId,
+          );
+          if (!storedSession) {
+            throw new Error("Активная сессия не найдена в хранилище.");
+          }
+          return {
+            id: storedSession.id,
+            name: storedSession.name,
+            status: storedSession.status,
+            participants: storedSession.participants,
+            eventTypes: storedSession.events.map((event) => event.type),
+            timer: storedSession.timer,
+          };
+        }, id);
+
+        expect(session.status).toBe("running");
+        expect(session.timer.isPaused).toBe(false);
+        expect(session.participants.map((player) => player.name)).toEqual([
+          "Анна",
+          "Борис",
+        ]);
+        expect(session.eventTypes).toContain("tournament-started");
+
+        return {
+          sessionUrl: url,
+          storageState: await firstContext.storageState(),
+          sessionBeforeClose: session,
+        };
+      } finally {
+        await firstContext.close();
+      }
+    })();
+
+    const reopenedContext = await browser.newContext({ storageState });
+    try {
+      const reopenedPage = await reopenedContext.newPage();
+      const pageErrors: string[] = [];
+      reopenedPage.on("pageerror", (error) => pageErrors.push(error.message));
+      await reopenedPage.clock.install({
+        time: new Date(
+          startedAt.getTime() + elapsedWhileClosedSeconds * 1000,
+        ),
+      });
+      await reopenedPage.goto(sessionUrl);
+
+      await expect(reopenedPage.getByTestId("timer-card")).toBeVisible();
+      await expect(
+        reopenedPage.getByTestId("tournament-participants-panel"),
+      ).toContainText("2 зарегистрировано");
+
+      const reopenedSession = await reopenedPage.evaluate((sessionId) => {
+        const serialized = localStorage.getItem("raise-up-tournaments");
+        if (!serialized) {
+          throw new Error("Хранилище турниров не восстановлено.");
+        }
+        const persisted = JSON.parse(serialized) as {
+          state?: {
+            sessions?: Array<{
+              id: string;
+              name: string;
+              status: string;
+              participants: Array<{ id: string; name: string; status: string }>;
+              events: Array<{ type: string }>;
+              timer: {
+                currentRowIndex: number;
+                secondsRemaining: number;
+                isPaused: boolean;
+              };
+            }>;
+          };
+        };
+        const storedSession = persisted.state?.sessions?.find(
+          (item) => item.id === sessionId,
+        );
+        if (!storedSession) {
+          throw new Error("Сессия турнира не восстановлена.");
+        }
+        return {
+          id: storedSession.id,
+          name: storedSession.name,
+          status: storedSession.status,
+          participants: storedSession.participants,
+          eventTypes: storedSession.events.map((event) => event.type),
+          timer: storedSession.timer,
+        };
+      }, sessionBeforeClose.id);
+
+      expect(reopenedSession).toMatchObject({
+        id: sessionBeforeClose.id,
+        name: sessionBeforeClose.name,
+        status: "running",
+        participants: sessionBeforeClose.participants,
+        eventTypes: sessionBeforeClose.eventTypes,
+        timer: {
+          currentRowIndex: sessionBeforeClose.timer.currentRowIndex,
+          secondsRemaining:
+            sessionBeforeClose.timer.secondsRemaining -
+            elapsedWhileClosedSeconds,
+          isPaused: false,
+        },
+      });
+      await expect(reopenedPage.getByTestId("timer-clock")).toHaveText(
+        "13:00",
+      );
+      expect(pageErrors).toEqual([]);
+    } finally {
+      await reopenedContext.close();
+    }
+  });
+
   test("мигрирует настройки, прогресс и историю H.O.R.S.E. с версии 4 на 5", async ({
     page,
   }) => {
