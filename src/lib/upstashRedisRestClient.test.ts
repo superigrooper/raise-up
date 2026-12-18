@@ -147,10 +147,7 @@ describe("UpstashRedisRestClient", () => {
     vi.stubEnv("KV_REST_API_URL", "https://marketplace.upstash.io");
     vi.stubEnv("KV_REST_API_TOKEN", "marketplace-token");
 
-    await expectFromEnvToUse(
-      "https://primary.upstash.io",
-      "primary-token",
-    );
+    await expectFromEnvToUse("https://primary.upstash.io", "primary-token");
   });
 
   it("uses the Vercel Marketplace KV credentials when UPSTASH credentials are absent", async () => {
