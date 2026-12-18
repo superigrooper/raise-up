@@ -1,0 +1,420 @@
+import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { POST as claimViewer } from "@/app/api/tournament-tv/streams/[id]/claim/route";
+import { POST as heartbeat } from "@/app/api/tournament-tv/streams/[id]/heartbeat/route";
+import { POST as claimLease } from "@/app/api/tournament-tv/streams/[id]/lease/route";
+import {
+  GET as getViewerSnapshot,
+  DELETE as revokeStream,
+} from "@/app/api/tournament-tv/streams/[id]/route";
+import { PUT as publishSnapshot } from "@/app/api/tournament-tv/streams/[id]/snapshot/route";
+import { POST as createStream } from "@/app/api/tournament-tv/streams/route";
+import {
+  createTournamentTvServerSnapshot,
+  type TournamentTvRepository,
+} from "@/lib/tournamentTvRepository";
+import { hashTournamentTvCapabilityToken } from "@/lib/tournamentTvSecurity";
+import type { TournamentTvSnapshotPayload } from "@/lib/tournamentTvSnapshot";
+import { createUpstashTournamentTvRepositoryFromEnv } from "@/lib/upstashTournamentTvRepository";
+
+vi.mock("@/lib/upstashTournamentTvRepository", () => ({
+  createUpstashTournamentTvRepositoryFromEnv: vi.fn(),
+}));
+
+const ORIGIN = "https://tv.test";
+const STREAM_ID = "S".repeat(32);
+const OWNER_TOKEN = "O".repeat(43);
+const VIEWER_TOKEN = "V".repeat(43);
+const LEASE_TOKEN = "L".repeat(43);
+const NOW = 1_800_000_000_000;
+const STREAM_PATH = "/api/tournament-tv/streams";
+
+const snapshot: TournamentTvSnapshotPayload = {
+  schemaVersion: 1,
+  capturedAt: NOW,
+  tournament: { name: "Friday Game", status: "running" },
+  timer: { isPaused: false, remainingSecondsAtCapture: 95 },
+  currentLevel: null,
+  nextLevel: null,
+  participants: [],
+  stats: {
+    activePlayers: 0,
+    registeredPlayers: 0,
+    averageStack: null,
+    averageStackInBigBlinds: null,
+  },
+};
+
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
+
+let repository: TournamentTvRepository & {
+  createStream: ReturnType<typeof vi.fn>;
+  claimPublisherLease: ReturnType<typeof vi.fn>;
+  publishSnapshot: ReturnType<typeof vi.fn>;
+  heartbeat: ReturnType<typeof vi.fn>;
+  getViewerSnapshot: ReturnType<typeof vi.fn>;
+  revokeStream: ReturnType<typeof vi.fn>;
+  consumeRateLimit: ReturnType<typeof vi.fn>;
+};
+
+function makeRepository() {
+  return {
+    createStream: vi.fn().mockResolvedValue(true),
+    claimPublisherLease: vi.fn().mockResolvedValue("acquired"),
+    publishSnapshot: vi.fn().mockResolvedValue({
+      status: "published",
+      snapshot: createTournamentTvServerSnapshot(snapshot, 1, NOW),
+    }),
+    heartbeat: vi.fn().mockResolvedValue("refreshed"),
+    getViewerSnapshot: vi.fn().mockResolvedValue({
+      status: "active",
+      snapshot: createTournamentTvServerSnapshot(snapshot, 1, NOW),
+      lastHeartbeatAt: NOW,
+    }),
+    revokeStream: vi.fn().mockResolvedValue("revoked"),
+    consumeRateLimit: vi.fn().mockResolvedValue(true),
+  } as unknown as typeof repository;
+}
+
+function makeRequest(
+  method: string,
+  path: string,
+  body?: unknown,
+  extraHeaders: Record<string, string> = {},
+): NextRequest {
+  const headers = new Headers({
+    origin: ORIGIN,
+    ...extraHeaders,
+  });
+  const init: NonNullable<ConstructorParameters<typeof NextRequest>[1]> = {
+    method,
+    headers,
+  };
+
+  if (body !== undefined) {
+    headers.set("content-type", "application/json");
+    init.body = JSON.stringify(body);
+  }
+
+  return new NextRequest(`${ORIGIN}${path}`, init);
+}
+
+function ownerHeaders(leaseToken?: string) {
+  const headers: Record<string, string> = {
+    cookie: `tv_owner_${STREAM_ID}=${OWNER_TOKEN}`,
+  };
+  if (leaseToken) {
+    headers["x-tournament-tv-publisher-lease"] = leaseToken;
+  }
+  return headers;
+}
+
+function viewerHeaders() {
+  return {
+    cookie: `tv_viewer_${STREAM_ID}=${VIEWER_TOKEN}`,
+  };
+}
+
+const context: RouteContext = {
+  params: Promise.resolve({ id: STREAM_ID }),
+};
+
+describe("Tournament TV HTTP routes", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    repository = makeRepository();
+    vi.mocked(createUpstashTournamentTvRepositoryFromEnv).mockReturnValue(
+      repository as unknown as ReturnType<
+        typeof createUpstashTournamentTvRepositoryFromEnv
+      >,
+    );
+  });
+
+  it("creates a stream with a private owner cookie and one-time viewer and publisher capabilities", async () => {
+    const response = await createStream(
+      makeRequest("POST", STREAM_PATH, snapshot, {
+        "x-real-ip": "203.0.113.8",
+      }),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(201);
+    expect(body.streamId).toMatch(/^[A-Za-z0-9_-]{32}$/);
+    expect(body.viewerToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(body.publisherLeaseToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(repository.createStream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        snapshot,
+        ownerTokenHash: expect.any(String),
+        viewerTokenHash: hashTournamentTvCapabilityToken(body.viewerToken),
+        publisherLeaseTokenHash: hashTournamentTvCapabilityToken(
+          body.publisherLeaseToken,
+        ),
+      }),
+    );
+
+    const ownerCookie = response.cookies.get(`tv_owner_${body.streamId}`);
+    expect(ownerCookie?.httpOnly).toBe(true);
+    expect(ownerCookie?.sameSite).toBe("strict");
+    expect(ownerCookie?.path).toBe(
+      `/api/tournament-tv/streams/${body.streamId}`,
+    );
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  });
+
+  it("rejects cross-origin stream creation before touching the repository", async () => {
+    const response = await createStream(
+      makeRequest("POST", STREAM_PATH, snapshot, {
+        origin: "https://attacker.test",
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(repository.createStream).not.toHaveBeenCalled();
+    expect(repository.consumeRateLimit).not.toHaveBeenCalled();
+  });
+
+  it("applies the create rate limit and rejects an oversized initial snapshot", async () => {
+    repository.consumeRateLimit.mockResolvedValueOnce(false);
+    const limited = await createStream(
+      makeRequest("POST", STREAM_PATH, snapshot),
+    );
+    expect(limited.status).toBe(429);
+
+    const oversized = await createStream(
+      makeRequest("POST", STREAM_PATH, snapshot, {
+        "content-length": String(256 * 1024 + 1),
+      }),
+    );
+    expect(oversized.status).toBe(413);
+    expect(repository.createStream).not.toHaveBeenCalled();
+  });
+
+  it("exchanges a valid viewer token for a narrowly scoped HttpOnly cookie", async () => {
+    const response = await claimViewer(
+      makeRequest(
+        "POST",
+        `${STREAM_PATH}/${STREAM_ID}/claim`,
+        { viewerToken: VIEWER_TOKEN },
+        { "x-real-ip": "203.0.113.9" },
+      ),
+      context,
+    );
+
+    expect(response.status).toBe(200);
+    expect(repository.getViewerSnapshot).toHaveBeenCalledWith(
+      STREAM_ID,
+      hashTournamentTvCapabilityToken(VIEWER_TOKEN),
+    );
+    const viewerCookie = response.cookies.get(`tv_viewer_${STREAM_ID}`);
+    expect(viewerCookie?.httpOnly).toBe(true);
+    expect(viewerCookie?.sameSite).toBe("strict");
+    expect(viewerCookie?.path).toBe(`${STREAM_PATH}/${STREAM_ID}`);
+  });
+
+  it("does not issue a viewer cookie for an invalid, expired or revoked stream", async () => {
+    repository.getViewerSnapshot.mockResolvedValueOnce({
+      status: "unauthorized",
+    });
+    const denied = await claimViewer(
+      makeRequest("POST", `${STREAM_PATH}/${STREAM_ID}/claim`, {
+        viewerToken: VIEWER_TOKEN,
+      }),
+      context,
+    );
+    expect(denied.status).toBe(401);
+
+    repository.getViewerSnapshot.mockResolvedValueOnce({ status: "revoked" });
+    const revoked = await claimViewer(
+      makeRequest("POST", `${STREAM_PATH}/${STREAM_ID}/claim`, {
+        viewerToken: VIEWER_TOKEN,
+      }),
+      context,
+    );
+    expect(revoked.status).toBe(410);
+    expect(revoked.cookies.get(`tv_viewer_${STREAM_ID}`)).toBe(undefined);
+  });
+
+  it("allows an owner to claim a publisher lease and reports a busy lease distinctly", async () => {
+    const acquired = await claimLease(
+      makeRequest(
+        "POST",
+        `${STREAM_PATH}/${STREAM_ID}/lease`,
+        { publisherLeaseToken: LEASE_TOKEN },
+        ownerHeaders(),
+      ),
+      context,
+    );
+    expect(acquired.status).toBe(200);
+    expect(repository.claimPublisherLease).toHaveBeenCalledWith(
+      STREAM_ID,
+      hashTournamentTvCapabilityToken(OWNER_TOKEN),
+      hashTournamentTvCapabilityToken(LEASE_TOKEN),
+    );
+
+    repository.claimPublisherLease.mockResolvedValueOnce("busy");
+    const busy = await claimLease(
+      makeRequest(
+        "POST",
+        `${STREAM_PATH}/${STREAM_ID}/lease`,
+        { publisherLeaseToken: LEASE_TOKEN },
+        ownerHeaders(),
+      ),
+      context,
+    );
+    expect(busy.status).toBe(423);
+    expect(busy.headers.get("retry-after")).toBe("45");
+  });
+
+  it("publishes only with the owner cookie and publisher lease header", async () => {
+    const response = await publishSnapshot(
+      makeRequest(
+        "PUT",
+        `${STREAM_PATH}/${STREAM_ID}/snapshot`,
+        snapshot,
+        ownerHeaders(LEASE_TOKEN),
+      ),
+      context,
+    );
+
+    expect(response.status).toBe(200);
+    expect(repository.publishSnapshot).toHaveBeenCalledWith(
+      STREAM_ID,
+      hashTournamentTvCapabilityToken(LEASE_TOKEN),
+      snapshot,
+      expect.any(Number),
+    );
+
+    const missingLease = await publishSnapshot(
+      makeRequest(
+        "PUT",
+        `${STREAM_PATH}/${STREAM_ID}/snapshot`,
+        snapshot,
+        ownerHeaders(),
+      ),
+      context,
+    );
+    expect(missingLease.status).toBe(423);
+  });
+
+  it("maps stale snapshots and lost publisher leases to conflict responses", async () => {
+    repository.publishSnapshot.mockResolvedValueOnce({ status: "stale" });
+    const stale = await publishSnapshot(
+      makeRequest(
+        "PUT",
+        `${STREAM_PATH}/${STREAM_ID}/snapshot`,
+        snapshot,
+        ownerHeaders(LEASE_TOKEN),
+      ),
+      context,
+    );
+    expect(stale.status).toBe(409);
+
+    repository.publishSnapshot.mockResolvedValueOnce({
+      status: "lease-lost",
+    });
+    const leaseLost = await publishSnapshot(
+      makeRequest(
+        "PUT",
+        `${STREAM_PATH}/${STREAM_ID}/snapshot`,
+        snapshot,
+        ownerHeaders(LEASE_TOKEN),
+      ),
+      context,
+    );
+    expect(leaseLost.status).toBe(423);
+  });
+
+  it("renews the owner cookie on heartbeat and returns 410 after expiry", async () => {
+    const response = await heartbeat(
+      makeRequest(
+        "POST",
+        `${STREAM_PATH}/${STREAM_ID}/heartbeat`,
+        undefined,
+        ownerHeaders(LEASE_TOKEN),
+      ),
+      context,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.cookies.get(`tv_owner_${STREAM_ID}`)?.httpOnly).toBe(true);
+
+    repository.heartbeat.mockResolvedValueOnce("expired");
+    const expired = await heartbeat(
+      makeRequest(
+        "POST",
+        `${STREAM_PATH}/${STREAM_ID}/heartbeat`,
+        undefined,
+        ownerHeaders(LEASE_TOKEN),
+      ),
+      context,
+    );
+    expect(expired.status).toBe(410);
+  });
+
+  it("returns the viewer snapshot with server time and heartbeat status", async () => {
+    repository.getViewerSnapshot.mockResolvedValueOnce({
+      status: "active",
+      snapshot: createTournamentTvServerSnapshot(snapshot, 3, NOW),
+      lastHeartbeatAt: Date.now() - 61_000,
+    });
+
+    const response = await getViewerSnapshot(
+      makeRequest(
+        "GET",
+        `${STREAM_PATH}/${STREAM_ID}`,
+        undefined,
+        viewerHeaders(),
+      ),
+      context,
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.serverNow).toEqual(expect.any(Number));
+    expect(body.connectionStatus).toBe("offline");
+    expect(body.snapshot.revision).toBe(3);
+    expect(response.cookies.get(`tv_viewer_${STREAM_ID}`)?.httpOnly).toBe(true);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+  });
+
+  it("revokes a stream and clears the current device capability cookies", async () => {
+    const response = await revokeStream(
+      makeRequest(
+        "DELETE",
+        `${STREAM_PATH}/${STREAM_ID}`,
+        undefined,
+        ownerHeaders(),
+      ),
+      context,
+    );
+
+    expect(response.status).toBe(204);
+    expect(repository.revokeStream).toHaveBeenCalledWith(
+      STREAM_ID,
+      hashTournamentTvCapabilityToken(OWNER_TOKEN),
+      expect.any(Number),
+    );
+    expect(response.cookies.get(`tv_owner_${STREAM_ID}`)?.maxAge).toBe(0);
+    expect(response.cookies.get(`tv_viewer_${STREAM_ID}`)?.maxAge).toBe(0);
+  });
+
+  it("does not allow public clients to read snapshots or revoke a stream", async () => {
+    const viewerDenied = await getViewerSnapshot(
+      makeRequest("GET", `${STREAM_PATH}/${STREAM_ID}`),
+      context,
+    );
+    const ownerDenied = await revokeStream(
+      makeRequest("DELETE", `${STREAM_PATH}/${STREAM_ID}`),
+      context,
+    );
+
+    expect(viewerDenied.status).toBe(401);
+    expect(ownerDenied.status).toBe(401);
+    expect(repository.getViewerSnapshot).not.toHaveBeenCalled();
+    expect(repository.revokeStream).not.toHaveBeenCalled();
+  });
+});
