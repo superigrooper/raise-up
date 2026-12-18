@@ -4,8 +4,9 @@
 
 **Статус:** архитектура принята. Этап 1 — DTO, проектор и unit-тесты —
 влит в `main` через PR #64. Этап 2A — контракт серверного репозитория и
-Upstash Redis REST adapter — реализуется в отдельной ветке. HTTP endpoints,
-интерфейс менеджера и ТВ-экран ещё не реализованы.
+Upstash Redis REST adapter — влит через PR #66. Этап 2B — HTTP Route Handlers,
+защита запросов, capability cookies и API-тесты — реализуется в отдельной
+ветке. Интерфейс менеджера и ТВ-экран ещё не реализованы.
 
 Документ описывает первый этап удалённой трансляции активного турнира на
 отдельный экран. Он не меняет существующий локальный ТВ-режим менеджера и не
@@ -335,15 +336,36 @@ remainingSeconds =
 |---|---|---|
 | `POST /api/tournament-tv/streams` | Создать трансляцию и начальный снимок | Новый запрос; rate limit |
 | `POST /api/tournament-tv/streams/:id/claim` | Обменять viewer token на cookie | Viewer token |
+| `POST /api/tournament-tv/streams/:id/lease` | Явно запросить publisher lease | Owner cookie + новый lease token |
 | `PUT /api/tournament-tv/streams/:id/snapshot` | Опубликовать новый DTO | Owner cookie + publisher lease |
 | `POST /api/tournament-tv/streams/:id/heartbeat` | Обновить heartbeat и TTL | Owner cookie + publisher lease |
 | `GET /api/tournament-tv/streams/:id` | Получить текущий DTO и состояние связи | Viewer cookie |
 | `DELETE /api/tournament-tv/streams/:id` | Отозвать трансляцию | Owner cookie |
 
-Все ответы с данными трансляции получают `Cache-Control: no-store`. Для
-защищённых endpoint проверяется ожидаемый Origin. Ошибки авторизации, истёкшая
-трансляция и временная недоступность имеют разные HTTP-статусы, чтобы ТВ мог
-отличить отзыв доступа от сетевой проблемы.
+Все ответы с данными трансляции получают `Cache-Control: no-store`.
+Мутирующие endpoint проверяют точное совпадение `Origin` с origin текущего
+запроса. Для чтения используется viewer-cookie с `SameSite=Strict`; снимок
+не отдаётся без неё. Ошибки авторизации, занятой publisher lease, истёкшая
+трансляция и временная недоступность имеют разные HTTP-статусы, чтобы клиент
+мог корректно выбрать действие.
+
+При создании сервер возвращает `streamId`, viewer token и первичный
+publisher lease token; owner token передаётся только в HttpOnly cookie.
+Менеджер передаёт lease token в заголовке
+`X-Tournament-TV-Publisher-Lease` для публикации и heartbeat. Если вкладка
+потеряла lease, она может явно запросить новый через endpoint `/lease`;
+пока предыдущая аренда активна, сервер отвечает `423` и не допускает
+параллельную публикацию. Для другой вкладки требуется отдельный случайный
+lease token. Клиент хранит его в памяти вкладки или `sessionStorage`, но не
+в URL.
+
+Размер JSON-тела ограничен 256 КиБ для создания и публикации снимка и 4 КиБ
+для обмена viewer token и запроса lease. Rate limit для создания трансляций —
+5 запросов за 60 секунд, для viewer claim — 20 за 60 секунд на IP; в Redis
+сохраняется только хеш bucket identity. Owner и viewer cookies имеют
+`HttpOnly`, `SameSite=Strict`, `Secure` в production и path, ограниченный
+конкретным stream. Их срок действия продлевается heartbeat и успешным чтением
+снимка, но не может пережить TTL записи трансляции в Redis.
 
 ## 8. Безопасность и приватность
 
@@ -449,11 +471,12 @@ CI не должен зависеть от реальной базы Upstash. Р
 
 1. **Контракт данных — выполнен:** тип DTO, проектор из `TournamentSession`,
    Zod-схема и unit-тесты. Влит через PR #64.
-2. **Серверный слой, часть A — текущий этап:** интерфейс репозитория,
+2. **Серверный слой, часть A — выполнен:** интерфейс репозитория,
    Upstash REST adapter, TTL, атомарные Lua-операции, capability token helpers
-   и тесты без подключения реальной базы.
-3. **Серверный слой, часть B:** HTTP Route Handlers, проверка Origin и body size,
-   rate limit, HttpOnly cookies, обмен viewer token, publisher lease и API-тесты.
+   и тесты без подключения реальной базы. Влит через PR #66.
+3. **Серверный слой, часть B — текущий этап:** HTTP Route Handlers, проверка
+   Origin и body size, rate limit, HttpOnly cookies, обмен viewer token,
+   publisher lease и API-тесты.
 4. **Публикация менеджером:** включение/остановка трансляции, QR-код,
    heartbeat, публикация изменений, индикатор синхронизации и повторная
    отправка последнего снимка.
