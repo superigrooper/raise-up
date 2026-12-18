@@ -1,3 +1,4 @@
+import packageJson from "../package.json" with { type: "json" };
 import { expect, test } from "@playwright/test";
 
 test.describe("PWA resources", () => {
@@ -56,6 +57,7 @@ test.describe("PWA resources", () => {
 
   test("serves the offline fallback and generated service worker", async ({
     request,
+    page,
   }) => {
     const [
       offlineResponse,
@@ -93,7 +95,7 @@ test.describe("PWA resources", () => {
     const worker = await serviceWorkerResponse.text();
     expect(worker).toContain("raise-up-pwa-");
     expect(worker).toContain('const CACHE_SCHEMA_VERSION = "v6";');
-    expect(worker).toMatch(/const APP_VERSION = "\d+\.\d+\.\d+";/);
+    expect(worker).toContain(`const APP_VERSION = "${packageJson.version}";`);
     expect(worker).toMatch(
       /const CACHE_NAME = `\$\{CACHE_PREFIX\}\$\{CACHE_SCHEMA_VERSION\}-\$\{APP_VERSION\}`;/,
     );
@@ -103,6 +105,11 @@ test.describe("PWA resources", () => {
     expect(worker).toContain("async function cacheAppRoutes");
     expect(worker).toContain(
       'cacheStaticAsset(cache, "/early-init.js", visitedAssets)',
+    );
+
+    await page.goto("/info");
+    await expect(page.getByTestId("app-footer")).toContainText(
+      `v ${packageJson.version}`,
     );
     for (const route of [
       "/tools",

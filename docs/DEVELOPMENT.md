@@ -478,7 +478,7 @@ PWA реализована без стороннего плагина сборк
 | public/icons/icon-512.png | Растровая PNG-иконка 512×512 для Web App Manifest и установки на Android. |
 | public/icons/icon-512-maskable.png | Maskable PNG-иконка 512×512 с безопасными полями для адаптивной обрезки Android. |
 | public/icons/icon-512.svg | Векторная иконка 512×512 для Web App Manifest. |
-| e2e/pwa.spec.ts | Проверка доступности манифеста, иконок, Service Worker и offline fallback. |
+| e2e/pwa.spec.ts | Проверка манифеста, иконок, офлайн-кеша вложенных страниц и активной сессии, а также точного совпадения версии в `package.json`, футере и Service Worker. |
 | e2e/navigation.spec.ts | Проверяет раздел резервного копирования и восстановление локальных данных с очисткой ключей, отсутствующих в выбранном файле. |
 
 Service Worker регистрируется только в production (NODE_ENV=production), чтобы не мешать Next.js dev-серверу и HMR. Перед каждой production-сборкой `scripts/generate-service-worker.mjs` генерирует `public/sw.js` из `public/sw.template.js`: подставляет версию из `package.json` и собирает все статические маршруты по файлам `page.tsx` в `src/app`. Имя кеша включает версию приложения и схему `v6` (текущий кеш — `raise-up-pwa-v6-2.5.0`); новый релиз автоматически получает отдельный кеш, а при активации worker удаляет предыдущие кеши с префиксом `raise-up-pwa-`. Префикс сохраняется как внутренний технический идентификатор и не зависит от отображаемого названия TWOSEVENCALL.
