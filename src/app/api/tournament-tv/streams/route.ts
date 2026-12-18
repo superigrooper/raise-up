@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import {
   getTournamentTvRepository,
+  logTournamentTvRouteError,
   invalidOriginResponse,
   isTournamentTvRateLimitAllowed,
   rateLimitExceededResponse,
@@ -83,7 +84,8 @@ export async function POST(request: NextRequest) {
     );
     setTournamentTvCookie(response, "owner", streamId, ownerToken);
     return response;
-  } catch {
+  } catch (error) {
+    logTournamentTvRouteError("create_stream", error);
     return repositoryUnavailableResponse();
   }
 }
