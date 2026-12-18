@@ -1,11 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import AppIcon from "@/components/AppIcon";
 import PwaControls from "@/components/PwaControls";
 import { ThemeSelector } from "@/components/ThemeSelector";
 
 export default function AppTopBar() {
+  const pathname = usePathname();
+
+  if (pathname === "/tournaments/tv") return null;
+
   return (
     <div
       data-testid="app-top-bar"
