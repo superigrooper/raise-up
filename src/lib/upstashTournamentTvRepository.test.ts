@@ -358,9 +358,7 @@ describe("UpstashTournamentTvRepository", () => {
       3,
       now + 5_000,
     );
-    const luaEncodedSnapshot = JSON.parse(
-      JSON.stringify(expectedSnapshot),
-    ) as {
+    const luaEncodedSnapshot = JSON.parse(JSON.stringify(expectedSnapshot)) as {
       participants: Array<Record<string, unknown>>;
     };
     delete luaEncodedSnapshot.participants[0].finishPlace;
