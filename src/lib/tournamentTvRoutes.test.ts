@@ -177,11 +177,9 @@ describe("Tournament TV HTTP routes", () => {
     );
 
     const response = await claimViewer(
-      makeRequest(
-        "POST",
-        `${STREAM_PATH}/${STREAM_ID}/claim`,
-        { viewerToken: VIEWER_TOKEN },
-      ),
+      makeRequest("POST", `${STREAM_PATH}/${STREAM_ID}/claim`, {
+        viewerToken: VIEWER_TOKEN,
+      }),
       context,
     );
 
