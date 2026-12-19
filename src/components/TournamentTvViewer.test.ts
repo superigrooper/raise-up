@@ -50,7 +50,7 @@ afterEach(() => {
 });
 
 describe("TournamentTvViewer initial connection", () => {
-  it("keeps the viewer token until the claim succeeds under React Strict Mode", async () => {
+  it("reclaims viewer access when the first snapshot GET races cookie availability", async () => {
     window.history.replaceState(
       window.history.state,
       "",
@@ -71,14 +71,18 @@ describe("TournamentTvViewer initial connection", () => {
 
         if (url === `${STREAM_PATH}/claim`) {
           claimRequests += 1;
-          const response = await claimResponse;
-          viewerClaimed = response.ok;
-          return response;
+          if (claimRequests <= 2) {
+            const response = await claimResponse;
+            viewerClaimed = response.ok;
+            return response;
+          }
+          viewerClaimed = true;
+          return jsonResponse({ status: "claimed" });
         }
 
         if (url === STREAM_PATH) {
           snapshotRequests += 1;
-          if (!viewerClaimed) {
+          if (snapshotRequests === 1 || !viewerClaimed) {
             return jsonResponse({ error: "unauthorized" }, 401);
           }
           return jsonResponse(createViewerResponse());
@@ -106,6 +110,7 @@ describe("TournamentTvViewer initial connection", () => {
     const tournamentName = await screen.findByTestId("tournament-tv-name");
     expect(tournamentName.textContent).toBe("First connection");
     expect(window.location.hash).toBe("");
-    expect(snapshotRequests).toBe(1);
+    expect(claimRequests).toBe(3);
+    expect(snapshotRequests).toBe(2);
   });
 });
