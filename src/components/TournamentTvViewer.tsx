@@ -217,7 +217,6 @@ export default function TournamentTvViewer({ streamId }: { streamId: string }) {
           setStatus("invalid");
           return;
         }
-
       }
 
       if (disposed || terminalRef.current) return;
