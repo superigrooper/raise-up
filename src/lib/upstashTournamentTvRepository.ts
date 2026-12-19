@@ -167,12 +167,12 @@ function validateRedisKeyPrefix(value: string): string {
 }
 
 export function resolveTournamentTvRedisKeyPrefix(
-  nodeEnv = process.env.NODE_ENV,
+  vercelEnv = process.env.VERCEL_ENV,
   configuredPrefix = process.env.TOURNAMENT_TV_REDIS_KEY_PREFIX,
 ): string {
   const prefix =
     configuredPrefix?.trim() ||
-    (nodeEnv === "production"
+    (vercelEnv === "production"
       ? TOURNAMENT_TV_REDIS_PRODUCTION_KEY_PREFIX
       : TOURNAMENT_TV_REDIS_DEVELOPMENT_KEY_PREFIX);
 
