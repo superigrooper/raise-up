@@ -327,11 +327,7 @@ function normalizeSnapshotAfterLuaRoundTrip(value: unknown): unknown {
   }
 
   const stats = snapshot.stats;
-  if (
-    typeof stats === "object" &&
-    stats !== null &&
-    !Array.isArray(stats)
-  ) {
+  if (typeof stats === "object" && stats !== null && !Array.isArray(stats)) {
     const normalizedStats = restoreMissingNullableFields(
       stats as Record<string, unknown>,
       ["averageStack", "averageStackInBigBlinds"],
