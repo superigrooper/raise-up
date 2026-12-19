@@ -311,6 +311,63 @@ describe("UpstashTournamentTvRepository", () => {
     });
   });
 
+  it("restores a missing nullable serverDeadlineAt field for paused streams after a Lua round-trip", async () => {
+    const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
+      snapshot: Record<string, unknown>;
+    };
+    const pausedSnapshot = createTournamentTvServerSnapshot(
+      {
+        ...snapshot,
+        timer: { ...snapshot.timer, isPaused: true },
+      },
+      2,
+      now,
+    );
+    stored.snapshot = JSON.parse(JSON.stringify(pausedSnapshot)) as Record<
+      string,
+      unknown
+    >;
+    delete stored.snapshot.serverDeadlineAt;
+
+    const { client } = createRedisStub(() => JSON.stringify(stored));
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.getViewerSnapshot(streamId, viewerHash),
+    ).resolves.toMatchObject({
+      status: "active",
+      snapshot: { serverDeadlineAt: null },
+    });
+  });
+
+  it("does not restore a missing deadline when the timer is running", async () => {
+    const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
+      snapshot: Record<string, unknown>;
+    };
+    delete stored.snapshot.serverDeadlineAt;
+
+    const { client } = createRedisStub(() => JSON.stringify(stored));
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.getViewerSnapshot(streamId, viewerHash),
+    ).rejects.toThrow("snapshot.serverDeadlineAt:invalid_type");
+  });
+
+  it("does not coerce a present but invalid serverDeadlineAt value", async () => {
+    const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
+      snapshot: Record<string, unknown>;
+    };
+    stored.snapshot.serverDeadlineAt = "unknown";
+
+    const { client } = createRedisStub(() => JSON.stringify(stored));
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.getViewerSnapshot(streamId, viewerHash),
+    ).rejects.toThrow("snapshot.serverDeadlineAt:invalid_type");
+  });
+
   it("restores a missing nullable finishPlace field after a stored-stream Lua round-trip", async () => {
     const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
       snapshot: {
@@ -343,6 +400,40 @@ describe("UpstashTournamentTvRepository", () => {
       snapshot: {
         participants: [{ id: "player-1", finishPlace: null }],
       },
+    });
+  });
+
+  it("restores a missing nullable serverDeadlineAt in a paused Lua publish response", async () => {
+    const pausedSnapshot = tournamentTvSnapshotPayloadSchema.parse({
+      ...snapshot,
+      capturedAt: now + 1_000,
+      timer: { ...snapshot.timer, isPaused: true },
+    });
+    const expectedSnapshot = createTournamentTvServerSnapshot(
+      pausedSnapshot,
+      3,
+      now + 5_000,
+    );
+    const luaEncodedSnapshot = JSON.parse(
+      JSON.stringify(expectedSnapshot),
+    ) as Record<string, unknown>;
+    delete luaEncodedSnapshot.serverDeadlineAt;
+
+    const { client } = createRedisStub(() =>
+      JSON.stringify(luaEncodedSnapshot),
+    );
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.publishSnapshot(
+        streamId,
+        leaseHash,
+        pausedSnapshot,
+        now + 5_000,
+      ),
+    ).resolves.toEqual({
+      status: "published",
+      snapshot: expectedSnapshot,
     });
   });
 
