@@ -215,6 +215,39 @@ function compareTokenHashes(left: string, right: string): boolean {
   return timingSafeEqual(Buffer.from(left, "hex"), Buffer.from(right, "hex"));
 }
 
+function restoreMissingNullableFields(
+  value: Record<string, unknown>,
+  fields: readonly string[],
+): Record<string, unknown> {
+  let normalized = value;
+
+  for (const field of fields) {
+    if (!Object.hasOwn(normalized, field)) {
+      normalized = { ...normalized, [field]: null };
+    }
+  }
+
+  return normalized;
+}
+
+function normalizeBreakLevelAfterLuaRoundTrip(value: unknown): unknown {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return value;
+  }
+
+  const level = value as Record<string, unknown>;
+  if (level.isBreak !== true) return value;
+
+  // A break level has no number or blind values. Lua CJSON may omit these
+  // nullable fields when the stored snapshot is decoded and encoded again.
+  return restoreMissingNullableFields(level, [
+    "levelNumber",
+    "smallBlind",
+    "bigBlind",
+    "ante",
+  ]);
+}
+
 function normalizeSnapshotAfterLuaRoundTrip(value: unknown): unknown {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return value;
@@ -224,9 +257,9 @@ function normalizeSnapshotAfterLuaRoundTrip(value: unknown): unknown {
   let normalizedSnapshot = snapshot;
   let changed = false;
 
-  // Redis Lua CJSON can omit nullable object fields when a paused timer's
-  // serverDeadlineAt is cjson.null. The contract defines that state as null.
-  // Do not repair a missing deadline for a running timer: that is invalid data.
+  // Redis Lua CJSON can omit nullable object fields when their value is
+  // cjson.null. Restore them only where the contract makes null unambiguous.
+  // Do not repair a missing deadline for a running timer: that remains invalid.
   const timer = snapshot.timer;
   if (
     !Object.hasOwn(snapshot, "serverDeadlineAt") &&
@@ -237,6 +270,19 @@ function normalizeSnapshotAfterLuaRoundTrip(value: unknown): unknown {
   ) {
     normalizedSnapshot = { ...normalizedSnapshot, serverDeadlineAt: null };
     changed = true;
+  }
+
+  for (const field of ["currentLevel", "nextLevel"] as const) {
+    const normalizedLevel = normalizeBreakLevelAfterLuaRoundTrip(
+      snapshot[field],
+    );
+    if (normalizedLevel !== snapshot[field]) {
+      normalizedSnapshot = {
+        ...normalizedSnapshot,
+        [field]: normalizedLevel,
+      };
+      changed = true;
+    }
   }
 
   const participants = snapshot.participants;
@@ -254,16 +300,20 @@ function normalizeSnapshotAfterLuaRoundTrip(value: unknown): unknown {
         if (
           typeof participant !== "object" ||
           participant === null ||
-          Array.isArray(participant) ||
-          Object.hasOwn(participant, "finishPlace")
+          Array.isArray(participant)
         ) {
           return participant;
         }
 
-        participantsChanged = true;
+        const normalizedParticipant = restoreMissingNullableFields(
+          participant as Record<string, unknown>,
+          ["stack", "finishPlace"],
+        );
+        if (normalizedParticipant !== participant) {
+          participantsChanged = true;
+        }
 
-        // An unset finish place is semantically null in the TV contract.
-        return { ...participant, finishPlace: null };
+        return normalizedParticipant;
       });
 
       if (participantsChanged) {
@@ -276,9 +326,24 @@ function normalizeSnapshotAfterLuaRoundTrip(value: unknown): unknown {
     }
   }
 
+  const stats = snapshot.stats;
+  if (
+    typeof stats === "object" &&
+    stats !== null &&
+    !Array.isArray(stats)
+  ) {
+    const normalizedStats = restoreMissingNullableFields(
+      stats as Record<string, unknown>,
+      ["averageStack", "averageStackInBigBlinds"],
+    );
+    if (normalizedStats !== stats) {
+      normalizedSnapshot = { ...normalizedSnapshot, stats: normalizedStats };
+      changed = true;
+    }
+  }
+
   return changed ? normalizedSnapshot : value;
 }
-
 function normalizeStoredStreamAfterLuaRoundTrip(value: unknown): unknown {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return value;
