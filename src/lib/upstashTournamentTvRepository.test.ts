@@ -621,11 +621,7 @@ describe("UpstashTournamentTvRepository", () => {
         averageStackInBigBlinds: null,
       },
     });
-    const serverSnapshot = createTournamentTvServerSnapshot(
-      payload,
-      2,
-      now,
-    );
+    const serverSnapshot = createTournamentTvServerSnapshot(payload, 2, now);
     const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
       snapshot: Record<string, unknown>;
     };
@@ -680,7 +676,9 @@ describe("UpstashTournamentTvRepository", () => {
       delete nextLevel[field];
     }
 
-    const { client } = createRedisStub(() => JSON.stringify(luaEncodedSnapshot));
+    const { client } = createRedisStub(() =>
+      JSON.stringify(luaEncodedSnapshot),
+    );
     const repository = new UpstashTournamentTvRepository(client);
 
     await expect(
