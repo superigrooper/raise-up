@@ -85,6 +85,9 @@ describe("UpstashTournamentTvRepository", () => {
     expect(resolveTournamentTvRedisKeyPrefix("development")).toBe(
       TOURNAMENT_TV_REDIS_DEVELOPMENT_KEY_PREFIX,
     );
+    expect(resolveTournamentTvRedisKeyPrefix("preview")).toBe(
+      TOURNAMENT_TV_REDIS_DEVELOPMENT_KEY_PREFIX,
+    );
     expect(resolveTournamentTvRedisKeyPrefix("production")).toBe(
       TOURNAMENT_TV_REDIS_PRODUCTION_KEY_PREFIX,
     );
