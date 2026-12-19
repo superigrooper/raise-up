@@ -419,7 +419,9 @@ describe("UpstashTournamentTvRepository", () => {
     ) as Record<string, unknown>;
     delete luaEncodedSnapshot.serverDeadlineAt;
 
-    const { client } = createRedisStub(() => JSON.stringify(luaEncodedSnapshot));
+    const { client } = createRedisStub(() =>
+      JSON.stringify(luaEncodedSnapshot),
+    );
     const repository = new UpstashTournamentTvRepository(client);
 
     await expect(
