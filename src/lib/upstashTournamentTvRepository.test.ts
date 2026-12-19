@@ -547,6 +547,153 @@ describe("UpstashTournamentTvRepository", () => {
     ).rejects.toThrow("snapshot.participants.0.finishPlace:invalid_type");
   });
 
+  it("restores missing nullable fields on break levels after a stored-stream Lua round-trip", async () => {
+    const breakLevel = {
+      label: "Перерыв",
+      levelNumber: null,
+      isBreak: true,
+      smallBlind: null,
+      bigBlind: null,
+      ante: null,
+      durationMinutes: 5,
+    };
+    const breakPayload = tournamentTvSnapshotPayloadSchema.parse({
+      ...snapshot,
+      currentLevel: breakLevel,
+      nextLevel: breakLevel,
+    });
+    const serverSnapshot = createTournamentTvServerSnapshot(
+      breakPayload,
+      2,
+      now,
+    );
+    const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
+      snapshot: Record<string, unknown>;
+    };
+    const luaSnapshot = JSON.parse(JSON.stringify(serverSnapshot)) as Record<
+      string,
+      unknown
+    >;
+
+    for (const field of ["currentLevel", "nextLevel"] as const) {
+      const level = luaSnapshot[field] as Record<string, unknown>;
+      for (const nullableField of [
+        "levelNumber",
+        "smallBlind",
+        "bigBlind",
+        "ante",
+      ]) {
+        delete level[nullableField];
+      }
+    }
+    stored.snapshot = luaSnapshot;
+
+    const { client } = createRedisStub(() => JSON.stringify(stored));
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.getViewerSnapshot(streamId, viewerHash),
+    ).resolves.toMatchObject({
+      status: "active",
+      snapshot: {
+        currentLevel: breakLevel,
+        nextLevel: breakLevel,
+      },
+    });
+  });
+
+  it("restores missing nullable participant and average-stack fields after a stored-stream Lua round-trip", async () => {
+    const payload = tournamentTvSnapshotPayloadSchema.parse({
+      ...snapshot,
+      participants: [
+        {
+          id: "player-1",
+          displayName: "Player 1",
+          status: "active",
+          stack: null,
+          finishPlace: null,
+        },
+      ],
+      stats: {
+        activePlayers: 1,
+        registeredPlayers: 1,
+        averageStack: null,
+        averageStackInBigBlinds: null,
+      },
+    });
+    const serverSnapshot = createTournamentTvServerSnapshot(payload, 2, now);
+    const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
+      snapshot: Record<string, unknown>;
+    };
+    const luaSnapshot = JSON.parse(JSON.stringify(serverSnapshot)) as {
+      participants: Array<Record<string, unknown>>;
+      stats: Record<string, unknown>;
+    };
+    delete luaSnapshot.participants[0].stack;
+    delete luaSnapshot.participants[0].finishPlace;
+    delete luaSnapshot.stats.averageStack;
+    delete luaSnapshot.stats.averageStackInBigBlinds;
+    stored.snapshot = luaSnapshot;
+
+    const { client } = createRedisStub(() => JSON.stringify(stored));
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.getViewerSnapshot(streamId, viewerHash),
+    ).resolves.toMatchObject({
+      status: "active",
+      snapshot: {
+        participants: [{ id: "player-1", stack: null, finishPlace: null }],
+        stats: { averageStack: null, averageStackInBigBlinds: null },
+      },
+    });
+  });
+
+  it("restores missing nullable break-level fields in a Lua publish response", async () => {
+    const newerSnapshot = tournamentTvSnapshotPayloadSchema.parse({
+      ...snapshot,
+      capturedAt: now + 1_000,
+      nextLevel: {
+        label: "Перерыв",
+        levelNumber: null,
+        isBreak: true,
+        smallBlind: null,
+        bigBlind: null,
+        ante: null,
+        durationMinutes: 5,
+      },
+    });
+    const expectedSnapshot = createTournamentTvServerSnapshot(
+      newerSnapshot,
+      3,
+      now + 5_000,
+    );
+    const luaEncodedSnapshot = JSON.parse(
+      JSON.stringify(expectedSnapshot),
+    ) as Record<string, unknown>;
+    const nextLevel = luaEncodedSnapshot.nextLevel as Record<string, unknown>;
+    for (const field of ["levelNumber", "smallBlind", "bigBlind", "ante"]) {
+      delete nextLevel[field];
+    }
+
+    const { client } = createRedisStub(() =>
+      JSON.stringify(luaEncodedSnapshot),
+    );
+    const repository = new UpstashTournamentTvRepository(client);
+
+    await expect(
+      repository.publishSnapshot(
+        streamId,
+        leaseHash,
+        newerSnapshot,
+        now + 5_000,
+      ),
+    ).resolves.toEqual({
+      status: "published",
+      snapshot: expectedSnapshot,
+    });
+  });
+
   it("does not normalize non-empty participant objects and reports only the failing field path", async () => {
     const stored = JSON.parse(JSON.stringify(createStoredStream())) as {
       snapshot: { participants: unknown };
