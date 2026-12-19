@@ -12,12 +12,12 @@ import type {
   UpstashRedisRestClient,
 } from "@/lib/upstashRedisRestClient";
 import {
+  resolveTournamentTvRedisKeyPrefix,
   TOURNAMENT_TV_REDIS_DEVELOPMENT_KEY_PREFIX,
   TOURNAMENT_TV_REDIS_PRODUCTION_KEY_PREFIX,
   TOURNAMENT_TV_REDIS_SCRIPTS,
   TournamentTvRepositoryError,
   UpstashTournamentTvRepository,
-  resolveTournamentTvRedisKeyPrefix,
 } from "@/lib/upstashTournamentTvRepository";
 
 const streamId = "S".repeat(32);
@@ -91,9 +91,9 @@ describe("UpstashTournamentTvRepository", () => {
     expect(resolveTournamentTvRedisKeyPrefix("production")).toBe(
       TOURNAMENT_TV_REDIS_PRODUCTION_KEY_PREFIX,
     );
-    expect(resolveTournamentTvRedisKeyPrefix("development", "custom:tv:test")).toBe(
-      "custom:tv:test",
-    );
+    expect(
+      resolveTournamentTvRedisKeyPrefix("development", "custom:tv:test"),
+    ).toBe("custom:tv:test");
     expect(() =>
       resolveTournamentTvRedisKeyPrefix("development", "invalid prefix"),
     ).toThrow(TournamentTvRepositoryError);
@@ -119,9 +119,7 @@ describe("UpstashTournamentTvRepository", () => {
     await repository.consumeRateLimit(rateBucketHash, 5);
 
     expect(calls[0][3]).toBe(`${keyPrefix}:stream:${streamId}`);
-    expect(calls[0][4]).toBe(
-      `${keyPrefix}:stream:${streamId}:publisher-lease`,
-    );
+    expect(calls[0][4]).toBe(`${keyPrefix}:stream:${streamId}:publisher-lease`);
     expect(calls[1]).toEqual(["GET", `${keyPrefix}:stream:${streamId}`]);
     expect(calls[2][3]).toBe(`${keyPrefix}:rate:${rateBucketHash}`);
   });
