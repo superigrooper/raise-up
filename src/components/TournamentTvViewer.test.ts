@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { StrictMode, createElement } from "react";
+import { createElement, StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TournamentTvViewer from "@/components/TournamentTvViewer";
 
@@ -103,9 +103,7 @@ describe("TournamentTvViewer initial connection", () => {
 
     resolveClaim(jsonResponse({ status: "claimed" }));
 
-    const tournamentName = await screen.findByTestId(
-      "tournament-tv-name",
-    );
+    const tournamentName = await screen.findByTestId("tournament-tv-name");
     expect(tournamentName.textContent).toBe("First connection");
     expect(window.location.hash).toBe("");
     expect(snapshotRequests).toBe(1);
