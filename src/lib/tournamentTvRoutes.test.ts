@@ -91,6 +91,7 @@ function makeRequest(
 ): NextRequest {
   const headers = new Headers({
     origin: ORIGIN,
+    host: new URL(`${ORIGIN}${path}`).host,
     ...extraHeaders,
   });
   const init: NonNullable<ConstructorParameters<typeof NextRequest>[1]> = {
