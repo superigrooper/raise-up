@@ -72,6 +72,7 @@ async function mockTournamentTvApi(
     viewerClaimed: boolean;
     claimUnavailableOnce: boolean;
     viewerUnavailable: boolean;
+    heartbeatUnauthorizedOnce: boolean;
   },
 ) {
   await context.route(`**${STREAM_PATH}**`, async (route) => {
@@ -134,6 +135,19 @@ async function mockTournamentTvApi(
       pathname === `${STREAM_PATH}/${STREAM_ID}/heartbeat` &&
       method === "POST"
     ) {
+      if (state.heartbeatUnauthorizedOnce) {
+        state.heartbeatUnauthorizedOnce = false;
+        await route.fulfill({
+          status: 401,
+          contentType: "application/json",
+          body: JSON.stringify({
+            error: "unauthorized",
+            message: "Недостаточно прав для выполнения операции.",
+          }),
+        });
+        return;
+      }
+
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -229,6 +243,7 @@ test.describe("Удалённая ТВ-трансляция турнира", () 
       viewerClaimed: false,
       claimUnavailableOnce: true,
       viewerUnavailable: false,
+      heartbeatUnauthorizedOnce: false,
     };
 
     await mockTournamentTvApi(managerContext, apiState);
@@ -327,6 +342,46 @@ test.describe("Удалённая ТВ-трансляция турнира", () 
     } finally {
       await managerContext.close();
       await viewerContext.close();
+    }
+  });
+
+  test("сбрасывает сохранённое подключение после истечения сессии организатора", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const apiState = {
+      latestPayload: null as SnapshotPayload | null,
+      revision: 0,
+      stopped: false,
+      viewerClaimed: false,
+      claimUnavailableOnce: false,
+      viewerUnavailable: false,
+      heartbeatUnauthorizedOnce: true,
+    };
+
+    await mockTournamentTvApi(context, apiState);
+
+    try {
+      await setupTournament(page);
+      await page
+        .getByRole("button", { name: "Включить ТВ-трансляцию" })
+        .click();
+
+      await expect(
+        page.getByTestId("tournament-tv-publisher-notice"),
+      ).toContainText("Сессия организатора истекла или потеряна");
+      await expect(page.getByTestId("tournament-tv-share-url")).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "Включить ТВ-трансляцию" }),
+      ).toBeVisible();
+
+      await page
+        .getByRole("button", { name: "Включить ТВ-трансляцию" })
+        .click();
+      await expect(page.getByTestId("tournament-tv-share-url")).toBeVisible();
+    } finally {
+      await context.close();
     }
   });
 });

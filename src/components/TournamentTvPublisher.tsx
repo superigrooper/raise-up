@@ -196,6 +196,15 @@ export default function TournamentTvPublisher({
     setNotice(message);
   };
 
+  const handleOwnerAuthorizationLost = (streamId: string) => {
+    if (connectionRef.current?.streamId !== streamId) return;
+
+    clearConnection(
+      "Сессия организатора истекла или потеряна. Создайте новую ТВ-трансляцию.",
+    );
+    setShowStopDialog(false);
+  };
+
   const acquirePublisherLease = async (
     current: PublisherConnection,
   ): Promise<PublisherConnection | null> => {
@@ -229,6 +238,11 @@ export default function TournamentTvPublisher({
       setNotice(
         "Трансляцией управляет другая вкладка. Закройте её или освободите управление, затем повторите попытку.",
       );
+      return null;
+    }
+
+    if (response.status === 401) {
+      handleOwnerAuthorizationLost(current.streamId);
       return null;
     }
 
@@ -280,6 +294,11 @@ export default function TournamentTvPublisher({
 
       if (response.status === 423) {
         await acquirePublisherLease(current);
+        return;
+      }
+
+      if (response.status === 401) {
+        handleOwnerAuthorizationLost(current.streamId);
         return;
       }
 
@@ -335,6 +354,10 @@ export default function TournamentTvPublisher({
       }
 
       const body = await getResponseBody(response);
+      if (response.status === 401) {
+        handleOwnerAuthorizationLost(current.streamId);
+        return;
+      }
       if (response.status === 410) {
         clearConnection("Трансляция остановлена или срок её действия истёк.");
         return;
@@ -561,6 +584,10 @@ export default function TournamentTvPublisher({
         },
       );
       const body = await getResponseBody(response);
+      if (response.status === 401) {
+        handleOwnerAuthorizationLost(current.streamId);
+        return;
+      }
       if (!response.ok && response.status !== 410) {
         throw new Error(
           getResponseMessage(body, "Не удалось остановить ТВ-трансляцию."),
