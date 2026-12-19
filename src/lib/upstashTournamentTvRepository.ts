@@ -21,7 +21,12 @@ import { UpstashRedisRestClient } from "@/lib/upstashRedisRestClient";
 
 const STREAM_ID_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 const TOKEN_HASH_PATTERN = /^[a-f0-9]{64}$/;
+const REDIS_KEY_PREFIX_PATTERN =
+  /^[A-Za-z0-9][A-Za-z0-9_-]*(?::[A-Za-z0-9][A-Za-z0-9_-]*)*$/;
 const rateLimitBucketHashSchema = z.string().regex(TOKEN_HASH_PATTERN);
+
+export const TOURNAMENT_TV_REDIS_PRODUCTION_KEY_PREFIX = "twosevencall:tv:v1";
+export const TOURNAMENT_TV_REDIS_DEVELOPMENT_KEY_PREFIX = "twosevencall:tv:dev";
 
 export const TOURNAMENT_TV_REDIS_SCRIPTS = {
   createStream: `
@@ -153,26 +158,47 @@ export class TournamentTvRepositoryError extends Error {
   }
 }
 
-function streamKey(streamId: string): string {
+function validateRedisKeyPrefix(value: string): string {
+  if (value.length > 128 || !REDIS_KEY_PREFIX_PATTERN.test(value)) {
+    throw new TournamentTvRepositoryError("Redis key prefix is invalid.");
+  }
+
+  return value;
+}
+
+export function resolveTournamentTvRedisKeyPrefix(
+  vercelEnv = process.env.VERCEL_ENV,
+  configuredPrefix = process.env.TOURNAMENT_TV_REDIS_KEY_PREFIX,
+): string {
+  const prefix =
+    configuredPrefix?.trim() ||
+    (vercelEnv === "production"
+      ? TOURNAMENT_TV_REDIS_PRODUCTION_KEY_PREFIX
+      : TOURNAMENT_TV_REDIS_DEVELOPMENT_KEY_PREFIX);
+
+  return validateRedisKeyPrefix(prefix);
+}
+
+function streamKey(streamId: string, keyPrefix: string): string {
   if (!STREAM_ID_PATTERN.test(streamId)) {
     throw new TournamentTvRepositoryError(
       "Tournament TV stream ID is invalid.",
     );
   }
 
-  return `twosevencall:tv:v1:stream:${streamId}`;
+  return `${keyPrefix}:stream:${streamId}`;
 }
 
-function publisherLeaseKey(streamId: string): string {
-  return `${streamKey(streamId)}:publisher-lease`;
+function publisherLeaseKey(streamId: string, keyPrefix: string): string {
+  return `${streamKey(streamId, keyPrefix)}:publisher-lease`;
 }
 
-function rateLimitKey(bucketHash: string): string {
+function rateLimitKey(bucketHash: string, keyPrefix: string): string {
   if (!rateLimitBucketHashSchema.safeParse(bucketHash).success) {
     throw new TournamentTvRepositoryError("Rate-limit bucket hash is invalid.");
   }
 
-  return `twosevencall:tv:v1:rate:${bucketHash}`;
+  return `${keyPrefix}:rate:${bucketHash}`;
 }
 
 function assertTokenHash(value: string): void {
@@ -330,11 +356,18 @@ function parseScriptResult<Result extends string>(
 type RedisCommandClient = Pick<UpstashRedisRestClient, "command">;
 
 export class UpstashTournamentTvRepository implements TournamentTvRepository {
-  constructor(private readonly redis: RedisCommandClient) {}
+  private readonly keyPrefix: string;
+
+  constructor(
+    private readonly redis: RedisCommandClient,
+    keyPrefix = TOURNAMENT_TV_REDIS_PRODUCTION_KEY_PREFIX,
+  ) {
+    this.keyPrefix = validateRedisKeyPrefix(keyPrefix);
+  }
 
   async createStream(input: CreateTournamentTvStreamInput): Promise<boolean> {
-    const key = streamKey(input.streamId);
-    const leaseKey = publisherLeaseKey(input.streamId);
+    const key = streamKey(input.streamId, this.keyPrefix);
+    const leaseKey = publisherLeaseKey(input.streamId, this.keyPrefix);
     assertTokenHash(input.ownerTokenHash);
     assertTokenHash(input.viewerTokenHash);
     assertTokenHash(input.publisherLeaseTokenHash);
@@ -390,8 +423,8 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
       "EVAL",
       TOURNAMENT_TV_REDIS_SCRIPTS.claimPublisherLease,
       2,
-      streamKey(streamId),
-      publisherLeaseKey(streamId),
+      streamKey(streamId, this.keyPrefix),
+      publisherLeaseKey(streamId, this.keyPrefix),
       ownerTokenHash,
       publisherLeaseTokenHash,
       TOURNAMENT_TV_PUBLISHER_LEASE_SECONDS,
@@ -423,8 +456,8 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
       "EVAL",
       TOURNAMENT_TV_REDIS_SCRIPTS.publishSnapshot,
       2,
-      streamKey(streamId),
-      publisherLeaseKey(streamId),
+      streamKey(streamId, this.keyPrefix),
+      publisherLeaseKey(streamId, this.keyPrefix),
       publisherLeaseTokenHash,
       JSON.stringify(parsedSnapshot),
       now,
@@ -457,8 +490,8 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
       "EVAL",
       TOURNAMENT_TV_REDIS_SCRIPTS.heartbeat,
       2,
-      streamKey(streamId),
-      publisherLeaseKey(streamId),
+      streamKey(streamId, this.keyPrefix),
+      publisherLeaseKey(streamId, this.keyPrefix),
       publisherLeaseTokenHash,
       now,
       TOURNAMENT_TV_STREAM_TTL_SECONDS,
@@ -480,7 +513,7 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
     assertTokenHash(viewerTokenHash);
     const raw = await this.redis.command<string | null>([
       "GET",
-      streamKey(streamId),
+      streamKey(streamId, this.keyPrefix),
     ]);
 
     if (raw === null) return { status: "expired" };
@@ -519,8 +552,8 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
       "EVAL",
       TOURNAMENT_TV_REDIS_SCRIPTS.revokeStream,
       2,
-      streamKey(streamId),
-      publisherLeaseKey(streamId),
+      streamKey(streamId, this.keyPrefix),
+      publisherLeaseKey(streamId, this.keyPrefix),
       ownerTokenHash,
       now,
       TOURNAMENT_TV_STREAM_TTL_SECONDS,
@@ -543,7 +576,7 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
       "EVAL",
       TOURNAMENT_TV_REDIS_SCRIPTS.consumeRateLimit,
       1,
-      rateLimitKey(bucketHash),
+      rateLimitKey(bucketHash, this.keyPrefix),
       limit,
       TOURNAMENT_TV_RATE_LIMIT_WINDOW_SECONDS,
     ]);
@@ -554,5 +587,8 @@ export class UpstashTournamentTvRepository implements TournamentTvRepository {
 
 /** Creates the production adapter without opening a network connection. */
 export function createUpstashTournamentTvRepositoryFromEnv(): UpstashTournamentTvRepository {
-  return new UpstashTournamentTvRepository(UpstashRedisRestClient.fromEnv());
+  return new UpstashTournamentTvRepository(
+    UpstashRedisRestClient.fromEnv(),
+    resolveTournamentTvRedisKeyPrefix(),
+  );
 }

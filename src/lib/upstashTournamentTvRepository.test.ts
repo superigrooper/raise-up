@@ -12,6 +12,9 @@ import type {
   UpstashRedisRestClient,
 } from "@/lib/upstashRedisRestClient";
 import {
+  resolveTournamentTvRedisKeyPrefix,
+  TOURNAMENT_TV_REDIS_DEVELOPMENT_KEY_PREFIX,
+  TOURNAMENT_TV_REDIS_PRODUCTION_KEY_PREFIX,
   TOURNAMENT_TV_REDIS_SCRIPTS,
   TournamentTvRepositoryError,
   UpstashTournamentTvRepository,
@@ -78,6 +81,48 @@ function createRedisStub(
 }
 
 describe("UpstashTournamentTvRepository", () => {
+  it("uses separate local and production defaults for Redis key namespaces", () => {
+    expect(resolveTournamentTvRedisKeyPrefix("development")).toBe(
+      TOURNAMENT_TV_REDIS_DEVELOPMENT_KEY_PREFIX,
+    );
+    expect(resolveTournamentTvRedisKeyPrefix("preview")).toBe(
+      TOURNAMENT_TV_REDIS_DEVELOPMENT_KEY_PREFIX,
+    );
+    expect(resolveTournamentTvRedisKeyPrefix("production")).toBe(
+      TOURNAMENT_TV_REDIS_PRODUCTION_KEY_PREFIX,
+    );
+    expect(
+      resolveTournamentTvRedisKeyPrefix("development", "custom:tv:test"),
+    ).toBe("custom:tv:test");
+    expect(() =>
+      resolveTournamentTvRedisKeyPrefix("development", "invalid prefix"),
+    ).toThrow(TournamentTvRepositoryError);
+  });
+
+  it("uses the configured namespace for stream, lease and rate-limit keys", async () => {
+    const keyPrefix = TOURNAMENT_TV_REDIS_DEVELOPMENT_KEY_PREFIX;
+    const stored = createStoredStream();
+    const { client, calls } = createRedisStub((parts) =>
+      parts[0] === "GET" ? JSON.stringify(stored) : 1,
+    );
+    const repository = new UpstashTournamentTvRepository(client, keyPrefix);
+
+    await repository.createStream({
+      streamId,
+      ownerTokenHash: ownerHash,
+      viewerTokenHash: viewerHash,
+      publisherLeaseTokenHash: leaseHash,
+      snapshot,
+      now,
+    });
+    await repository.getViewerSnapshot(streamId, viewerHash);
+    await repository.consumeRateLimit(rateBucketHash, 5);
+
+    expect(calls[0][3]).toBe(`${keyPrefix}:stream:${streamId}`);
+    expect(calls[0][4]).toBe(`${keyPrefix}:stream:${streamId}:publisher-lease`);
+    expect(calls[1]).toEqual(["GET", `${keyPrefix}:stream:${streamId}`]);
+    expect(calls[2][3]).toBe(`${keyPrefix}:rate:${rateBucketHash}`);
+  });
   it("creates a stream and its initial publisher lease atomically with bounded TTLs", async () => {
     const { client, calls } = createRedisStub(() => 1);
     const repository = new UpstashTournamentTvRepository(client);
