@@ -103,9 +103,10 @@ describe("TournamentTvViewer initial connection", () => {
 
     resolveClaim(jsonResponse({ status: "claimed" }));
 
-    expect(await screen.findByTestId("tournament-tv-name")).toHaveTextContent(
-      "First connection",
+    const tournamentName = await screen.findByTestId(
+      "tournament-tv-name",
     );
+    expect(tournamentName.textContent).toBe("First connection");
     expect(window.location.hash).toBe("");
     expect(snapshotRequests).toBe(1);
   });
