@@ -343,6 +343,7 @@ test.describe("Удалённая ТВ-трансляция турнира", () 
       await managerContext.close();
       await viewerContext.close();
     }
+  });
 
   test("сбрасывает сохранённое подключение после истечения сессии организатора", async ({
     browser,
@@ -382,6 +383,5 @@ test.describe("Удалённая ТВ-трансляция турнира", () 
     } finally {
       await context.close();
     }
-  });
   });
 });
