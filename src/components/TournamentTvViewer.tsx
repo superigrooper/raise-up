@@ -125,6 +125,11 @@ export default function TournamentTvViewer({ streamId }: { streamId: string }) {
             },
           );
 
+          // React Strict Mode can restart this effect while the first claim is
+          // still pending. Ignore responses from the disposed effect so it
+          // cannot race the active connection attempt.
+          if (disposed) return;
+
           if (claimResponse.status === 401 || claimResponse.status === 400) {
             terminalRef.current = true;
             setStatus("invalid");
@@ -141,6 +146,16 @@ export default function TournamentTvViewer({ streamId }: { streamId: string }) {
           }
 
           pendingViewerToken = null;
+
+          // Keep the fragment available until the server has accepted the
+          // viewer token. In development, Strict Mode re-runs effects; clearing
+          // it before the claim resolves lets the second setup issue an
+          // unauthenticated GET before the HttpOnly cookie has been set.
+          window.history.replaceState(
+            window.history.state,
+            "",
+            `${window.location.pathname}${window.location.search}`,
+          );
         }
 
         const response = await fetch(`/api/tournament-tv/streams/${streamId}`, {
@@ -204,11 +219,6 @@ export default function TournamentTvViewer({ streamId }: { streamId: string }) {
           return;
         }
 
-        window.history.replaceState(
-          window.history.state,
-          "",
-          `${window.location.pathname}${window.location.search}`,
-        );
       }
 
       if (disposed || terminalRef.current) return;
