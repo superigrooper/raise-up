@@ -85,11 +85,49 @@ export function tournamentTvError(
 }
 
 export function requestHasSameOrigin(request: NextRequest): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) return false;
+  const originHeader = request.headers.get("origin");
+  const hostHeader = request.headers.get("host")?.trim();
+  if (!originHeader || !hostHeader) return false;
 
   try {
-    return origin === new URL(request.url).origin;
+    const forwardedProtocol = request.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim()
+      .toLowerCase();
+    const protocol = forwardedProtocol
+      ? forwardedProtocol
+      : new URL(request.url).protocol.replace(/:$/, "");
+
+    if (protocol !== "http" && protocol !== "https") return false;
+
+    // Next.js may build request.url using its internal server hostname
+    // (for example localhost) even when the browser accessed the LAN IP.
+    // The Host header is the externally addressed host for this request.
+    const requestOrigin = new URL(`${protocol}://${hostHeader}`);
+    if (
+      requestOrigin.username ||
+      requestOrigin.password ||
+      requestOrigin.pathname !== "/" ||
+      requestOrigin.search ||
+      requestOrigin.hash
+    ) {
+      return false;
+    }
+
+    const origin = new URL(originHeader);
+    if (
+      (origin.protocol !== "http:" && origin.protocol !== "https:") ||
+      origin.username ||
+      origin.password ||
+      origin.pathname !== "/" ||
+      origin.search ||
+      origin.hash
+    ) {
+      return false;
+    }
+
+    return origin.origin === requestOrigin.origin;
   } catch {
     return false;
   }

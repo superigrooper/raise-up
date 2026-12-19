@@ -9,7 +9,10 @@ import {
 } from "@/app/api/tournament-tv/streams/[id]/route";
 import { PUT as publishSnapshot } from "@/app/api/tournament-tv/streams/[id]/snapshot/route";
 import { POST as createStream } from "@/app/api/tournament-tv/streams/route";
-import { logTournamentTvRouteError } from "@/lib/tournamentTvHttp";
+import {
+  logTournamentTvRouteError,
+  requestHasSameOrigin,
+} from "@/lib/tournamentTvHttp";
 import {
   createTournamentTvServerSnapshot,
   type TournamentTvRepository,
@@ -88,6 +91,7 @@ function makeRequest(
 ): NextRequest {
   const headers = new Headers({
     origin: ORIGIN,
+    host: new URL(`${ORIGIN}${path}`).host,
     ...extraHeaders,
   });
   const init: NonNullable<ConstructorParameters<typeof NextRequest>[1]> = {
@@ -215,6 +219,52 @@ describe("Tournament TV HTTP routes", () => {
       "sensitive-token-must-not-be-logged",
     );
     logger.mockRestore();
+  });
+
+  it("accepts the browser LAN origin when Next.js uses an internal request URL hostname", () => {
+    const request = new NextRequest(
+      "http://localhost:3000/api/tournament-tv/streams",
+      {
+        method: "POST",
+        headers: {
+          origin: "http://192.168.0.10:3000",
+          host: "192.168.0.10:3000",
+        },
+      },
+    );
+
+    expect(requestHasSameOrigin(request)).toBe(true);
+  });
+
+  it("uses the forwarded protocol while matching the external Host header", () => {
+    const request = new NextRequest(
+      "http://internal-server:3000/api/tournament-tv/streams",
+      {
+        method: "POST",
+        headers: {
+          origin: "https://tv.example.com",
+          host: "tv.example.com",
+          "x-forwarded-proto": "https",
+        },
+      },
+    );
+
+    expect(requestHasSameOrigin(request)).toBe(true);
+  });
+
+  it("still rejects a foreign Origin when the request uses a LAN Host header", () => {
+    const request = new NextRequest(
+      "http://localhost:3000/api/tournament-tv/streams",
+      {
+        method: "POST",
+        headers: {
+          origin: "https://attacker.test",
+          host: "192.168.0.10:3000",
+        },
+      },
+    );
+
+    expect(requestHasSameOrigin(request)).toBe(false);
   });
 
   it("rejects cross-origin stream creation before touching the repository", async () => {
