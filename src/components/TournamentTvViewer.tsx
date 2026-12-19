@@ -102,71 +102,113 @@ export default function TournamentTvViewer({ streamId }: { streamId: string }) {
     let disposed = false;
     let pollInterval: number | null = null;
     let pendingViewerToken: string | null = null;
+    let viewerClaimed = false;
     terminalRef.current = false;
     pollingRef.current = false;
     setStatus("loading");
     setSnapshot(null);
     setServerReachable(true);
 
+    const claimViewerAccess = async (): Promise<
+      "claimed" | "invalid" | "unavailable" | "offline" | "disposed"
+    > => {
+      if (!pendingViewerToken) return "invalid";
+
+      const claimResponse = await fetch(
+        `/api/tournament-tv/streams/${streamId}/claim`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ viewerToken: pendingViewerToken }),
+          cache: "no-store",
+          credentials: "same-origin",
+        },
+      );
+
+      if (disposed) return "disposed";
+      if (claimResponse.status === 401 || claimResponse.status === 400) {
+        return "invalid";
+      }
+      if (claimResponse.status === 410) return "unavailable";
+      if (!claimResponse.ok) return "offline";
+
+      viewerClaimed = true;
+      return "claimed";
+    };
+
     const loadSnapshot = async () => {
       if (disposed || terminalRef.current || pollingRef.current) return;
       pollingRef.current = true;
 
       try {
-        if (pendingViewerToken) {
-          const claimResponse = await fetch(
-            `/api/tournament-tv/streams/${streamId}/claim`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ viewerToken: pendingViewerToken }),
-              cache: "no-store",
-              credentials: "same-origin",
-            },
-          );
-
-          // React Strict Mode can restart this effect while the first claim is
-          // still pending. Ignore responses from the disposed effect so it
-          // cannot race the active connection attempt.
-          if (disposed) return;
-
-          if (claimResponse.status === 401 || claimResponse.status === 400) {
+        if (pendingViewerToken && !viewerClaimed) {
+          const claimStatus = await claimViewerAccess();
+          if (claimStatus === "disposed") return;
+          if (claimStatus === "invalid") {
             terminalRef.current = true;
             setStatus("invalid");
             return;
           }
-          if (claimResponse.status === 410) {
+          if (claimStatus === "unavailable") {
             terminalRef.current = true;
             setStatus("unavailable");
             return;
           }
-          if (!claimResponse.ok) {
+          if (claimStatus === "offline") {
             setServerReachable(false);
             return;
           }
-
-          pendingViewerToken = null;
-
-          // Keep the fragment available until the server has accepted the
-          // viewer token. In development, Strict Mode re-runs effects; clearing
-          // it before the claim resolves lets the second setup issue an
-          // unauthenticated GET before the HttpOnly cookie has been set.
-          window.history.replaceState(
-            window.history.state,
-            "",
-            `${window.location.pathname}${window.location.search}`,
-          );
         }
-        const response = await fetch(`/api/tournament-tv/streams/${streamId}`, {
+
+        let response = await fetch(`/api/tournament-tv/streams/${streamId}`, {
           method: "GET",
           cache: "no-store",
           credentials: "same-origin",
         });
+
+        if (disposed) return;
+
+        // A successful claim sets the HttpOnly cookie in the response. Some
+        // browsers/dev-server effect replays can still race the first GET
+        // against cookie availability. Re-claim once before treating a 401 as
+        // an invalid link; keep the fragment until the first snapshot succeeds.
+        if (response.status === 401 && pendingViewerToken && viewerClaimed) {
+          viewerClaimed = false;
+          const retryClaimStatus = await claimViewerAccess();
+          if (retryClaimStatus === "disposed") return;
+          if (retryClaimStatus === "invalid") {
+            terminalRef.current = true;
+            setStatus("invalid");
+            return;
+          }
+          if (retryClaimStatus === "unavailable") {
+            terminalRef.current = true;
+            setStatus("unavailable");
+            return;
+          }
+          if (retryClaimStatus === "offline") {
+            setServerReachable(false);
+            return;
+          }
+
+          response = await fetch(`/api/tournament-tv/streams/${streamId}`, {
+            method: "GET",
+            cache: "no-store",
+            credentials: "same-origin",
+          });
+          if (disposed) return;
+        }
+
         const body = await parseResponse(response);
 
         if (disposed) return;
 
         if (response.status === 401) {
+          if (pendingViewerToken) {
+            viewerClaimed = false;
+            setServerReachable(false);
+            return;
+          }
           terminalRef.current = true;
           setStatus("invalid");
           setSnapshot(null);
@@ -194,6 +236,15 @@ export default function TournamentTvViewer({ streamId }: { streamId: string }) {
         ) {
           setServerReachable(false);
           return;
+        }
+
+        if (pendingViewerToken) {
+          pendingViewerToken = null;
+          window.history.replaceState(
+            window.history.state,
+            "",
+            `${window.location.pathname}${window.location.search}`,
+          );
         }
 
         updateSnapshotRef.current(result);
