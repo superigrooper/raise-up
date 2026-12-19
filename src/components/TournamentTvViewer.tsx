@@ -157,7 +157,6 @@ export default function TournamentTvViewer({ streamId }: { streamId: string }) {
             `${window.location.pathname}${window.location.search}`,
           );
         }
-
         const response = await fetch(`/api/tournament-tv/streams/${streamId}`, {
           method: "GET",
           cache: "no-store",
