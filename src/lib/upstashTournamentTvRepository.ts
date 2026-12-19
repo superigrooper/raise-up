@@ -215,52 +215,71 @@ function compareTokenHashes(left: string, right: string): boolean {
   return timingSafeEqual(Buffer.from(left, "hex"), Buffer.from(right, "hex"));
 }
 
-function normalizeSnapshotParticipants(value: unknown): unknown {
+function normalizeSnapshotAfterLuaRoundTrip(value: unknown): unknown {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return value;
   }
 
   const snapshot = value as Record<string, unknown>;
-  const participants = snapshot.participants;
-
-  if (typeof participants !== "object" || participants === null) {
-    return value;
-  }
-
-  if (!Array.isArray(participants)) {
-    if (Object.keys(participants).length > 0) {
-      return value;
-    }
-
-    // Redis Lua CJSON cannot distinguish [] from {} after decoding an empty
-    // array, so a heartbeat/publish round-trip can encode participants as {}.
-    return { ...snapshot, participants: [] };
-  }
-
+  let normalizedSnapshot = snapshot;
   let changed = false;
-  const normalizedParticipants = participants.map((participant) => {
-    if (
-      typeof participant !== "object" ||
-      participant === null ||
-      Array.isArray(participant) ||
-      Object.hasOwn(participant, "finishPlace")
-    ) {
-      return participant;
-    }
 
+  // Redis Lua CJSON can omit nullable object fields when a paused timer's
+  // serverDeadlineAt is cjson.null. The contract defines that state as null.
+  // Do not repair a missing deadline for a running timer: that is invalid data.
+  const timer = snapshot.timer;
+  if (
+    !Object.hasOwn(snapshot, "serverDeadlineAt") &&
+    typeof timer === "object" &&
+    timer !== null &&
+    !Array.isArray(timer) &&
+    (timer as Record<string, unknown>).isPaused === true
+  ) {
+    normalizedSnapshot = { ...normalizedSnapshot, serverDeadlineAt: null };
     changed = true;
+  }
 
-    // The TV contract defines an unset finish place as null. Restore that
-    // semantic value when a Redis script round-trip omits the nullable key.
-    return { ...participant, finishPlace: null };
-  });
+  const participants = snapshot.participants;
+  if (typeof participants === "object" && participants !== null) {
+    if (!Array.isArray(participants)) {
+      if (Object.keys(participants).length === 0) {
+        // Redis Lua CJSON cannot distinguish [] from {} after decoding an
+        // empty array, so a heartbeat/publish round-trip can encode {}.
+        normalizedSnapshot = { ...normalizedSnapshot, participants: [] };
+        changed = true;
+      }
+    } else {
+      let participantsChanged = false;
+      const normalizedParticipants = participants.map((participant) => {
+        if (
+          typeof participant !== "object" ||
+          participant === null ||
+          Array.isArray(participant) ||
+          Object.hasOwn(participant, "finishPlace")
+        ) {
+          return participant;
+        }
 
-  return changed
-    ? { ...snapshot, participants: normalizedParticipants }
-    : value;
+        participantsChanged = true;
+
+        // An unset finish place is semantically null in the TV contract.
+        return { ...participant, finishPlace: null };
+      });
+
+      if (participantsChanged) {
+        normalizedSnapshot = {
+          ...normalizedSnapshot,
+          participants: normalizedParticipants,
+        };
+        changed = true;
+      }
+    }
+  }
+
+  return changed ? normalizedSnapshot : value;
 }
 
-function normalizeStoredStreamEmptyParticipants(value: unknown): unknown {
+function normalizeStoredStreamAfterLuaRoundTrip(value: unknown): unknown {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return value;
   }
@@ -276,7 +295,7 @@ function normalizeStoredStreamEmptyParticipants(value: unknown): unknown {
 
   return {
     ...stream,
-    snapshot: normalizeSnapshotParticipants(stream.snapshot),
+    snapshot: normalizeSnapshotAfterLuaRoundTrip(stream.snapshot),
   };
 }
 
@@ -290,7 +309,7 @@ function parseStoredStream(value: string): TournamentTvStoredStream {
     );
   }
 
-  const normalized = normalizeStoredStreamEmptyParticipants(parsed);
+  const normalized = normalizeStoredStreamAfterLuaRoundTrip(parsed);
   const result = tournamentTvStoredStreamSchema.safeParse(normalized);
   if (!result.success) {
     const issueSummary = result.error.issues
@@ -323,7 +342,7 @@ function parseServerSnapshot(value: unknown) {
     );
   }
 
-  const normalized = normalizeSnapshotParticipants(parsed);
+  const normalized = normalizeSnapshotAfterLuaRoundTrip(parsed);
   const storedStream = tournamentTvServerSnapshotSchema.safeParse(normalized);
   if (!storedStream.success) {
     const issueSummary = storedStream.error.issues
